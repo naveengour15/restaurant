@@ -193,6 +193,7 @@ class StaffRepository implements StaffRepositoryInterface
                 'last_name' => $staff->last_name,
                 'mobile_number' => $staff->mobile_number,
                 'role_id' => $staff->role_id,
+                'role_name' => $staff->role ? $staff->role->name : null,
                 'email' => $staff->email,
                 'image' => $staff->image,
                 'dob' => $staff->dob ? date('Y-m-d', strtotime($staff->dob)) : null,

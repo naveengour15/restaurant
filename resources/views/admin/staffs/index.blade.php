@@ -381,6 +381,10 @@
                             <span class="d-flex align-items-center"><i class="icon-phone text-dark me-1"></i>Phone</span>
                             <span class="text-dark" id="view-staff-phone">N/A</span>
                         </div>
+                        <div class="d-sm-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+                            <span class="d-flex align-items-center"><i class="icon-user text-dark me-1"></i>Role</span>
+                            <span class="text-dark" id="view-staff-role">N/A</span>
+                        </div>
                         {{-- <div class="d-sm-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
                             <span class="d-flex align-items-center"><i class="icon-calendar text-dark me-1"></i>Date of Birth</span>
                             <span class="text-dark" id="view-staff-dob">N/A</span>
@@ -732,6 +736,7 @@
                
                 $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
                 $('#view-staff-name').text(detail.first_name + ' ' + detail.last_name || 'N/A');
+                $('#view-staff-role').text(detail.role_name || 'N/A');
                 // $('#view-staff-first-name').text(detail.first_name || 'N/A');
                 // $('#view-staff-last-name').text(detail.last_name || 'N/A');
                 $('#view-staff-code').text(detail.staff_code || 'N/A');
