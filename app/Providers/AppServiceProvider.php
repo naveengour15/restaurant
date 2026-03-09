@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Providers;
+
+use Illuminate\Support\ServiceProvider;
+use App\Repositories\Admin\ActionLogRepositoryInterface;
+use App\Repositories\Admin\ActionLogRepository;
+use App\Repositories\Admin\CouponRepository;
+use App\Repositories\Admin\CouponRepositoryInterface;
+use App\Repositories\Admin\ItemAddonRepositoryInterface;
+use App\Repositories\Admin\ItemAddonRepository;
+use App\Repositories\Admin\TableRepository;
+use App\Repositories\Admin\TableRepositoryInterface;
+use App\Repositories\Admin\CustomerRepository;
+use App\Repositories\Admin\CustomerRepositoryInterface;
+use App\Repositories\Admin\StaffRepository;
+use App\Repositories\Admin\StaffRepositoryInterface;
+
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+        $this->app->bind(
+            ActionLogRepositoryInterface::class,
+            ActionLogRepository::class
+        );
+        
+        $this->app->bind(
+            CouponRepositoryInterface::class,
+            CouponRepository::class
+        );
+
+        $this->app->bind(
+            ItemAddonRepositoryInterface::class,
+            ItemAddonRepository::class
+        );
+
+        $this->app->bind(
+            TableRepositoryInterface::class,
+            TableRepository::class
+        );
+
+        $this->app->bind(
+            CustomerRepositoryInterface::class,
+            CustomerRepository::class
+        );
+
+        $this->app->bind(
+            StaffRepositoryInterface::class,
+            StaffRepository::class
+        );
+        
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        
+    }
+}

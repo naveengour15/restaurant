@@ -1,0 +1,87 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardCtrl;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ItemController;
+use App\Http\Controllers\Admin\ItemAddonController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\TableController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\StaffController;
+
+Route::middleware(['web'])->group(function () {
+  
+  Route::get('/', [AuthController::class, 'login']);
+  
+  Route::get('/login', [AuthController::class, 'login'])->name('login');
+  Route::post('/authenticate', [AuthController::class, 'authenticate'])->name('authenticate');
+
+    Route::middleware(['auth:web'])->group(function () {
+      Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
+      Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+
+      // Category Routes
+      Route::get('category', [CategoryController::class, 'index'])->name('categories.index');
+      Route::get('category/edit/{id}', [CategoryController::class, 'edit'])->name('categories.edit');
+      Route::post('category/store', [CategoryController::class, 'store'])->name('categories.store');
+      Route::post('category/update/{id}', [CategoryController::class, 'update'])->name('categories.update');
+      Route::post('category/delete/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+       // Item Routes
+      Route::get('items', [ItemController::class, 'index'])->name('items.index');
+      Route::get('items/{item}', [ItemController::class, 'show'])->name('items.show');
+      Route::post('items', [ItemController::class, 'store'])->name('items.store');
+      Route::post('items/{item}', [ItemController::class, 'update'])->name('items.update');
+      Route::post('items/{item}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
+      Route::post('items/{item}/hide', [ItemController::class, 'hide'])->name('items.hide');
+      Route::post('items/{item}/show', [ItemController::class, 'showItem'])->name('items.showItem');
+
+      //Item Addons
+      Route::get('addons', [ItemAddonController::class, 'index'])->name('addons.index');
+      Route::get('addons/by-item', [ItemAddonController::class, 'getByItem'])->name('addons.byItem');
+      Route::get('addons/edit/{id}', [ItemAddonController::class, 'edit'])->name('addons.edit');
+      Route::post('addons/store', [ItemAddonController::class, 'store'])->name('addons.store');
+      Route::post('addons/update/{id}', [ItemAddonController::class, 'update'])->name('addons.update');
+      Route::post('addons/delete/{id}', [ItemAddonController::class, 'destroy'])->name('addons.destroy');
+
+      //Coupons
+      Route::get('coupons', [CouponController::class, 'index'])->name('coupons.index');
+      Route::get('coupons/edit/{id}', [CouponController::class, 'edit'])->name('coupons.edit');
+      Route::post('coupons/store', [CouponController::class, 'store'])->name('coupons.store');
+      Route::post('coupons/update/{id}', [CouponController::class, 'update'])->name('coupons.update');
+      Route::post('coupons/delete/{id}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+
+      //Tables
+      Route::get('tables', [TableController::class, 'index'])->name('tables.index');
+      Route::get('tables/edit/{id}', [TableController::class, 'edit'])->name('tables.edit');
+      Route::post('tables/store', [TableController::class, 'store'])->name('tables.store');
+      Route::post('tables/update/{id}', [TableController::class, 'update'])->name('tables.update');
+      Route::post('tables/delete/{id}', [TableController::class, 'destroy'])->name('tables.destroy');
+
+      //Customers
+      Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+      Route::get('customers/edit/{id}', [CustomerController::class, 'edit'])->name('customers.edit');
+      Route::post('customers/store', [CustomerController::class, 'store'])->name('customers.store');
+      Route::post('customers/update/{id}', [CustomerController::class, 'update'])->name('customers.update');
+      Route::post('customers/delete/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+
+      Route::get('get-states/{country_id}', [CustomerController::class, 'getStates']);
+      Route::get('get-cities/{state_id}', [CustomerController::class, 'getCities']);
+
+
+      //Staffs
+      Route::get('staffs', [StaffController::class, 'index'])->name('staffs.index');
+      Route::get('staffs/edit/{id}', [StaffController::class, 'edit'])->name('staffs.edit');
+      Route::post('staffs/store', [StaffController::class, 'store'])->name('staffs.store');
+      Route::post('staffs/update/{id}', [StaffController::class, 'update'])->name('staffs.update');
+      Route::post('staffs/delete/{id}', [StaffController::class, 'destroy'])->name('staffs.destroy');
+
+      
+
+
+
+     //
+    });
+});

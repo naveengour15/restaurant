@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class CrItem extends Model
+{
+    use HasFactory;
+    use SoftDeletes;
+
+    protected $table = 'cr_items';
+
+    protected $fillable = [
+        'tenant_id',
+        'item_name',
+        'image',
+        'description',
+        'price',
+        'net_price',
+        'food_type',
+        'category_id',
+        'tax_id',
+        'status',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(CrCategory::class, 'category_id');
+    }
+
+    public function tax()
+    {
+        return $this->belongsTo(Tax::class, 'tax_id');
+    }
+
+    public function variations(): HasMany
+    {
+        return $this->hasMany(CrItemVariation::class, 'item_id');
+    }
+
+    public function addons(): HasMany
+    {
+        return $this->hasMany(CrItemAddon::class, 'item_id');
+    }
+    
+
+    public static function getCrItemData($id = '', $tenantId = null)
+    {   
+        if ($id == '') 
+        {
+            $result = CrItem::select('cr_items.*', 'tenants.name as tenant_name')
+                ->join('tenants', 'tenants.id', '=', 'cr_items.tenant_id')
+                ->where('cr_items.tenant_id', $tenantId)
+                ->whereNull('cr_items.deleted_at')
+                ->orderBy('cr_items.id', 'desc')
+                ->select('cr_items.*', 'tenants.name as tenant_name')
+                ->get();
+        } 
+        else 
+        {
+            $result = CrItem::select('cr_items.*', 'tenants.name as tenant_name')
+                ->join('tenants', 'tenants.id', '=', 'cr_items.tenant_id')
+                ->where('cr_items.id', $id)
+                ->where('cr_items.tenant_id', $tenantId)
+                ->select('cr_items.*', 'tenants.name as tenant_name')
+                ->first();
+        }        
+
+        return $result; 
+    }
+    
+}

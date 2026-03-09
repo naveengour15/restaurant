@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Repositories\Admin;
+
+use App\Models\CrFloor;
+use App\Models\CrTable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Auth;
+
+class TableRepository implements TableRepositoryInterface
+{
+    protected $actionLogRepository;
+
+    public function __construct(ActionLogRepository $actionLogRepository)
+    {
+        $this->actionLogRepository = $actionLogRepository;
+    }
+
+    public function index(Request $request)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $query = CrTable::with('floor')
+                        ->with('tenant')
+                        ->whereNull('deleted_at')
+                        ->where('tenant_id', $tenantId); 
+
+        if ($request->filled('floor_id')) {
+            $query->where('floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('status') && in_array($request->status, ['Available', 'Booked'])) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($subQuery) use ($search) {
+                $subQuery->where('table_name', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%')
+                    ->orWhere('table_capacity', 'like', '%' . $search . '%')
+                    ->orWhereHas('floor', function ($floorQuery) use ($search) {
+                        $floorQuery->where('floor_name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+        
+        $query->orderBy('created_at', 'desc');
+
+        $data['filters'] = [
+            'search' => $request->search,
+            'floor_id' => $request->floor_id,
+            'status' => $request->status,
+        ];
+
+        $data['floors'] = CrFloor::whereNull('deleted_at')
+            ->where('tenant_id', $tenantId)
+            ->orderBy('floor_name', 'asc')
+            ->get(['id', 'floor_name']);
+
+        $data['list'] = $query->get();
+
+        return $data;
+    }
+
+    public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'table_name' => 'required|string|max:255',
+            'floor_id' => 'required|exists:cr_floors,id',
+            'table_capacity' => 'required|integer|min:1',
+            'no_of_guests' => 'nullable|integer|min:1',
+            'status' => 'required|in:Available,Booked',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $exists = CrTable::where('table_name', $request->table_name)
+            ->where('floor_id', $request->floor_id)
+            ->where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if ($exists) {
+            return [
+                'status' => 'error',
+                'msg' => 'Table already exist on selected floor'
+            ];
+        }
+
+        $table = CrTable::create([
+            'table_name' => $request->table_name,
+            'floor_id' => $request->floor_id,
+            'table_capacity' => $request->table_capacity,
+            'no_of_guests' => $request->no_of_guests,
+            'status' => $request->status,
+            'tenant_id' => $tenantId,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ]);
+
+        $request->merge([
+            'table_name' => 'cr_tables',
+            'table_id' => $table->id,
+            'action' => 'Create',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Table saved successfully'
+        ];
+    }
+
+    public function edit($id)
+    {
+        $table = CrTable::with('floor')->find($id);
+
+        if (!$table) {
+            return [
+                'status' => 'error',
+                'msg' => 'Table not found'
+            ];
+        }
+
+        return [
+            'status' => 'success',
+            'data' => $table
+        ];
+    }
+
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'table_name' => 'required|string|max:255',
+            'floor_id' => 'required|exists:cr_floors,id',
+            'table_capacity' => 'required|integer|min:1',
+            'no_of_guests' => 'nullable|integer|min:1',
+            'status' => 'required|in:Available,Booked',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $table = CrTable::find($id);
+
+        if (!$table) {
+            return [
+                'status' => 'error',
+                'msg' => 'Table not found'
+            ];
+        }
+
+        $checkUnique = CrTable::where('table_name', $request->table_name)
+            ->where('floor_id', $request->floor_id)
+            ->where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->where('id', '!=', $id)
+            ->exists();
+
+        if ($checkUnique) {
+            return [
+                'status' => 'error',
+                'msg' => 'Table already exist on selected floor'
+            ];
+        }
+
+        $table->update([
+            'table_name' => $request->table_name,
+            'floor_id' => $request->floor_id,
+            'table_capacity' => $request->table_capacity,
+            'no_of_guests' => $request->no_of_guests,
+            'status' => $request->status,
+            'tenant_id' => $tenantId,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ]);
+
+        $request->merge([
+            'table_name' => 'cr_tables',
+            'table_id' => $id,
+            'action' => 'Update',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Table updated successfully'
+        ];
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $table = CrTable::find($id);
+
+        if (!$table) {
+            return [
+                'status' => 'error',
+                'msg' => 'Table not found'
+            ];
+        }
+
+        $table->delete();
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $request->merge([
+            'table_name' => 'cr_tables',
+            'table_id' => $id,
+            'action' => 'Delete',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Table deleted successfully'
+        ];
+    }
+    
+}

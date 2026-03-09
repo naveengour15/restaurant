@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Chaloonline | Restaurant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="">
+	<meta name="keywords" content="">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="shortcut icon" href="{{ asset('adminAssests/img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ asset('adminAssests/css/bootstrap.min.css?ver=3.2.3') }}">
+    <script src="{{ asset('adminAssests/js/theme-script.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('adminAssests/plugins/lucide/lucide.css?ver=3.2.3') }}">
+    <link rel="stylesheet" href="{{ asset('adminAssests/plugins/simplebar/simplebar.min.css?ver=3.2.3') }}">
+    <link rel="stylesheet" href="{{ asset('adminAssests/plugins/select2/css/select2.min.css?ver=3.2.3') }}">
+	<link rel="stylesheet" href="{{ asset('adminAssests/plugins/daterangepicker/daterangepicker.css?ver=3.2.3') }}">
+    <link rel="stylesheet" href="{{ asset('adminAssests/css/style.css?ver=3.2.3') }}">
+</head>
+
+<body class="nk-body bg-lighter npc-default has-sidebar ">
+    <div class="nk-app-root">
+        <!-- main @s -->
+        <div class="nk-main ">
+            <!-- sidebar @s -->
+            @include('admin.layouts.sidebar')
+            <!-- sidebar @e -->
+            <!-- wrap @s -->
+            <div class="nk-wrap ">
+                <!-- main header @s -->
+                @include('admin.layouts.header')
+                <!-- main header @e -->
+                <!-- content @s -->
+                <div class="nk-content ">
+                    <div class="container-fluid">
+                        <div class="nk-content-inner">
+                            <div class="nk-content-body">
+                            @yield('content')
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- content @e -->
+                <!-- footer @s -->
+                <div class="nk-footer">
+                    <div class="container-fluid">
+                        <div class="nk-footer-wrap">
+                            <div class="nk-footer-copyright"> &copy; 2025 FSR.  by <a href="" target="_blank">FSR</a>
+                            </div>
+                          
+                        </div>
+                    </div>
+                </div>
+                <!-- footer @e -->
+            </div>
+            <!-- wrap @e -->
+        </div>
+        <!-- main @e -->
+    </div>
+    <!-- app-root @e -->
+   
+    {{-- <script src="{{ asset('adminassets/js/bundle.js?ver=3.2.3') }}"></script>
+    <script src="{{ asset('adminassets/js/scripts.js?ver=3.2.3') }}"></script>
+    <script src="{{ asset('adminassets/js/libs/editors/tinymce.js?ver=3.2.3') }}"></script> --}}
+
+
+    <script src="{{ asset('adminAssests/js/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/bootstrap.bundle.min.js') }}"></script>    
+	<script src="{{ asset('adminAssests/plugins/simplebar/simplebar.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/plugins/datatables/js/jquery.dataTables.min.js') }}"></script>
+	<script src="{{ asset('adminAssests/plugins/datatables/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/plugins/select2/js/select2.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/moment.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/plugins/daterangepicker/daterangepicker.js') }}"></script>
+    <script src="{{ asset('adminAssests/plugins/apexchart/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/script.js') }}"></script>
+<script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+    @stack('scripts')
+</body>
+
+</html>
