@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Admin\ActionLogRepository;
+use Illuminate\Support\Facades\Log; 
 
 class CategoryController extends Controller
 {
@@ -154,56 +155,31 @@ class CategoryController extends Controller
        
        if ($request->hasFile('image')) 
         {
-            $files = $request->file('image');
-            $photos=[];
-            foreach ($files as $file)
-            {
-                $imageName = uniqid(time(), true) . '.webp';
-                $img = Image::read($file);
-                // $img->resize(1680, 1680, function ($constraint) {
-                //     $constraint->aspectRatio();
-                // });
-                $img->resize(null, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
-                // Create a date-wise folder structure for storing images
-                $imgPath = "categories/{$imageName}";
-                // Store the file on S3
-                $img->toWebp(quality: 100);
-                Storage::disk('s3')->put($imgPath, (string) $img->encode(), [
-                    'visibility' => 'public',
-                    'ContentType' => 'image/webp'
-                ]);
+            $validator = Validator::make($request->all(), [
+                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+            ],[
+                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+                'image.max' => 'Image size not greater than 5 MB'
+            ]);
 
-                $thumbnail = Image::read($file);
-                $thumbnail->resize(200, 200, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
-                // Create a date-wise folder structure for storing images
-                $thumbnailImgPath = "categories/thumbnail/{$imageName}";
-                // Store the file on S3
-                $thumbnail->toWebp(quality: 100);
-                Storage::disk('s3')->put($thumbnailImgPath, (string) $thumbnail->encode(),[
-                    'visibility' => 'public',
-                    'ContentType' => 'image/webp'
-                ]);
-
-                // $image=[
-                //     'category_id' => $category_id,
-                //     'image_path' => $imgPath,
-                //     'thumbnail_image_path' => $thumbnailImgPath
-                // ];
-                // DemoProductImage::create($image);
-
-                $photos[]=[
-                    "image"=>$imgPath,
-                    "thumbnail"=>$thumbnailImgPath
-                ];
+            if($validator->fails()){
+                $response['status'] = 'error';
+                $response['msg'] = $validator->errors()->first();
+                return $response;
             }
 
-           $imageData['image'] = $photos;
+            $imagePath = null;
+            if ($request->hasFile('image')) {
+                $imagePath = $request->file('image')
+                    ->store('categories', 's3', ['visibility' => 'public']);
+            }
 
-           CrCategory::updateData($category_id, $imageData);
+            Log::info('Category', [
+                'image'  => $imagePath,
+                'Category_id'  => $category_id,
+            ]);
+
+           CrCategory::updateData($category_id, $imagePath);
 
         } 
 
@@ -347,54 +323,30 @@ class CategoryController extends Controller
 
         if ($request->hasFile('image')) 
         {
-            $files = $request->file('image');
-            $photos=[];
-            foreach ($files as $file)
-            {
-                $imageName = uniqid(time(), true) . '.webp';
-                $img = Image::read($file);
-                // $img->resize(1680, 1680, function ($constraint) {
-                //     $constraint->aspectRatio();
-                // });
-                $img->resize(null, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
-                // Create a date-wise folder structure for storing images
-                $imgPath = "categories/{$imageName}";
-                // Store the file on S3
-                $img->toWebp(quality: 100);
-                Storage::disk('s3')->put($imgPath, (string) $img->encode(), [
-                    'visibility' => 'public',
-                    'ContentType' => 'image/webp'
-                ]);
+            $validator = Validator::make($request->all(), [
+                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+            ],[
+                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+                'image.max' => 'Image size not greater than 5 MB'
+            ]);
 
-                $thumbnail = Image::read($file);
-                $thumbnail->resize(200, 200, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
-                // Create a date-wise folder structure for storing images
-                $thumbnailImgPath = "categories/thumbnail/{$imageName}";
-                // Store the file on S3
-                $thumbnail->toWebp(quality: 100);
-                Storage::disk('s3')->put($thumbnailImgPath, (string) $thumbnail->encode(),[
-                    'visibility' => 'public',
-                    'ContentType' => 'image/webp'
-                ]);
-
-                $photos[]=[
-                    "image"=>$imgPath,
-                    "thumbnail"=>$thumbnailImgPath
-                ];
+            if($validator->fails()){
+                $response['status'] = 'error';
+                $response['msg'] = $validator->errors()->first();
+                return $response;
             }
 
-            // $image=[
-                //     'category_id' => $category_id,
-                //     'image_path' => $imgPath,
-                //     'thumbnail_image_path' => $thumbnailImgPath
-                // ];
-                // DemoProductImage::create($image);
+            $imagePath = $category->image;
+ 
+            if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
+                Storage::disk('s3')->delete($imagePath);
+            }
 
-           $data['image'] = $photos;
+            $imagePath = $request->file('image')
+                ->store('categories', 's3', ['visibility' => 'public']);
+        
+
+           $data['image'] = $imagePath;
 
         }
 

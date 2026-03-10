@@ -130,22 +130,10 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                 <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
-                                               
-                                                {{--A3 server image code --}}
-                                                @php
-                                                    $img = imageUrl(null);
-                                                    if (!empty($row->image) > 0) {
-                                                        if (isset($row->image[0]['thumbnail'])) {
-                                                            $img = imageUrl($row->image[0]['thumbnail']);
-                                                        }
-                                                    }
-                                                @endphp
 
-                                                    @if($row->image)
-                                                        <img src="{{ $img }}" alt="category" class="img-fluid">
-                                                    @else
-                                                        <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
-                                                    @endif
+                                                @if ($row->image)
+                                                    <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
+                                                @endif
                                                
                                                  {{--    
                                                     @if($row->image)
