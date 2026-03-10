@@ -188,13 +188,6 @@ class CategoryController extends Controller
                     'ContentType' => 'image/webp'
                 ]);
 
-                $image=[
-                    'category_id' => $category_id,
-                    'image_path' => $imgPath,
-                    'thumbnail_image_path' => $thumbnailImgPath
-                ];
-
-                DemoProductImage::create($image);
                 $photos[]=[
                     "image"=>$imgPath,
                     "thumbnail"=>$thumbnailImgPath
