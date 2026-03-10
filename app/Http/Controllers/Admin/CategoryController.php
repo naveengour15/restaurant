@@ -9,6 +9,7 @@ use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Admin\ActionLogRepository;
 use Illuminate\Support\Facades\Log; 
+use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
@@ -153,34 +154,38 @@ class CategoryController extends Controller
        
        //S3 Server upload image code
        
-       if ($request->hasFile('image')) 
-        {
-            $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-            ],[
-                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB'
-            ]);
+      if ($request->hasFile('image')) {
 
-            if($validator->fails()){
-                $response['status'] = 'error';
-                $response['msg'] = $validator->errors()->first();
-                return $response;
+            $validator = Validator::make(
+                $request->all(),
+                [
+                    'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+                ],
+                [
+                    'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+                    'image.max' => 'Image size must not be greater than 5 MB'
+                ]
+            );
+
+            if ($validator->fails()) {
+                return [
+                    'status' => 'error',
+                    'msg' => $validator->errors()->first()
+                ];
             }
 
-            $imagePath = null;
-            if ($request->hasFile('image')) {
-                $imagePath = $request->file('image')
-                    ->store('categories', 's3', ['visibility' => 'public']);
-            }
+            // Upload image to S3
+            $imagePath = Storage::disk('s3')->url(
+                $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+            );
 
-            Log::info('Category', [
-                'image'  => $imagePath,
-                'Category_id'  => $category_id,
+            Log::info('Category Image Uploaded', [
+                'image' => $imagePath,
+                'category_id' => $category_id,
             ]);
 
-           CrCategory::updateData($category_id, $imagePath);
-
+            // Update category image
+            CrCategory::updateData($category_id, $imagePath);
         } 
 
         $request->merge([
@@ -341,6 +346,17 @@ class CategoryController extends Controller
             if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
                 Storage::disk('s3')->delete($imagePath);
             }
+
+
+            $imagePath = Storage::disk('s3')->url(
+                $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+            );
+
+            Log::info('Category Image Uploaded', [
+                'image' => $imagePath,
+                'category_id' => $id,
+            ]);
+
 
             $imagePath = $request->file('image')
                 ->store('categories', 's3', ['visibility' => 'public']);
