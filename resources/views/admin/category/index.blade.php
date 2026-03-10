@@ -134,9 +134,9 @@
                                                 {{--A3 server image code --}}
                                                 @php
                                                     $img = imageUrl(null);
-                                                    if (!empty($row->photos) > 0) {
-                                                        if (isset($row->photos[0]['thumbnail'])) {
-                                                            $img = imageUrl($row->photos[0]['thumbnail']);
+                                                    if (!empty($row->image) > 0) {
+                                                        if (isset($row->image[0]['thumbnail'])) {
+                                                            $img = imageUrl($row->image[0]['thumbnail']);
                                                         }
                                                     }
                                                 @endphp
