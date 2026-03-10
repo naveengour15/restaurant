@@ -71,6 +71,10 @@ class CouponRepository implements CouponRepositoryInterface
 
         $data['list'] = $query->get();
 
+        CrCoupon::whereDate('expiry_date', '<', date('Y-m-d'))
+        ->where('status', '!=', 'Expired')
+        ->update(['status' => 'Expired']);
+
         return $data;
     }
 
@@ -81,7 +85,7 @@ class CouponRepository implements CouponRepositoryInterface
             'category_id' => 'required|exists:cr_categories,id',
             'discount_type' => 'required|in:Percentage,Fixed Amount',
             'discount_amount' => 'required|numeric|min:0',
-            'start_date' => 'required|date_format:Y-m-d',
+            'start_date' => 'required|date|after_or_equal:today',
             'expiry_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
         ]);
 
@@ -170,7 +174,7 @@ class CouponRepository implements CouponRepositoryInterface
             'category_id' => 'required|exists:cr_categories,id',
             'discount_type' => 'required|in:Percentage,Fixed Amount',
             'discount_amount' => 'required|numeric|min:0',
-            'start_date' => 'required|date_format:Y-m-d',
+            'start_date' => 'required|date',
             'expiry_date' => 'required|date_format:Y-m-d|after_or_equal:start_date',
             'status' => 'required|in:Active,InActive,Expired'
         ]);
@@ -219,6 +223,12 @@ class CouponRepository implements CouponRepositoryInterface
         $startDate = $this->normalizeDate($request->start_date);
         $expiryDate = $this->normalizeDate($request->expiry_date);
 
+        if($expiryDate < date('Y-m-d')){
+           $status = 'Expired';
+        }else{
+           $status = $request->status;
+        }
+
         $coupon->update([
             'coupon_code' => $request->coupon_code,
             'category_id' => $request->category_id,
@@ -226,7 +236,7 @@ class CouponRepository implements CouponRepositoryInterface
             'discount_amount' => $request->discount_amount,
             'start_date' => $startDate,
             'expiry_date' => $expiryDate,
-            'status' => $request->status,
+            'status' => $status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,

@@ -169,7 +169,15 @@
                                             </td>
                                             <td data-column="actions">
                                                 <a href="javascript:void(0);" onclick="viewCouponPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-eye"></i></a>
-                                                <a href="javascript:void(0);" onclick="editCouponPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+                                                
+                                                @if($row->status != 'Expired')
+                                                    <a href="javascript:void(0);" onclick="editCouponPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+                                                @else
+                                                   <a href="javascript:void(0);" onclick="editDisable();" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+
+                                                @endif
+
+                                                
                                                 <a href="javascript:void(0);" onclick="confirmCouponDelete('You want to delete this coupon?', '{{ url('admin/coupons/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
                                             </td>
                                         </tr>
@@ -266,7 +274,8 @@
                                         <div class="mb-3">
                                             <label class="form-label">Start Date<span class="text-danger ms-1">*</span></label>
                                             <div class="input-group w-auto input-group-flat">
-                                                <input type="date" class="form-control" name="start_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
+                                                <input type="date" class="form-control start_date" name="start_date" id="start_date" required>
+                                                {{-- <input type="date" class="form-control" name="start_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required> --}}
                                                 <!-- <span class="input-group-text">
                                                     <i class="icon-calendar-fold"></i>
                                                 </span> -->
@@ -277,7 +286,7 @@
                                         <div class="mb-3">
                                             <label class="form-label">Expiry Date<span class="text-danger ms-1">*</span></label>
                                             <div class="input-group w-auto input-group-flat">
-                                                <input type="date" class="form-control" name="expiry_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
+                                                <input type="date" class="form-control expiry_date" name="expiry_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
                                                 <!-- <span class="input-group-text">
                                                     <i class="icon-calendar-fold"></i>
                                                 </span> -->
@@ -347,7 +356,7 @@
                                         <div class="mb-3">
                                             <label class="form-label">Start Date<span class="text-danger ms-1">*</span></label>
                                             <div class="input-group w-auto input-group-flat">
-                                                <input type="date" class="form-control" id="edit-coupon-start-date" name="start_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
+                                                <input type="date" class="form-control start_date1" id="edit-coupon-start-date" name="start_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
                                                 <!-- <span class="input-group-text">
                                                     <i class="icon-calendar-fold"></i>
                                                 </span> -->
@@ -358,7 +367,7 @@
                                         <div class="mb-3">
                                             <label class="form-label">Expiry Date<span class="text-danger ms-1">*</span></label>
                                             <div class="input-group w-auto input-group-flat">
-                                                <input type="date" class="form-control" id="edit-coupon-expiry-date" name="expiry_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
+                                                <input type="date" class="form-control expiry_date1" id="edit-coupon-expiry-date" name="expiry_date" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy" required>
                                                 <!-- <span class="input-group-text">
                                                     <i class="icon-calendar-fold"></i>
                                                 </span> -->
@@ -806,5 +815,15 @@
             applyCouponColumnVisibility(couponColumnPrefs);
             saveCouponColumnPrefs(couponColumnPrefs);
         });
-    </script>
+   
+        document.getElementsByClassName("start_date")[0].min = new Date().toISOString().split("T")[0];
+        document.getElementsByClassName("expiry_date")[0].min = new Date().toISOString().split("T")[0];
+        // document.getElementsByClassName("start_date1")[0].min = new Date().toISOString().split("T")[0];
+        document.getElementsByClassName("expiry_date1")[0].min = new Date().toISOString().split("T")[0];
+
+
+        function editDisable() {
+            alert("You cannot edit this");
+        }
+</script>
 @endpush

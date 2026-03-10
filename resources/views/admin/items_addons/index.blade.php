@@ -176,7 +176,7 @@
                         <form method="post" action="{{ route('admin.addons.store') }}" class="save-form" id="save-addon-form" enctype="multipart/form-data">
                             @csrf
                             <div class="modal-body p-4 pt-1">
-                                <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
+                              <?php /*  <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
                                     <div class="avatar avatar-3xl border bg-light overflow-hidden">
                                         <i class="icon-images fs-28 text-dark" id="addon-image-placeholder"></i>
                                         <img id="addon-image-preview" src="" alt="Addon image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
@@ -192,7 +192,8 @@
                                             <button type="button" id="addon-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
                                         </div>
                                     </div>                                        
-                                </div>
+                                </div>  
+                               */ ?>
                                 <div class="mb-3">
                                     <label class="form-label">Item<span class="text-danger"> *</span></label>
                                     <select class="select" id="add-addon-item" name="item_id" required>
@@ -211,8 +212,8 @@
                                     <input type="text" class="form-control" name="price" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Description<span class="text-danger"> *</span></label>
-                                    <textarea rows="4" class="form-control" name="description" required></textarea>
+                                    <label class="form-label">Description</label>
+                                    <textarea rows="4" class="form-control" name="description"></textarea>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
@@ -237,7 +238,7 @@
                             @csrf
                             <div class="modal-body p-4 pt-1">
                                 <input type="hidden" id="edit-addon-id" value="">
-                                <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
+                               <?php /* <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
                                     <div class="avatar avatar-3xl border bg-light overflow-hidden">
                                         <i class="icon-images fs-28 text-dark" id="edit-addon-image-placeholder"></i>
                                         <img id="edit-addon-image-preview" src="" alt="Addon image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
@@ -253,7 +254,7 @@
                                             <button type="button" id="edit-addon-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
                                         </div>
                                     </div>                                        
-                                </div>
+                                </div> */ ?>
                                 <div class="mb-3">
                                     <label class="form-label">Item<span class="text-danger"> *</span></label>
                                     <select class="select" id="edit-addon-item" name="item_id" required>
@@ -272,8 +273,8 @@
                                     <input type="text" class="form-control" id="edit-addon-price" name="price" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Description<span class="text-danger"> *</span></label>
-                                    <textarea rows="4" class="form-control" id="edit-addon-description" name="description" required></textarea>
+                                    <label class="form-label">Description</label>
+                                    <textarea rows="4" class="form-control" id="edit-addon-description" name="description"></textarea>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>

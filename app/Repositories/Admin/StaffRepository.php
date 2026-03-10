@@ -96,9 +96,9 @@ class StaffRepository implements StaffRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
             'role_id' => 'required|exists:cr_roles,id',
-            'mobile_number' => 'required|string|max:20|unique:cr_staffs,mobile_number,NULL,id,deleted_at,NULL',
+            'mobile_number' => 'required|digits:10|unique:cr_staffs,mobile_number,NULL,id,deleted_at,NULL',
             'email' => 'nullable|email|max:255|unique:cr_staffs,email,NULL,id,deleted_at,NULL',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
             'dob'   => 'nullable|date',
@@ -210,8 +210,8 @@ class StaffRepository implements StaffRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'mobile_number' => 'required|string|max:20|unique:cr_staffs,mobile_number,' . $id . ',id,deleted_at,NULL',
+            'last_name' => 'nullable|string|max:255',
+            'mobile_number' => 'required|string|digits:10|unique:cr_staffs,mobile_number,' . $id . ',id,deleted_at,NULL',
             'email' => 'nullable|email|max:255|unique:cr_staffs,email,' . $id . ',id,deleted_at,NULL',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
             'role_id' => 'required|exists:cr_roles,id',

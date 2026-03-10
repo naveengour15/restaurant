@@ -114,7 +114,7 @@ class CategoryController extends Controller
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
 
          
-       /* if($request->hasFile('image'))
+        if($request->hasFile('image'))
         {
             $validator = Validator::make($request->all(), [
                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -139,7 +139,7 @@ class CategoryController extends Controller
             $image_resize = Image::read($file->getRealPath());
             $image_resize->save($destinationPath . '/' . $fileName);
             $data['image'] = $fileName;
-        }  */
+        }  
 
       
         $category_id = CrCategory::saveData($data);
@@ -154,7 +154,7 @@ class CategoryController extends Controller
        
        //S3 Server upload image code
        
-      if ($request->hasFile('image')) {
+    /*  if ($request->hasFile('image')) {
 
             $validator = Validator::make(
                 $request->all(),
@@ -174,10 +174,16 @@ class CategoryController extends Controller
                 ];
             }
 
+            // if ($request->hasFile('image')) {
+            //     $imagePath = $request->file('image')
+            //         ->store('categories', 's3', ['visibility' => 'public']);
+            // }
+
             // Upload image to S3
             $imagePath = Storage::disk('s3')->url(
                 $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
             );
+
 
             Log::info('Category Image Uploaded', [
                 'image' => $imagePath,
@@ -186,7 +192,7 @@ class CategoryController extends Controller
 
             // Update category image
             CrCategory::updateData($category_id, $imagePath);
-        } 
+        }  */
 
         $request->merge([
             'table_name' => 'cr_categories',
@@ -289,7 +295,7 @@ class CategoryController extends Controller
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
         $data['tenant_id'] = $tenantId;
 
-      /*  if($request->hasFile('image'))
+        if($request->hasFile('image'))
         {
             $validator = Validator::make($request->all(), [
                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -321,12 +327,12 @@ class CategoryController extends Controller
                     @unlink($oldImage);
                 }
             }
-        }  */
+        }  
 
       
         // S3 Server upload image code
 
-        if ($request->hasFile('image')) 
+      /*  if ($request->hasFile('image')) 
         {
             $validator = Validator::make($request->all(), [
                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -342,15 +348,26 @@ class CategoryController extends Controller
             }
 
             $imagePath = $category->image;
- 
-            if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
-                Storage::disk('s3')->delete($imagePath);
-            }
+            
 
+            // if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
+            //     Storage::disk('s3')->delete($imagePath);
+            // }
+            
+                        dd(Storage::disk('s3')->put('test.txt','hello'));
 
-            $imagePath = Storage::disk('s3')->url(
-                $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+                    $path = Storage::disk('s3')->putFile(
+                'categories',
+                $request->file('image'),
+                'public'
             );
+
+            dd($path);
+            // $imagePath = Storage::disk('s3')->url(
+            //     $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+            // );
+
+            print_R($path);die;
 
             Log::info('Category Image Uploaded', [
                 'image' => $imagePath,
@@ -364,7 +381,7 @@ class CategoryController extends Controller
 
            $data['image'] = $imagePath;
 
-        }
+        } */
 
         $update_data = CrCategory::updateData($id, $data);
         

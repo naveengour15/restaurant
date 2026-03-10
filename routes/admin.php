@@ -84,6 +84,11 @@ Route::middleware(['web'])->group(function () {
       Route::post('role-permissions', [RolePermissionController::class, 'update'])->name('role-permissions.update');
       Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
 
+
+      Route::get('/tests3', function () {
+    dd(Storage::disk('s3')->put('test.txt', 'hello'));
+});
+
       
 
 

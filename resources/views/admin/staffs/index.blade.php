@@ -70,7 +70,7 @@
                         <tbody>
                             @foreach($data['list'] as $row)
                                 @php
-                                    $staffImage = asset('adminAssests/img/user.jpg');
+                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
                                     if (is_array($row->image) && !empty($row->image[0])) {
                                         $staffImage = asset('staffs/' . $row->image[0]);
                                     }
@@ -155,7 +155,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Phone<span class="text-danger"> *</span></label>
-                            <input type="text" class="form-control" name="mobile_number" required>
+                            <input type="number" class="form-control" name="mobile_number" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Email</label>
@@ -260,7 +260,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Phone<span class="text-danger"> *</span></label>
-                            <input type="text" class="form-control" id="edit-staff-mobile-number" name="mobile_number" required>
+                            <input type="number" class="form-control" id="edit-staff-mobile-number" name="mobile_number" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Email</label>
