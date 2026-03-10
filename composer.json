@@ -33,7 +33,8 @@
             "app/Helpers/OrderHelper.php",
             "app/Helpers/OfferHelper.php",
             "app/Helpers/BrandHelper.php",
-            "app/Helpers/ActivityHelper.php"
+            "app/Helpers/ActivityHelper.php",
+            "app/Helpers/StoreHelper.php"
         ]
     },
     "autoload-dev": {

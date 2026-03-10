@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\RolePermissionController;
 
 Route::middleware(['web'])->group(function () {
   
@@ -77,6 +78,11 @@ Route::middleware(['web'])->group(function () {
       Route::post('staffs/store', [StaffController::class, 'store'])->name('staffs.store');
       Route::post('staffs/update/{id}', [StaffController::class, 'update'])->name('staffs.update');
       Route::post('staffs/delete/{id}', [StaffController::class, 'destroy'])->name('staffs.destroy');
+
+      // Role Permissions
+      Route::get('role-permissions', [RolePermissionController::class, 'index'])->name('role-permissions.index');
+      Route::post('role-permissions', [RolePermissionController::class, 'update'])->name('role-permissions.update');
+      Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
 
       
 

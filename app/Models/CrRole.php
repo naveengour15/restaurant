@@ -24,4 +24,10 @@ class CrRole extends Model
     {
         return $this->hasMany(CrStaff::class, 'role_id', 'id');
     }
+
+    public function permissions()
+    {
+        return $this->hasMany(CrRolePermission::class, 'role_id');
+    }
+    
 }

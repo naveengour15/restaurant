@@ -74,7 +74,7 @@
 							
 									<li class="menu-title"><span>Team Control</span></li>
 									<li><a href="{{ route('admin.staffs.index') }}" class="{{ request()->routeIs('admin.staffs.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Staffs</span></a></li>
-									<li><a href="role-permission.html"><i class="icon-shield"></i><span>Permissions</span></a></li>
+									<li><a href="{{ route('admin.role-permissions.index') }}" class="{{ request()->routeIs('admin.role-permissions.index') ? 'active' : '' }}"><i class="icon-shield"></i><span>Permissions</span></a></li>
 									<li><a href="earning-report.html"><i class="icon-file-spreadsheet"></i><span>Reports</span></a></li>
 						
 									<li class="menu-title"><span>Configurations</span></li>

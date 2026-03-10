@@ -132,7 +132,7 @@
                                                 <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
                                                
                                                 {{--A3 server image code --}}
-                                               {{--  @php
+                                                @php
                                                     $img = imageUrl(null);
                                                     if (!empty($row->photos) > 0) {
                                                         if (isset($row->photos[0]['thumbnail'])) {
@@ -146,14 +146,13 @@
                                                     @else
                                                         <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
                                                     @endif
-
-                                                --}}
-
+                                               
+                                                 {{--    
                                                     @if($row->image)
                                                         <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid">
                                                     @else
                                                         <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
-                                                    @endif
+                                                    @endif  --}}
                                                 </div>
                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
                                             </div>

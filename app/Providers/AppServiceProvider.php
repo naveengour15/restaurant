@@ -15,6 +15,8 @@ use App\Repositories\Admin\CustomerRepository;
 use App\Repositories\Admin\CustomerRepositoryInterface;
 use App\Repositories\Admin\StaffRepository;
 use App\Repositories\Admin\StaffRepositoryInterface;
+use App\Repositories\Admin\RolePermissionRepository;
+use App\Repositories\Admin\RolePermissionRepositoryInterface;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -53,6 +55,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             StaffRepositoryInterface::class,
             StaffRepository::class
+        );
+
+        $this->app->bind(
+            RolePermissionRepositoryInterface::class,
+            RolePermissionRepository::class
         );
         
     }

@@ -112,7 +112,7 @@ class CategoryController extends Controller
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
 
          
-        if($request->hasFile('image'))
+       /* if($request->hasFile('image'))
         {
             $validator = Validator::make($request->all(), [
                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -137,7 +137,7 @@ class CategoryController extends Controller
             $image_resize = Image::read($file->getRealPath());
             $image_resize->save($destinationPath . '/' . $fileName);
             $data['image'] = $fileName;
-        } 
+        }  */
 
       
         $category_id = CrCategory::saveData($data);
@@ -149,7 +149,7 @@ class CategoryController extends Controller
             ];
         }
 
-       /* 
+       
        //S3 Server upload image code
        
        if ($request->hasFile('image')) 
@@ -205,7 +205,7 @@ class CategoryController extends Controller
 
            CrCategory::updateData($category_id, $imageData);
 
-        } */
+        } 
 
         $request->merge([
             'table_name' => 'cr_categories',
@@ -308,7 +308,7 @@ class CategoryController extends Controller
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
         $data['tenant_id'] = $tenantId;
 
-        if($request->hasFile('image'))
+      /*  if($request->hasFile('image'))
         {
             $validator = Validator::make($request->all(), [
                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -340,9 +340,9 @@ class CategoryController extends Controller
                     @unlink($oldImage);
                 }
             }
-        } 
+        }  */
 
-      /*
+      
         // S3 Server upload image code
 
         if ($request->hasFile('image')) 
@@ -397,8 +397,6 @@ class CategoryController extends Controller
            $data['image'] = $photos;
 
         }
-
-        */
 
         $update_data = CrCategory::updateData($id, $data);
         

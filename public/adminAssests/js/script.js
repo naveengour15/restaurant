@@ -716,4 +716,76 @@ $(document).ready(function(){
 	}
 
 
+	// Select Table Checkbox
+	function updateRowAllowAll($row) {
+		const $rowPermissions = $row.find('input[type="checkbox"][name^="permissions["]');
+		const $rowAllowAll = $row.find('.allow-all-row');
+		if ($rowAllowAll.length === 0) {
+			return;
+		}
+		const allChecked = $rowPermissions.length > 0 &&
+			$rowPermissions.filter(':checked').length === $rowPermissions.length;
+		$rowAllowAll.prop('checked', allChecked);
+	}
+
+	function updateAllRowAllowAll($scope) {
+		$scope.find('tr').each(function () {
+			updateRowAllowAll($(this));
+		});
+	}
+
+	$(document).on('change', '#select-all, input[id^="select-all-"]', function () {
+		const $form = $(this).closest('form');
+		const $scope = $form.length ? $form : $(document);
+		$scope.find('input[type="checkbox"][name^="permissions["]')
+			.prop('checked', this.checked);
+		updateAllRowAllowAll($scope);
+	});
+
+	// Keep "Revert All" in sync with individual permissions
+	$(document).on('change', 'input[type="checkbox"][name^="permissions["]', function () {
+		const $form = $(this).closest('form');
+		const $scope = $form.length ? $form : $(document);
+		const $allPermissions = $scope.find('input[type="checkbox"][name^="permissions["]');
+		const $selectAll = $scope.find('#select-all, input[id^="select-all-"]').first();
+		if ($selectAll.length === 0) {
+			return;
+		}
+		const allChecked = $allPermissions.length > 0 &&
+			$allPermissions.filter(':checked').length === $allPermissions.length;
+		$selectAll.prop('checked', allChecked);
+		updateRowAllowAll($(this).closest('tr'));
+	});
+
+	// Row "Allow All" toggles all permissions in that row
+	$(document).on('change', '.allow-all-row', function () {
+		const $row = $(this).closest('tr');
+		$row.find('input[type="checkbox"][name^="permissions["]')
+			.prop('checked', this.checked);
+
+		const $form = $(this).closest('form');
+		const $scope = $form.length ? $form : $(document);
+		const $allPermissions = $scope.find('input[type="checkbox"][name^="permissions["]');
+		const $selectAll = $scope.find('#select-all, input[id^="select-all-"]').first();
+		if ($selectAll.length > 0) {
+			const allChecked = $allPermissions.length > 0 &&
+				$allPermissions.filter(':checked').length === $allPermissions.length;
+			$selectAll.prop('checked', allChecked);
+		}
+	});
+
+	// Initialize row and global "Revert All" states on load
+	$('.tab-content form').each(function () {
+		const $scope = $(this);
+		updateAllRowAllowAll($scope);
+		const $allPermissions = $scope.find('input[type="checkbox"][name^="permissions["]');
+		const $selectAll = $scope.find('#select-all, input[id^="select-all-"]').first();
+		if ($selectAll.length > 0) {
+			const allChecked = $allPermissions.length > 0 &&
+				$allPermissions.filter(':checked').length === $allPermissions.length;
+			$selectAll.prop('checked', allChecked);
+		}
+	});
+
+
 });
