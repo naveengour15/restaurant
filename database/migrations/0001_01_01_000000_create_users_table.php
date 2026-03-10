@@ -13,18 +13,33 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->string('name')->nullable();
+            $table->string('email')->unique()->nullable();
+            $table->string('mobile_number')->unique()->nullable();
+            $table->string('username')->unique()->nullable();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
+            $table->string('password')->nullable();
+            $table->unsignedBigInteger('org_id')->nullable();
+            $table->rememberToken()->nullable();
+            
             $table->timestamps();
+            
+            $table->integer('updated_by_id')->nullable();
+            $table->string('updated_by_name')->nullable();
+            $table->integer('updated_by_role_id')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
+        });
+        Schema::create('mobile_verifications', function (Blueprint $table) {
+            $table->id();
+            $table->string('mobile_number');
+            $table->string('token')->nullable();
+            $table->string('otp');
+            $table->timestamps();
         });
 
         Schema::create('sessions', function (Blueprint $table) {
@@ -44,6 +59,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('mobile_verifications');
         Schema::dropIfExists('sessions');
     }
 };
