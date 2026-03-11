@@ -121,7 +121,7 @@
 
                                         </div>
                                         <div class="p-3 border-top">
-                                            <a href="login.html" class="btn btn-white btn-sm w-100">
+                                            <a href="{{ route('admin.logout') }}" class="btn btn-white btn-sm w-100">
                                                 <i class="icon-log-in me-1"></i>Logout
                                             </a>
                                         </div>

@@ -97,7 +97,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Max Capacity<span class="text-danger"> *</span></label>
-                            <input type="number" class="form-control" name="table_capacity" min="1" required>
+                            <input type="number" class="form-control" name="table_capacity" min="1" max="20" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">No of Guests</label>
@@ -147,7 +147,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Max Capacity<span class="text-danger"> *</span></label>
-                            <input type="number" class="form-control" name="table_capacity" id="edit-table-capacity" min="1" required>
+                            <input type="number" class="form-control" name="table_capacity" id="edit-table-capacity" min="1" max="20" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">No of Guests</label>
