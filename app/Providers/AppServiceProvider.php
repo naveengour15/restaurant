@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\Admin\ActionLogRepositoryInterface;
 use App\Repositories\Admin\ActionLogRepository;
@@ -18,7 +19,6 @@ use App\Repositories\Admin\StaffRepositoryInterface;
 use App\Repositories\Admin\RolePermissionRepository;
 use App\Repositories\Admin\RolePermissionRepositoryInterface;
 
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -26,7 +26,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
         $this->app->bind(
             ActionLogRepositoryInterface::class,
             ActionLogRepository::class
@@ -61,7 +60,6 @@ class AppServiceProvider extends ServiceProvider
             RolePermissionRepositoryInterface::class,
             RolePermissionRepository::class
         );
-        
     }
 
     /**
@@ -69,6 +67,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        
+        Schema::defaultStringLength(191);
     }
 }
