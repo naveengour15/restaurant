@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\State;
 use App\Models\City;
 use Database\Factories\CityDataProvider;
-
 use App\Repositories\Admin\CustomerRepositoryInterface;
 
 class CustomerController extends Controller

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\EcomAppEnquiry;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;

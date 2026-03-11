@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Admin\ActionLogRepository;
-use Illuminate\Support\Facades\Log; 
-use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
@@ -219,8 +217,7 @@ class CategoryController extends Controller
 
     
     public function show()
-    {
-        
+    {        
     }
 
     
