@@ -20,7 +20,7 @@ class CrItem extends Model
         'image',
         'description',
         'price',
-        'net_price',
+        'offer_price',
         'food_type',
         'category_id',
         'tax_id',

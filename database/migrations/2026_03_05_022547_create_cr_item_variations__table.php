@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('item_id');
             $table->string('size');
             $table->decimal('price', 10, 2)->default(0);
+            $table->decimal('offer_price', 10, 2)->default(0);
             $table->enum('status', ['Active', 'InActive'])->default('Active');
             $table->timestamps();
             $table->softDeletes();

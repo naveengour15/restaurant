@@ -49,7 +49,7 @@
                                         </a>
                                          <ul class="dropdown-menu dropdown-menu-split">
                                             <li><a href="#" class="dropdown-item js-view-item" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#items_details"><i class="icon-eye me-2"></i>View Details</a></li>
-                                            <li><a href="#" class="dropdown-item js-edit-item" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}" data-price="{{ $item->price }}" data-net="{{ $item->net_price }}" data-category="{{ $item->category_id }}" data-status="{{ $item->status }}" data-food-type="{{ $item->food_type }}" data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}" data-description="{{ $item->description }}" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>
+                                            <li><a href="#" class="dropdown-item js-edit-item" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}" data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}" data-category="{{ $item->category_id }}" data-status="{{ $item->status }}" data-food-type="{{ $item->food_type }}" data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}" data-description="{{ $item->description }}" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>
                                             <li><a href="#" class="dropdown-item js-delete-item" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#delete_item"><i class="icon-trash-2 me-2"></i>Delete</a></li>
                                             <li><a href="#" class="dropdown-item js-hide-item {{ ($item->status ?? 'Active') === 'InActive' ? 'd-none' : '' }}" data-id="{{ $item->id }}" data-status="{{ $item->status }}" data-bs-toggle="modal" data-bs-target="#hide_item"><i class="icon-eye-off me-2"></i>Hide Item</a></li>
                                             <li><a href="#" class="dropdown-item js-show-item {{ ($item->status ?? 'Active') === 'InActive' ? '' : 'd-none' }}" data-id="{{ $item->id }}" data-status="{{ $item->status }}" data-bs-toggle="modal" data-bs-target="#show_item"><i class="icon-eye me-2"></i>Show Item</a></li>
@@ -177,8 +177,8 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                        <label class="form-label">Net Price<span class="text-danger"> *</span></label>
-                                        <input type="number" step="0.01" name="net_price" class="form-control" required>
+                                        <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                        <input type="number" step="0.01" name="offer_price" class="form-control" required>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
@@ -228,41 +228,53 @@
                                     </div>
                                     <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                                     <div class="accordion-body border-0 pb-0">
-                                        <div id="group1" class="rowsContainer"></div>
                                         <div class="row variation-row">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Size<span class="text-danger"> *</span></label>
                                                     <input type="text" name="variations[0][size]" class="form-control">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" name="variations[0][price]" class="form-control">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" name="variations[0][offer_price]" class="form-control">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
                                             </div>
                                         </div>
+                                        <div id="group1" class="rowsContainer"></div>
                                         <!-- TEMPLATE for this group -->
                                         <div id="group1-template" class="row d-none rowTemplate">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Size<span class="text-danger"> *</span></label>
                                                     <input type="text" class="form-control" data-variation-field="size">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" class="form-control" data-variation-field="price">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" class="form-control" data-variation-field="offer_price">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
@@ -288,41 +300,53 @@
                                     </div>
                                     <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="heading2" data-bs-parent="#accordionExample2">
                                     <div class="accordion-body border-0 pb-0">
-                                        <div id="group2" class="rowsContainer"></div>
                                         <div class="row addon-row">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Name<span class="text-danger"> *</span></label>
                                                     <input type="text" name="addons[0][name]" class="form-control">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" name="addons[0][price]" class="form-control">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" name="addons[0][offer_price]" class="form-control">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
                                             </div>
                                         </div>
+                                        <div id="group2" class="rowsContainer"></div>
                                         <!-- TEMPLATE for this group -->
                                         <div id="group2-template" class="row d-none rowTemplate">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Name<span class="text-danger"> *</span></label>
                                                     <input type="text" class="form-control" data-addon-field="name">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" class="form-control" data-addon-field="price">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" class="form-control" data-addon-field="offer_price">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
@@ -402,8 +426,8 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                         <label class="form-label">Net Price<span class="text-danger"> *</span></label>
-                                        <input type="number" step="0.01" id="itemEditNetPrice" name="net_price" class="form-control" value="" required>
+                                         <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                        <input type="number" step="0.01" id="itemEditNetPrice" name="offer_price" class="form-control" value="" required>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
@@ -429,7 +453,7 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
-                                         <label class="form-label">Tax<span class="text-danger"> *</span></label>
+                                         <label class="form-label">Tax</label>
                                          <select id="itemEditTax" name="tax_id" class="select">
                                             <option value="">Select</option>
                                             @foreach ($data['gstTaxes'] as $gstTax)
@@ -454,20 +478,26 @@
                                     <div class="accordion-body border-0 pb-0">
                                         <div id="group3" class="rowsContainer"></div>
                                         <div id="group3-template" class="row d-none rowTemplate">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Size<span class="text-danger"> *</span></label>
                                                     <input type="hidden" class="form-control" data-variation-field="id">
                                                     <input type="text" class="form-control" data-variation-field="size">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" class="form-control" data-variation-field="price">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" class="form-control" data-variation-field="offer_price">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
@@ -476,7 +506,7 @@
                                         <a href="javascript:void(0);" class="addRowBtn btn btn-light btn-sm" data-target="group3">
                                             <i class="icon-plus"></i>Add
                                         </a>
-                                    </div>
+                                    </div> 
                                     </div>
                                 </div>
                             </div>
@@ -495,20 +525,26 @@
                                     <div class="accordion-body border-0 pb-0">
                                         <div id="group4" class="rowsContainer"></div>
                                         <div id="group4-template" class="row d-none rowTemplate">
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Name<span class="text-danger"> *</span></label>
                                                     <input type="hidden" class="form-control" data-addon-field="id">
                                                     <input type="text" class="form-control" data-addon-field="name">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-5">
+                                            <div class="col-lg-3">
                                                 <div class="mb-3">
                                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                                     <input type="number" step="0.01" class="form-control" data-addon-field="price">
                                                 </div>
                                             </div>
-                                            <div class="col-lg-2 d-flex align-items-center gap-2 mt-3">
+                                            <div class="col-lg-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                                    <input type="number" step="0.01" class="form-control" data-addon-field="offer_price">
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-lg-3 d-flex align-items-center justify-content-end mt-4">
                                                 <span class="btn btn-icon btn-sm btn-white rounded-circle deleteRowBtn">
                                                     <i class="icon-trash-2 text-danger"></i>
                                                 </span>
@@ -713,6 +749,53 @@
             });
         }
 
+        function normalizeTextValue(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).trim().toLowerCase();
+        }
+
+        function clearRowValidation($row) {
+            $row.find('.is-invalid').removeClass('is-invalid');
+            $row.find('.field-error').remove();
+        }
+
+        function setFieldError($field, message) {
+            if (! $field || ! $field.length) return;
+            $field.addClass('is-invalid');
+            if ($field.next('.field-error').length === 0) {
+                $field.after('<div class="field-error text-danger small mt-1">' + message + '</div>');
+            }
+        }
+
+        function validateUniqueRowField($container, rowSelector, fieldSelector, errorMessage) {
+            var groups = {};
+            var hasError = false;
+
+            $container.find(rowSelector).each(function () {
+                var $row = $(this);
+                var $field = $row.find(fieldSelector).first();
+                if (! $field.length) return;
+                var raw = $field.val();
+                var key = normalizeTextValue(raw);
+                if (key === '') return;
+                if (!groups[key]) {
+                    groups[key] = [];
+                }
+                groups[key].push($field);
+            });
+
+            Object.keys(groups).forEach(function (key) {
+                if (groups[key].length > 1) {
+                    groups[key].forEach(function ($field) {
+                        setFieldError($field, errorMessage);
+                    });
+                    hasError = true;
+                }
+            });
+
+            return ! hasError;
+        }
+
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('.addRowBtn[data-target="group1"]');
             if (!btn) return;
@@ -730,8 +813,10 @@
             var idx = container.querySelectorAll('.variation-row').length + container.querySelectorAll('.row').length + 1;
             var sizeInput = clone.querySelector('[data-variation-field="size"]');
             var priceInput = clone.querySelector('[data-variation-field="price"]');
+            var offerPriceInput = clone.querySelector('[data-variation-field="offer_price"]');
             if (sizeInput) sizeInput.setAttribute('name', 'variations[' + idx + '][size]');
             if (priceInput) priceInput.setAttribute('name', 'variations[' + idx + '][price]');
+            if (offerPriceInput) offerPriceInput.setAttribute('name', 'variations[' + idx + '][offer_price]');
 
             clone.classList.add('variation-row');
             container.appendChild(clone);
@@ -755,9 +840,11 @@
             var idInput = clone.querySelector('[data-variation-field="id"]');
             var sizeInput = clone.querySelector('[data-variation-field="size"]');
             var priceInput = clone.querySelector('[data-variation-field="price"]');
+            var offerPriceInput = clone.querySelector('[data-variation-field="offer_price"]');
             if (idInput) idInput.setAttribute('name', 'variations[' + idx + '][id]');
             if (sizeInput) sizeInput.setAttribute('name', 'variations[' + idx + '][size]');
             if (priceInput) priceInput.setAttribute('name', 'variations[' + idx + '][price]');
+            if (offerPriceInput) offerPriceInput.setAttribute('name', 'variations[' + idx + '][offer_price]');
 
             clone.classList.add('variation-row');
             container.appendChild(clone);
@@ -780,8 +867,10 @@
             var idx = container.querySelectorAll('.addon-row').length + container.querySelectorAll('.row').length + 1;
             var nameInput = clone.querySelector('[data-addon-field="name"]');
             var priceInput = clone.querySelector('[data-addon-field="price"]');
+            var offerPriceInput = clone.querySelector('[data-addon-field="offer_price"]');
             if (nameInput) nameInput.setAttribute('name', 'addons[' + idx + '][name]');
             if (priceInput) priceInput.setAttribute('name', 'addons[' + idx + '][price]');
+            if (offerPriceInput) offerPriceInput.setAttribute('name', 'addons[' + idx + '][offer_price]');
 
             clone.classList.add('addon-row');
             container.appendChild(clone);
@@ -805,9 +894,12 @@
             var idInput = clone.querySelector('[data-addon-field="id"]');
             var nameInput = clone.querySelector('[data-addon-field="name"]');
             var priceInput = clone.querySelector('[data-addon-field="price"]');
+            var offerPriceInput = clone.querySelector('[data-addon-field="offer_price"]');
+
             if (idInput) idInput.setAttribute('name', 'addons[' + idx + '][id]');
             if (nameInput) nameInput.setAttribute('name', 'addons[' + idx + '][name]');
             if (priceInput) priceInput.setAttribute('name', 'addons[' + idx + '][price]');
+            if (offerPriceInput) offerPriceInput.setAttribute('name', 'addons[' + idx + '][offer_price]');
 
             clone.classList.add('addon-row');
             container.appendChild(clone);
@@ -872,6 +964,30 @@
                 $form.find('.is-invalid').removeClass('is-invalid');
                 $form.find('.field-error').remove();
 
+                $('#collapseOne .variation-row').each(function () {
+                    clearRowValidation($(this));
+                });
+                $('#collapse2 .addon-row').each(function () {
+                    clearRowValidation($(this));
+                });
+
+                var variationsUnique = validateUniqueRowField(
+                    $('#collapseOne'),
+                    '.variation-row',
+                    'input[name*="[size]"]',
+                    'Variation size must be unique.'
+                );
+                var addonsUnique = validateUniqueRowField(
+                    $('#collapse2'),
+                    '.addon-row',
+                    'input[name*="[name]"]',
+                    'Add-on name must be unique.'
+                );
+                if (!variationsUnique || !addonsUnique) {
+                    showAjaxMessage('error', 'Please fix duplicate values before saving.');
+                    return;
+                }
+
                 var formData = new FormData(this);
 
                 $.ajax({
@@ -898,7 +1014,7 @@
                             + '        </a>'
                             + '        <ul class="dropdown-menu dropdown-menu-split">'
                             + '          <li><a href="#" class="dropdown-item js-view-item" data-id="' + data.id + '" data-bs-toggle="modal" data-bs-target="#items_details"><i class="icon-eye me-2"></i>View Details</a></li>'
-                            + '          <li><a href="#" class="dropdown-item js-edit-item" data-id="' + data.id + '" data-name="' + data.item_name + '" data-price="' + data.price + '" data-net="' + data.net_price + '" data-category="" data-status="' + data.status + '" data-food-type="' + (data.food_type || 'Veg') + '" data-image="' + data.image_url + '" data-description="' + (data.description || '') + '" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>'
+                            + '          <li><a href="#" class="dropdown-item js-edit-item" data-id="' + data.id + '" data-name="' + data.item_name + '" data-price="' + data.price + '" data-net="' + data.offer_price + '" data-category="" data-status="' + data.status + '" data-food-type="' + (data.food_type || 'Veg') + '" data-image="' + data.image_url + '" data-description="' + (data.description || '') + '" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>'
                             + '          <li><a href="#" class="dropdown-item js-delete-item" data-id="' + data.id + '" data-bs-toggle="modal" data-bs-target="#delete_item"><i class="icon-trash-2 me-2"></i>Delete</a></li>'
                             + '          <li><a href="#" class="dropdown-item js-hide-item" data-id="' + data.id + '" data-status="' + data.status + '" data-bs-toggle="modal" data-bs-target="#hide_item"><i class="icon-eye-off me-2"></i>Hide Item</a></li>'
                             + '          <li><a href="#" class="dropdown-item js-show-item d-none" data-id="' + data.id + '" data-status="' + data.status + '" data-bs-toggle="modal" data-bs-target="#show_item"><i class="icon-eye me-2"></i>Show Item</a></li>'
@@ -968,7 +1084,7 @@
                         $('#itemEditName').val(data.item_name || '');
                         $('#itemEditDescription').val(data.description || '');
                         $('#itemEditPrice').val(data.price || 0);
-                        $('#itemEditNetPrice').val(data.net_price || 0);
+                        $('#itemEditNetPrice').val(data.offer_price || 0);
                         $('#itemEditCategory').val(data.category_id).trigger('change');
                         $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
                         $('#itemEditImagePreview').attr('src', data.image_url || '');
@@ -977,7 +1093,7 @@
                         $group.empty();
                         var variations = data.variations || [];
                         if (variations.length === 0) {
-                            variations.push({ id: '', size: '', price: '' });
+                            variations.push({ id: '', size: '', price: '', offer_price: '' });
                         }
                         variations.forEach(function (v, idx) {
                             var $tpl = $('#group3-template').clone();
@@ -985,6 +1101,7 @@
                             $tpl.find('[data-variation-field=\"id\"]').attr('name', 'variations[' + idx + '][id]').val(v.id || '');
                             $tpl.find('[data-variation-field=\"size\"]').attr('name', 'variations[' + idx + '][size]').val(v.size || '');
                             $tpl.find('[data-variation-field=\"price\"]').attr('name', 'variations[' + idx + '][price]').val(v.price || '');
+                            $tpl.find('[data-variation-field=\"offer_price\"]').attr('name', 'variations[' + idx + '][offer_price]').val(v.offer_price || '');
                             $tpl.addClass('variation-row');
                             $group.append($tpl);
                         });
@@ -993,7 +1110,7 @@
                         $addonGroup.empty();
                         var addons = data.addons || [];
                         if (addons.length === 0) {
-                            addons.push({ id: '', name: '', price: '' });
+                            addons.push({ id: '', name: '', price: '', offer_price: '' });
                         }
                         addons.forEach(function (a, idx) {
                             var $tpl = $('#group4-template').clone();
@@ -1001,6 +1118,7 @@
                             $tpl.find('[data-addon-field=\"id\"]').attr('name', 'addons[' + idx + '][id]').val(a.id || '');
                             $tpl.find('[data-addon-field=\"name\"]').attr('name', 'addons[' + idx + '][name]').val(a.name || '');
                             $tpl.find('[data-addon-field=\"price\"]').attr('name', 'addons[' + idx + '][price]').val(a.price || '');
+                            $tpl.find('[data-addon-field=\"offer_price\"]').attr('name', 'addons[' + idx + '][offer_price]').val(a.offer_price || '');
                             $tpl.addClass('addon-row');
                             $addonGroup.append($tpl);
                         });
@@ -1028,9 +1146,27 @@
                         if (variations.length === 0) {
                             $sizes.append('<span class="text-muted">No sizes</span>');
                         } else {
-                            variations.forEach(function (v) {
+                           variations.forEach(function (v) {
                                 var sizeLabel = v.size || '-';
-                                $sizes.append('<div class="size-tab"><h6 class="fs-13 mb-0 fw-medium">' + sizeLabel + '</h6></div>');
+                                var price = v.price !== null && v.price !== undefined ? parseFloat(v.price) : 0;
+                                var offerPrice = v.offer_price !== null && v.offer_price !== undefined ? parseFloat(v.offer_price) : 0;
+
+                                var priceHtml = '';
+
+                                if (offerPrice > 0) {
+                                    priceHtml =
+                                        '<span class="fs-12 text-muted text-decoration-line-through me-2">&#8377; ' + price + '</span>' +
+                                        '<span class="fs-12 fw-semibold text-muted">&#8377; ' + offerPrice + '</span>';
+                                } else {
+                                    priceHtml = '<span class="fs-12 text-muted">&#8377; ' + price + '</span>';
+                                }
+
+                                $sizes.append(
+                                    '<div class="size-tab p-2">' +
+                                        '<h6 class="fs-13 mb-1 fw-medium">' + sizeLabel + '</h6>' +
+                                        '<div class="d-flex align-items-center">' + priceHtml + '</div>' +
+                                    '</div>'
+                                );
                             });
                         }
 
@@ -1040,16 +1176,26 @@
                         if (addons.length === 0) {
                             $addons.append('<div class="col-12 text-muted">No add-ons</div>');
                         } else {
-                            addons.forEach(function (a) {
+                           addons.forEach(function (a) {
                                 var name = a.name || '-';
-                                var price = a.price !== null && a.price !== undefined ? a.price : '';
+                                var price = a.price !== null && a.price !== undefined ? parseFloat(a.price) : 0;
+                                var offerPrice = a.offer_price !== null && a.offer_price !== undefined ? parseFloat(a.offer_price) : 0;
+
+                                var priceHtml = '';
+
+                                if (offerPrice > 0) {
+                                    priceHtml =
+                                        '<span class="fs-12 text-muted text-decoration-line-through me-2">&#8377; ' + price + '</span>' +
+                                        '<span class="fs-12 fw-semibold text-muted">&#8377; ' + offerPrice + '</span>';
+                                } else {
+                                    priceHtml = '<span class="fs-12 text-muted">&#8377; ' + price + '</span>';
+                                }
+
                                 $addons.append(
                                     '<div class="col-lg-6">' +
-                                        '<div class="items-card">' +
-                                            '<div class="d-flex align-items-center justify-content-between">' +
-                                                '<h6 class="fs-12 fw-medium mb-0 text-nowrap">' + name + '</h6>' +
-                                                (price !== '' ? '<span class="fs-12 text-muted">₹ ' + price + '</span>' : '') +
-                                            '</div>' +
+                                        '<div class="items-card p-2">' +
+                                            '<h6 class="fs-13 fw-medium mb-1">' + name + '</h6>' +
+                                            '<div class="d-flex align-items-center">' + priceHtml + '</div>' +
                                         '</div>' +
                                     '</div>'
                                 );
@@ -1071,6 +1217,30 @@
                 $editForm.find('.is-invalid').removeClass('is-invalid');
                 $editForm.find('.field-error').remove();
 
+                $('#collapse3 .variation-row').each(function () {
+                    clearRowValidation($(this));
+                });
+                $('#collapse4 .addon-row').each(function () {
+                    clearRowValidation($(this));
+                });
+
+                var editVariationsUnique = validateUniqueRowField(
+                    $('#collapse3'),
+                    '.variation-row',
+                    'input[name*="[size]"]',
+                    'Variation size must be unique.'
+                );
+                var editAddonsUnique = validateUniqueRowField(
+                    $('#collapse4'),
+                    '.addon-row',
+                    'input[name*="[name]"]',
+                    'Add-on name must be unique.'
+                );
+                if (!editVariationsUnique || !editAddonsUnique) {
+                    showAjaxMessage('error', 'Please fix duplicate values before saving.');
+                    return;
+                }
+
                 $.ajax({
                     url: $editForm.attr('action'),
                     type: 'POST',
@@ -1089,7 +1259,7 @@
                         $card.find('.js-edit-item')
                             .data('name', data.item_name)
                             .data('price', data.price)
-                            .data('net', data.net_price)
+                            .data('net', data.offer_price)
                             .data('description', data.description)
                             .data('food-type', data.food_type)
                             .data('image', data.image_url);
@@ -1260,3 +1430,4 @@
         
     </script>
 @endpush
+

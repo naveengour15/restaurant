@@ -55,7 +55,7 @@
 								<ul>
 									<li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
-									<li><a href="pos.html"><i class="icon-combine"></i><span>POS</span></a></li>
+									<li><a href="{{ route('admin.pos.index') }}" class="{{ request()->routeIs('admin.pos.index') ? 'active' : '' }}"><i class="icon-combine"></i><span>POS</span></a></li>
 									<li><a href="orders.html"><i class="icon-list-todo"></i><span>Orders</span></a></li>
 									<li><a href="kitchen.html"><i class="icon-drumstick"></i><span>Kitchen</span></a></li>
 									<li><a href="reservations.html"><i class="icon-file-clock"></i><span>Reservation</span></a></li>

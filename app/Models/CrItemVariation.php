@@ -17,6 +17,7 @@ class CrItemVariation extends Model
         'item_id',
         'size',
         'price',
+        'offer_price',
         'status',
     ];
 }

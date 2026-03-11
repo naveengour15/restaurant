@@ -100,6 +100,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'item_id' => 'required|exists:cr_items,id',
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
+            'offer_price' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:1000',
             'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
         ]);
@@ -128,6 +129,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'item_id' => $request->item_id,
             'name' => $request->name,
             'price' => $request->price,
+            'offer_price' => $request->offer_price,
             'description' => $request->description,
             'status' => 'Active'
         ];
@@ -194,6 +196,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
                 'item_name' => optional($addon->item)->item_name,
                 'name' => $addon->name,
                 'price' => $addon->price,
+                'offer_price' => $addon->offer_price,
                 'status' => $addon->status
             ]
         ];
@@ -250,6 +253,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'item_id' => 'required|exists:cr_items,id',
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
+            'offer_price' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:1000',
             'status' => 'required|in:Active,InActive',
             'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
@@ -295,6 +299,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'item_id' => $request->item_id,
             'name' => $request->name,
             'price' => $request->price,
+            'offer_price' => $request->offer_price,
             'description' => $request->description,
             'status' => $request->status
         ];

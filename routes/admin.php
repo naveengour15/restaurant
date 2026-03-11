@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\PosController;
 
 Route::middleware(['web'])->group(function () {
   
@@ -85,12 +86,12 @@ Route::middleware(['web'])->group(function () {
       Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
 
 
-      Route::get('/tests3', function () {
-    dd(Storage::disk('s3')->put('test.txt', 'hello'));
-});
+      Route::get('pos', [PosController::class, 'index'])->name('pos.index');
+      Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
+      Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
 
-      
 
+    
 
 
      //

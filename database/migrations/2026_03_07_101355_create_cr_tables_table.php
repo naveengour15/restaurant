@@ -13,7 +13,7 @@ return new class extends Migration
     {
        Schema::create('cr_tables', function (Blueprint $table) {
             $table->id();
-            $table->integer('tenant_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('table_name');
             $table->integer('floor_id')->nullable();
             $table->integer('table_capacity')->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->enum('status', ['Available','Booked'])->default('Available');
             $table->timestamps();
             $table->softDeletes();
-            $table->integer('updated_by_id')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
         });

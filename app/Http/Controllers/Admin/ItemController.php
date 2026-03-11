@@ -59,7 +59,7 @@ class ItemController extends Controller
             'image' => ['nullable', 'image', 'max:5120'],
             'description' => ['nullable', 'string','max:200'],
             'price' => ['required', 'numeric', 'min:0'],
-            'net_price' => ['required', 'numeric', 'min:0'],
+            'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg,Jain'],
             'category_id' => ['required', 'exists:cr_categories,id'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
@@ -67,14 +67,18 @@ class ItemController extends Controller
             'variations' => ['nullable', 'array'],
             'variations.*.size' => ['required_with:variations.*.price', 'string', 'max:255'],
             'variations.*.price' => ['required_with:variations.*.size', 'numeric', 'min:0'],
+            'variations.*.offer_price' => ['required_with:variations.*.size', 'numeric', 'min:0'],
             'addons' => ['nullable', 'array'],
             'addons.*.name' => ['required_with:addons.*.price', 'string', 'max:255'],
             'addons.*.price' => ['required_with:addons.*.name', 'numeric', 'min:0'],
+            'addons.*.offer_price' => ['required_with:addons.*.name', 'numeric', 'min:0'],
         ], [
             'variations.*.size.required_with' => 'Variation size is required when price is entered.',
             'variations.*.price.required_with' => 'Variation price is required when size is entered.',
+            'variations.*.offer_price.required_with' => 'Variation offer price is required when size is entered.',
             'addons.*.name.required_with' => 'Add On name is required when price is entered.',
             'addons.*.price.required_with' => 'Add On price is required when name is entered.',
+            'addons.*.offer_price.required_with' => 'Add On offer price is required when name is entered.',
         ]);
 
 
@@ -97,7 +101,7 @@ class ItemController extends Controller
             'image' => $image ?? null,
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
-            'net_price' => $validated['net_price'],
+            'offer_price' => $validated['offer_price'],
             'food_type' => $validated['food_type'],
             'tax_id' => $validated['tax_id'] ?? null,
             'category_id' => $validated['category_id'],
@@ -114,15 +118,20 @@ class ItemController extends Controller
             foreach ($variations as $variation) {
                 $size = trim((string) ($variation['size'] ?? ''));
                 $priceRaw = $variation['price'] ?? null;
+                $offerPriceRaw = $variation['offer_price'] ?? null;
                 $hasSize = $size !== '';
                 $hasPrice = $priceRaw !== null && $priceRaw !== '';
-                if (! $hasSize && ! $hasPrice) {
+                $hasOfferPrice = $offerPriceRaw !== null && $offerPriceRaw !== '';
+                if (! $hasSize && ! $hasPrice && ! $hasOfferPrice) {
                     continue;
                 }
                 $price = is_numeric($priceRaw) ? (float) $priceRaw : 0;
+                $offerPrice = is_numeric($offerPriceRaw) ? (float) $offerPriceRaw : 0;
+
                 $item->variations()->create([
                     'size' => $size,
                     'price' => $price,
+                    'offer_price' => $offerPrice,
                     'status' => 'Active',
                 ]);
             }
@@ -133,15 +142,19 @@ class ItemController extends Controller
             foreach ($addons as $addon) {
                 $name = trim((string) ($addon['name'] ?? ''));
                 $priceRaw = $addon['price'] ?? null;
+                $offerPriceRaw = $addon['offer_price'] ?? null;
                 $hasName = $name !== '';
                 $hasPrice = $priceRaw !== null && $priceRaw !== '';
-                if (! $hasName && ! $hasPrice) {
+                $hasOfferPrice = $offerPriceRaw !== null && $offerPriceRaw !== '';
+                if (! $hasName && ! $hasPrice && ! $hasOfferPrice) {
                     continue;
                 }
                 $price = is_numeric($priceRaw) ? (float) $priceRaw : 0;
+                $offerPrice = is_numeric($offerPriceRaw) ? (float) $offerPriceRaw : 0;
                 $item->addons()->create([
                     'name' => $name,
                     'price' => $price,
+                    'offer_price' => $offerPrice,
                     'status' => 'Active',
                 ]);
             }
@@ -165,7 +178,7 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'item_name' => $item->item_name,
                 'price' => $item->price,
-                'net_price' => $item->net_price,
+                'offer_price' => $item->offer_price,
                 'description' => $item->description,
                 'food_type' => $item->food_type,
                 'status' => $item->status,
@@ -186,17 +199,17 @@ class ItemController extends Controller
                 'item_name' => $item->item_name,
                 'description' => $item->description,
                 'price' => $item->price,
-                'net_price' => $item->net_price,
+                'offer_price' => $item->offer_price,
                 'category_id' => $item->category_id,
                 'status' => $item->status,
                 'food_type' => $item->food_type,
                 'image_url' => $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/items/food-01.jpg'),
                 'variations' => $item->variations()
                     ->orderBy('id')
-                    ->get(['id', 'size', 'price', 'status']),
+                    ->get(['id', 'size', 'price', 'offer_price', 'status']),
                 'addons' => $item->addons()
                     ->orderBy('id')
-                    ->get(['id', 'name', 'price', 'status']),
+                    ->get(['id', 'name', 'price', 'offer_price', 'status']),
             ]);
         }
 
@@ -210,7 +223,7 @@ class ItemController extends Controller
             'image' => ['nullable', 'image', 'max:5120'],
             'description' => ['nullable', 'string','max:200'],
             'price' => ['required', 'numeric', 'min:0'],
-            'net_price' => ['required', 'numeric', 'min:0'],
+            'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg'],
             'category_id' => ['required', 'exists:cr_categories,id'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
@@ -218,14 +231,18 @@ class ItemController extends Controller
             'variations' => ['nullable', 'array'],
             'variations.*.size' => ['required_with:variations.*.price', 'string', 'max:255'],
             'variations.*.price' => ['required_with:variations.*.size', 'numeric', 'min:0'],
+            'variations.*.offer_price' => ['required_with:variations.*.size', 'numeric', 'min:0'],
             'addons' => ['nullable', 'array'],
             'addons.*.name' => ['required_with:addons.*.price', 'string', 'max:255'],
             'addons.*.price' => ['required_with:addons.*.name', 'numeric', 'min:0'],
+            'addons.*.offer_price' => ['required_with:addons.*.name', 'numeric', 'min:0'],
         ], [
             'variations.*.size.required_with' => 'Variation size is required when price is entered.',
             'variations.*.price.required_with' => 'Variation price is required when size is entered.',
+            'variations.*.offer_price.required_with' => 'Variation offer price is required when size is entered.',
             'addons.*.name.required_with' => 'Add On name is required when price is entered.',
             'addons.*.price.required_with' => 'Add On price is required when name is entered.',
+            'addons.*.offer_price.required_with' => 'Add On offer price is required when name is entered.',
         ]);
 
         $authUser = Auth::user();
@@ -257,7 +274,7 @@ class ItemController extends Controller
             'item_name' => $validated['item_name'],
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
-            'net_price' => $validated['net_price'],
+            'offer_price' => $validated['offer_price'],
             'food_type' => $validated['food_type'],
             'category_id' => $validated['category_id'],
             'tax_id' => $validated['tax_id'] ?? null,
@@ -284,23 +301,28 @@ class ItemController extends Controller
                 $id = $variation['id'] ?? null;
                 $size = trim((string) ($variation['size'] ?? ''));
                 $priceRaw = $variation['price'] ?? null;
+                $offerPriceRaw = $variation['offer_price'] ?? null;
                 $hasSize = $size !== '';
                 $hasPrice = $priceRaw !== null && $priceRaw !== '';
-                if (! $hasSize && ! $hasPrice) {
+                $hasOfferPrice = $offerPriceRaw !== null && $offerPriceRaw !== '';
+                if (! $hasSize && ! $hasPrice && ! $hasOfferPrice) {
                     continue;
                 }
                 $price = is_numeric($priceRaw) ? (float) $priceRaw : 0;
+                $offerPrice = is_numeric($offerPriceRaw) ? (float) $offerPriceRaw : 0;
 
                 if ($id) {
                     $item->variations()->where('id', $id)->update([
                         'size' => $size,
                         'price' => $price,
+                        'offer_price' => $offerPrice,
                     ]);
                     $keepIds[] = (int) $id;
                 } else {
                     $new = $item->variations()->create([
                         'size' => $size,
                         'price' => $price,
+                        'offer_price' => $offerPrice,
                         'status' => 'Active',
                     ]);
                     $keepIds[] = $new->id;
@@ -320,23 +342,28 @@ class ItemController extends Controller
                 $id = $addon['id'] ?? null;
                 $name = trim((string) ($addon['name'] ?? ''));
                 $priceRaw = $addon['price'] ?? null;
+                $offerPriceRaw = $addon['offer_price'] ?? null;
                 $hasName = $name !== '';
                 $hasPrice = $priceRaw !== null && $priceRaw !== '';
-                if (! $hasName && ! $hasPrice) {
+                $hasOfferPrice = $offerPriceRaw !== null && $offerPriceRaw !== '';
+                if (! $hasName && ! $hasPrice && ! $hasOfferPrice) {
                     continue;
                 }
                 $price = is_numeric($priceRaw) ? (float) $priceRaw : 0;
+                $offerPrice = is_numeric($offerPriceRaw) ? (float) $offerPriceRaw : 0;
 
                 if ($id) {
                     $item->addons()->where('id', $id)->update([
                         'name' => $name,
                         'price' => $price,
+                        'offer_price' => $offerPrice,
                     ]);
                     $keepAddonIds[] = (int) $id;
                 } else {
                     $newAddon = $item->addons()->create([
                         'name' => $name,
                         'price' => $price,
+                        'offer_price' => $offerPrice,
                         'status' => 'Active',
                     ]);
                     $keepAddonIds[] = $newAddon->id;
@@ -365,7 +392,7 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'item_name' => $item->item_name,
                 'price' => $item->price,
-                'net_price' => $item->net_price,
+                'offer_price' => $item->offer_price,
                 'description' => $item->description,
                 'food_type' => $item->food_type,
                 'status' => $item->status,

@@ -17,6 +17,7 @@ class CrItemAddon extends Model
         'item_id',
         'name',
         'price',
+        'offer_price',
         'image',
         'description',
         'status',

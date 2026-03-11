@@ -75,6 +75,13 @@
                                                 <div class="mb-3 drag-item" draggable="true">
                                                     <label class="d-flex align-items-center">
                                                         <i class="icon-grip-vertical me-2"></i>
+                                                        <input class="form-check-input m-0 me-2 column-toggle" type="checkbox" checked data-column="offer_price">
+                                                        Offer Price
+                                                    </label>
+                                                </div>
+                                                <div class="mb-3 drag-item" draggable="true">
+                                                    <label class="d-flex align-items-center">
+                                                        <i class="icon-grip-vertical me-2"></i>
                                                         <input class="form-check-input m-0 me-2 column-toggle" type="checkbox" checked data-column="status">
                                                         Status
                                                     </label>
@@ -122,6 +129,7 @@
                                         <th data-column="item">Item</th>
                                         <th data-column="addon">Addon</th>
                                         <th data-column="price">Price</th>
+                                        <th data-column="offer_price">Offer Price</th>
                                         <th data-column="status">Status</th>
                                         <th data-column="actions">Actions</th>
                                     </tr>
@@ -133,6 +141,7 @@
                                             <td data-column="item">{{ $row->item ? $row->item->item_name : 'N/A' }}</td>
                                             <td data-column="addon">{{ $row->name }}</td>
                                             <td data-column="price">Rs {{ rtrim(rtrim(number_format((float)$row->price, 2, '.', ''), '0'), '.') }}</td>
+                                            <td data-column="offer_price">Rs {{ rtrim(rtrim(number_format((float)$row->offer_price, 2, '.', ''), '0'), '.') }}</td>
                                             <td data-column="status">
                                                 @if($row->status == 'Active')
                                                 <span class="badge badge-soft-success">{{ $row->status }}</span>
@@ -212,6 +221,10 @@
                                     <input type="text" class="form-control" name="price" required>
                                 </div>
                                 <div class="mb-3">
+                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" name="offer_price" required>
+                                </div>
+                                <div class="mb-3">
                                     <label class="form-label">Description</label>
                                     <textarea rows="4" class="form-control" name="description"></textarea>
                                 </div>
@@ -271,6 +284,10 @@
                                 <div class="mb-3">
                                     <label class="form-label">Price<span class="text-danger"> *</span></label>
                                     <input type="text" class="form-control" id="edit-addon-price" name="price" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" id="edit-addon-offer-price" name="offer_price" required>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Description</label>
@@ -538,6 +555,7 @@
             var itemName = detail.item_name || 'N/A';
             var addonName = detail.name || '';
             var priceText = formatAddonPrice(detail.price);
+            var offerPriceText = formatAddonPrice(detail.offer_price);
             var statusText = detail.status || 'Active';
             var statusClass = statusText === 'Active' ? 'badge-soft-success' : 'badge-soft-danger';
             var deleteUrl = "{{ url('admin/addons/delete') }}/" + detail.id;
@@ -547,6 +565,7 @@
                 + '  <td data-column="item">' + $('<div/>').text(itemName).html() + '</td>'
                 + '  <td data-column="addon">' + $('<div/>').text(addonName).html() + '</td>'
                 + '  <td data-column="price">Rs ' + $('<div/>').text(priceText).html() + '</td>'
+                + '  <td data-column="offer_price">Rs ' + $('<div/>').text(offerPriceText).html() + '</td>'
                 + '  <td data-column="status"><span class="badge ' + statusClass + '">' + $('<div/>').text(statusText).html() + '</span></td>'
                 + '  <td data-column="actions">'
                 + '      <a href="javascript:void(0);" onclick="editAddonPop(\'' + detail.id + '\')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>'
@@ -686,6 +705,7 @@
                         $('#edit-addon-item').val(detail.item_id || '').trigger('change');
                         $('#edit-addon-name').val(detail.name || '');
                         $('#edit-addon-price').val(detail.price || '');
+                        $('#edit-addon-offer-price').val(detail.offer_price || '');
                         $('#edit-addon-description').val(detail.description || '');
                         $('#edit-addon-status').val(detail.status || 'Active').trigger('change');
                         $('#update-addon-form').attr('action', updateBaseUrl + '/' + id);

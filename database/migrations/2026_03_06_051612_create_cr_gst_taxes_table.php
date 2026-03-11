@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('cr_gst_taxes', function (Blueprint $table) {
             $table->id();
-            $table->integer('tenant_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('name');
             $table->decimal('percentage', 5, 2); // e.g. 18.00, 5.50
             $table->timestamps();
             $table->softDeletes();
-            $table->integer('updated_by_id')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
         });

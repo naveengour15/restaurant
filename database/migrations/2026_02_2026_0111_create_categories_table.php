@@ -13,12 +13,12 @@ return new class extends Migration
     {
         Schema::create('cr_categories', function (Blueprint $table) {
             $table->id();
-            $table->integer('tenant_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('category_name');
             $table->string('image')->nullable();
             //$table->json('image')->nullable();
             // If these reference users/roles tables, use foreignId instead
-            $table->integer('updated_by_id')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
             $table->enum('status', ['Active', 'InActive'])->default('Active')->index();

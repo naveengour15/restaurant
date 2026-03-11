@@ -362,7 +362,7 @@
                     <div class="mb-4 d-flex align-items-center justify-content-between gap-3">
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
-                                <img id="view-staff-image" src="{{ asset('adminAssests/img/user.jpg') }}" alt="staff" class="img-fluid">
+                                <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid">
                             </span>
                             <div>
                                 <h6 class="fs-14 fw-semibold mb-0" id="view-staff-name">N/A</h6>
@@ -640,7 +640,7 @@
     var staffEditBaseUrl = "{{ url('admin/staffs/edit') }}";
     var staffUpdateBaseUrl = "{{ url('admin/staffs/update') }}";
     var staffImageBaseUrl = "{{ asset('staffs') }}";
-    var staffFallbackImageUrl = "{{ asset('adminAssests/img/user.jpg') }}";
+    var staffFallbackImageUrl = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
     var currentViewStaffId = '';
 
     function renderStateOptions($stateSelect, states, selectedStateId) {
@@ -690,7 +690,7 @@
     function resetViewStaffDetails() {
         currentViewStaffId = '';
         $('#view-staff-image').attr('src', staffFallbackImageUrl);
-        $('#view-staff-name').text('N/A');
+        $('#view-staff-name').text('');
         // $('#view-staff-first-name').text('N/A');
         // $('#view-staff-last-name').text('N/A');
         $('#view-staff-code').text('N/A');
@@ -735,7 +735,7 @@
                 // var locationParts = [];
                
                 $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
-                $('#view-staff-name').text(detail.first_name + ' ' + detail.last_name || 'N/A');
+                $('#view-staff-name').text(`${detail.first_name ?? ''} ${detail.last_name ?? ''}`.trim());
                 $('#view-staff-role').text(detail.role_name || 'N/A');
                 // $('#view-staff-first-name').text(detail.first_name || 'N/A');
                 // $('#view-staff-last-name').text(detail.last_name || 'N/A');

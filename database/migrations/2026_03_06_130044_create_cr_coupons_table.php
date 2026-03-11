@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('cr_coupons', function (Blueprint $table) {
             $table->id();
-            $table->integer('tenant_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('coupon_code');
-            $table->integer('category_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
             $table->string('discount_type'); // percentage or fixed
             $table->decimal('discount_amount', 10, 2);
             $table->date('start_date');
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->enum('status', ['Active', 'InActive','Expired'])->default('Active');
             $table->timestamps();
             $table->softDeletes();
-            $table->integer('updated_by_id')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
         });

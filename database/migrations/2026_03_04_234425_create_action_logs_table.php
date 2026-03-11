@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable()->index();
             $table->string('table_name')->nullable();
-            $table->string('table_id')->nullable();
+            $table->unsignedBigInteger('table_id')->nullable();
             $table->json('detail')->nullable();
             $table->string('action')->nullable();        
             $table->timestamps();

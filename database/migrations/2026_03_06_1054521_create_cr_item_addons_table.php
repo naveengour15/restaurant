@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('item_id');
             $table->string('name');
             $table->decimal('price', 10, 2)->default(0);
+            $table->decimal('offer_price', 10, 2)->default(0);
             $table->string('image')->nullable();
             $table->text('description')->nullable();
             $table->enum('status', ['Active', 'InActive'])->default('Active');
