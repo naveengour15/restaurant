@@ -185,7 +185,7 @@
                                     <select class="form-control" name="country_id" id="country">
                                         <option value="">Select Country</option>
                                         @foreach(($data['countries'] ?? []) as $country)
-                                            <option value="{{ $country->id }}">{{ $country->name }}</option>
+                                            <option value="{{ $country->id }}" selected>{{ $country->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
