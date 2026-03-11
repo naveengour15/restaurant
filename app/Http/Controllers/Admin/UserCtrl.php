@@ -28,21 +28,10 @@ use GPBMetadata\Google\Api\Billing;
 
 class UserCtrl extends Controller
 {
-    // public function index(Request $request)
-    // {
-    //     $limit=$request->input('limit', '10');
-    //     $data['users']=User::orderBy('id','DESC')->with('tenant')->paginate($limit)->withQueryString();
-    //     //dd($data['users']);
-    //     return view('superadmin.user.index', $data);
-
-    // }
 
     public function index(Request $request)
     {
         $limit = $request->input('limit', '15');
-        // $data['users']=User::orderBy('id','DESC')->with('tenant')->paginate($limit)->withQueryString();
-        // dd($data['users']);
-       // $query = User::with('tenant')->orderBy('id', 'DESC');
         $query = User::with('tenant.latestBilling')
             ->orderBy('id', 'DESC');
 
@@ -359,27 +348,7 @@ class UserCtrl extends Controller
                 }
             }
 
-            // if ($request->hasFile('favicon')) {
-            //     // $file = $request->file('images');
-
-            //     // Retrieve the file
-            //     $file = $request->file('favicon');
-
-            //     // Check if file is valid
-            //     if (!$file || !$file->isValid()) {
-            //     } else {
-
-            //         $image = $request->file('favicon');
-            //         $imageName = time() . '.' . $image->getClientOriginalExtension();
-            //         // $imgPath = "logos/{$imageName}";
-            //         $imgPath = $ecomTenant->id . "/favicon/{$imageName}";
-
-            //         Storage::disk('s3')->putFileAs('logos', $image, $imageName, 'public');
-
-            //         $data['favicon'] = $imgPath;
-            //          $ecomTenant->save();
-            //     }
-            // }
+         
             if ($request->hasFile('favicon')) {
                 // $file = $request->file('images');
 

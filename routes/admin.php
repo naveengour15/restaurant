@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\PosController;
+use App\Http\Middleware\TenantVerify;
+use App\Models\Tenant;
 
 Route::middleware(['web'])->group(function () {
   
@@ -20,7 +22,10 @@ Route::middleware(['web'])->group(function () {
   Route::get('/login', [AuthController::class, 'login'])->name('login');
   Route::post('/authenticate', [AuthController::class, 'authenticate'])->name('authenticate');
 
+ Route::middleware(TenantVerify::class)->group(function () {
+
     Route::middleware(['auth:web'])->group(function () {
+   
       Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
       Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -90,10 +95,8 @@ Route::middleware(['web'])->group(function () {
       Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
       Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
 
-
-    
-
-
      //
     });
+  });
+  
 });

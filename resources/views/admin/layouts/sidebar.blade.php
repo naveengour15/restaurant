@@ -52,6 +52,11 @@
 					<div class="sidebar-scroll">
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
+
+
+
+
+								
 								<ul>
 									<li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>

@@ -31,7 +31,9 @@
 <body>
     <!-- Begin Wrapper -->
     <div class="main-wrapper pos-wrapper">
-
+    @php
+        $tenant = request()->tenant; 
+    @endphp
         <!-- Navbar Header -->
         <div class="header">
             <div class="container-fluid">
@@ -66,21 +68,29 @@
                             <li>
                                 <div>
                                     <button class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
-                                        <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="img-fluid img-1">
+                                       @if(!empty($tenant->favicon))
+                                         <img src="{{ Storage::disk('s3')->url($tenant->favicon) }}" alt="img-fluid img-1">
+                                        @else
+                                         <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="img-fluid img-1">
+                                        @endif
                                     </button>
                                     <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-md mt-2">
                                         <div class="dropdown-header border-bottom p-3">
                                             <div class="d-flex align-items-center justify-content-between gap-3">
                                                 <div class="d-flex align-items-center">
                                                     <div class="avatar avatar-lg avatar-rounded border border-success">
-                                                        <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" class="rounded-circle" alt="user">
+                                                        @if(!empty($tenant->logo))
+                                                         <img src="{{ Storage::disk('s3')->url($tenant->logo) }}" class="rounded-circle" alt="logo">
+                                                         @else
+                                                        <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" class="rounded-circle" alt="logo">
+                                                        @endif
                                                     </div>
                                                     <div class="ms-2">
-                                                        <h5 class="mb-1 fs-14 fw-semibold">Adrian James</h5>
-                                                        <span class="d-block fs-13">Administrator</span>
+                                                        <h5 class="mb-1 fs-14 fw-semibold">{{$tenant->name}}</h5>
+                                                        <span class="d-block fs-13">{{$tenant->email}}</span>
                                                     </div>
                                                 </div>
-                                                <span class="badge badge-soft-success">Pro</span>
+                                                {{-- <span class="badge badge-soft-success">Pro</span> --}}
                                             </div>
                                         </div>
                                         <div class="p-3">

@@ -1,8 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
-use App\Models\CrCategory;
-use App\Models\CrCoupon;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 

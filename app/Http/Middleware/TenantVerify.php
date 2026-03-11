@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\EcomTenant;
+use App\Models\Tenant;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,13 +17,13 @@ class TenantVerify
     public function handle(Request $request, Closure $next): Response
     {
 
-        $tenant = EcomTenant::where('user_id', $request->user()->id)->first();
+        $tenant = Tenant::where('user_id', $request->user()->id)->first();
 
         if ($tenant) {
             $request->merge(['tenant' => $tenant]);
             return $next($request);
         } else {
-            return redirect()->route('ecom-tenants.create');
+            return redirect()->route('tenants.create');
         }
         
     }
