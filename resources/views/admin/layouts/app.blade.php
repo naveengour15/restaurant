@@ -14,13 +14,14 @@
     <script src="{{ asset('adminAssests/js/theme-script.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('adminAssests/plugins/lucide/lucide.css?ver=3.2.3') }}">
     <link rel="stylesheet" href="{{ asset('adminAssests/plugins/simplebar/simplebar.min.css?ver=3.2.3') }}">
+    <link rel="stylesheet" href="{{ asset('adminAssests/plugins/datatables/dataTables.bootstrap5.min.css') }}">
     <link rel="stylesheet" href="{{ asset('adminAssests/plugins/select2/css/select2.min.css?ver=3.2.3') }}">
 	<link rel="stylesheet" href="{{ asset('adminAssests/plugins/daterangepicker/daterangepicker.css?ver=3.2.3') }}">
     <link rel="stylesheet" href="{{ asset('adminAssests/css/style.css?ver=3.2.3') }}">
 </head>
 
 <body class="nk-body bg-lighter npc-default has-sidebar ">
-    <div class="nk-app-root">
+    <div class="nk-app-root main-wrapper">
         <!-- main @s -->
         <div class="nk-main ">
             <!-- sidebar @s -->

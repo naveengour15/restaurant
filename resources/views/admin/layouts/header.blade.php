@@ -51,7 +51,55 @@
                         </a>
                     </div>
 
-                
+                    <button style="border:none; background: none;" class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
+                                        <img src="{{ asset('adminAssests/img/chalologo.jpg') }}" style="max-height: 32px;     border-radius: 50%;" alt="img-fluid img-1">
+                                    </button>
+                                    <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-md mt-2">
+                                        <div class="dropdown-header border-bottom p-3">
+                                            <div class="d-flex align-items-center justify-content-between gap-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-lg avatar-rounded border border-success">
+                                                        <img src="{{ asset('adminAssests/img/chalologo.jpg') }}" class="rounded-circle" alt="user">
+                                                    </div>
+                                                     {{-- {{ $tenant->name }} --}}
+                                                    <div class="ms-2">
+                                                        <h5 class="mb-1 fs-14 fw-semibold">Sparsh Plaza</h5>
+                                                        <span class="d-block fs-13">Administrator</span>
+                                                    </div>
+                                                </div>
+                                               
+                                            </div>
+                                        </div>
+                                        <div class="p-3">
+
+                                            <!-- Item-->
+                                            <a href="store-settings.html" class="dropdown-item">
+                                                <i class="icon-warehouse me-2 fs-16 align-middle"></i>
+                                                <span class="align-middle">Store Settings</span>
+                                            </a>
+
+                                            <!-- Item-->
+                                            <a href="{{ route('admin.role-permissions.index') }}" class="dropdown-item">
+                                                <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
+                                                <span class="align-middle">Roles & Permisisons</span>
+                                            </a>
+
+                                          
+                                            <!-- Item-->
+                                            <a href="{{ route('admin.staffs.index') }}" class="dropdown-item">
+                                                <i class="icon-user-pen me-2 fs-16 align-middle"></i>
+                                                <span class="align-middle">Manage Staffs</span>
+                                            </a>
+
+                                        </div>
+                                        <div class="p-3 border-top">
+                                            <a href="{{ route('admin.logout') }}" class="btn btn-white btn-sm w-100">
+                                                <i class="icon-log-in me-1"></i>Logout
+                                            </a>
+                                        </div>
+                                    
+                                    </div>
+                                </div>
 						
                 </div>
             </div>
