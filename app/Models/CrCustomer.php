@@ -71,4 +71,9 @@ class CrCustomer extends Model
     {
         return $this->belongsTo(User::class, 'updated_by_id');
     }
+
+    public function carts()
+    {
+        return $this->hasMany(PosCart::class, 'customer_id');
+    }
 }

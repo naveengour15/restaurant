@@ -100,8 +100,8 @@
                             $isVeg = $item->food_type === 'Veg';
                             $isNonVeg = $item->food_type === 'Non-Veg';
                             $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
-                            $price = $item->price ?? $item->net_price ?? 0;
-                            $netPrice = $item->net_price ?? $item->price ?? 0;
+                            $price = $item->price ?? $item->offer_price ?? 0;
+                            $netPrice = $item->offer_price ?? $item->price ?? 0;
                         @endphp
                         <div class="col-xl-3 col-md-4 col-sm-6">
                             <div class="bg-white rounded border p-2">
@@ -161,8 +161,14 @@
                                 $isVeg = $item->food_type === 'Veg';
                                 $isNonVeg = $item->food_type === 'Non-Veg';
                                 $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
-                                $price = $item->price ?? $item->net_price ?? 0;
-                                $netPrice = $item->net_price ?? $item->price ?? 0;
+                                // $price = $item->price ?? 0;
+                                // $netPrice = $item->offer_price ?? 0;
+
+                                $addonPrice = (float) ($item->price ?? 0);
+                                $addonOfferPrice = (float) ($item->offer_price ?? 0);
+                                $addonEffectivePrice = $addonOfferPrice > 0 ? $addonOfferPrice : $addonPrice;
+                                $addonHasOffer = $addonOfferPrice > 0 && $addonPrice > 0 && $addonOfferPrice < $addonPrice;
+                          
                             @endphp
                             <div class="col-xl-3 col-md-4 col-sm-6">
                                 <div class="bg-white rounded border p-2">
@@ -182,14 +188,15 @@
                                             <a href="#" class="js-item-details" data-item-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#items_details">{{ $item->item_name }}</a>
                                         </h6>
                                         <div class="d-flex align-items-center justify-content-between flex gap-2">
-                                            <p class="mb-0 text-dark">
-                                                @if ($netPrice < $price)
-                                                    <span class="text-body text-decoration-line-through">&#8377; {{ number_format($price, 2) }}</span>
-                                                    &#8377; {{ number_format($netPrice, 2) }}
+                                            <p class="mb-0 fw-medium">
+                                                @if ($addonHasOffer)
+                                                    <span class="text-body text-decoration-line-through me-1">&#8377; {{ number_format($addonPrice, 2) }}</span>
+                                                    &#8377; {{ number_format($addonOfferPrice, 2) }}
                                                 @else
-                                                    &#8377; {{ number_format($price, 2) }}
+                                                    &#8377; {{ number_format($addonEffectivePrice, 2) }}
                                                 @endif
                                             </p>
+
                                             <div class="quantity-control">
                                                 <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1"><i class="icon-minus"></i></button>
                                                 <input type="text" class="quantity-input" value="1" aria-label="Quantity">

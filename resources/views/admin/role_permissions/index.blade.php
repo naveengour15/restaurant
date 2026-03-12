@@ -69,9 +69,21 @@
                                     <div class="flex-grow-1">
                                         <h5 class="fs-16 fw-bold mb-0">Role : {{ $role->name }} </h5>
                                     </div>
+                                    <div class="d-flex align-items-center gap-2">
                                     <div class="form-check form-check-md">
                                         <input class="form-check-input" type="checkbox" id="select-all-{{ $roleSlug }}">
                                         <label for="select-all-{{ $roleSlug }}">Revert All</label>
+                                    </div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-icon btn-sm btn-white rounded-circle"
+                                            title="Delete Role"
+                                            data-role-id="{{ $role->id }}"
+                                            data-role-name="{{ $role->name }}"
+                                            onclick="softDeleteRole(this)"
+                                        >
+                                            <i class="icon-trash-2"></i>
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="card">
@@ -126,6 +138,10 @@
                                         </div>
                                     </div>
                                 </div>
+                            </form>
+
+                            <form id="delete-role-form-{{ $role->id }}" action="{{ route('admin.role-permissions.roles.destroy', $role->id) }}" method="POST" class="d-none">
+                                @csrf
                             </form>
                         </div>
                     @empty
@@ -209,6 +225,24 @@
     @if (session('error'))
         showAjaxMessage('error', {!! json_encode(session('error')) !!});
     @endif
+
+    function softDeleteRole(button) {
+        if (!button) return;
+
+        var roleId = button.getAttribute('data-role-id');
+        if (!roleId) return;
+
+        var roleName = button.getAttribute('data-role-name') || 'this role';
+
+        if (!confirm('You want to delete role \"' + roleName + '\"?')) {
+            return;
+        }
+
+        var form = document.getElementById('delete-role-form-' + roleId);
+        if (form) {
+            form.submit();
+        }
+    }
 
 document.addEventListener("DOMContentLoaded", function () {
 

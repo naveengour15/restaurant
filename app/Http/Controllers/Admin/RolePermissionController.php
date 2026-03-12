@@ -36,5 +36,13 @@ class RolePermissionController extends Controller
         return redirect()->back()->with('success', $result['message']);
     }
 
+    public function destroyRole(Request $request, $id)
+    {
+        $result = $this->rolePermissionRepository->destroyRole($request, $id);
+        if ($result['status'] === 'error') {
+            return redirect()->back()->with('error', $result['message']);
+        }
+        return redirect()->back()->with('success', $result['message']);
+    }
    
 }

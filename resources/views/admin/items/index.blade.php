@@ -181,6 +181,14 @@
                                         <input type="number" step="0.01" name="offer_price" class="form-control" required>
                                     </div>
                                 </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        Cooking Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="time" id="cooking_time" name="cooking_time" class="form-control" required>
+                                </div>
+                            </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
                                         <label class="form-label">Category<span class="text-danger"> *</span></label>
@@ -430,6 +438,14 @@
                                         <input type="number" step="0.01" id="itemEditNetPrice" name="offer_price" class="form-control" value="" required>
                                     </div>
                                 </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        Cooking Time <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="time" id="itemEditCookingTime" name="cooking_time" class="form-control" required>
+                                </div>
+                            </div>
                                 <div class="col-lg-6">
                                     <div class="mb-3">
                                          <label class="form-label">Category<span class="text-danger"> *</span></label>
@@ -658,7 +674,18 @@
     </style>
 @endpush
 @push('scripts')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
     <script>
+
+       flatpickr("#cooking_time", {
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i",
+    time_24hr: true
+});
         window.previewItemImage = function (input) {
             var error = document.getElementById('itemCreateError');
             var previewImg = document.getElementById('itemImagePreview');
@@ -1426,8 +1453,21 @@
                 });
             });
         });
+        flatpickr("#cooking_time", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+        });
+
+         flatpickr("#itemEditCookingTime", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+        });
+
 
         
+                
     </script>
 @endpush
 

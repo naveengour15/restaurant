@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('pos_orders')) {
         Schema::create('pos_orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
@@ -31,6 +32,7 @@ return new class extends Migration
             $table->json('meta')->nullable();
             $table->timestamps();
         });
+      }
     }
 
     /**

@@ -164,9 +164,9 @@
                                 <li class="nav-item">
                                     <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#table">Table</a>
                                 </li>
-                                <li class="nav-item">
+                                {{-- <li class="nav-item">
                                     <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#rooms"> Room</a>
-                                </li>
+                                </li> --}}
                             </ul>
                             <div class="d-flex align-items-center gap-2">
                                 <button type="button" class="slick-arrow all-prev"><i class="icon-arrow-left"></i></button>
@@ -241,7 +241,7 @@
                                             <div>
                                                 <p class="fs-12 mb-1">#65698</p>
                                                 <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
+                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table</p>
                                             </div>
                                             <div class="text-end">
                                                 <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
@@ -872,145 +872,7 @@
 
                         </div>
 
-                            <!-- Tab -->
-                        <div class="tab-pane fade" id="rooms">
-
-                            <div class="rooms-slider">
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>		
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                            </div>
-
-                        </div>
-
+                      
                     </div>
 
                 </div>
@@ -1028,11 +890,14 @@
                     </div>
 
                     <!-- Tabs  -->
+                    <form id="pos-order-form">
                     <div class="item border-bottom">
                         <!-- Tabs -->
+
+                        
                         <ul class="nav nav-tabs nav-tabs-solid border-0 mb-3 align-items-center justify-content-between flex-wrap gap-1 pos-tab" role="tablist">
-                            <li class="nav-item flex-fill">                                             
-                                <a href="#order-tab1" class="nav-link active justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-wine"></i>Dine In</a>
+                             <li class="nav-item flex-fill">
+                                <a href="#order-tab1" class="nav-link flex-fill justify-content-center shadow-sm active tableorder" data-bs-toggle="tab"><i class="icon-land-plot"></i>Table </a>
                             </li>
                             <li class="nav-item flex-fill">
                                 <a href="#order-tab2" class="nav-link justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-shopping-bag"></i>Take Away</a>
@@ -1040,36 +905,42 @@
                             <li class="nav-item flex-fill">
                                 <a href="#order-tab3" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-check-check"></i>Delivery</a>
                             </li>
-                            <li class="nav-item flex-fill">
-                                <a href="#order-tab4" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-land-plot"></i>Table</a>
-                            </li>
-                                <li class="nav-item flex-fill">
+                           
+                            {{-- <li class="nav-item flex-fill">
                                 <a href="#order-tab5" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-land-plot"></i>Room</a>
-                            </li>
+                            </li> --}}
                         </ul> 
 
                         <div class="tab-content">
 
-                            <!-- TAb 1 -->
                             <div class="tab-pane show active" id="order-tab1">
 
-                                <!-- Start row -->
+                                <!-- tab 1 -->
                                 <div class="row g-2">
                                     <div class="col-lg-5">
-                                        <select class="select">
-                                            <option>Waiter</option>
-                                            <option>Andrew Fletcher</option>
-                                            <option>Morgan Evans</option>
-                                            <option>Maria Gonzalez</option>
+                                        <select id="pos-table-select" class="select" data-pos-table-select="1">
+                                            <option value="">Select Table</option>
+                                             @foreach(($data['tables'] ?? []) as $table)
+                                                @php
+                                                    $customerLabel = $table->table_name;
+                                                @endphp
+                                                <option value="{{ $table->id }}" data-table-name="{{ $table->table_name }}">{{ $customerLabel }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="input-item d-flex align-items-center gap-2">
-                                                <select class="select2">
-                                                <option>Select Customer</option>
-                                                <option>Sue Allen</option>
-                                                <option>Frank Barrett</option>
-                                                <option>Jim Vickers</option>
+                                            <select class="select2" data-pos-customer-select="1">
+                                                <option value="">Select Customer</option>
+                                                @foreach(($data['customers'] ?? []) as $customer)
+                                                    @php
+                                                        $customerLabel = $customer->name;
+                                                        if (!empty($customer->mobile_number)) {
+                                                            $customerLabel .= ' - ' . $customer->mobile_number;
+                                                        }
+                                                    @endphp
+                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                                @endforeach
                                             </select>
                                             <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
@@ -1089,11 +960,17 @@
                                 <div class="row g-2">
                                     <div class="col-lg-11">
                                         <div class="input-item d-flex align-items-center gap-2">
-                                                <select class="select2">
-                                                <option>Select Customer</option>
-                                                <option>Sue Allen</option>
-                                                <option>Frank Barrett</option>
-                                                <option>Jim Vickers</option>
+                                                <select class="select2" data-pos-customer-select="1">
+                                                <option value="">Select Customer</option>
+                                                @foreach(($data['customers'] ?? []) as $customer)
+                                                    @php
+                                                        $customerLabel = $customer->name;
+                                                        if (!empty($customer->mobile_number)) {
+                                                            $customerLabel .= ' - ' . $customer->mobile_number;
+                                                        }
+                                                    @endphp
+                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                                @endforeach
                                             </select>
                                             <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
@@ -1113,75 +990,17 @@
                                 <div class="row g-2">
                                     <div class="col-lg-11">
                                         <div class="input-item d-flex align-items-center gap-2">
-                                                <select class="select2">
-                                                <option>Select Customer</option>
-                                                <option>Sue Allen</option>
-                                                <option>Frank Barrett</option>
-                                                <option>Jim Vickers</option>
-                                            </select>
-                                            <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-1">
-                                        <div class="d-flex align-items-center justify-content-end">
-                                            <button class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- TAb 4 -->
-                            <div class="tab-pane show" id="order-tab4">
-
-                                <!-- Start row -->
-                                <div class="row g-2">
-                                    <div class="col-lg-5">
-                                        <select class="select">
-                                            <option>Table</option>
-                                            <option>Table 1 </option>
-                                            <option>Table 2</option>
-                                            <option>Table 3</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="input-item d-flex align-items-center gap-2">
-                                            <select class="select2">
-                                                <option>Select Customer</option>
-                                                <option>Sue Allen</option>
-                                                <option>Frank Barrett</option>
-                                                <option>Jim Vickers</option>
-                                            </select>
-                                            <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-1">
-                                        <div class="d-flex align-items-center justify-content-end">
-                                            <button class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                                <!-- TAb 5 -->
-                            <div class="tab-pane show" id="order-tab5">
-
-                                <!-- Start row -->
-                                <div class="row g-2">
-                                    <div class="col-lg-5">
-                                        <select class="select">
-                                            <option>Room</option>
-                                            <option>Room No 1 </option>
-                                            <option>Room No 2</option>
-                                            <option>Room No 3</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="input-item d-flex align-items-center gap-2">
-                                            <select class="select2">
-                                                <option>Select Customer</option>
-                                                <option>Sue Allen</option>
-                                                <option>Frank Barrett</option>
-                                                <option>Jim Vickers</option>
+                                               <select class="select2" data-pos-customer-select="1">
+                                                <option value="">Select Customer</option>
+                                                @foreach(($data['customers'] ?? []) as $customer)
+                                                    @php
+                                                        $customerLabel = $customer->name;
+                                                        if (!empty($customer->mobile_number)) {
+                                                            $customerLabel .= ' - ' . $customer->mobile_number;
+                                                        }
+                                                    @endphp
+                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                                @endforeach
                                             </select>
                                             <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
@@ -1196,6 +1015,7 @@
 
                         </div>
                     </div>
+                    </form>
 
                     <!-- Ordered Item -->
                     <div class="p-3 border-bottom">
@@ -1939,59 +1759,40 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h4 class="modal-title">Add  Customer</h4>
+                <h4 class="modal-title">Add Customer</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
-            <form action="https://dreamspos.dreamstechnologies.com/food-pos/html/pos1.html">
-                <div class="modal-body pt-0"> 
-                
+            <form method="post" action="{{ route('admin.customers.store') }}" id="pos-add-customer-form">
+                @csrf
+                <input type="hidden" name="status" value="Active">
+                <div class="modal-body pt-0">
                     <div class="row g-4">
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Customer Name <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control">
+                                <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required>
                             </div>
                         </div>
 
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Phone <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control">
+                                <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="mobile_number" required>
                             </div>
                         </div>
 
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Email <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email">
                             </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <label class="form-label">Date of Birth<span class="text-danger ms-1">*</span></label>
-                            <div class="input-group w-auto input-group-flat">
-                                <input type="text" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy">
-                                <span class="input-group-text">
-                                    <i class="icon-calendar-fold"></i>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <label class="form-label">Gender<span class="text-danger"> *</span></label>
-                            <select class="select">
-                                <option>Select</option>
-                                <option>Male</option>
-                                <option>Female</option>
-                                <option>Otherwise</option>
-                            </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                     <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary w-100 m-0">Save</button>
-                </div>                    
+                </div>
             </form>
         </div>
     </div>
@@ -2002,63 +1803,46 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h4 class="modal-title">Edit  Customer</h4>
+                <h4 class="modal-title">Edit Customer</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
-            <form action="https://dreamspos.dreamstechnologies.com/food-pos/html/pos1.html">
-                <div class="modal-body pt-0"> 
-                
+            <form method="post" action="" id="pos-edit-customer-form">
+                @csrf
+                <input type="hidden" id="pos-edit-customer-id" value="">
+                <input type="hidden" name="status" id="pos-edit-customer-status" value="Active">
+                <div class="modal-body pt-0">
                     <div class="row g-4">
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Customer Name <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control" value="Steave Rogers">
+                                <label class="form-label">Customer Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="pos-edit-customer-name" name="name" required>
                             </div>
                         </div>
 
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Phone <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control" value="+123456 87485">
+                                <label class="form-label">Phone <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="pos-edit-customer-mobile" name="mobile_number" required>
                             </div>
                         </div>
 
                         <div class="col-lg-12">
                             <div>
-                                <label class="form-label">Email <span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control" value="suppoert@gmail.com">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="pos-edit-customer-email" name="email">
                             </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <label class="form-label">Date of Birth<span class="text-danger ms-1">*</span></label>
-                            <div class="input-group w-auto input-group-flat">
-                                <input type="text" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y" value="10/05/2025">
-                                <span class="input-group-text">
-                                    <i class="icon-calendar-fold"></i>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <label class="form-label">Gender<span class="text-danger"> *</span></label>
-                            <select class="select">
-                                <option>Select</option>
-                                <option selected>Male</option>
-                                <option>Female</option>
-                                <option>Otherwise</option>
-                            </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                     <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary w-100 m-0">Save</button>
-                </div>                    
+                </div>
             </form>
         </div>
     </div>
 </div>
+
 
 <!-- Start Modal  -->
 <div class="modal fade" id="delete_modal">
@@ -2485,32 +2269,40 @@ function recalcItemDetails(container) {
     const addBtn = container.querySelector('.js-add-to-cart');
     if (!addBtn) return;
 
-    const sizeButtons = container.querySelectorAll('.js-size-option');
-    if (sizeButtons.length && !container.querySelector('.js-size-option.active')) {
-        sizeButtons[0].classList.add('active');
-        const sizeWrap = sizeButtons[0].closest('.size-tab');
-        if (sizeWrap) sizeWrap.classList.add('active');
-    }
-
-    const qtyInput = container.querySelector('.quantity-input');
-    const qty = Math.max(1, Number((qtyInput && qtyInput.value) || 1));
     let basePrice = Number(addBtn.getAttribute('data-base-price') || addBtn.getAttribute('data-item-price') || 0);
+    const sizeRows = container.querySelectorAll('.size-tab');
+    const hasSizes = sizeRows.length > 0;
+    let sizesSubtotal = 0;
+    let sizesQtyTotal = 0;
 
-    const activeSize = container.querySelector('.js-size-option.active');
-    if (activeSize) {
-        basePrice = Number(activeSize.getAttribute('data-price') || basePrice);
+    if (hasSizes) {
+        sizeRows.forEach((row) => {
+            const qtyEl = row.querySelector('.size-qty');
+            const rowQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
+            const rowPrice = Number(row.getAttribute('data-price') || basePrice);
+            sizesSubtotal += rowPrice * rowQty;
+            sizesQtyTotal += rowQty;
+        });
+    } else {
+        const qtyInput = container.querySelector('.quantity-input');
+        const qty = Math.max(1, Number((qtyInput && qtyInput.value) || 1));
+        sizesSubtotal = basePrice * qty;
+        sizesQtyTotal = qty;
     }
 
     let addonsTotal = 0;
-    container.querySelectorAll('.js-addon-option:checked').forEach((checkbox) => {
-        addonsTotal += Number(checkbox.getAttribute('data-price') || 0);
+    container.querySelectorAll('.addon-qty').forEach((input) => {
+        const addonQty = Math.max(0, Number(input.value || 0));
+        const price = Number(input.getAttribute('data-price') || 0);
+        addonsTotal += addonQty * price;
     });
 
-    const total = (basePrice + addonsTotal) * qty;
+    const total = sizesSubtotal + addonsTotal;
     const totalEl = container.querySelector('#item-details-total');
     if (totalEl) totalEl.textContent = formatMoney(total);
 
-    addBtn.setAttribute('data-item-price', (basePrice + addonsTotal).toFixed(2));
+    const unitAddon = sizesQtyTotal > 0 ? (addonsTotal / sizesQtyTotal) : 0;
+    addBtn.setAttribute('data-item-price', (basePrice + unitAddon).toFixed(2));
 }
 function loadItemDetails(itemId) {
     const modal = document.getElementById('items_details');
@@ -2789,7 +2581,19 @@ document.addEventListener('change', function (event) {
     if (event.target && event.target.classList.contains('js-food-type')) {
         submitPosFilters();
     }
-    if (event.target && event.target.classList.contains('js-addon-option')) {
+    if (event.target && (event.target.classList.contains('size-qty') || event.target.classList.contains('addon-qty'))) {
+        if (event.target.classList.contains('size-qty')) {
+            const input = event.target;
+            const raw = Number(input.value || 0);
+            const normalized = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
+            input.value = normalized;
+        }
+        if (event.target.classList.contains('addon-qty')) {
+            const input = event.target;
+            const raw = Number(input.value || 0);
+            const normalized = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
+            input.value = normalized;
+        }
         const modalContent = document.getElementById('items-details-content');
         recalcItemDetails(modalContent);
     }
@@ -2814,17 +2618,50 @@ document.addEventListener('click', function (event) {
         }
     }
 
-    const sizeBtn = event.target.closest('.js-size-option');
-    if (sizeBtn) {
+    const sizePlus = event.target.closest('.js-size-plus');
+    if (sizePlus) {
         event.preventDefault();
-        const group = sizeBtn.closest('.size-group');
-        if (group) {
-            group.querySelectorAll('.js-size-option').forEach((btn) => btn.classList.remove('active'));
-            group.querySelectorAll('.size-tab').forEach((wrap) => wrap.classList.remove('active'));
+        const row = sizePlus.closest('.size-tab');
+        if (row) {
+            const input = row.querySelector('.size-qty');
+            if (input) input.value = Math.max(0, Number(input.value || 0) + 1);
         }
-        sizeBtn.classList.add('active');
-        const sizeWrap = sizeBtn.closest('.size-tab');
-        if (sizeWrap) sizeWrap.classList.add('active');
+        const modalContent = document.getElementById('items-details-content');
+        recalcItemDetails(modalContent);
+    }
+
+    const sizeMinus = event.target.closest('.js-size-minus');
+    if (sizeMinus) {
+        event.preventDefault();
+        const row = sizeMinus.closest('.size-tab');
+        if (row) {
+            const input = row.querySelector('.size-qty');
+            if (input) input.value = Math.max(0, Number(input.value || 0) - 1);
+        }
+        const modalContent = document.getElementById('items-details-content');
+        recalcItemDetails(modalContent);
+    }
+
+    const addonPlus = event.target.closest('.js-addon-plus');
+    if (addonPlus) {
+        event.preventDefault();
+        const row = addonPlus.closest('.addon-item');
+        if (row) {
+            const input = row.querySelector('.addon-qty');
+            if (input) input.value = Math.max(0, Number(input.value || 0) + 1);
+        }
+        const modalContent = document.getElementById('items-details-content');
+        recalcItemDetails(modalContent);
+    }
+
+    const addonMinus = event.target.closest('.js-addon-minus');
+    if (addonMinus) {
+        event.preventDefault();
+        const row = addonMinus.closest('.addon-item');
+        if (row) {
+            const input = row.querySelector('.addon-qty');
+            if (input) input.value = Math.max(0, Number(input.value || 0) - 1);
+        }
         const modalContent = document.getElementById('items-details-content');
         recalcItemDetails(modalContent);
     }
@@ -2842,34 +2679,82 @@ document.addEventListener('click', function (event) {
         const price = Number(addToCart.getAttribute('data-item-price') || 0);
         const image = addToCart.getAttribute('data-item-image') || '';
         const container = addToCart.closest('.items-content');
+        const sizeRows = container ? Array.from(container.querySelectorAll('.size-tab')) : [];
+        const hasSizes = sizeRows.length > 0;
         const qtyInput = container ? container.querySelector('.quantity-input') : null;
-        const qty = Math.max(1, Number((qtyInput && qtyInput.value) || 1));
+        const qty = hasSizes
+            ? sizeRows.reduce((sum, row) => {
+                const qtyEl = row.querySelector('.size-qty');
+                return sum + Math.max(0, Number((qtyEl && qtyEl.value) || 0));
+            }, 0)
+            : Math.max(1, Number((qtyInput && qtyInput.value) || 1));
 
         if (itemId) {
             const cart = getCart();
-            const activeSize = container ? container.querySelector('.js-size-option.active') : null;
-            const sizeId = activeSize ? activeSize.getAttribute('data-variation-id') : '';
-            const sizeLabel = activeSize ? activeSize.getAttribute('data-size') : '';
-            const addonChecks = container ? Array.from(container.querySelectorAll('.js-addon-option:checked')) : [];
-            const addonIds = addonChecks.map((cb) => cb.getAttribute('data-addon-id') || '').filter(Boolean);
-            const addonNames = addonChecks.map((cb) => cb.getAttribute('data-addon-name') || '').filter(Boolean);
-            const cartKey = buildCartKey(itemId, sizeId, addonIds);
-            const existing = cart.find((c) => String(c.cartKey) === String(cartKey));
-            if (existing) {
-                existing.qty += qty;
-            } else {
-                cart.push({
-                    cartKey,
-                    item_id: itemId,
-                    name,
-                    price,
-                    image,
-                    qty,
-                    size_id: sizeId || null,
-                    size_label: sizeLabel || '',
-                    addon_ids: addonIds,
-                    addon_names: addonNames.join(', '),
+        const addonInputs = container ? Array.from(container.querySelectorAll('.addon-qty')) : [];
+        const addonEntries = addonInputs
+            .map((input) => ({
+                id: input.getAttribute('data-addon-id') || '',
+                name: input.getAttribute('data-addon-name') || '',
+                qty: Math.max(0, Number(input.value || 0)),
+                price: Number(input.getAttribute('data-price') || 0),
+            }))
+            .filter((entry) => entry.id && entry.qty > 0);
+        const addonIds = addonEntries.map((entry) => entry.id);
+        const addonNames = addonEntries.map((entry) => `${entry.name} x${entry.qty}`);
+            if (hasSizes) {
+                if (qty <= 0) {
+                    showPosMessage('error', 'Please select a size quantity.');
+                    return;
+                }
+                const addonsTotal = addonEntries.reduce((sum, entry) => sum + (entry.price * entry.qty), 0);
+                const unitAddon = qty > 0 ? (addonsTotal / qty) : 0;
+                sizeRows.forEach((row) => {
+                    const qtyEl = row.querySelector('.size-qty');
+                    const rowQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
+                    if (rowQty <= 0) return;
+                    const rowPrice = Number(row.getAttribute('data-price') || 0);
+                    const sizeId = row.getAttribute('data-variation-id') || '';
+                    const sizeLabel = row.getAttribute('data-size') || '';
+                    const linePrice = rowPrice + unitAddon;
+                    const cartKey = buildCartKey(itemId, sizeId, addonIds);
+                    const existing = cart.find((c) => String(c.cartKey) === String(cartKey));
+                    if (existing) {
+                        existing.qty += rowQty;
+                    } else {
+                        cart.push({
+                            cartKey,
+                            item_id: itemId,
+                            name,
+                            price: linePrice,
+                            image,
+                            qty: rowQty,
+                            size_id: sizeId || null,
+                            size_label: sizeLabel || '',
+                            addon_ids: addonIds,
+                            addon_names: addonNames.join(', '),
+                        });
+                    }
                 });
+            } else {
+                const cartKey = buildCartKey(itemId, '', addonIds);
+                const existing = cart.find((c) => String(c.cartKey) === String(cartKey));
+                if (existing) {
+                    existing.qty += qty;
+                } else {
+                    cart.push({
+                        cartKey,
+                        item_id: itemId,
+                        name,
+                        price,
+                        image,
+                        qty,
+                        size_id: null,
+                        size_label: '',
+                        addon_ids: addonIds,
+                        addon_names: addonNames.join(', '),
+                    });
+                }
             }
             saveCart(cart);
             renderCart();
@@ -2962,19 +2847,59 @@ document.addEventListener('hidden.bs.modal', function (event) {
         cleanupPosBackdrops();
     }
 });
+
+
+
+</script>
+<script>
+$(document).ready(function () {
+
+    $(".tableorder").on("click", function(e){
+        e.preventDefault();
+
+        let table_id = $("#pos-table-select").val();
+
+        // check table selected or not
+        if(table_id == "" || table_id == null){
+            alert("Please select a table first");
+            $("#pos-table-select").focus();
+            return false;
+        }
+
+        // submit form
+        $("#pos-order-form").submit();
+    });
+
+
+    $("#pos-order-form").submit(function(e) {
+        e.preventDefault();
+
+        let table_id = $("#pos-table-select").val();
+        let customer_id = $('[data-pos-customer-select="1"]').val();
+
+        $.ajax({
+            url: "{{ route('admin.pos.cart.initializeTableCart') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                table_id: table_id,
+                customer_id: customer_id
+            },
+            success: function(response) {
+
+                if(response.status == true){
+                    alert("Order Created Successfully");
+                    $("#pos-order-form")[0].reset();
+                }
+
+            },
+            error: function(xhr){
+                console.log(xhr.responseText);
+            }
+        });
+
+    });
+
+});
 </script>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

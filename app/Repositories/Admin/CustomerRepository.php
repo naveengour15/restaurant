@@ -141,7 +141,14 @@ class CustomerRepository implements CustomerRepositoryInterface
 
         return [
             'status' => 'success',
-            'msg' => 'Customer saved successfully'
+            'msg' => 'Customer saved successfully',
+            'data' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'mobile_number' => $customer->mobile_number,
+                'email' => $customer->email,
+                'status' => $customer->status,
+            ]
         ];
     }
 
@@ -277,7 +284,14 @@ class CustomerRepository implements CustomerRepositoryInterface
 
         return [
             'status' => 'success',
-            'msg' => 'Customer updated successfully'
+            'msg' => 'Customer updated successfully',
+            'data' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'mobile_number' => $customer->mobile_number,
+                'email' => $customer->email,
+                'status' => $customer->status,
+            ]
         ];
     }
 

@@ -190,4 +190,54 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
         ];
     }
     
+    public function destroyRole(Request $request, $id)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $role = CrRole::where('tenant_id', $tenantId)->find($id);
+
+        if (!$role) {
+            return [
+                'status' => 'error',
+                'message' => 'Role not found.',
+            ];
+        }
+
+        if ($role->staffs()->exists()) {
+            return [
+                'status' => 'error',
+                'message' => 'This role is assigned to staff. Please reassign staff before deleting the role.',
+            ];
+        }
+
+        DB::transaction(function () use ($tenantId, $role) {
+            CrRolePermission::where('tenant_id', $tenantId)
+                ->where('role_id', $role->id)
+                ->delete();
+
+            $role->delete();
+        });
+
+        // Action Log store
+        $request->merge([
+            'table_name' => 'cr_roles',
+            'table_id' => $role->id,
+            'action' => 'Delete',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+            'tenant_id' => $tenantId,
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+        // End Action Log store
+
+        return [
+            'status' => 'success',
+            'message' => 'Role deleted successfully.',
+        ];
+    }
+    
 }

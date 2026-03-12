@@ -27,6 +27,7 @@ class CrItem extends Model
         'status',
         'updated_by_id',
         'updated_by_name',
+        'cooking_time',
         'updated_by_role_id',
     ];
 
@@ -48,6 +49,12 @@ class CrItem extends Model
     public function addons(): HasMany
     {
         return $this->hasMany(CrItemAddon::class, 'item_id');
+    }
+
+
+    public function cartItems()
+    {
+        return $this->hasMany(PosCartItemsDetail::class, 'item_id');
     }
     
 

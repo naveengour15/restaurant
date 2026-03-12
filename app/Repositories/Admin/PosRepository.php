@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Intervention\Image\Laravel\Facades\Image;
 use App\Models\CrCategory;
 use App\Models\CrItem;
+use App\Models\CrTable;
+use App\Models\CrCustomer;
 
 class PosRepository implements PosRepositoryInterface
 {
@@ -64,6 +66,20 @@ class PosRepository implements PosRepositoryInterface
         }
 
         $data['items'] = $itemsQuery->orderBy('item_name', 'asc')->get();
+
+        $data['customers'] = CrCustomer::where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->where('status', 'Active')
+            ->orderBy('name', 'asc')
+            ->get(['id', 'name', 'mobile_number']);
+
+        $data['tables'] = CrTable::where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->where('status', 'Available')
+            ->orderBy('table_name', 'asc')
+            ->get();
+
+
         $data['food_types'] = CrItem::where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
             ->where('status', 'Active')

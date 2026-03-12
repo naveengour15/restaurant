@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('pos_order_items')) {
         Schema::create('pos_order_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
@@ -26,6 +27,7 @@ return new class extends Migration
 
             $table->index('order_id');
         });
+      }
     }
 
     /**

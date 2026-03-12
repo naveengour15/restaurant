@@ -179,7 +179,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-lg-6">
+                            <div class="col-lg-6" style="display:none">
                                 <div class="mb-3">
                                     <label class="form-label">Country</label>
                                     <select class="form-control" name="country_id" id="country">
@@ -292,7 +292,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-lg-6">
+                            <div class="col-lg-6" style="display:none">
                                 <div class="mb-3">
                                     <label class="form-label">Country</label>
                                     <select class="form-control" name="country_id" id="edit-country">
@@ -613,7 +613,7 @@
         $citySelect.html(options);
     }
 
-    function loadStates(countryId, $stateSelect, $citySelect, selectedStateId, selectedCityId) {
+    function loadStates(countryId="101", $stateSelect, $citySelect, selectedStateId, selectedCityId) {
         renderStateOptions($stateSelect, [], '');
         renderCityOptions($citySelect, [], '');
         if (!countryId) {
@@ -624,7 +624,8 @@
         }
 
         $.ajax({
-            url: statesBaseUrl + '/' + countryId,
+          //  url: statesBaseUrl + '/' + countryId,
+            url: statesBaseUrl + '/' + 101,
             method: 'GET',
             dataType: 'json',
             success: function (states) {
@@ -658,17 +659,19 @@
         });
     }
 
-    $(document).on('change', '#country', function () {
-        loadStates($(this).val(), $('#state'), $('#city'), '', '');
-    });
+    // $(document).on('change', '#country', function () {
+    //     loadStates($(this).val(), $('#state'), $('#city'), '', '');
+    // });
+     loadStates("101", $('#state'), $('#city'), '', '');
 
     $(document).on('change', '#state', function () {
         loadCities($(this).val(), $('#city'), '');
     });
 
-    $(document).on('change', '#edit-country', function () {
-        loadStates($(this).val(), $('#edit-state'), $('#edit-city'), '', '');
-    });
+    // $(document).on('change', '#edit-country', function () {
+    //     loadStates($(this).val(), $('#edit-state'), $('#edit-city'), '', '');
+    // });
+    loadStates("101", $('#edit-state'), $('#edit-city'), '', '');
 
     $(document).on('change', '#edit-state', function () {
         loadCities($(this).val(), $('#edit-city'), '');
@@ -823,7 +826,8 @@
                     $('#update-customer-form').attr('action', customerUpdateBaseUrl + '/' + id);
 
                     loadStates(
-                        detail.country_id || '',
+                        //detail.country_id || '',
+                        "101",
                         $('#edit-state'),
                         $('#edit-city'),
                         detail.state_id || '',

@@ -89,12 +89,15 @@ Route::middleware(['web'])->group(function () {
       Route::get('role-permissions', [RolePermissionController::class, 'index'])->name('role-permissions.index');
       Route::post('role-permissions', [RolePermissionController::class, 'update'])->name('role-permissions.update');
       Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
+      Route::post('role-permissions/roles/delete/{id}', [RolePermissionController::class, 'destroyRole'])->name('role-permissions.roles.destroy');
 
 
       Route::get('pos', [PosController::class, 'index'])->name('pos.index');
       Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
       Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
+      Route::post('pos/initialize-table-cart', [PosController::class, 'initializeTableCart'])->name('pos.initializeTableCart');
 
+      Route::post('pos/pos-cart-store', [PosController::class,'initializeTableCart'])->name('pos.cart.initializeTableCart');
      //
     });
   });

@@ -20,4 +20,9 @@ class CrItemVariation extends Model
         'offer_price',
         'status',
     ];
+
+    public function cartItems()
+    {
+        return $this->hasMany(PosCartItemsDetail::class, 'variation_id');
+    }
 }

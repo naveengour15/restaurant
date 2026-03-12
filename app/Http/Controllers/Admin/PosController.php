@@ -11,6 +11,8 @@ use App\Models\CrItemAddon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PosOrder;
 use App\Models\PosOrderItem;
+use App\Models\PosCart;
+use App\Models\CrTable;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
 
@@ -143,6 +145,52 @@ class PosController extends Controller
             'customer_name' => $order->customer_name,
             'table_name' => $order->table_name,
             'room_name' => $order->room_name,
+        ]);
+    }
+
+    public function initializeTableCart(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'table_id' => ['required', 'integer'],
+            'customer_id' => ['nullable', 'integer'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'error', 'msg' => $validator->errors()->first()], 422);
+        }
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $table_id = trim($request->table_id);
+
+        // Get table details
+        $table = CrTable::where('id', $table_id)
+            ->where('tenant_id', $tenantId)
+            ->firstOrFail();
+
+        // Generate unique order_id (format: ORDER_TIMESTAMP_RANDOM)
+         $orderId = 'ORD-'.$table_id.'-'.date('YmdHis');
+
+
+        //$orderId = $table_id. date('YmdHis') . '-' . strtoupper(substr(uniqid(), -4));
+
+        // Create cart entry
+        $cart = PosCart::create([
+            'customer_id' => $request->customer_id,
+            'table_no' => $table->table_name,
+            'order_id' => $orderId,
+            'status' => 'active',
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'cart_id' => $cart->id,
+            'order_id' => $cart->order_id,
+            'table_no' => $cart->table_no,
+            'created_at' => $cart->created_at,
+            'msg' => 'Cart initialized successfully',
         ]);
     }
    

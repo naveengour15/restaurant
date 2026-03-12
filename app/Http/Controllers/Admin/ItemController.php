@@ -62,6 +62,7 @@ class ItemController extends Controller
             'food_type' => ['required', 'in:Veg,Non-Veg,Jain'],
             'category_id' => ['required', 'exists:cr_categories,id'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
+            'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
             'variations' => ['nullable', 'array'],
             'variations.*.size' => ['required_with:variations.*.price', 'string', 'max:255'],
@@ -106,6 +107,7 @@ class ItemController extends Controller
             'category_id' => $validated['category_id'],
             'status' => $validated['status'] ?? 'Active',
             'tenant_id' => $tenant ? $tenant->id : null,
+            'cooking_time' => $validated['cooking_time'] ?? null,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
@@ -202,6 +204,7 @@ class ItemController extends Controller
                 'category_id' => $item->category_id,
                 'status' => $item->status,
                 'food_type' => $item->food_type,
+                'cooking_time' => $item->cooking_time,
                 'image_url' => $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/items/food-01.jpg'),
                 'variations' => $item->variations()
                     ->orderBy('id')
@@ -226,6 +229,7 @@ class ItemController extends Controller
             'food_type' => ['required', 'in:Veg,Non-Veg'],
             'category_id' => ['required', 'exists:cr_categories,id'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
+            'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
             'variations' => ['nullable', 'array'],
             'variations.*.size' => ['required_with:variations.*.price', 'string', 'max:255'],
@@ -269,6 +273,7 @@ class ItemController extends Controller
             }
         }
 
+
         $updateData =[
             'item_name' => $validated['item_name'],
             'description' => $validated['description'] ?? null,
@@ -277,6 +282,7 @@ class ItemController extends Controller
             'food_type' => $validated['food_type'],
             'category_id' => $validated['category_id'],
             'tax_id' => $validated['tax_id'] ?? null,
+            'cooking_time' => $validated['cooking_time'] ?? null,
             'status' => $validated['status'] ?? $item->status,
             'tenant_id' => $tenant ? $tenant->id : null,
             'updated_by_id' => $authUser->id,
