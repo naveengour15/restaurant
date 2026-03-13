@@ -95,10 +95,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('pos', [PosController::class, 'index'])->name('pos.index');
       Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
       Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
-      // Route::post('pos/initialize-table-cart', [PosController::class, 'initializeTableCart'])->name('pos.initializeTableCart');
-
-      // Route::post('pos/pos-cart-store', [PosController::class,'initializeTableCart'])->name('pos.cart.initializeTableCart');
-
+      
       // POS Cart 
       Route::get('pos/cart', [PosController::class, 'showCart'])->name('pos.cart.show');
       Route::post('pos/cart/init', [PosController::class, 'initializeCart'])->name('pos.cart.init');

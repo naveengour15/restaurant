@@ -1054,9 +1054,9 @@
                             <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#draft_details"><i class="icon-files"></i>Draft</a>
                             </div>
-                            <div class="col-sm-4">
+                            {{-- <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-x"></i>Cancel</a>
-                            </div>
+                            </div> --}}
                            <!--  <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"><i class="icon-zap"></i>Void</a>
                             </div> -->
@@ -1168,28 +1168,28 @@
 
                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
                     <div class="input-group input-group-flat w-auto">
-                        <input type="text" id="pos-drafts-search" class="form-control" placeholder="Search">
+                        <input type="text" id="pos-transactions-drafts-search" class="form-control" placeholder="Search">
                         <span class="input-group-text">
                             <i class="icon-search text-dark"></i>
                         </span>
                     </div>
                     <!-- sort by -->
                     <div class="dropdown">
-                        <a href="javascript:void(0);" id="pos-drafts-sort-label" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                        <a href="javascript:void(0);" id="pos-transactions-drafts-sort-label" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
                             Sort by : Newest
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end p-3">
                             <li>
-                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="newest">Newest</a>
+                                    <a href="javascript:void(0);" class="dropdown-item">Newest</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="oldest">Oldest</a>
+                                    <a href="javascript:void(0);" class="dropdown-item">Oldest</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="asc">Ascending</a>
+                                    <a href="javascript:void(0);" class="dropdown-item">Ascending</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="desc">Descending</a>
+                                    <a href="javascript:void(0);" class="dropdown-item">Descending</a>
                                 </li>
                         </ul>
                     </div>
@@ -1518,7 +1518,7 @@
 
                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
                     <div class="input-group input-group-flat w-auto">
-                        <input type="text" class="form-control" placeholder="Search">
+                        <input type="text" id="pos-drafts-search" class="form-control" placeholder="Search">
                         <span class="input-group-text">
                             <i class="icon-search text-dark"></i>
                         </span>
@@ -1526,22 +1526,22 @@
 
                     <!-- sort by -->
                     <div class="dropdown">
-                        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                        <a href="javascript:void(0);" id="pos-drafts-sort-label" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
                             Sort by : Newest
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end p-3">
                             <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Newest</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Oldest</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Ascending</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Descending</a>
-                                </li>
+                                <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="newest">Newest</a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="oldest">Oldest</a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="asc">Ascending</a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="desc">Descending</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -1552,154 +1552,13 @@
                         <thead>
                             <tr>
                                 <th>Date</th>
-                                <th>Ref</th>
+                                <th>Order ID</th>
                                 <th>Customer</th>
                                 <th>Grand Total</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="pos-drafts-tbody">
-                            <tr>
-                                <td>
-                                    01 Dec 2025
-                                </td>
-                                <td>#23588</td>
-                                <td>Walk-in Customer</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23588</td>
-                                <td>Walk-in Customer</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23587</td>
-                                <td>Sue Allen</td>
-                                <td>
-                                    ₹ 54.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23586</td>
-                                <td>Frank Barrett</td>
-                                <td>
-                                    ₹ 94.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23584</td>
-                                <td>Kelley Davis</td>
-                                <td>
-                                    ₹ 14.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23588</td>
-                                <td>Walk-in Customer</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23588</td>
-                                <td>Jim Vickers</td>
-                                <td>
-                                    ₹ 19.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23582</td>
-                                <td>Nancy Chapman</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    31 Dec 2025
-                                </td>
-                                <td>#23579</td>
-                                <td>Ron Jude</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    01 Nov 2025
-                                </td>
-                                <td>#23588</td>
-                                <td>Walk-in Customer</td>
-                                <td>
-                                    ₹ 34.50
-                                </td>
-                                <td>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                </td>
-                            </tr>
-                            
                         </tbody>
                     </table>
                 </div>
@@ -1950,35 +1809,6 @@
                                             </tr>
                                         </thead>
                                         <tbody id="pos-invoice-items">
-                                            <tr>
-                                                <td>1</td>
-                                                <td>Grilled Salmon Steak</td>
-                                                <td>2</td>
-                                                <td>₹ 200.00</td>
-                                                <td>₹ 396.00</td>
-                                            </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>Crispy Bacon Bits</td>
-                                                <td>1</td>
-                                                <td>₹ 350.00</td>
-                                                <td>₹ 365.75</td>
-                                            </tr>
-                                            <tr>
-                                                <td>3</td>
-                                                <td>Side Fries</td>
-                                                <td>1</td>
-                                                <td>₹ 399.00</td>
-                                                <td>₹ 398.90</td>
-                                            </tr>
-                                            <tr>
-                                                <td>4</td>
-                                                <td>Lemon Wedge</td>
-                                                <td>4</td>
-                                                <td>₹ 100.00</td>
-                                                <td>₹ 396.00</td>
-                                            </tr>
-                                            
                                         </tbody>
                                     </table>
                                 </div>
@@ -2961,6 +2791,21 @@ function formatMoneyPlain(value) {
     return `₹ ${safe.toFixed(2)}`;
 }
 
+function formatPriceWithOfferHtml(price, offer) {
+    const base = Number(price || 0);
+    const off = Number(offer || 0);
+    const hasOffer = off > 0 && (base <= 0 || off < base);
+    if (!hasOffer) return formatMoneyPlain(base);
+    return `<span class="text-decoration-line-through me-1">${formatMoneyPlain(base)}</span><span class="text-danger">${formatMoneyPlain(off)}</span>`;
+}
+
+function formatPriceWithOfferText(price, offer) {
+    const base = Number(price || 0);
+    const off = Number(offer || 0);
+    const hasOffer = off > 0 && (base <= 0 || off < base);
+    return hasOffer ? `${formatMoneyPlain(base)} -> ${formatMoneyPlain(off)}` : formatMoneyPlain(base);
+}
+
 function escapeHtml(text) {
     const str = String(text ?? '');
     return str
@@ -3058,8 +2903,23 @@ function populateReceiptModal() {
                 const lineTotal = (Number(item.price) || 0) * qty;
 
                 const detailParts = [];
-                if (item.size_label) detailParts.push(`Size: ${escapeHtml(item.size_label)}`);
-                if (item.addon_names) detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                if (item.size_label) {
+                    const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+                    const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+                    const sizePriceHtml = formatPriceWithOfferHtml(sizePrice, sizeOffer);
+                    detailParts.push(`Size: ${escapeHtml(item.size_label)} ${sizePriceHtml}`);
+                }
+                if (Array.isArray(item.addons) && item.addons.length) {
+                    const addonLine = item.addons.map((addon) => {
+                        const name = escapeHtml(addon.name || '');
+                        const qty = Math.max(0, Number(addon.qty || 0));
+                        const priceHtml = formatPriceWithOfferHtml(addon.price, addon.offer_price);
+                        return `${name} x${qty} ${priceHtml}`;
+                    }).join(', ');
+                    detailParts.push(`Addons: ${addonLine}`);
+                } else if (item.addon_names) {
+                    detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                }
                 const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
 
                 return `
@@ -3104,8 +2964,21 @@ function openReceiptPrintWindow() {
         const unit = Number(item.price) || 0;
         const lineTotal = unit * qty;
         const detailParts = [];
-        if (item.size_label) detailParts.push(`Size: ${item.size_label}`);
-        if (item.addon_names) detailParts.push(`Addons: ${item.addon_names}`);
+        if (item.size_label) {
+            const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+            const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+            detailParts.push(`Size: ${item.size_label} ${formatPriceWithOfferText(sizePrice, sizeOffer)}`);
+        }
+        if (Array.isArray(item.addons) && item.addons.length) {
+            const addonLine = item.addons.map((addon) => {
+                const name = String(addon.name || '');
+                const qty = Math.max(0, Number(addon.qty || 0));
+                return `${name} x${qty} ${formatPriceWithOfferText(addon.price, addon.offer_price)}`;
+            }).join(', ');
+            detailParts.push(`Addons: ${addonLine}`);
+        } else if (item.addon_names) {
+            detailParts.push(`Addons: ${item.addon_names}`);
+        }
         const detail = detailParts.length ? `<div class="muted">${escapeHtml(detailParts.join(' / '))}</div>` : '';
 
         return `
@@ -3213,8 +3086,23 @@ function populateInvoiceModal() {
                 const amount = unit * qty;
 
                 const detailParts = [];
-                if (item.size_label) detailParts.push(`Size: ${escapeHtml(item.size_label)}`);
-                if (item.addon_names) detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                if (item.size_label) {
+                    const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+                    const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+                    const sizePriceHtml = formatPriceWithOfferHtml(sizePrice, sizeOffer);
+                    detailParts.push(`Size: ${escapeHtml(item.size_label)} ${sizePriceHtml}`);
+                }
+                if (Array.isArray(item.addons) && item.addons.length) {
+                    const addonLine = item.addons.map((addon) => {
+                        const name = escapeHtml(addon.name || '');
+                        const qty = Math.max(0, Number(addon.qty || 0));
+                        const priceHtml = formatPriceWithOfferHtml(addon.price, addon.offer_price);
+                        return `${name} x${qty} ${priceHtml}`;
+                    }).join(', ');
+                    detailParts.push(`Addons: ${addonLine}`);
+                } else if (item.addon_names) {
+                    detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                }
                 const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
 
                 return `
@@ -3251,8 +3139,21 @@ function openInvoicePrintWindow() {
         const unit = Number(item.price) || 0;
         const amount = unit * qty;
         const detailParts = [];
-        if (item.size_label) detailParts.push(`Size: ${item.size_label}`);
-        if (item.addon_names) detailParts.push(`Addons: ${item.addon_names}`);
+        if (item.size_label) {
+            const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+            const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+            detailParts.push(`Size: ${item.size_label} ${formatPriceWithOfferText(sizePrice, sizeOffer)}`);
+        }
+        if (Array.isArray(item.addons) && item.addons.length) {
+            const addonLine = item.addons.map((addon) => {
+                const name = String(addon.name || '');
+                const qty = Math.max(0, Number(addon.qty || 0));
+                return `${name} x${qty} ${formatPriceWithOfferText(addon.price, addon.offer_price)}`;
+            }).join(', ');
+            detailParts.push(`Addons: ${addonLine}`);
+        } else if (item.addon_names) {
+            detailParts.push(`Addons: ${item.addon_names}`);
+        }
         const detail = detailParts.length ? `<div class="muted">${escapeHtml(detailParts.join(' / '))}</div>` : '';
 
         return `
@@ -3594,6 +3495,8 @@ function placeOrder() {
         .catch(() => {});
 }
 
+let posFiltersSearchTimer = null;
+
 document.addEventListener('change', function (event) {
     if (event.target && event.target.classList.contains('js-food-type')) {
         submitPosFilters();
@@ -3620,6 +3523,14 @@ document.addEventListener('input', function (event) {
     if (event.target && event.target.id === 'pos-drafts-search') {
         posDraftState.query = String(event.target.value || '');
         renderDraftTable();
+    }
+    if (event.target && event.target.id === 'pos-filters-search') {
+        if (posFiltersSearchTimer) {
+            clearTimeout(posFiltersSearchTimer);
+        }
+        posFiltersSearchTimer = setTimeout(() => {
+            submitPosFilters();
+        }, 300);
     }
 });
 

@@ -40,12 +40,9 @@
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
                 <div class="page-search">
-                    <input type="search" name="q" class="form-control form-control-sm pe-4" placeholder="Search" value="{{ $filters['q'] ?? '' }}">
+                    <input type="search" id="pos-filters-search" name="q" class="form-control form-control-sm pe-4" placeholder="Search" value="{{ $filters['q'] ?? '' }}">
                     <i class="icon-search fs-14"></i>
                 </div>
-                {{-- <button type="submit" class="btn btn-icon btn-sm btn-outline-white rounded-circle" aria-label="apply filters">
-                    <i class="icon-refresh-ccw"></i>icon-list-filter
-                </button> --}}
                 <a href="{{ route('admin.pos.index') }}" class="btn btn-icon btn-sm btn-outline-white rounded-circle" aria-label="clear filters"><i class="icon-refresh-ccw"></i></a>
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" class="slick-arrow category-prev"><i class="icon-arrow-left"></i></button>

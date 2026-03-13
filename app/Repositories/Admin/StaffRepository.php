@@ -148,6 +148,8 @@ class StaffRepository implements StaffRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
+        
+
         $request->merge([
             'table_name' => 'cr_staffs',
             'table_id' => $staff->id,
