@@ -51,7 +51,7 @@
                             <a href="orders.html" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
                             <a href="kitchen.html" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
                             <a href="reservations.html" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
-                            <a href="table.html" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
+                            <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
                         </div>
                        
 
@@ -885,8 +885,8 @@
 
                     <!-- Title  -->
                     <div class="p-3 d-flex align-items-center justify-content-between flex-wrap border-bottom">
-                        <h6 class="mb-0">Order #56998</h6>
-                        <p class="mb-0">08 Oct, 2025, 12:44 PM</p> 
+                        <h6 class="mb-0">Order <span id="pos-order-ref">#-</span></h6>
+                        <p class="mb-0">{{ date('d M, Y h:i A') }}</p> 
                     </div>
 
                     <!-- Tabs  -->
@@ -942,12 +942,12 @@
                                                     <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
                                                 @endforeach
                                             </select>
-                                            <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
+                                            <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
                                     </div>
                                     <div class="col-lg-1">
                                         <div class="d-flex align-items-center justify-content-end">
-                                            <button class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
+                                            <button type="button" class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
                                         </div>
                                     </div>
                                 </div>
@@ -972,12 +972,12 @@
                                                     <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
                                                 @endforeach
                                             </select>
-                                            <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
+                                            <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
                                     </div>
                                     <div class="col-lg-1">
                                         <div class="d-flex align-items-center justify-content-end">
-                                            <button class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
+                                            <button type="button" class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
                                         </div>
                                     </div>
                                 </div>
@@ -1002,12 +1002,12 @@
                                                     <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
                                                 @endforeach
                                             </select>
-                                            <button class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
+                                            <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
                                         </div>
                                     </div>
                                     <div class="col-lg-1">
                                         <div class="d-flex align-items-center justify-content-end">
-                                            <button class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
+                                            <button type="button" class="border-0 btn btn-icon bg-transparent fs-16 text-dark" data-bs-toggle="modal" data-bs-target="#edit_customer"><i class="icon-pencil-line"></i></button>
                                         </div>
                                     </div>
                                 </div>
@@ -1046,10 +1046,10 @@
                         <!-- start row -->
                         <div class="row g-3">
                             <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#print_reciept"><i class="icon-printer"></i>Print</a>
+                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt"><i class="icon-printer"></i>Print</a>
                             </div>
                             <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"  data-bs-toggle="modal" data-bs-target="#view_invoices"><i class="icon-file-chart-column"></i>Invoice</a>
+                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-open-invoice"><i class="icon-file-chart-column"></i>Invoice</a>
                             </div>
                             <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#draft_details"><i class="icon-files"></i>Draft</a>
@@ -1057,9 +1057,9 @@
                             <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-x"></i>Cancel</a>
                             </div>
-                            <div class="col-sm-4">
+                           <!--  <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"><i class="icon-zap"></i>Void</a>
-                            </div>
+                            </div> -->
                             <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#transactions_details"><i class="icon-file-chart-line"></i>Tranactions</a>
                             </div>
@@ -1168,28 +1168,28 @@
 
                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
                     <div class="input-group input-group-flat w-auto">
-                        <input type="text" class="form-control" placeholder="Search">
+                        <input type="text" id="pos-drafts-search" class="form-control" placeholder="Search">
                         <span class="input-group-text">
                             <i class="icon-search text-dark"></i>
                         </span>
                     </div>
                     <!-- sort by -->
                     <div class="dropdown">
-                        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                        <a href="javascript:void(0);" id="pos-drafts-sort-label" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
                             Sort by : Newest
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end p-3">
                             <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Newest</a>
+                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="newest">Newest</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Oldest</a>
+                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="oldest">Oldest</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Ascending</a>
+                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="asc">Ascending</a>
                                 </li>
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Descending</a>
+                                    <a href="javascript:void(0);" class="dropdown-item js-pos-drafts-sort" data-sort="desc">Descending</a>
                                 </li>
                         </ul>
                     </div>
@@ -1504,8 +1504,9 @@
         </div>
     </div>
 </div>
+</div>
 
-<!-- Transactions Details modal -->
+<!-- Draft Details modal -->
 <div class="modal fade" id="draft_details">
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
@@ -1557,7 +1558,7 @@
                                 <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="pos-drafts-tbody">
                             <tr>
                                 <td>
                                     01 Dec 2025
@@ -1719,17 +1720,16 @@
             </div>
             <div class="modal-body"> 
                 <!-- Item 1 -->
-                <div class="mb-3 pb-3 border-bottom">
+                <div class="mb-3 pb-3 border-bottom" id="pos-receipt-info-block">
                     <h5 class="mb-3 fs-16">Order Info</h5>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Date & Time <span class="fw-medium text-dark">25/11/2025 - 08:45 PM</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Order No <span class="fw-medium text-dark"> #54654</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Token No <span class="fw-medium text-dark"> 20</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> No of Items <span class="fw-medium text-dark"> 4</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Order Type<span class="fw-medium text-dark"> Dine In (TabIe 4) </span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Date &amp; Time <span id="pos-receipt-datetime" class="fw-medium text-dark">-</span></h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Order No <span id="pos-receipt-order-no" class="fw-medium text-dark">-</span></h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">No of Items <span id="pos-receipt-items-count" class="fw-medium text-dark">0</span></h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Order Type <span id="pos-receipt-order-type" class="fw-medium text-dark">-</span></h6>
                 </div>
 
                 <!-- Item 2 -->
-                <div class="mb-3 pb-3 border-bottom">
+                <div class="mb-3 pb-3 border-bottom" id="pos-receipt-items-block">
                     <h5 class="mb-3 fs-16">Ordered Menus</h5>
                     <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Grilled Chicken ×1 <span class="fw-medium text-dark">₹ 49</span> </h6>
                     <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Chicken Taco ×2 <span class="fw-medium text-dark"> ₹ 66</span> </h6>
@@ -1738,7 +1738,7 @@
                 </div>
 
                 <!-- Item 3 -->
-                <div class="mb-3 pb-3 border-bottom">
+                <div class="mb-3 pb-3 border-bottom" id="pos-receipt-summary-block">
                     <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span class="fw-medium text-dark">₹ 267</span> </h6>
                     <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (10%)<span class="fw-medium text-dark"> ₹ 268</span> </h6>
                     <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Service Charge <span class="fw-medium text-dark"> ₹ 15</span> </h6>
@@ -1748,7 +1748,7 @@
 
             <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                 <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary w-100 m-0">Print</button>
+                <button type="button" id="pos-receipt-print-btn" class="btn btn-primary w-100 m-0">Print</button>
             </div>
         </div>
     </div>
@@ -1898,13 +1898,19 @@
                             <div class="mb-4">
                                 <div class="row g-4 justify-content-between align-items-center border-bottom pb-4">
                                     <div class="col-md-6">
-                                        <h6 class="mb-2">#INV5465</h6>
-                                        <h6>DreamsPOS</h6>
+                                        <h6 id="pos-invoice-no" class="mb-2">-</h6>
+                                        <h6>{{$tenant->name}}</h6>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2 invoice-logo d-flex align-items-center justify-content-md-end justify-content-start">
-                                            <img src="{{ asset('adminAssests/img/logo.svg') }}" width="130" class="img-fluid logo" alt="logo">
-                                            <img src="{{ asset('adminAssests/iimg/logo-white.svg') }}" width="130" class="img-fluid logo-white d-none" alt="logo">
+                                            {{-- <img src="{{ asset('adminAssests/img/logo.svg') }}" width="130" class="img-fluid logo" alt="logo">
+                                            <img src="{{ asset('adminAssests/img/logo-white.svg') }}" width="130" class="img-fluid logo-white d-none" alt="logo"> --}}
+
+                                            @if(!empty($tenant->logo))
+                                                <img src="{{ Storage::disk('s3')->url($tenant->logo) }}"  width="130" class="img-fluid logo" alt="logo">
+                                                @else
+                                                <img src="{{ asset('adminAssests/img/chalologo.jpg') }}" width="130" class="img-fluid logo" alt="logo">
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -1913,19 +1919,19 @@
                                 <div class="row g-4 justify-content-between align-items-center border-bottom pb-4">
                                     <div class="col-md-4">
                                         <h6 class="mb-2">Invoice From</h6>
-                                        <p class="text-dark fw-semibold mb-2">DreamsPOS</p>
-                                        <p class="mb-2">15 Hodges Mews, High Wycombe HP12 3JL,United Kingdom</p>
-                                        <p class="mb-0">Phone : +1 45659 96566</p>
+                                        <p class="text-dark fw-semibold mb-2">{{$tenant->name}}</p>
+                                        <p class="mb-2">{{$tenant->address}}</p>
+                                        <p class="mb-0">Phone : {{$tenant->phone}}</p>
                                     </div>
                                     <div class="col-md-4">
                                         <h6 class="mb-2">Bill To </h6>
-                                        <p class="text-dark fw-semibold mb-2">Andrew Fletcher</p>
-                                        <p class="mb-2">1147 Rohan Drive Suite,Burlington, VT / 8202115 United Kingdom</p>
-                                        <p class="mb-0">Phone : +1 45659 96566</p>
+                                        <p id="pos-invoice-billto" class="text-dark fw-semibold mb-2">-</p>
+                                        <p id="pos-invoice-billto-meta" class="mb-2 text-muted">-</p>
+                                        <p id="pos-invoice-billto-phone" class="mb-0">Phone : -</p>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="d-flex align-items-center justify-content-md-center">
-                                            <img src="{{ asset('adminAssests/iimg/invoices/paid-invoices.sv') }}" alt="paid-invoices-img">
+                                            <img src="{{ asset('adminAssests/img/invoices/paid-invoices.svg') }}" alt="paid-invoices-img">
                                         </div>
                                     </div>
                                 </div>
@@ -1943,7 +1949,7 @@
                                                 <th>Amount</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody id="pos-invoice-items">
                                             <tr>
                                                 <td>1</td>
                                                 <td>Grilled Salmon Steak</td>
@@ -1993,22 +1999,18 @@
                                         <div class="mb-3">
                                             <div class="row align-items-center pb-3 border-bottom">
                                                 <div class="col-6">
-                                                    <p class="text-dark fw-semibold mb-3">Amount</p>
-                                                    <p class="text-dark fw-semibold mb-3">CGST (9%)</p>
-                                                    <p class="text-dark fw-semibold mb-3">SGST (9%)</p>
-                                                    <p class="text-dark fw-semibold mb-0">Discount (25%)</p>
+                                                    <p class="text-dark fw-semibold mb-3">Sub Total</p>
+                                                    <p class="text-dark fw-semibold mb-0">Tax (18%)</p>
                                                 </div>
                                                 <div class="col-6 text-end">
-                                                    <p class="text-dark fw-semibold mb-3">₹ 1,793.12</p>
-                                                    <p class="text-dark fw-semibold mb-3">₹ 18</p>
-                                                    <p class="text-dark fw-semibold mb-3">₹ 18</p>
-                                                    <p class="text-danger fw-semibold mb-0">- ₹ 18</p>
+                                                    <p id="pos-invoice-subtotal" class="text-dark fw-semibold mb-3">-</p>
+                                                    <p id="pos-invoice-tax" class="text-dark fw-semibold mb-0">-</p>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="d-flex justify-content-between algin-item-center">
                                             <h6>Total (₹ )</h6>
-                                            <h6>₹ 1,972.43</h6>
+                                            <h6 id="pos-invoice-total">-</h6>
                                         </div>
                                     </div>
                                 </div>
@@ -2018,7 +2020,7 @@
                     <div class="d-flex justify-content-center algin-item-center">
                         <div class="d-flex justify-content-center algin-item-center flex-wrap gap-3">
                             <button type="button" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i>Download PDF</button>
-                            <button type="button" class="btn btn-white d-flex align-items-center"><i class="icon-printer me-1"></i>Print Invoice</button>
+                            <button type="button" id="pos-invoice-print-btn" class="btn btn-white d-flex align-items-center"><i class="icon-printer me-1"></i>Print Invoice</button>
                         </div>
                     </div>
                 </div>                   
@@ -2026,6 +2028,16 @@
     </div>
 </div>
 <!-- View Invoices End -->
+
+<!-- POS Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="pos-toast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+            <div id="pos-toast-body" class="toast-body"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
 
 
     <!-- End Wrapper -->
@@ -2038,7 +2050,7 @@
 <script src="{{ asset('adminAssests/plugins/apexchart/apexcharts.min.js') }}"></script>
 <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
 <script src="{{ asset('adminAssests/js/script.js') }}"></script>
-{{-- <script src="{{ asset('adminAssests/js/loader.min.js') }}" ></script> --}}
+<script src="{{ asset('adminAssests/js/loader.min.js') }}" ></script>
 <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
 
 
@@ -2264,45 +2276,107 @@ function bindQuantityControls(container) {
     });
 }
 
+function syncSizeAddonGroups(container) {
+    if (!container) return;
+
+    const sizeRows = Array.from(container.querySelectorAll('.size-tab'));
+    if (!sizeRows.length) return;
+
+    sizeRows.forEach((row) => {
+        const variationId = row.getAttribute('data-variation-id') || '';
+        if (!variationId) return;
+
+        const qtyEl = row.querySelector('.size-qty');
+        const rowQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
+
+        const addonsEl = container.querySelector(`.js-size-addons[data-variation-id="${variationId}"]`);
+        if (!addonsEl) return;
+
+        if (rowQty > 0) {
+            addonsEl.classList.remove('d-none');
+            addonsEl.querySelectorAll('.addon-qty').forEach((input) => input.removeAttribute('disabled'));
+            addonsEl.querySelectorAll('.js-addon-plus, .js-addon-minus').forEach((btn) => btn.removeAttribute('disabled'));
+        } else {
+            addonsEl.classList.add('d-none');
+            addonsEl.querySelectorAll('.addon-qty').forEach((input) => {
+                input.value = 0;
+                input.setAttribute('disabled', 'disabled');
+            });
+            addonsEl.querySelectorAll('.js-addon-plus, .js-addon-minus').forEach((btn) => btn.setAttribute('disabled', 'disabled'));
+        }
+    });
+}
+
+function collectAddonEntries(container, variationId) {
+    if (!container) return [];
+
+    const selector = variationId
+        ? `.addon-qty[data-variation-id="${variationId}"]`
+        : '.addon-qty:not([data-variation-id])';
+
+    const addonInputs = Array.from(container.querySelectorAll(selector));
+    return addonInputs
+        .map((input) => ({
+            id: input.getAttribute('data-addon-id') || '',
+            name: input.getAttribute('data-addon-name') || '',
+            qty: Math.max(0, Math.floor(Number(input.value || 0))),
+            price: Number(input.getAttribute('data-original-price') || input.getAttribute('data-price') || 0),
+            offer_price: Number(input.getAttribute('data-offer-price') || 0),
+        }))
+        .filter((entry) => entry.id && entry.qty > 0);
+}
+
+function effectivePrice(price, offerPrice) {
+    const base = Number(price || 0);
+    const offer = Number(offerPrice || 0);
+    if (offer > 0 && (base <= 0 || offer < base)) return offer;
+    return base;
+}
+
 function recalcItemDetails(container) {
     if (!container) return;
     const addBtn = container.querySelector('.js-add-to-cart');
     if (!addBtn) return;
 
-    let basePrice = Number(addBtn.getAttribute('data-base-price') || addBtn.getAttribute('data-item-price') || 0);
-    const sizeRows = container.querySelectorAll('.size-tab');
+    const basePrice = Number(addBtn.getAttribute('data-base-price') || addBtn.getAttribute('data-item-price') || 0);
+    const sizeRows = Array.from(container.querySelectorAll('.size-tab'));
     const hasSizes = sizeRows.length > 0;
-    let sizesSubtotal = 0;
-    let sizesQtyTotal = 0;
+
+    let total = 0;
 
     if (hasSizes) {
+        syncSizeAddonGroups(container);
+
         sizeRows.forEach((row) => {
             const qtyEl = row.querySelector('.size-qty');
             const rowQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
-            const rowPrice = Number(row.getAttribute('data-price') || basePrice);
-            sizesSubtotal += rowPrice * rowQty;
-            sizesQtyTotal += rowQty;
+            if (rowQty <= 0) return;
+
+            const rowPrice = Number(row.getAttribute('data-price') || 0);
+            const variationId = row.getAttribute('data-variation-id') || '';
+            const addonEntries = collectAddonEntries(container, variationId);
+            const addonUnitTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
+
+            total += (rowPrice + addonUnitTotal) * rowQty;
         });
-    } else {
-        const qtyInput = container.querySelector('.quantity-input');
-        const qty = Math.max(1, Number((qtyInput && qtyInput.value) || 1));
-        sizesSubtotal = basePrice * qty;
-        sizesQtyTotal = qty;
+
+        const totalEl = container.querySelector('#item-details-total');
+        if (totalEl) totalEl.textContent = formatMoney(total);
+
+        addBtn.setAttribute('data-item-price', basePrice.toFixed(2));
+        return;
     }
 
-    let addonsTotal = 0;
-    container.querySelectorAll('.addon-qty').forEach((input) => {
-        const addonQty = Math.max(0, Number(input.value || 0));
-        const price = Number(input.getAttribute('data-price') || 0);
-        addonsTotal += addonQty * price;
-    });
+    const qtyInput = container.querySelector('.quantity-input');
+    const qty = Math.max(1, Number((qtyInput && qtyInput.value) || 1));
+    const addonEntries = collectAddonEntries(container, null);
+    const addonUnitTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
+    const unitPrice = basePrice + addonUnitTotal;
+    total = unitPrice * qty;
 
-    const total = sizesSubtotal + addonsTotal;
     const totalEl = container.querySelector('#item-details-total');
     if (totalEl) totalEl.textContent = formatMoney(total);
-
-    const unitAddon = sizesQtyTotal > 0 ? (addonsTotal / sizesQtyTotal) : 0;
-    addBtn.setAttribute('data-item-price', (basePrice + unitAddon).toFixed(2));
+    addBtn.setAttribute('data-item-price', unitPrice.toFixed(2));
 }
 function loadItemDetails(itemId) {
     const modal = document.getElementById('items_details');
@@ -2347,39 +2421,919 @@ function openItemDetailsWithQty(itemId, delta) {
     });
 }
 
-const POS_CART_KEY = 'pos_cart';
 const POS_TAX_RATE = 0.18;
-const POS_ORDER_URL = "{{ request()->getBaseUrl() }}/admin/pos/order";
+const POS_ORDER_URL = "{{ route('admin.pos.order.store') }}";
+const POS_CART_SHOW_URL = "{{ route('admin.pos.cart.show') }}";
+const POS_CART_INIT_URL = "{{ route('admin.pos.cart.init') }}";
+const POS_CART_ITEMS_STORE_URL = "{{ route('admin.pos.cart.items.store') }}";
+const POS_CART_ITEM_QTY_URL = "{{ route('admin.pos.cart.items.qty', ['cartItem' => '__ID__']) }}";
+const POS_CART_ITEM_ADDON_QTY_URL = "{{ route('admin.pos.cart.items.addonQty', ['cartItem' => '__ID__']) }}";
+const POS_CART_ITEM_DELETE_URL = "{{ route('admin.pos.cart.items.destroy', ['cartItem' => '__ID__']) }}";
+const POS_CART_CLEAR_URL = "{{ route('admin.pos.cart.clear') }}";
+const POS_DRAFTS_URL = "{{ route('admin.pos.carts.active') }}";
+const POS_CART_SWITCH_URL = "{{ route('admin.pos.cart.switch') }}";
 
-function buildCartKey(itemId, sizeId, addonIds) {
-    const sizePart = sizeId ? String(sizeId) : '0';
-    const addonPart = (addonIds || []).map(String).sort().join('-') || '0';
-    return `${itemId}|${sizePart}|${addonPart}`;
+let posCartState = { cart_id: null, cart: null, items: [] };
+let posDraftState = { drafts: [], activeCartId: null, sort: 'newest', query: '' };
+let posSyncingInputs = 0;
+
+function renderOrderHeader() {
+    const el = document.getElementById('pos-order-ref');
+    if (!el) return;
+    const orderId = posCartState && posCartState.cart ? String(posCartState.cart.order_id || '').trim() : '';
+    el.textContent = orderId ? `#${orderId}` : '#-';
 }
 
-function normalizeCartItem(item) {
-    const normalized = Object.assign({}, item);
-    normalized.item_id = normalized.item_id || normalized.id;
-    normalized.cartKey = normalized.cartKey || String(normalized.id || normalized.item_id || '');
-    return normalized;
-}
+function syncPosInputsFromCart() {
+    const cart = posCartState && posCartState.cart ? posCartState.cart : null;
+    if (!cart) return;
 
-function getCart() {
+    const orderType = String(cart.order_type || '').trim();
+    const customerId = cart.customer_id ? String(cart.customer_id) : '';
+
+    posSyncingInputs += 1;
     try {
-        const raw = localStorage.getItem(POS_CART_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.map(normalizeCartItem) : [];
-    } catch (e) {
-        return [];
+        if (orderType === 'Table') {
+            const tableNo = String(cart.table_no || '').trim();
+            const tableSelect = document.getElementById('pos-table-select');
+            if (tableSelect && tableNo) {
+                const options = Array.from(tableSelect.options || []);
+                const match = options.find((opt) => String(opt.getAttribute('data-table-name') || '').trim() === tableNo);
+                if (match && tableSelect.value !== match.value) {
+                    tableSelect.value = match.value;
+                    $(tableSelect).trigger('change');
+                }
+            }
+            const pane = document.getElementById('order-tab1');
+            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
+            if (custSelect && String(custSelect.value || '') !== customerId) {
+                $(custSelect).val(customerId).trigger('change');
+            }
+        } else if (orderType === 'Take Away') {
+            const pane = document.getElementById('order-tab2');
+            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
+            if (custSelect && String(custSelect.value || '') !== customerId) {
+                $(custSelect).val(customerId).trigger('change');
+            }
+        } else if (orderType === 'Delivery') {
+            const pane = document.getElementById('order-tab3');
+            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
+            if (custSelect && String(custSelect.value || '') !== customerId) {
+                $(custSelect).val(customerId).trigger('change');
+            }
+        }
+    } finally {
+        posSyncingInputs = Math.max(0, posSyncingInputs - 1);
     }
 }
 
-function saveCart(cart) {
-    localStorage.setItem(POS_CART_KEY, JSON.stringify(cart));
+function setPosCartState(data) {
+    posCartState = {
+        cart_id: data && data.cart_id ? data.cart_id : null,
+        cart: data && data.cart ? data.cart : null,
+        items: data && Array.isArray(data.items) ? data.items : [],
+    };
+    renderOrderHeader();
+    syncPosInputsFromCart();
+    renderCart();
+}
+
+function showPosMessage(type, message) {
+    if (!message) return;
+    if (type === 'error') {
+        alert(message);
+        return;
+    }
+    console.log(message);
+}
+
+function showPosToast(message, variant) {
+    if (!message) return;
+    const toastEl = document.getElementById('pos-toast');
+    const bodyEl = document.getElementById('pos-toast-body');
+    if (!toastEl || !bodyEl || !window.bootstrap) {
+        showPosMessage('success', message);
+        return;
+    }
+
+    bodyEl.textContent = message;
+
+    toastEl.classList.remove('text-bg-success', 'text-bg-danger', 'text-bg-primary', 'text-bg-dark');
+    const tone = variant || 'primary';
+    toastEl.classList.add(tone === 'success' ? 'text-bg-success' : (tone === 'danger' ? 'text-bg-danger' : (tone === 'dark' ? 'text-bg-dark' : 'text-bg-primary')));
+
+    const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1600 });
+    toast.show();
+}
+
+function getCsrfToken() {
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    let csrf = csrfMeta ? csrfMeta.getAttribute('content') : '';
+    if (!csrf) {
+        const xsrf = getCookieValue('XSRF-TOKEN');
+        csrf = xsrf ? decodeURIComponent(xsrf) : '';
+    }
+    return csrf || '';
+}
+
+function posApiFetch(url, options) {
+    const opts = options || {};
+    const method = (opts.method || 'GET').toUpperCase();
+    const csrf = getCsrfToken();
+    const headers = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, opts.headers || {});
+
+    if (method !== 'GET') {
+        headers['X-CSRF-TOKEN'] = csrf;
+        headers['X-XSRF-TOKEN'] = csrf;
+    }
+
+    return fetch(url, Object.assign({}, opts, { method, headers, credentials: 'same-origin' }));
+}
+
+function fetchPosCart() {
+    return posApiFetch(POS_CART_SHOW_URL)
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+            }
+        })
+        .catch(() => {});
+}
+
+function formatDraftDateTime(isoString) {
+    if (!isoString) return '';
+    try {
+        const dt = new Date(isoString);
+        return dt.toLocaleString('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        });
+    } catch {
+        return '';
+    }
+}
+
+function draftSearchText(draft) {
+    if (!draft) return '';
+    const parts = [
+        draft.order_id,
+        draft.order_type,
+        draft.table_no,
+        draft.customer_name,
+        draft.customer_phone,
+    ].filter(Boolean);
+    return parts.join(' ').toLowerCase();
+}
+
+function getFilteredSortedDrafts() {
+    const drafts = Array.isArray(posDraftState.drafts) ? posDraftState.drafts.slice() : [];
+    const query = String(posDraftState.query || '').trim().toLowerCase();
+
+    let filtered = drafts;
+    if (query) {
+        filtered = drafts.filter((d) => draftSearchText(d).includes(query));
+    }
+
+    const sort = String(posDraftState.sort || 'newest');
+    const byUpdated = (a, b) => {
+        const ta = a && a.updated_at ? Date.parse(a.updated_at) : 0;
+        const tb = b && b.updated_at ? Date.parse(b.updated_at) : 0;
+        return ta - tb;
+    };
+
+    if (sort === 'oldest') filtered.sort(byUpdated);
+    else if (sort === 'newest') filtered.sort((a, b) => byUpdated(b, a));
+    else if (sort === 'asc') filtered.sort((a, b) => Number(a.total || 0) - Number(b.total || 0));
+    else if (sort === 'desc') filtered.sort((a, b) => Number(b.total || 0) - Number(a.total || 0));
+
+    return filtered;
+}
+
+function renderDraftTable() {
+    const tbody = document.getElementById('pos-drafts-tbody');
+    if (!tbody) return;
+
+    const drafts = getFilteredSortedDrafts();
+    if (!drafts.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No active drafts.</td></tr>';
+        return;
+    }
+
+    const activeId = posDraftState.activeCartId ? Number(posDraftState.activeCartId) : null;
+    tbody.innerHTML = drafts.map((d) => {
+        const id = Number(d.id || 0);
+        const ref = d.order_id ? `#${String(d.order_id)}` : '#-';
+        const dateText = formatDraftDateTime(d.updated_at || d.created_at);
+        const orderType = String(d.order_type || '').trim();
+        const tableNo = String(d.table_no || '').trim();
+        const customerName = String(d.customer_name || '').trim();
+        const customerPhone = String(d.customer_phone || '').trim();
+
+        let customerLabel = customerName || (customerPhone ? customerPhone : 'Walk-in Customer');
+        if (orderType === 'Table') {
+            const parts = [];
+            if (tableNo) parts.push(`Table: ${tableNo}`);
+            if (customerName) parts.push(`Customer: ${customerName}`);
+            customerLabel = parts.length ? parts.join(' / ') : (tableNo ? `Table: ${tableNo}` : 'Table');
+        } else if (orderType === 'Take Away' || orderType === 'Delivery') {
+            const parts = [];
+            if (customerName) parts.push(customerName);
+            if (customerPhone) parts.push(customerPhone);
+            customerLabel = parts.length ? parts.join(' - ') : 'Walk-in Customer';
+        }
+
+        const total = Number(d.total || 0);
+        const isActive = activeId && id === activeId;
+        const trClass = isActive ? 'table-primary' : '';
+
+        return `
+            <tr class="${trClass}">
+                <td>${escapeHtml(dateText || '-')}</td>
+                <td>${escapeHtml(ref)}</td>
+                <td>
+                    ${escapeHtml(customerLabel)}
+                    ${orderType ? `<div class="text-muted fs-12">${escapeHtml(orderType)}</div>` : ''}
+                </td>
+                <td>${escapeHtml(formatMoneyPlain(total))}</td>
+                <td>
+                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2 js-pos-draft-edit" data-cart-id="${escapeHtml(String(id))}" title="Edit"><i class="icon-pencil-line"></i></a>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function fetchPosDrafts() {
+    const tbody = document.getElementById('pos-drafts-tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Loading…</td></tr>';
+
+    return posApiFetch(POS_DRAFTS_URL)
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                posDraftState.drafts = Array.isArray(data.drafts) ? data.drafts : [];
+                posDraftState.activeCartId = data.active_cart_id ? Number(data.active_cart_id) : null;
+                renderDraftTable();
+                return true;
+            }
+            return false;
+        })
+        .catch(() => false);
+}
+
+function switchToDraftCart(cartId) {
+    const id = Number(cartId || 0);
+    if (!id) return Promise.resolve(false);
+
+    posSyncingInputs += 1;
+    return posApiFetch(POS_CART_SWITCH_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cart_id: id }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                if (data.cart && data.cart.order_type) {
+                    activateOrderTypeTab(data.cart.order_type);
+                }
+                posDraftState.activeCartId = (data.cart && data.cart.id) ? Number(data.cart.id) : id;
+
+                const modalEl = document.getElementById('draft_details');
+                if (modalEl && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                }
+
+                const ref = data.cart && data.cart.order_id ? `#${data.cart.order_id}` : '#-';
+                showPosToast(`Loaded draft ${ref}`, 'success');
+                return true;
+            }
+
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false)
+        .finally(() => {
+            posSyncingInputs = Math.max(0, posSyncingInputs - 1);
+        });
+}
+
+function getActiveOrderTypeForCart() {
+    const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
+    if (activePane) {
+        if (activePane.id === 'order-tab1') return 'Table';
+        if (activePane.id === 'order-tab2') return 'Take Away';
+        if (activePane.id === 'order-tab3') return 'Delivery';
+    }
+    return 'Table';
+}
+
+function activateOrderTypeTab(orderType) {
+    const type = String(orderType || '').trim();
+    const targetPane = type === 'Delivery' ? '#order-tab3' : (type === 'Take Away' ? '#order-tab2' : '#order-tab1');
+    const link = document.querySelector(`.pos-right .pos-tab a[data-bs-toggle="tab"][href="${targetPane}"]`);
+    if (!link || !window.bootstrap) return;
+    try {
+        const tab = bootstrap.Tab.getOrCreateInstance(link);
+        tab.show();
+    } catch {}
+}
+
+function getActiveCustomerIdForCart() {
+    const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
+    const selectEl = activePane
+        ? activePane.querySelector('select[data-pos-customer-select="1"]')
+        : document.querySelector('select[data-pos-customer-select="1"]');
+    const val = selectEl ? String(selectEl.value || '').trim() : '';
+    return val ? Number(val) : null;
+}
+
+function getSelectedTableMeta() {
+    const selectEl = document.getElementById('pos-table-select');
+    if (!selectEl) return { id: null, name: null };
+    const id = String(selectEl.value || '').trim();
+    const opt = selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
+    const name = opt ? String(opt.getAttribute('data-table-name') || '') : '';
+    return { id: id ? Number(id) : null, name: name || null };
+}
+
+function ensurePosCartInitialized(opts) {
+    const options = opts || {};
+    const confirm = !!options.confirm;
+    const orderType = getActiveOrderTypeForCart();
+    const customerId = getActiveCustomerIdForCart();
+    const tableMeta = getSelectedTableMeta();
+
+    if (orderType === 'Table') {
+        if (!tableMeta.id) {
+            showPosMessage('error', 'Please select a table first.');
+            const el = document.getElementById('pos-table-select');
+            if (el) el.focus();
+            return Promise.resolve(false);
+        }
+    }
+
+    if (orderType === 'Take Away' || orderType === 'Delivery') {
+        if (!customerId) {
+            showPosMessage('error', 'Please select a customer first.');
+            return Promise.resolve(false);
+        }
+    }
+
+    const current = posCartState && posCartState.cart ? posCartState.cart : null;
+    const currentOrderId = current ? String(current.order_id || '').trim() : '';
+    const currentType = current ? String(current.order_type || '').trim() : '';
+    const currentTableNo = current ? String(current.table_no || '').trim() : '';
+    const currentCustomerId = current && current.customer_id ? Number(current.customer_id) : null;
+
+    const needsInit =
+        !currentOrderId ||
+        currentType !== orderType ||
+        (orderType === 'Table' && (!currentTableNo || (tableMeta.name && currentTableNo !== tableMeta.name))) ||
+        (orderType !== 'Table' && currentCustomerId !== customerId) ||
+        (orderType === 'Table' && !currentCustomerId && !!customerId);
+
+    if (!needsInit) return Promise.resolve(true);
+
+    const payload = {
+        order_type: orderType,
+        customer_id: customerId,
+    };
+    if (orderType === 'Table') payload.table_id = tableMeta.id;
+
+    return posApiFetch(POS_CART_INIT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                if (confirm && data.cart && data.cart.order_id) {
+                    const ref = `#${data.cart.order_id}`;
+                    if (data.cart.order_type === 'Table' && data.cart.table_no) {
+                        showPosToast(`Cart ready ${ref} (Table: ${data.cart.table_no})`, 'success');
+                    } else if ((data.cart.order_type === 'Take Away' || data.cart.order_type === 'Delivery') && data.cart.customer_id) {
+                        showPosToast(`Cart ready ${ref} (${data.cart.order_type})`, 'success');
+                    } else {
+                        showPosToast(`Cart ready ${ref}`, 'success');
+                    }
+                }
+                return true;
+            }
+            showPosMessage('error', (data && data.msg) || 'Unable to initialize cart.');
+            return false;
+        })
+        .catch(() => {
+            showPosMessage('error', 'Unable to initialize cart.');
+            return false;
+        });
+}
+
+function addPosCartLines(lines) {
+    return posApiFetch(POS_CART_ITEMS_STORE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lines: lines || [] }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false);
+}
+
+function updatePosCartItemQty(itemId, delta) {
+    const url = POS_CART_ITEM_QTY_URL.replace('__ID__', itemId);
+    return posApiFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false);
+}
+
+function updatePosCartAddonQty(itemId, addonId, delta) {
+    const url = POS_CART_ITEM_ADDON_QTY_URL.replace('__ID__', itemId);
+    return posApiFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ addon_id: addonId, delta }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false);
+}
+
+function removePosCartItem(itemId) {
+    const url = POS_CART_ITEM_DELETE_URL.replace('__ID__', itemId);
+    return posApiFetch(url, { method: 'DELETE' })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false);
+}
+
+function clearPosCart() {
+    return posApiFetch(POS_CART_CLEAR_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                setPosCartState(data);
+                return true;
+            }
+            return false;
+        })
+        .catch(() => false);
+}
+
+function buildAddonKey(addonEntries) {
+    if (!Array.isArray(addonEntries) || !addonEntries.length) return '0';
+
+    const parts = addonEntries
+        .map((entry) => {
+            if (entry && typeof entry === 'object') {
+                const id = entry.id || '';
+                const qty = Number(entry.qty || 0);
+                if (!id || qty <= 0) return '';
+                return `${String(id)}x${String(qty)}`;
+            }
+            const id = String(entry || '');
+            return id ? id : '';
+        })
+        .filter(Boolean)
+        .sort();
+
+    return parts.length ? parts.join('-') : '0';
+}
+
+function buildCartKey(itemId, sizeId, addonEntries) {
+    const sizePart = sizeId ? String(sizeId) : '0';
+    const addonPart = buildAddonKey(addonEntries);
+    return `${itemId}|${sizePart}|${addonPart}`;
 }
 
 function formatMoney(value) {
     return `₹ ${Number(value).toFixed(2)}`;
+}
+
+function formatMoneyPlain(value) {
+    const amount = Number(value);
+    const safe = Number.isFinite(amount) ? amount : 0;
+    return `₹ ${safe.toFixed(2)}`;
+}
+
+function escapeHtml(text) {
+    const str = String(text ?? '');
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function formatReceiptDateTime(date) {
+    try {
+        const dt = date instanceof Date ? date : new Date();
+        return dt.toLocaleString('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        });
+    } catch {
+        return '';
+    }
+}
+
+function buildReceiptData() {
+    const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
+    const cartMeta = (posCartState && posCartState.cart) ? posCartState.cart : null;
+    const meta = (typeof getActiveOrderMeta === 'function') ? getActiveOrderMeta() : {};
+
+    const orderId = cartMeta ? String(cartMeta.order_id || '').trim() : '';
+    const orderType = cartMeta ? String(cartMeta.order_type || '').trim() : (meta.orderType || '');
+    const tableNo = cartMeta ? String(cartMeta.table_no || '').trim() : (meta.tableName || '');
+    const customerName = meta.customerName ? String(meta.customerName).trim() : '';
+
+    const itemsCount = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+    const tax = subtotal * POS_TAX_RATE;
+    const total = subtotal + tax;
+
+    const orderTypeLabel = (() => {
+        if (orderType === 'Table') {
+            const parts = [];
+            if (tableNo) parts.push(`Table: ${tableNo}`);
+            if (customerName) parts.push(`Customer: ${customerName}`);
+            return parts.length ? `Table (${parts.join(' / ')})` : 'Table';
+        }
+        if (orderType === 'Take Away' || orderType === 'Delivery') {
+            return customerName ? `${orderType} (Customer: ${customerName})` : orderType;
+        }
+        return orderType || '-';
+    })();
+
+    return {
+        datetime: new Date(),
+        orderId,
+        orderType,
+        orderTypeLabel,
+        itemsCount,
+        items: cart,
+        subtotal,
+        tax,
+        total,
+    };
+}
+
+function populateReceiptModal() {
+    const modalEl = document.getElementById('print_reciept');
+    if (!modalEl) return;
+
+    const data = buildReceiptData();
+
+    const dtEl = modalEl.querySelector('#pos-receipt-datetime');
+    const orderNoEl = modalEl.querySelector('#pos-receipt-order-no');
+    const countEl = modalEl.querySelector('#pos-receipt-items-count');
+    const typeEl = modalEl.querySelector('#pos-receipt-order-type');
+
+    if (dtEl) dtEl.textContent = formatReceiptDateTime(data.datetime) || '-';
+    if (orderNoEl) orderNoEl.textContent = data.orderId ? `#${data.orderId}` : '-';
+    if (countEl) countEl.textContent = String(data.itemsCount || 0);
+    if (typeEl) typeEl.textContent = data.orderTypeLabel || '-';
+
+    const itemsBlock = modalEl.querySelector('#pos-receipt-items-block');
+    if (itemsBlock) {
+        if (!data.items || !data.items.length) {
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="text-center text-muted py-2">No items in cart.</div>
+            `;
+        } else {
+            const linesHtml = data.items.map((item, idx) => {
+                const name = escapeHtml(item.name || 'Item');
+                const qty = Number(item.qty) || 0;
+                const lineTotal = (Number(item.price) || 0) * qty;
+
+                const detailParts = [];
+                if (item.size_label) detailParts.push(`Size: ${escapeHtml(item.size_label)}`);
+                if (item.addon_names) detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+
+                return `
+                    <div class="d-flex align-items-start justify-content-between gap-2 ${idx === data.items.length - 1 ? '' : 'pb-2 border-bottom'}">
+                        <div class="flex-grow-1">
+                            <div class="fs-14 fw-normal">${name} ×${qty}</div>
+                            ${detail}
+                        </div>
+                        <div class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(lineTotal))}</div>
+                    </div>
+                `;
+            }).join('');
+
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="d-flex flex-column gap-2">${linesHtml}</div>
+            `;
+        }
+    }
+
+    const summaryBlock = modalEl.querySelector('#pos-receipt-summary-block');
+    if (summaryBlock) {
+        summaryBlock.innerHTML = `
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.subtotal))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Tax (18%) <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.tax))}</span></h6>
+        `;
+    }
+
+    const totalSpan = modalEl.querySelector('.modal-body h5.mb-0 span');
+    if (totalSpan) totalSpan.textContent = formatMoneyPlain(data.total);
+}
+
+function openReceiptPrintWindow() {
+    const data = buildReceiptData();
+    if (!data.items || !data.items.length) {
+        showPosMessage('error', 'No items in cart.');
+        return;
+    }
+
+    const lines = data.items.map((item) => {
+        const qty = Number(item.qty) || 0;
+        const unit = Number(item.price) || 0;
+        const lineTotal = unit * qty;
+        const detailParts = [];
+        if (item.size_label) detailParts.push(`Size: ${item.size_label}`);
+        if (item.addon_names) detailParts.push(`Addons: ${item.addon_names}`);
+        const detail = detailParts.length ? `<div class="muted">${escapeHtml(detailParts.join(' / '))}</div>` : '';
+
+        return `
+            <div class="row">
+                <div class="left">
+                    <div><strong>${escapeHtml(item.name || 'Item')}</strong> ×${qty}</div>
+                    ${detail}
+                </div>
+                <div class="right">${escapeHtml(formatMoneyPlain(lineTotal))}</div>
+            </div>
+        `;
+    }).join('');
+
+    const html = `
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Receipt</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 12px; }
+    .center { text-align: center; }
+    .muted { color: #666; font-size: 11px; margin-top: 2px; }
+    .hr { border-top: 1px dashed #999; margin: 10px 0; }
+    .row { display: flex; justify-content: space-between; gap: 10px; margin: 6px 0; }
+    .left { flex: 1; }
+    .right { white-space: nowrap; text-align: right; }
+    .totals { margin-top: 8px; }
+    .totals .row { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <div><strong>Receipt</strong></div>
+    <div class="muted">${escapeHtml(formatReceiptDateTime(data.datetime) || '')}</div>
+    <div class="muted">Order: ${escapeHtml(data.orderId ? ('#' + data.orderId) : '-')}</div>
+    <div class="muted">${escapeHtml(data.orderTypeLabel || '')}</div>
+  </div>
+  <div class="hr"></div>
+  ${lines}
+  <div class="hr"></div>
+  <div class="totals">
+    <div class="row"><div class="left">Sub Total</div><div class="right">${escapeHtml(formatMoneyPlain(data.subtotal))}</div></div>
+    <div class="row"><div class="left">Tax (18%)</div><div class="right">${escapeHtml(formatMoneyPlain(data.tax))}</div></div>
+    <div class="row"><div class="left"><strong>Total</strong></div><div class="right"><strong>${escapeHtml(formatMoneyPlain(data.total))}</strong></div></div>
+  </div>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=420,height=700');
+    if (!win) {
+        showPosMessage('error', 'Popup blocked. Please allow popups to print.');
+        return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => {
+        win.print();
+        win.close();
+    }, 250);
+}
+
+function populateInvoiceModal() {
+    const modalEl = document.getElementById('view_invoices');
+    if (!modalEl) return;
+
+    const data = buildReceiptData();
+
+    const invoiceNoEl = modalEl.querySelector('#pos-invoice-no');
+    if (invoiceNoEl) {
+        invoiceNoEl.textContent = data.orderId ? `#INV-${data.orderId}` : '-';
+    }
+
+    const meta = (typeof getActiveOrderMeta === 'function') ? getActiveOrderMeta() : {};
+
+    const billToEl = modalEl.querySelector('#pos-invoice-billto');
+    const billToMetaEl = modalEl.querySelector('#pos-invoice-billto-meta');
+    const billToPhoneEl = modalEl.querySelector('#pos-invoice-billto-phone');
+
+    const customerName = meta.customerName ? String(meta.customerName).trim() : '';
+    const orderTypeLabel = data.orderTypeLabel ? String(data.orderTypeLabel).trim() : '';
+
+    let phone = '';
+    try {
+        const activePane = document.querySelector('.pos-right .tab-pane.show.active');
+        const selectEl = activePane ? activePane.querySelector('select[data-pos-customer-select="1"]') : null;
+        const opt = selectEl && selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
+        phone = opt ? String(opt.getAttribute('data-customer-mobile') || '').trim() : '';
+    } catch {}
+
+    if (billToEl) billToEl.textContent = customerName || 'Walk-in Customer';
+    if (billToMetaEl) billToMetaEl.textContent = orderTypeLabel || '-';
+    if (billToPhoneEl) billToPhoneEl.textContent = `Phone : ${phone || '-'}`;
+
+    const tbody = modalEl.querySelector('#pos-invoice-items');
+    if (tbody) {
+        if (!data.items || !data.items.length) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">No items in cart.</td></tr>`;
+        } else {
+            tbody.innerHTML = data.items.map((item, idx) => {
+                const qty = Number(item.qty) || 0;
+                const unit = Number(item.price) || 0;
+                const amount = unit * qty;
+
+                const detailParts = [];
+                if (item.size_label) detailParts.push(`Size: ${escapeHtml(item.size_label)}`);
+                if (item.addon_names) detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
+                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${escapeHtml(item.name || 'Item')}${detail}</td>
+                        <td>${qty}</td>
+                        <td>${escapeHtml(formatMoneyPlain(unit))}</td>
+                        <td>${escapeHtml(formatMoneyPlain(amount))}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    }
+
+    const subtotalEl = modalEl.querySelector('#pos-invoice-subtotal');
+    const taxEl = modalEl.querySelector('#pos-invoice-tax');
+    const totalEl = modalEl.querySelector('#pos-invoice-total');
+
+    if (subtotalEl) subtotalEl.textContent = formatMoneyPlain(data.subtotal);
+    if (taxEl) taxEl.textContent = formatMoneyPlain(data.tax);
+    if (totalEl) totalEl.textContent = formatMoneyPlain(data.total);
+}
+
+function openInvoicePrintWindow() {
+    const data = buildReceiptData();
+    if (!data.items || !data.items.length) {
+        showPosMessage('error', 'No items in cart.');
+        return;
+    }
+
+    const rows = data.items.map((item, idx) => {
+        const qty = Number(item.qty) || 0;
+        const unit = Number(item.price) || 0;
+        const amount = unit * qty;
+        const detailParts = [];
+        if (item.size_label) detailParts.push(`Size: ${item.size_label}`);
+        if (item.addon_names) detailParts.push(`Addons: ${item.addon_names}`);
+        const detail = detailParts.length ? `<div class="muted">${escapeHtml(detailParts.join(' / '))}</div>` : '';
+
+        return `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(item.name || 'Item')}${detail}</td>
+                <td style="text-align:right;">${qty}</td>
+                <td style="text-align:right;">${escapeHtml(formatMoneyPlain(unit))}</td>
+                <td style="text-align:right;">${escapeHtml(formatMoneyPlain(amount))}</td>
+            </tr>
+        `;
+    }).join('');
+
+    const html = `
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Invoice</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 16px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; }
+    .muted { color: #666; font-size: 11px; margin-top: 2px; }
+    h2 { margin: 0 0 6px 0; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
+    th { background: #f5f5f5; text-align: left; }
+    .totals { margin-top: 12px; max-width: 260px; margin-left: auto; }
+    .totals .row { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div>
+      <h2>Invoice</h2>
+      <div class="muted">${escapeHtml(formatReceiptDateTime(data.datetime) || '')}</div>
+      <div class="muted">Invoice: ${escapeHtml(data.orderId ? ('#INV-' + data.orderId) : '-')}</div>
+      <div class="muted">${escapeHtml(data.orderTypeLabel || '')}</div>
+    </div>
+    <div style="text-align:right;">
+      <div><strong>Bill To</strong></div>
+      <div>${escapeHtml((typeof getActiveOrderMeta === 'function' ? (getActiveOrderMeta().customerName || '') : '') || 'Walk-in Customer')}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;">#</th>
+        <th>Item</th>
+        <th style="width:70px; text-align:right;">Qty</th>
+        <th style="width:90px; text-align:right;">Rate</th>
+        <th style="width:110px; text-align:right;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows}
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <div class="row"><div>Sub Total</div><div><strong>${escapeHtml(formatMoneyPlain(data.subtotal))}</strong></div></div>
+    <div class="row"><div>Tax (18%)</div><div><strong>${escapeHtml(formatMoneyPlain(data.tax))}</strong></div></div>
+    <div class="row"><div>Total</div><div><strong>${escapeHtml(formatMoneyPlain(data.total))}</strong></div></div>
+  </div>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) {
+        showPosMessage('error', 'Popup blocked. Please allow popups to print.');
+        return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => {
+        win.print();
+        win.close();
+    }, 250);
 }
 
 function getCookieValue(name) {
@@ -2394,7 +3348,7 @@ function getCookieValue(name) {
 }
 
 function renderCart() {
-    const cart = getCart();
+    const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
     const itemsEl = document.getElementById('pos-cart-items');
     const countEl = document.getElementById('pos-cart-count');
     const subtotalEl = document.getElementById('pos-cart-subtotal');
@@ -2413,16 +3367,47 @@ function renderCart() {
                 subtotal += lineTotal;
                 const detailParts = [];
                 if (item.size_label) {
-                    detailParts.push(`Size: ${item.size_label}`);
-                }
-                if (item.addon_names) {
-                    detailParts.push(`Addons: ${item.addon_names}`);
+                    const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+                    const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+                    const hasSizeOffer = sizeOffer > 0 && (sizePrice <= 0 || sizeOffer < sizePrice);
+                    const sizePriceHtml = hasSizeOffer
+                        ? `<span class="text-decoration-line-through me-1">${formatMoney(sizePrice)}</span><span class="text-danger">${formatMoney(sizeOffer)}</span>`
+                        : `${formatMoney(sizePrice)}`;
+                    detailParts.push(`Size: ${escapeHtml(item.size_label)} ${sizePriceHtml}`);
                 }
                 const detailHtml = detailParts.length
                     ? `<p class="mb-1 fs-12 text-muted">${detailParts.join(' • ')}</p>`
                     : '';
+                const addonHtml = Array.isArray(item.addons) && item.addons.length
+                    ? `
+                        <div class="d-flex flex-column gap-1 mt-1">
+                            ${item.addons.map((addon) => {
+                                const totalQty = Number(addon.qty || 0);
+                                const perUnitQty = Math.max(0, totalQty);
+                                return `
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        ${(() => {
+                                            const addonPrice = Number(addon.price || 0);
+                                            const addonOffer = Number(addon.offer_price || 0);
+                                            const hasAddonOffer = addonOffer > 0 && (addonPrice <= 0 || addonOffer < addonPrice);
+                                            const addonPriceHtml = hasAddonOffer
+                                                ? `<span class="text-decoration-line-through me-1">${formatMoney(addonPrice)}</span><span class="text-danger">${formatMoney(addonOffer)}</span>`
+                                                : `${formatMoney(addonPrice)}`;
+                                            return `<small class="text-muted text-truncate">Addon: ${escapeHtml(addon.name || '')} ${addonPriceHtml}</small>`;
+                                        })()}
+                                        <div class="quantity-control">
+                                            <button type="button" class="minus-btn js-cart-addon-qty" data-id="${item.id}" data-addon-id="${escapeHtml(String(addon.id || ''))}" data-delta="-1"><i class="icon-minus"></i></button>
+                                            <input type="text" class="quantity-input" value="${perUnitQty}" aria-label="Addon Quantity" readonly>
+                                            <button type="button" class="add-btn js-cart-addon-qty" data-id="${item.id}" data-addon-id="${escapeHtml(String(addon.id || ''))}" data-delta="1"><i class="icon-plus"></i></button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `
+                    : '';
                 return `
-                <div class="menu-item p-2 rounded border shadow mb-3" data-id="${item.cartKey}">
+                <div class="menu-item p-2 rounded border shadow mb-3" data-id="${item.id}">
                     <div class="d-flex align-items-center justify-content-between flex-wrap flex-xl-nowrap gap-2">
                         <div class="d-flex align-items-center overflow-hidden">
                             <div class="avatar avatar-lg flex-shrink-0 me-2">
@@ -2431,15 +3416,16 @@ function renderCart() {
                             <div class="overflow-hidden">
                                 <h6 class="mb-1 fs-14 fw-semibold text-truncate mb-2">${item.name}</h6>
                                 ${detailHtml}
+                                ${addonHtml}
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-shrink-0">
                             <div class="quantity-control">
-                                <button type="button" class="minus-btn js-cart-qty" data-id="${item.cartKey}" data-delta="-1"><i class="icon-minus"></i></button>
+                                <button type="button" class="minus-btn js-cart-qty" data-id="${item.id}" data-delta="-1"><i class="icon-minus"></i></button>
                                 <input type="text" class="quantity-input" value="${item.qty}" aria-label="Quantity" readonly>
-                                <button type="button" class="add-btn js-cart-qty" data-id="${item.cartKey}" data-delta="1"><i class="icon-plus"></i></button>
+                                <button type="button" class="add-btn js-cart-qty" data-id="${item.id}" data-delta="1"><i class="icon-plus"></i></button>
                             </div>
-                            <a href="#" class="btn btn-xs btn-icon fs-12 btn-light close-icon rounded-circle js-cart-remove" data-id="${item.cartKey}"><i class="icon-x"></i></a>
+                            <a href="#" class="btn btn-xs btn-icon fs-12 btn-light close-icon rounded-circle js-cart-remove" data-id="${item.id}"><i class="icon-x"></i></a>
                         </div>
                     </div>
                     <div class="pt-2 mt-2 border-top">
@@ -2476,55 +3462,87 @@ function renderCart() {
 function getActiveOrderMeta() {
     const activeTab = document.querySelector('.pos-right .tab-pane.show.active');
     const activeLink = document.querySelector('.pos-right .pos-tab .nav-link.active');
-    const orderType = activeLink ? activeLink.textContent.trim() : 'Dine In';
+    const orderType = activeLink ? activeLink.textContent.trim() : 'Table';
 
-    let waiter = null;
-    let customer = null;
+    let waiterName = null;
+    let customerId = null;
+    let customerName = null;
+    let tableId = null;
     let tableName = null;
     let roomName = null;
 
     if (activeTab) {
         const selects = activeTab.querySelectorAll('select');
-        if (orderType === 'Dine In') {
-            waiter = (selects[0] && selects[0].value) || null;
-            customer = (selects[1] && selects[1].value) || null;
-        } else if (orderType === 'Take Away' || orderType === 'Delivery') {
-            customer = (selects[0] && selects[0].value) || null;
+
+        const getSelectedOption = (selectEl) => {
+            if (!selectEl || !selectEl.options || selectEl.selectedIndex < 0) return null;
+            return selectEl.options[selectEl.selectedIndex];
+        };
+
+        if (orderType === 'Take Away' || orderType === 'Delivery') {
+            const customerSelect = selects[0] || null;
+            const rawCustomer = customerSelect ? String(customerSelect.value || '').trim() : '';
+            customerId = rawCustomer ? Number(rawCustomer) : null;
+            const opt = getSelectedOption(customerSelect);
+            customerName = opt ? String(opt.getAttribute('data-customer-name') || opt.textContent || '').trim() : null;
         } else if (orderType === 'Table') {
-            tableName = (selects[0] && selects[0].value) || null;
-            customer = (selects[1] && selects[1].value) || null;
+            const tableSelect = selects[0] || null;
+            const rawTable = tableSelect ? String(tableSelect.value || '').trim() : '';
+            tableId = rawTable ? Number(rawTable) : null;
+            const tableOpt = getSelectedOption(tableSelect);
+            tableName = tableOpt ? String(tableOpt.getAttribute('data-table-name') || tableOpt.textContent || '').trim() : null;
+
+            const customerSelect = selects[1] || null;
+            const rawCustomer = customerSelect ? String(customerSelect.value || '').trim() : '';
+            customerId = rawCustomer ? Number(rawCustomer) : null;
+            const custOpt = getSelectedOption(customerSelect);
+            customerName = custOpt ? String(custOpt.getAttribute('data-customer-name') || custOpt.textContent || '').trim() : null;
         } else if (orderType === 'Room') {
-            roomName = (selects[0] && selects[0].value) || null;
-            customer = (selects[1] && selects[1].value) || null;
+            const roomSelect = selects[0] || null;
+            roomName = roomSelect ? (String(roomSelect.value || '').trim() || null) : null;
+            const customerSelect = selects[1] || null;
+            const rawCustomer = customerSelect ? String(customerSelect.value || '').trim() : '';
+            customerId = rawCustomer ? Number(rawCustomer) : null;
+            const custOpt = getSelectedOption(customerSelect);
+            customerName = custOpt ? String(custOpt.getAttribute('data-customer-name') || custOpt.textContent || '').trim() : null;
         }
     }
 
-    return { orderType, waiter, customer, tableName, roomName };
+    return { orderType, waiterName, customerId, customerName, tableId, tableName, roomName };
 }
 
 function placeOrder() {
-    const cart = getCart();
+    const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
     if (!cart.length) return;
 
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const tax = subtotal * POS_TAX_RATE;
     const total = subtotal + tax;
     const meta = getActiveOrderMeta();
+    const cartMeta = (posCartState && posCartState.cart) ? posCartState.cart : null;
 
     const payload = {
         order_type: meta.orderType,
-        customer_name: meta.customer,
-        waiter_name: meta.waiter,
+        customer_name: meta.customerName,
+        waiter_name: meta.waiterName,
         table_name: meta.tableName,
         room_name: meta.roomName,
         subtotal,
         tax,
         total,
+        meta: {
+            cart_id: cartMeta && cartMeta.id ? cartMeta.id : (posCartState ? posCartState.cart_id : null),
+            cart_order_id: cartMeta ? (cartMeta.order_id || null) : null,
+            customer_id: meta.customerId,
+            table_id: meta.tableId,
+        },
         items: cart.map((c) => ({
             id: Number(c.item_id),
             name: c.name,
             qty: c.qty,
             price: c.price,
+            variation: c.size_id ? { id: Number(c.size_id), label: c.size_label || '' } : null,
+            addons: Array.isArray(c.addons) && c.addons.length ? c.addons : null,
         })),
     };
 
@@ -2549,8 +3567,7 @@ function placeOrder() {
         .then((res) => res.json())
         .then((data) => {
             if (data && data.status === 'success') {
-                localStorage.removeItem(POS_CART_KEY);
-                renderCart();
+                clearPosCart();
                 const idEl = document.getElementById('pos-order-id');
                 const tokenEl = document.getElementById('pos-order-token');
                 const typeEl = document.getElementById('pos-order-type');
@@ -2599,7 +3616,80 @@ document.addEventListener('change', function (event) {
     }
 });
 
+document.addEventListener('input', function (event) {
+    if (event.target && event.target.id === 'pos-drafts-search') {
+        posDraftState.query = String(event.target.value || '');
+        renderDraftTable();
+    }
+});
+
 document.addEventListener('click', function (event) {
+    const draftEditBtn = event.target.closest('.js-pos-draft-edit');
+    if (draftEditBtn) {
+        event.preventDefault();
+        const cartId = draftEditBtn.getAttribute('data-cart-id');
+        switchToDraftCart(cartId);
+        return;
+    }
+
+    const sortBtn = event.target.closest('.js-pos-drafts-sort');
+    if (sortBtn) {
+        event.preventDefault();
+        posDraftState.sort = String(sortBtn.getAttribute('data-sort') || 'newest');
+        const labelEl = document.getElementById('pos-drafts-sort-label');
+        if (labelEl) {
+            const map = { newest: 'Newest', oldest: 'Oldest', asc: 'Ascending', desc: 'Descending' };
+            const text = map[posDraftState.sort] || 'Newest';
+            labelEl.textContent = `Sort by : ${text}`;
+        }
+        renderDraftTable();
+        return;
+    }
+
+    const receiptOpenBtn = event.target.closest('.js-pos-print-receipt');
+    if (receiptOpenBtn) {
+        event.preventDefault();
+        ensurePosCartInitialized().then((ready) => {
+            if (!ready) return;
+            populateReceiptModal();
+            const modalEl = document.getElementById('print_reciept');
+            if (modalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        });
+        return;
+    }
+
+    const receiptPrintBtn = event.target.closest('#pos-receipt-print-btn');
+    if (receiptPrintBtn) {
+        event.preventDefault();
+        populateReceiptModal();
+        openReceiptPrintWindow();
+        return;
+    }
+
+    const invoiceOpenBtn = event.target.closest('.js-pos-open-invoice');
+    if (invoiceOpenBtn) {
+        event.preventDefault();
+        ensurePosCartInitialized().then((ready) => {
+            if (!ready) return;
+            populateInvoiceModal();
+            const modalEl = document.getElementById('view_invoices');
+            if (modalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        });
+        return;
+    }
+
+    const invoicePrintBtn = event.target.closest('#pos-invoice-print-btn');
+    if (invoicePrintBtn) {
+        event.preventDefault();
+        populateInvoiceModal();
+        openInvoicePrintWindow();
+        return;
+    }
+
     const trigger = event.target.closest('.js-item-details');
     if (trigger) {
         const itemId = trigger.getAttribute('data-item-id');
@@ -2677,6 +3767,7 @@ document.addEventListener('click', function (event) {
         const itemId = addToCart.getAttribute('data-item-id');
         const name = addToCart.getAttribute('data-item-name');
         const price = Number(addToCart.getAttribute('data-item-price') || 0);
+        const itemOfferPrice = Number(addToCart.getAttribute('data-item-offer-price') || 0);
         const image = addToCart.getAttribute('data-item-image') || '';
         const container = addToCart.closest('.items-content');
         const sizeRows = container ? Array.from(container.querySelectorAll('.size-tab')) : [];
@@ -2690,25 +3781,14 @@ document.addEventListener('click', function (event) {
             : Math.max(1, Number((qtyInput && qtyInput.value) || 1));
 
         if (itemId) {
-            const cart = getCart();
-        const addonInputs = container ? Array.from(container.querySelectorAll('.addon-qty')) : [];
-        const addonEntries = addonInputs
-            .map((input) => ({
-                id: input.getAttribute('data-addon-id') || '',
-                name: input.getAttribute('data-addon-name') || '',
-                qty: Math.max(0, Number(input.value || 0)),
-                price: Number(input.getAttribute('data-price') || 0),
-            }))
-            .filter((entry) => entry.id && entry.qty > 0);
-        const addonIds = addonEntries.map((entry) => entry.id);
-        const addonNames = addonEntries.map((entry) => `${entry.name} x${entry.qty}`);
+            const lines = [];
+
             if (hasSizes) {
                 if (qty <= 0) {
                     showPosMessage('error', 'Please select a size quantity.');
                     return;
                 }
-                const addonsTotal = addonEntries.reduce((sum, entry) => sum + (entry.price * entry.qty), 0);
-                const unitAddon = qty > 0 ? (addonsTotal / qty) : 0;
+                if (container) syncSizeAddonGroups(container);
                 sizeRows.forEach((row) => {
                     const qtyEl = row.querySelector('.size-qty');
                     const rowQty = Math.max(0, Number((qtyEl && qtyEl.value) || 0));
@@ -2716,63 +3796,64 @@ document.addEventListener('click', function (event) {
                     const rowPrice = Number(row.getAttribute('data-price') || 0);
                     const sizeId = row.getAttribute('data-variation-id') || '';
                     const sizeLabel = row.getAttribute('data-size') || '';
-                    const linePrice = rowPrice + unitAddon;
-                    const cartKey = buildCartKey(itemId, sizeId, addonIds);
-                    const existing = cart.find((c) => String(c.cartKey) === String(cartKey));
-                    if (existing) {
-                        existing.qty += rowQty;
-                    } else {
-                        cart.push({
-                            cartKey,
-                            item_id: itemId,
-                            name,
-                            price: linePrice,
-                            image,
-                            qty: rowQty,
-                            size_id: sizeId || null,
-                            size_label: sizeLabel || '',
-                            addon_ids: addonIds,
-                            addon_names: addonNames.join(', '),
-                        });
+                    const addonEntries = collectAddonEntries(container, sizeId);
+                    const addonUnitTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
+                    const linePrice = rowPrice + addonUnitTotal;
+                    const cartKey = buildCartKey(itemId, sizeId, addonEntries);
+
+                lines.push({
+                    cart_key: cartKey,
+                    item_id: Number(itemId),
+                    name,
+                    price: Number(linePrice.toFixed(2)),
+                    item_offer_price: null,
+                    image,
+                    qty: rowQty,
+                    size_id: sizeId || null,
+                    size_label: sizeLabel || '',
+                    addons: addonEntries,
+                });
+            });
+        } else {
+            const addonEntries = collectAddonEntries(container, null);
+            const cartKey = buildCartKey(itemId, '', addonEntries);
+
+            lines.push({
+                cart_key: cartKey,
+                item_id: Number(itemId),
+                name,
+                price: Number(price.toFixed(2)),
+                item_offer_price: Number(itemOfferPrice.toFixed(2)),
+                image,
+                qty,
+                size_id: null,
+                size_label: '',
+                addons: addonEntries,
+            });
+            }
+
+            if (!lines.length) return;
+            ensurePosCartInitialized().then((ready) => {
+                if (!ready) return;
+                addPosCartLines(lines).then((ok) => {
+                    if (!ok) return;
+
+                    const toastText = document.getElementById('pos-cart-toast');
+                    if (toastText) toastText.textContent = `${name} Added to the cart`;
+                    const toastModal = document.getElementById('item_view');
+                    if (toastModal && window.bootstrap) {
+                        if (detailsModalEl) {
+                            const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
+                            detailsModal.hide();
+                        }
+                        const modal = bootstrap.Modal.getOrCreateInstance(toastModal);
+                        setTimeout(() => {
+                            modal.show();
+                            setTimeout(() => modal.hide(), 1200);
+                        }, 150);
                     }
                 });
-            } else {
-                const cartKey = buildCartKey(itemId, '', addonIds);
-                const existing = cart.find((c) => String(c.cartKey) === String(cartKey));
-                if (existing) {
-                    existing.qty += qty;
-                } else {
-                    cart.push({
-                        cartKey,
-                        item_id: itemId,
-                        name,
-                        price,
-                        image,
-                        qty,
-                        size_id: null,
-                        size_label: '',
-                        addon_ids: addonIds,
-                        addon_names: addonNames.join(', '),
-                    });
-                }
-            }
-            saveCart(cart);
-            renderCart();
-
-            const toastText = document.getElementById('pos-cart-toast');
-            if (toastText) toastText.textContent = `${name} Added to the cart`;
-            const toastModal = document.getElementById('item_view');
-            if (toastModal && window.bootstrap) {
-                if (detailsModalEl) {
-                    const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
-                    detailsModal.hide();
-                }
-                const modal = bootstrap.Modal.getOrCreateInstance(toastModal);
-                setTimeout(() => {
-                    modal.show();
-                    setTimeout(() => modal.hide(), 1200);
-                }, 150);
-            }
+            });
         }
     }
 
@@ -2780,9 +3861,7 @@ document.addEventListener('click', function (event) {
     if (removeBtn) {
         event.preventDefault();
         const id = removeBtn.getAttribute('data-id');
-        const cart = getCart().filter((c) => String(c.cartKey) !== String(id));
-        saveCart(cart);
-        renderCart();
+        removePosCartItem(id);
     }
 
     const qtyBtn = event.target.closest('.js-cart-qty');
@@ -2790,12 +3869,17 @@ document.addEventListener('click', function (event) {
         event.preventDefault();
         const id = qtyBtn.getAttribute('data-id');
         const delta = Number(qtyBtn.getAttribute('data-delta') || 0);
-        const cart = getCart();
-        const item = cart.find((c) => String(c.cartKey) === String(id));
-        if (item) {
-            item.qty = Math.max(1, item.qty + delta);
-            saveCart(cart);
-            renderCart();
+        updatePosCartItemQty(id, delta);
+    }
+
+    const addonQtyBtn = event.target.closest('.js-cart-addon-qty');
+    if (addonQtyBtn) {
+        event.preventDefault();
+        const id = addonQtyBtn.getAttribute('data-id');
+        const addonId = addonQtyBtn.getAttribute('data-addon-id');
+        const delta = Number(addonQtyBtn.getAttribute('data-delta') || 0);
+        if (id && addonId) {
+            updatePosCartAddonQty(id, addonId, delta);
         }
     }
 
@@ -2814,13 +3898,18 @@ document.addEventListener('submit', function (event) {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    renderCart();
+    fetchPosCart();
 });
 
 document.addEventListener('show.bs.modal', function (event) {
     const modal = event.target;
     if (modal && modal.id === 'items_details') {
         lastPosModalFocus = document.activeElement;
+    }
+    if (modal && modal.id === 'draft_details') {
+        const searchEl = document.getElementById('pos-drafts-search');
+        posDraftState.query = searchEl ? String(searchEl.value || '') : '';
+        fetchPosDrafts();
     }
 });
 
@@ -2853,53 +3942,238 @@ document.addEventListener('hidden.bs.modal', function (event) {
 </script>
 <script>
 $(document).ready(function () {
-
-    $(".tableorder").on("click", function(e){
-        e.preventDefault();
-
-        let table_id = $("#pos-table-select").val();
-
-        // check table selected or not
-        if(table_id == "" || table_id == null){
-            alert("Please select a table first");
-            $("#pos-table-select").focus();
-            return false;
-        }
-
-        // submit form
-        $("#pos-order-form").submit();
+    $('.pos-right .pos-tab a[data-bs-toggle="tab"]').on('shown.bs.tab', function () {
+        if (typeof posSyncingInputs !== 'undefined' && posSyncingInputs) return;
+        ensurePosCartInitialized({ confirm: true });
     });
 
+    $('#pos-table-select').on('change', function () {
+        if (typeof posSyncingInputs !== 'undefined' && posSyncingInputs) return;
+        ensurePosCartInitialized({ confirm: true });
+    });
 
-    $("#pos-order-form").submit(function(e) {
-        e.preventDefault();
-
-        let table_id = $("#pos-table-select").val();
-        let customer_id = $('[data-pos-customer-select="1"]').val();
-
-        $.ajax({
-            url: "{{ route('admin.pos.cart.initializeTableCart') }}",
-            type: "POST",
-            data: {
-                _token: "{{ csrf_token() }}",
-                table_id: table_id,
-                customer_id: customer_id
-            },
-            success: function(response) {
-
-                if(response.status == true){
-                    alert("Order Created Successfully");
-                    $("#pos-order-form")[0].reset();
-                }
-
-            },
-            error: function(xhr){
-                console.log(xhr.responseText);
-            }
-        });
-
+    $(document).on('change', '.pos-right select[data-pos-customer-select="1"]', function () {
+        if (typeof posSyncingInputs !== 'undefined' && posSyncingInputs) return;
+        ensurePosCartInitialized({ confirm: true });
     });
 
 });
+</script>
+<script>
+(function () {
+    if (typeof window.jQuery === 'undefined') return;
+
+    function findOptionByValue(selectEl, value) {
+        if (!selectEl || !selectEl.options) return null;
+        for (let i = 0; i < selectEl.options.length; i++) {
+            const opt = selectEl.options[i];
+            if (String(opt.value) === String(value)) return opt;
+        }
+        return null;
+    }
+
+    function getActiveCustomerSelectEl() {
+        const activePane = document.querySelector('.tab-pane.active.show');
+        if (activePane) {
+            const within = activePane.querySelector('select[data-pos-customer-select="1"]');
+            if (within) return within;
+        }
+        return document.querySelector('select[data-pos-customer-select="1"]');
+    }
+
+    function getAllCustomerSelectEls() {
+        return Array.from(document.querySelectorAll('select[data-pos-customer-select="1"]'));
+    }
+
+    function buildCustomerLabel(customer) {
+        const name = String((customer && customer.name) || '').trim();
+        const mobile = String((customer && customer.mobile_number) || '').trim();
+        if (!name) return mobile || '';
+        return mobile ? `${name} - ${mobile}` : name;
+    }
+
+    function upsertCustomerOption(customer, selectActive) {
+        const id = String((customer && customer.id) || '').trim();
+        if (!id) return;
+
+        const label = buildCustomerLabel(customer);
+        const selects = getAllCustomerSelectEls();
+
+        selects.forEach((selectEl) => {
+            if (!selectEl) return;
+            let optionEl = findOptionByValue(selectEl, id);
+            if (!optionEl) {
+                optionEl = new Option(label, id, false, false);
+                selectEl.add(optionEl);
+            } else {
+                optionEl.textContent = label;
+            }
+            optionEl.dataset.customerName = (customer && customer.name) || '';
+            optionEl.dataset.customerMobile = (customer && customer.mobile_number) || '';
+        });
+
+        if (selectActive) {
+            const activeSelect = getActiveCustomerSelectEl();
+            if (activeSelect) {
+                $(activeSelect).val(id).trigger('change');
+            }
+        } else {
+            selects.forEach((selectEl) => $(selectEl).trigger('change.select2'));
+        }
+    }
+
+    function hideModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (!el || !window.bootstrap) return;
+        bootstrap.Modal.getOrCreateInstance(el).hide();
+    }
+
+    const csrfToken = $('meta[name="csrf-token"]').attr('content') || '';
+    const editUrlTemplate = "{{ route('admin.customers.edit', ['id' => '__ID__']) }}";
+    const updateUrlTemplate = "{{ route('admin.customers.update', ['id' => '__ID__']) }}";
+
+    const addForm = document.getElementById('pos-add-customer-form');
+    if (addForm) {
+        $(document).on('submit', '#pos-add-customer-form', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+            const action = $form.attr('action');
+            if (!action) return;
+
+            const $submitBtn = $form.find('button[type="submit"]');
+            $submitBtn.prop('disabled', true);
+
+            const formData = new FormData(addForm);
+            $.ajax({
+                url: action,
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : undefined,
+                dataType: 'json',
+            })
+                .done(function (response) {
+                    if (response && response.status === 'success' && response.data) {
+                        upsertCustomerOption(response.data, true);
+                        hideModal('add_customer');
+                        addForm.reset();
+                    } else {
+                        alert((response && response.msg) || 'Unable to save customer');
+                    }
+                })
+                .fail(function (xhr) {
+                    alert((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to save customer');
+                })
+                .always(function () {
+                    $submitBtn.prop('disabled', false);
+                });
+        });
+
+        $('#add_customer').on('hidden.bs.modal', function () {
+            addForm.reset();
+        });
+    }
+
+    const editForm = document.getElementById('pos-edit-customer-form');
+    if (editForm) {
+        const editModalEl = document.getElementById('edit_customer');
+        if (editModalEl) {
+            editModalEl.addEventListener('show.bs.modal', function (event) {
+                const selectEl = getActiveCustomerSelectEl();
+                const selectedId = String((selectEl && selectEl.value) || '').trim();
+                if (!selectedId) {
+                    alert('Please select a customer first');
+                    event.preventDefault();
+                    return;
+                }
+
+                const selectedOption = findOptionByValue(selectEl, selectedId);
+                if (selectedOption) {
+                    $('#pos-edit-customer-name').val(selectedOption.dataset.customerName || '');
+                    $('#pos-edit-customer-mobile').val(selectedOption.dataset.customerMobile || '');
+                    $('#pos-edit-customer-email').val('');
+                }
+
+                $('#pos-edit-customer-id').val(selectedId);
+                editForm.setAttribute('action', updateUrlTemplate.replace('__ID__', encodeURIComponent(selectedId)));
+
+                $.ajax({
+                    url: editUrlTemplate.replace('__ID__', encodeURIComponent(selectedId)),
+                    method: 'GET',
+                    dataType: 'json',
+                })
+                    .done(function (response) {
+                        if (response && response.status === 'success' && response.data) {
+                            const data = response.data;
+                            $('#pos-edit-customer-id').val(data.id || selectedId);
+                            $('#pos-edit-customer-name').val(data.name || '');
+                            $('#pos-edit-customer-mobile').val(data.mobile_number || '');
+                            $('#pos-edit-customer-email').val(data.email || '');
+                            $('#pos-edit-customer-status').val(data.status || 'Active');
+                            editForm.setAttribute('action', updateUrlTemplate.replace('__ID__', encodeURIComponent(data.id || selectedId)));
+                        } else {
+                            alert((response && response.msg) || 'Unable to load customer');
+                            setTimeout(function () {
+                                hideModal('edit_customer');
+                            }, 0);
+                        }
+                    })
+                    .fail(function () {
+                        alert('Unable to load customer');
+                        setTimeout(function () {
+                            hideModal('edit_customer');
+                        }, 0);
+                    });
+            });
+
+            $('#edit_customer').on('hidden.bs.modal', function () {
+                editForm.reset();
+                editForm.setAttribute('action', '');
+                $('#pos-edit-customer-id').val('');
+                $('#pos-edit-customer-status').val('Active');
+            });
+        }
+
+        $(document).on('submit', '#pos-edit-customer-form', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+            const action = $form.attr('action');
+            const customerId = String($('#pos-edit-customer-id').val() || '').trim();
+            // if (!action || !customerId) {
+            //     alert('Please select a customer first');
+            //     return;
+            // }
+
+            const $submitBtn = $form.find('button[type="submit"]');
+            $submitBtn.prop('disabled', true);
+
+            const formData = new FormData(editForm);
+            $.ajax({
+                url: action,
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : undefined,
+                dataType: 'json',
+            })
+                .done(function (response) {
+                    if (response && response.status === 'success' && response.data) {
+                        upsertCustomerOption(response.data, true);
+                        hideModal('edit_customer');
+                    } else {
+                        alert((response && response.msg) || 'Unable to update customer');
+                    }
+                })
+                .fail(function (xhr) {
+                    alert((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to update customer');
+                })
+                .always(function () {
+                    $submitBtn.prop('disabled', false);
+                });
+        });
+    }
+})();
 </script>
 </div>

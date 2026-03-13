@@ -13,6 +13,7 @@ class PosCart extends Model
 
     protected $fillable = [
         'customer_id',
+        'order_type',
         'table_no',
         'order_id',
         'status'
@@ -27,7 +28,7 @@ class PosCart extends Model
     // Cart belongs to customer
     public function customer()
     {
-        return $this->belongsTo(Customer::class, 'customer_id');
+        return $this->belongsTo(CrCustomer::class, 'customer_id');
     }
 
     // Cart has many items

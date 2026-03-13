@@ -13,8 +13,10 @@ class PosCartItemsDetail extends Model
 
     protected $fillable = [
         'cart_id',
+        'cart_key',
         'item_id',
         'item_name',
+        'item_image',
         'item_qty',
         'item_price',
         'item_offer_price',
@@ -23,7 +25,12 @@ class PosCartItemsDetail extends Model
         'variation_qty',
         'variation_price',
         'variation_offer_price',
+        'addons',
         'total'
+    ];
+
+    protected $casts = [
+        'addons' => 'array',
     ];
 
     /*
@@ -41,12 +48,12 @@ class PosCartItemsDetail extends Model
     // Item Relation
     public function item()
     {
-        return $this->belongsTo(Item::class, 'item_id');
+        return $this->belongsTo(CrItem::class, 'item_id');
     }
 
     // Variation Relation
     public function variation()
     {
-        return $this->belongsTo(Variation::class, 'variation_id');
+        return $this->belongsTo(CrItemVariation::class, 'variation_id');
     }
 }

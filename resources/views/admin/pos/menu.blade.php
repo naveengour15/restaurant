@@ -44,9 +44,9 @@
                     <i class="icon-search fs-14"></i>
                 </div>
                 {{-- <button type="submit" class="btn btn-icon btn-sm btn-outline-white rounded-circle" aria-label="apply filters">
-                    <i class="icon-refresh-ccw"></i>
+                    <i class="icon-refresh-ccw"></i>icon-list-filter
                 </button> --}}
-                <a href="{{ route('admin.pos.index') }}" class="btn btn-icon btn-sm btn-outline-white rounded-circle" aria-label="clear filters"><i class="icon-list-filter"></i></a>
+                <a href="{{ route('admin.pos.index') }}" class="btn btn-icon btn-sm btn-outline-white rounded-circle" aria-label="clear filters"><i class="icon-refresh-ccw"></i></a>
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" class="slick-arrow category-prev"><i class="icon-arrow-left"></i></button>
                     <button type="button" class="slick-arrow category-next"><i class="icon-arrow-right"></i></button>

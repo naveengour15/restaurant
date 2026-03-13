@@ -199,7 +199,7 @@ class CustomerRepository implements CustomerRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'mobile_number' => 'required|string|max:20|unique:cr_customers,mobile_number,' . $id . ',id,deleted_at,NULL',
+            'mobile_number' => 'required|string|digits:10|unique:cr_customers,mobile_number,' . $id . ',id,deleted_at,NULL',
             'email' => 'nullable|email|max:255|unique:cr_customers,email,' . $id . ',id,deleted_at,NULL',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
             'dob' => 'nullable|date',

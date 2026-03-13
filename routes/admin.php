@@ -95,9 +95,20 @@ Route::middleware(['web'])->group(function () {
       Route::get('pos', [PosController::class, 'index'])->name('pos.index');
       Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
       Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
-      Route::post('pos/initialize-table-cart', [PosController::class, 'initializeTableCart'])->name('pos.initializeTableCart');
+      // Route::post('pos/initialize-table-cart', [PosController::class, 'initializeTableCart'])->name('pos.initializeTableCart');
 
-      Route::post('pos/pos-cart-store', [PosController::class,'initializeTableCart'])->name('pos.cart.initializeTableCart');
+      // Route::post('pos/pos-cart-store', [PosController::class,'initializeTableCart'])->name('pos.cart.initializeTableCart');
+
+      // POS Cart 
+      Route::get('pos/cart', [PosController::class, 'showCart'])->name('pos.cart.show');
+      Route::post('pos/cart/init', [PosController::class, 'initializeCart'])->name('pos.cart.init');
+      Route::get('pos/carts/active', [PosController::class, 'activeCarts'])->name('pos.carts.active');
+      Route::post('pos/cart/switch', [PosController::class, 'switchCart'])->name('pos.cart.switch');
+      Route::post('pos/cart/items', [PosController::class, 'storeCartItems'])->name('pos.cart.items.store');
+      Route::post('pos/cart/items/{cartItem}/qty', [PosController::class, 'updateCartItemQty'])->name('pos.cart.items.qty');
+      Route::post('pos/cart/items/{cartItem}/addon-qty', [PosController::class, 'updateCartAddonQty'])->name('pos.cart.items.addonQty');
+      Route::delete('pos/cart/items/{cartItem}', [PosController::class, 'destroyCartItem'])->name('pos.cart.items.destroy');
+      Route::post('pos/cart/clear', [PosController::class, 'clearCart'])->name('pos.cart.clear');
      //
     });
   });

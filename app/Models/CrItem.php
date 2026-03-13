@@ -51,7 +51,6 @@ class CrItem extends Model
         return $this->hasMany(CrItemAddon::class, 'item_id');
     }
 
-
     public function cartItems()
     {
         return $this->hasMany(PosCartItemsDetail::class, 'item_id');
