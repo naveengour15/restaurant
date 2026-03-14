@@ -69,7 +69,7 @@
                         <tbody>
                             @foreach($data['list'] as $row)
                                 @php
-                                    $customerImage = asset('adminAssests/img/user.jpg');
+                                    $customerImage = asset('adminAssests/img/placeholder-img.jpg');
                                     if (is_array($row->image) && !empty($row->image[0])) {
                                         $customerImage = asset('customers/' . $row->image[0]);
                                     }
@@ -89,7 +89,7 @@
                                             </a>
                                             <span>
                                                 <h6 class="fs-14 fw-semibold mb-0"><a href="#" class="js-view-customer" data-customer-id="{{ $row->id }}" data-customer-code="{{ $customerCode }}" data-bs-toggle="offcanvas" data-bs-target="#view_details">{{ $row->name ?: 'N/A' }}</a></h6>
-                                                <p class="mb-0">{{ $row->gender ?: 'N/A' }}</p>
+                                                <p class="mb-0">{{ $row->gender ?: '' }}</p>
                                             </span>
                                         </div>
                                     </td>

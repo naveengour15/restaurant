@@ -4,9 +4,12 @@ namespace App\Repositories\Admin;
 
 use App\Models\CrStaff;
 use App\Models\CrRole;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Intervention\Image\Laravel\Facades\Image;
 
 class StaffRepository implements StaffRepositoryInterface
@@ -94,12 +97,17 @@ class StaffRepository implements StaffRepositoryInterface
 
     public function store(Request $request)
     {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
         $validator = Validator::make($request->all(), [
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
             'role_id' => 'required|exists:cr_roles,id',
-            'mobile_number' => 'required|digits:10|unique:cr_staffs,mobile_number,NULL,id,deleted_at,NULL',
-            'email' => 'nullable|email|max:255|unique:cr_staffs,email,NULL,id,deleted_at,NULL',
+            'mobile_number' => 'required|digits:10|unique:cr_staffs,mobile_number,NULL,id,deleted_at,NULL|unique:users,mobile_number',
+            'email' => 'required|email|max:255|unique:cr_staffs,email,NULL,id,deleted_at,NULL|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
             'dob'   => 'nullable|date',
             'gender' => 'nullable|in:Male,Female',
@@ -114,10 +122,6 @@ class StaffRepository implements StaffRepositoryInterface
             ];
         }
 
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-
         $imageData = null;
         if ($request->hasFile('image')) {
             $file = $request->file('image');
@@ -131,24 +135,28 @@ class StaffRepository implements StaffRepositoryInterface
             $imageData = [$fileName];
         }
 
-        $staff = CrStaff::create([
-            'tenant_id' => $tenantId,
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'mobile_number' => $request->mobile_number,
-            'role_id' => $request->role_id,
-            'email' => $request->email,
-            'image' => $imageData,
-            'dob' => $request->dob,
-            'gender' => $request->gender,
-            'address' => $request->address,
-            'status' => $request->status,
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id
-        ]);
+        $staff = DB::transaction(function () use ($request, $tenantId, $authUser, $imageData) {
+            $staff = CrStaff::create([
+                'tenant_id' => $tenantId,
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'mobile_number' => $request->mobile_number,
+                'role_id' => $request->role_id,
+                'email' => $request->email,
+                'image' => $imageData,
+                'dob' => $request->dob,
+                'gender' => $request->gender,
+                'address' => $request->address,
+                'status' => $request->status,
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
+            ]);
 
-        
+            $this->syncStaffLoginUser($staff, $request, $tenantId, $authUser);
+
+            return $staff;
+        });
 
         $request->merge([
             'table_name' => 'cr_staffs',
@@ -164,7 +172,7 @@ class StaffRepository implements StaffRepositoryInterface
 
         return [
             'status' => 'success',
-            'msg' => 'Customer saved successfully'
+            'msg' => 'Staff saved successfully. Login created successfully.'
         ];
     }
 
@@ -210,26 +218,6 @@ class StaffRepository implements StaffRepositoryInterface
 
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'nullable|string|max:255',
-            'mobile_number' => 'required|string|digits:10|unique:cr_staffs,mobile_number,' . $id . ',id,deleted_at,NULL',
-            'email' => 'nullable|email|max:255|unique:cr_staffs,email,' . $id . ',id,deleted_at,NULL',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
-            'role_id' => 'required|exists:cr_roles,id',
-            // 'dob' => 'nullable|date',
-            // 'gender' => 'nullable|in:Male,Female',
-            'address' => 'nullable|string|max:1000',
-            'status' => 'required|in:Active,InActive',
-        ]);
-
-        if ($validator->fails()) {
-            return [
-                'status' => 'error',
-                'msg' => implode(', ', $validator->errors()->all())
-            ];
-        }
-
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
@@ -242,6 +230,27 @@ class StaffRepository implements StaffRepositoryInterface
             ];
         }
 
+        $loginUser = $this->resolveStaffLoginUser($staff, $tenantId);
+
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'mobile_number' => 'required|string|digits:10|unique:cr_staffs,mobile_number,' . $id . ',id,deleted_at,NULL|unique:users,mobile_number,' . ($loginUser->id ?? 'NULL') . ',id',
+            'email' => 'required|email|max:255|unique:cr_staffs,email,' . $id . ',id,deleted_at,NULL|unique:users,email,' . ($loginUser->id ?? 'NULL') . ',id',
+            'password' => 'nullable|string|min:6|confirmed',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'role_id' => 'required|exists:cr_roles,id',
+            'address' => 'nullable|string|max:1000',
+            'status' => 'required|in:Active,InActive',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
         $updateData = [
             'tenant_id' => $tenantId,
             'first_name' => $request->first_name,
@@ -249,8 +258,6 @@ class StaffRepository implements StaffRepositoryInterface
             'mobile_number' => $request->mobile_number,
             'email' => $request->email,
             'role_id' => $request->role_id,
-            // 'dob' => $request->dob,
-            // 'gender' => $request->gender,
             'address' => $request->address,
             'status' => $request->status,
             'updated_by_id' => $authUser->id,
@@ -280,7 +287,10 @@ class StaffRepository implements StaffRepositoryInterface
             }
         }
 
-        $staff->update($updateData);
+        DB::transaction(function () use ($staff, $updateData, $request, $tenantId, $authUser, $loginUser) {
+            $staff->update($updateData);
+            $this->syncStaffLoginUser($staff->fresh(), $request, $tenantId, $authUser, $loginUser);
+        });
 
         $request->merge([
             'table_name' => 'cr_staffs',
@@ -314,6 +324,8 @@ class StaffRepository implements StaffRepositoryInterface
             ];
         }
 
+        $loginUser = $this->resolveStaffLoginUser($staff, $tenantId);
+
         $oldImage = is_array($staff->image) ? ($staff->image[0] ?? null) : null;
         if ($oldImage) {
             $oldPath = public_path('staffs/' . $oldImage);
@@ -322,7 +334,13 @@ class StaffRepository implements StaffRepositoryInterface
             }
         }
 
-        $staff->delete();
+        DB::transaction(function () use ($staff, $loginUser, $tenantId) {
+            $staff->delete();
+
+            if ($loginUser && (int) ($loginUser->org_id ?? 0) === (int) $tenantId) {
+                $loginUser->delete();
+            }
+        });
 
         $request->merge([
             'table_name' => 'cr_staffs',
@@ -340,5 +358,95 @@ class StaffRepository implements StaffRepositoryInterface
             'status' => 'success',
             'msg' => 'Staff deleted successfully'
         ];
+    }
+
+    private function syncStaffLoginUser(CrStaff $staff, Request $request, ?int $tenantId, $authUser, ?User $user = null): User
+    {
+        $user = $user ?: $this->resolveStaffLoginUser($staff, $tenantId);
+        if (!$user) {
+            $user = new User();
+        }
+
+        $firstName = trim((string) ($request->first_name ?? $staff->first_name ?? ''));
+        $lastName = trim((string) ($request->last_name ?? $staff->last_name ?? ''));
+        $displayName = trim($firstName . ' ' . $lastName);
+        if ($displayName === '') {
+            $displayName = $firstName ?: ($staff->email ?: $staff->mobile_number ?: 'Staff');
+        }
+
+        $email = trim((string) ($request->email ?? $staff->email ?? ''));
+        $mobileNumber = trim((string) ($request->mobile_number ?? $staff->mobile_number ?? ''));
+
+        $user->name = $displayName;
+        $user->email = $email !== '' ? $email : null;
+        $user->mobile_number = $mobileNumber !== '' ? $mobileNumber : null;
+        $user->username = $this->generateUniqueUsername($email, $mobileNumber, $displayName, $user->id ?: null);
+        $user->org_id = $tenantId;
+        $user->updated_by_id = $authUser->id ?? null;
+        $user->updated_by_name = $authUser->name ?? null;
+        $user->updated_by_role_id = $authUser->updated_by_role_id ?? null;
+
+        $rawPassword = trim((string) $request->input('password', ''));
+        if ($rawPassword !== '') {
+            $user->password = $rawPassword;
+        } elseif (!$user->exists || empty($user->password)) {
+            $user->password = $mobileNumber;
+        }
+
+        $user->save();
+
+        return $user;
+    }
+
+    private function resolveStaffLoginUser(CrStaff $staff, ?int $tenantId): ?User
+    {
+        $email = trim((string) ($staff->email ?? ''));
+        $mobileNumber = trim((string) ($staff->mobile_number ?? ''));
+
+        $query = User::query();
+        if ($tenantId) {
+            $query->where('org_id', $tenantId);
+        }
+
+        return $query
+            ->where(function ($builder) use ($email, $mobileNumber) {
+                if ($email !== '') {
+                    $builder->orWhere('email', $email);
+                }
+                if ($mobileNumber !== '') {
+                    $builder->orWhere('mobile_number', $mobileNumber);
+                }
+            })
+            ->orderBy('id')
+            ->first();
+    }
+
+    private function generateUniqueUsername(string $email = '', string $mobileNumber = '', string $displayName = '', ?int $ignoreUserId = null): string
+    {
+        $base = '';
+        if ($email !== '') {
+            $base = strstr($email, '@', true) ?: $email;
+        } elseif ($mobileNumber !== '') {
+            $base = 'staff' . preg_replace('/\D+/', '', $mobileNumber);
+        } else {
+            $base = preg_replace('/[^a-z0-9]+/i', '', strtolower($displayName));
+        }
+
+        $base = trim((string) $base);
+        if ($base === '') {
+            $base = 'staffuser';
+        }
+
+        $username = $base;
+        $suffix = 1;
+
+        while (User::where('username', $username)
+            ->when($ignoreUserId, fn ($query) => $query->where('id', '!=', $ignoreUserId))
+            ->exists()) {
+            $username = $base . $suffix;
+            $suffix++;
+        }
+
+        return $username;
     }
 }

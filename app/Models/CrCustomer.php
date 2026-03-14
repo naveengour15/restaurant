@@ -76,4 +76,9 @@ class CrCustomer extends Model
     {
         return $this->hasMany(PosCart::class, 'customer_id');
     }
+
+    public function orders()
+    {
+        return $this->hasMany(PosOrder::class, 'customer_id', 'id');
+    }
 }

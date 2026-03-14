@@ -158,8 +158,23 @@
                             <input type="number" class="form-control" name="mobile_number" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control" name="email">
+                            <label class="form-label">Email<span class="text-danger"> *</span></label>
+                            <input type="email" class="form-control" name="email" required>
+                            <small class="text-muted">Staff will use this email to log in.</small>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Password<span class="text-danger"> *</span></label>
+                                    <input type="password" class="form-control" name="password" required>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Confirm Password<span class="text-danger"> *</span></label>
+                                    <input type="password" class="form-control" name="password_confirmation" required>
+                                </div>
+                            </div>
                         </div>
                        <?php /* <div class="row">
                             <div class="col-lg-6">
@@ -263,8 +278,24 @@
                             <input type="number" class="form-control" id="edit-staff-mobile-number" name="mobile_number" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control" id="edit-staff-email" name="email">
+                            <label class="form-label">Email<span class="text-danger"> *</span></label>
+                            <input type="email" class="form-control" id="edit-staff-email" name="email" required>
+                            <small class="text-muted">This email is used for staff login.</small>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="edit-staff-password" name="password">
+                                    <small class="text-muted">Leave blank to keep the current password.</small>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="edit-staff-password-confirmation" name="password_confirmation">
+                                </div>
+                            </div>
                         </div>
 
                         <?php /* 
@@ -794,6 +825,8 @@
                     $('#edit-staff-last-name').val(detail.last_name || '');
                     $('#edit-staff-mobile-number').val(detail.mobile_number || '');
                     $('#edit-staff-email').val(detail.email || '');
+                    $('#edit-staff-password').val('');
+                    $('#edit-staff-password-confirmation').val('');
                     // $('#edit-staff-dob').val(dobValue);
                     $('#edit-staff-role').val(detail.role_id || '').trigger('change');
                     // $('#edit-staff-gender').val(detail.gender || '').trigger('change');
@@ -943,4 +976,3 @@
 
 </script>
 @endpush
-

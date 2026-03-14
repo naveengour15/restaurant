@@ -25,4 +25,9 @@ class CrItemVariation extends Model
     {
         return $this->hasMany(PosCartItemsDetail::class, 'variation_id');
     }
+
+    public function orderItems()
+    {
+        return $this->hasMany(PosOrderItemDetail::class, 'variation_id');
+    }
 }

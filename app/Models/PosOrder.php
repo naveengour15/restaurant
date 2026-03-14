@@ -11,8 +11,8 @@ class PosOrder extends Model
 
     protected $fillable = [
         'tenant_id',
-        'user_id',
         'order_type',
+        'customer_id',
         'customer_name',
         'waiter_name',
         'table_name',
@@ -32,8 +32,24 @@ class PosOrder extends Model
         'meta' => 'array',
     ];
 
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
     public function items(): HasMany
     {
-        return $this->hasMany(PosOrderItem::class, 'order_id');
+        return $this->hasMany(PosOrderItemDetail::class, 'order_id');
     }
+    
+    public function orderItems()
+    {
+        return $this->hasMany(PosOrderItemDetail::class, 'order_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(CrCustomer::class, 'customer_id', 'id');
+    }
+
 }

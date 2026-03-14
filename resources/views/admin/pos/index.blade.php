@@ -153,17 +153,17 @@
                                     <a href="#" class="nav-link active shadow-sm" data-bs-toggle="tab" data-bs-target="#all">All Orders</a>
                                 </li>
                                 <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#takeaway" data-order-type="Take Away">Take Away</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#table" data-order-type="Table">Table</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#delivery" data-order-type="Delivery">Delivery</a>
+                                </li>
+                                {{-- <li class="nav-item">
                                     <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#dinein">Dine In</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#takeaway">Take Away</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#delivery">Delivery</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#table">Table</a>
-                                </li>
+                                </li> --}}
                                 {{-- <li class="nav-item">
                                     <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#rooms"> Room</a>
                                 </li> --}}
@@ -896,14 +896,14 @@
 
                         
                         <ul class="nav nav-tabs nav-tabs-solid border-0 mb-3 align-items-center justify-content-between flex-wrap gap-1 pos-tab" role="tablist">
+                            <li class="nav-item flex-fill">
+                                <a href="#order-tab2" class="nav-link justify-content-center shadow-sm active" data-bs-toggle="tab" data-order-type="Take Away"><i class="icon-shopping-bag"></i>Take Away</a>
+                            </li>
                              <li class="nav-item flex-fill">
-                                <a href="#order-tab1" class="nav-link flex-fill justify-content-center shadow-sm active tableorder" data-bs-toggle="tab"><i class="icon-land-plot"></i>Table </a>
+                                <a href="#order-tab1" class="nav-link flex-fill justify-content-center shadow-sm tableorder" data-bs-toggle="tab" data-order-type="Table"><i class="icon-land-plot"></i>Table </a>
                             </li>
                             <li class="nav-item flex-fill">
-                                <a href="#order-tab2" class="nav-link justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-shopping-bag"></i>Take Away</a>
-                            </li>
-                            <li class="nav-item flex-fill">
-                                <a href="#order-tab3" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-check-check"></i>Delivery</a>
+                                <a href="#order-tab3" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab" data-order-type="Delivery"><i class="icon-check-check"></i>Delivery</a>
                             </li>
                            
                             {{-- <li class="nav-item flex-fill">
@@ -913,7 +913,7 @@
 
                         <div class="tab-content">
 
-                            <div class="tab-pane show active" id="order-tab1">
+                            <div class="tab-pane" id="order-tab1">
 
                                 <!-- tab 1 -->
                                 <div class="row g-2">
@@ -954,7 +954,7 @@
                             </div>
 
                             <!-- TAb 2 -->
-                            <div class="tab-pane show" id="order-tab2">
+                            <div class="tab-pane show active" id="order-tab2">
 
                                 <!-- Start row -->
                                 <div class="row g-2">
@@ -1055,14 +1055,14 @@
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#draft_details"><i class="icon-files"></i>Draft</a>
                             </div>
                             {{-- <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-x"></i>Cancel</a>
+                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#delete_modal" data-delete-action="navigate" data-delete-href="{{ route('admin.pos.index') }}" data-delete-message="Are you sure you want to delete?"><i class="icon-x"></i>Cancel</a>
                             </div> --}}
                            <!--  <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"><i class="icon-zap"></i>Void</a>
                             </div> -->
-                            <div class="col-sm-4">
+                            {{-- <div class="col-sm-4">
                                 <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#transactions_details"><i class="icon-file-chart-line"></i>Tranactions</a>
-                            </div>
+                            </div> --}}
                         </div>
                         <!-- end row -->
 
@@ -1636,7 +1636,7 @@
                         <div class="col-lg-12">
                             <div>
                                 <label class="form-label">Phone <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="mobile_number" required>
+                                <input type="number" class="form-control" name="mobile_number" required>
                             </div>
                         </div>
 
@@ -1681,7 +1681,7 @@
                         <div class="col-lg-12">
                             <div>
                                 <label class="form-label">Phone <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="pos-edit-customer-mobile" name="mobile_number" required>
+                                <input type="number" class="form-control" id="pos-edit-customer-mobile" name="mobile_number" required>
                             </div>
                         </div>
 
@@ -1710,33 +1710,15 @@
             <div class="modal-body text-center p-4">
                 <div class="mb-4">
                     <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                        <img src="{{ asset('adminAssests/img/icons/trash-icon.sv') }}" alt="trash" class="img-fluid w-auto h-auto">
+                        <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
                     </span>
                 </div>
                 <h4 class="mb-1">Delete Confirmation</h4>
-                <p class="mb-4">Are you sure you want to delete?</p>
+                <p class="mb-4" id="pos-delete-modal-message">Are you sure you want to delete?</p>
                 <div class="d-flex justify-content-between gap-2">
                     <a href="#" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
-                    <a href="{{ route('admin.pos.index') }}" class="btn btn-danger w-100">Delete</a>
+                    <button type="button" class="btn btn-danger w-100" id="pos-delete-modal-confirm">Delete</button>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- End Modal  --> 
-
-<!-- Start Modal  -->
-<div class="modal fade" id="item_view">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
-            <div class="modal-body text-center p-4">
-                <div class="mb-4">
-                    <span class="avatar avatar-xxl rounded-circle bg-success-subtle">
-                        <img src="{{ asset('adminAssests/img/icons/checked-img.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
-                    </span>
-                </div>
-                <h4 class="mb-1">Item Added</h4>
-                <p id="pos-cart-toast" class="mb-0">Item Added to the cart</p>
             </div>
         </div>
     </div>
@@ -1762,9 +1744,6 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-2 invoice-logo d-flex align-items-center justify-content-md-end justify-content-start">
-                                            {{-- <img src="{{ asset('adminAssests/img/logo.svg') }}" width="130" class="img-fluid logo" alt="logo">
-                                            <img src="{{ asset('adminAssests/img/logo-white.svg') }}" width="130" class="img-fluid logo-white d-none" alt="logo"> --}}
-
                                             @if(!empty($tenant->logo))
                                                 <img src="{{ Storage::disk('s3')->url($tenant->logo) }}"  width="130" class="img-fluid logo" alt="logo">
                                                 @else
@@ -1850,7 +1829,7 @@
                     <div class="d-flex justify-content-center algin-item-center">
                         <div class="d-flex justify-content-center algin-item-center flex-wrap gap-3">
                             <button type="button" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i>Download PDF</button>
-                            <button type="button" id="pos-invoice-print-btn" class="btn btn-white d-flex align-items-center"><i class="icon-printer me-1"></i>Print Invoice</button>
+                            <button type="button" id="pos-invoice-print-btn" class="btn btn-white d-flex align-items-center" onclick="return handlePosInvoicePrint(event)"><i class="icon-printer me-1"></i>Print Invoice</button>
                         </div>
                     </div>
                 </div>                   
@@ -2262,6 +2241,12 @@ const POS_CART_ITEM_DELETE_URL = "{{ route('admin.pos.cart.items.destroy', ['car
 const POS_CART_CLEAR_URL = "{{ route('admin.pos.cart.clear') }}";
 const POS_DRAFTS_URL = "{{ route('admin.pos.carts.active') }}";
 const POS_CART_SWITCH_URL = "{{ route('admin.pos.cart.switch') }}";
+const POS_CART_DELETE_URL = "{{ route('admin.pos.cart.destroy', ['cart' => '__ID__']) }}";
+const POS_STORE_INFO = {
+    name: @json((string) ($tenant->name ?? '')),
+    address: @json((string) ($tenant->address ?? '')),
+    phone: @json((string) ($tenant->phone ?? '')),
+};
 
 let posCartState = { cart_id: null, cart: null, items: [] };
 let posDraftState = { drafts: [], activeCartId: null, sort: 'newest', query: '' };
@@ -2492,6 +2477,7 @@ function renderDraftTable() {
                 <td>${escapeHtml(formatMoneyPlain(total))}</td>
                 <td>
                     <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2 js-pos-draft-edit" data-cart-id="${escapeHtml(String(id))}" title="Edit"><i class="icon-pencil-line"></i></a>
+                    <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle js-pos-draft-delete" data-cart-id="${escapeHtml(String(id))}" data-order-id="${escapeHtml(String(d.order_id || ''))}" title="Delete"><i class="icon-trash-2"></i></a>
                 </td>
             </tr>
         `;
@@ -2554,6 +2540,45 @@ function switchToDraftCart(cartId) {
         });
 }
 
+let posDeleteModalHandler = null;
+
+function setDeleteModalMessage(message) {
+    const msgEl = document.getElementById('pos-delete-modal-message');
+    if (msgEl) msgEl.textContent = message || 'Are you sure you want to delete?';
+}
+
+function openDeleteModal(options) {
+    const modalEl = document.getElementById('delete_modal');
+    if (!modalEl || !window.bootstrap) return;
+
+    const message = options && options.message ? options.message : 'Are you sure you want to delete?';
+    setDeleteModalMessage(message);
+    posDeleteModalHandler = (options && typeof options.onConfirm === 'function') ? options.onConfirm : null;
+
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+function deleteDraftCart(cartId) {
+    const id = Number(cartId || 0);
+    if (!id) return Promise.resolve(false);
+
+    const url = POS_CART_DELETE_URL.replace('__ID__', id);
+    return posApiFetch(url, { method: 'DELETE' })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                if (data.cart) {
+                    setPosCartState(data);
+                }
+                fetchPosDrafts();
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
+            return false;
+        })
+        .catch(() => false);
+}
+
 function getActiveOrderTypeForCart() {
     const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
     if (activePane) {
@@ -2574,6 +2599,41 @@ function activateOrderTypeTab(orderType) {
         tab.show();
     } catch {}
 }
+
+let posSyncingTabs = false;
+
+function findRecentOrderTabLink(type) {
+    const links = document.querySelectorAll('.slider-wrapper .nav-tabs a[data-order-type]');
+    for (const link of links) {
+        if (String(link.getAttribute('data-order-type') || '').trim() === type) return link;
+    }
+    return null;
+}
+
+function showBootstrapTab(link) {
+    if (!link || !window.bootstrap) return;
+    try {
+        const tab = bootstrap.Tab.getOrCreateInstance(link);
+        tab.show();
+    } catch {}
+}
+
+document.addEventListener('shown.bs.tab', function (event) {
+    const link = event && event.target ? event.target : null;
+    if (!link || posSyncingTabs) return;
+
+    if (link.closest('.pos-right .pos-tab')) {
+        const type = String(link.getAttribute('data-order-type') || '').trim();
+        if (!type) return;
+        const recentLink = findRecentOrderTabLink(type);
+        if (!recentLink || recentLink.classList.contains('active')) return;
+        posSyncingTabs = true;
+        showBootstrapTab(recentLink);
+        posSyncingTabs = false;
+        return;
+    }
+
+});
 
 function getActiveCustomerIdForCart() {
     const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
@@ -2832,6 +2892,198 @@ function formatReceiptDateTime(date) {
     }
 }
 
+function getActiveCustomerPhone() {
+    try {
+        const activePane = document.querySelector('.pos-right .tab-pane.show.active');
+        const selectEl = activePane ? activePane.querySelector('select[data-pos-customer-select="1"]') : null;
+        const opt = selectEl && selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
+        return opt ? String(opt.getAttribute('data-customer-mobile') || '').trim() : '';
+    } catch {
+        return '';
+    }
+}
+
+function getInvoiceItemDetailText(item, separator = ' / ') {
+    const detailParts = [];
+
+    if (item.size_label) {
+        const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
+        const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
+        detailParts.push(`Size: ${item.size_label} ${formatPriceWithOfferText(sizePrice, sizeOffer)}`);
+    }
+
+    if (Array.isArray(item.addons) && item.addons.length) {
+        const addonLine = item.addons.map((addon) => {
+            const name = String(addon.name || '');
+            const qty = Math.max(0, Number(addon.qty || 0));
+            return `${name} x${qty} ${formatPriceWithOfferText(addon.price, addon.offer_price)}`;
+        }).join(', ');
+        detailParts.push(`Addons: ${addonLine}`);
+    } else if (item.addon_names) {
+        detailParts.push(`Addons: ${item.addon_names}`);
+    }
+
+    return detailParts.join(separator);
+}
+
+function buildInvoicePrintMarkup() {
+    const data = buildReceiptData();
+    const meta = (typeof getActiveOrderMeta === 'function') ? getActiveOrderMeta() : {};
+    const customerName = meta.customerName ? String(meta.customerName).trim() : 'Walk-in Customer';
+    const customerPhone = getActiveCustomerPhone() || '-';
+    const storeName = String(POS_STORE_INFO.name || 'Restaurant').trim() || 'Restaurant';
+    const storeAddress = String(POS_STORE_INFO.address || '').trim();
+    const storePhone = String(POS_STORE_INFO.phone || '').trim();
+
+    const rows = data.items.map((item, idx) => {
+        const qty = Number(item.qty) || 0;
+        const unit = Number(item.price) || 0;
+        const amount = unit * qty;
+        const detailText = getInvoiceItemDetailText(item, ' / ');
+        const detailHtml = detailText ? `<div class="muted">${escapeHtml(detailText)}</div>` : '';
+
+        return `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(item.name || 'Item')}${detailHtml}</td>
+                <td class="text-right">${qty}</td>
+                <td class="text-right">${escapeHtml(formatMoneyPlain(unit))}</td>
+                <td class="text-right">${escapeHtml(formatMoneyPlain(amount))}</td>
+            </tr>
+        `;
+    }).join('');
+
+    return `
+  <div class="pos-print-sheet">
+    <div class="header">
+    <div>
+      <div class="title">Invoice</div>
+      <div class="muted">Invoice: ${escapeHtml(data.orderId ? ('#INV-' + data.orderId) : '-')}</div>
+      <div class="muted">Date: ${escapeHtml(formatReceiptDateTime(data.datetime) || '-')}</div>
+      <div class="muted">${escapeHtml(data.orderTypeLabel || '-')}</div>
+    </div>
+    <div class="text-right">
+      <div class="store-name">${escapeHtml(storeName)}</div>
+      ${storeAddress ? `<div class="muted">${escapeHtml(storeAddress)}</div>` : ''}
+      <div class="muted">Phone: ${escapeHtml(storePhone || '-')}</div>
+    </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="section">
+      <h4>Invoice From</h4>
+      <p><strong>${escapeHtml(storeName)}</strong></p>
+      ${storeAddress ? `<p>${escapeHtml(storeAddress)}</p>` : '<p>-</p>'}
+      <p>Phone: ${escapeHtml(storePhone || '-')}</p>
+      </div>
+      <div class="section">
+      <h4>Bill To</h4>
+      <p><strong>${escapeHtml(customerName)}</strong></p>
+      <p>${escapeHtml(data.orderTypeLabel || '-')}</p>
+      <p>Phone: ${escapeHtml(customerPhone)}</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 40px;">#</th>
+          <th>Item Details</th>
+          <th class="text-right" style="width: 70px;">Qty</th>
+          <th class="text-right" style="width: 100px;">Rate</th>
+          <th class="text-right" style="width: 110px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+
+    <div class="summary">
+      <div class="summary-row"><span>Sub Total</span><strong>${escapeHtml(formatMoneyPlain(data.subtotal))}</strong></div>
+      <div class="summary-row"><span>Tax (18%)</span><strong>${escapeHtml(formatMoneyPlain(data.tax))}</strong></div>
+      <div class="summary-row summary-total"><span>Total</span><strong>${escapeHtml(formatMoneyPlain(data.total))}</strong></div>
+    </div>
+
+    <div class="terms">
+      <h4>Terms and Conditions</h4>
+      <p>1. Goods once sold cannot be taken back or exchanged.</p>
+      <p>2. We are not the manufacturers the company provides warranty.</p>
+      <p>Note: Please ensure payment is made within 7 days of invoice date.</p>
+    </div>
+  </div>
+`;
+}
+
+function cleanupInvoicePrintMode() {
+    document.body.classList.remove('pos-printing-invoice');
+
+    const styleEl = document.getElementById('pos-invoice-print-style');
+    if (styleEl && styleEl.parentNode) {
+        styleEl.parentNode.removeChild(styleEl);
+    }
+
+    const containerEl = document.getElementById('pos-invoice-print-container');
+    if (containerEl && containerEl.parentNode) {
+        containerEl.parentNode.removeChild(containerEl);
+    }
+
+    window.onafterprint = null;
+}
+
+function buildInvoicePrintDocument() {
+    return `
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Invoice</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Arial, sans-serif; font-size: 12px; color: #222; margin: 0; padding: 0; }
+    .pos-print-sheet .header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; margin-bottom: 18px; }
+    .pos-print-sheet .title { font-size: 24px; font-weight: 700; margin: 0 0 6px; }
+    .pos-print-sheet .store-name { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+    .pos-print-sheet .muted { color: #666; font-size: 11px; margin-top: 4px; }
+    .pos-print-sheet .section-grid { display: flex; justify-content: space-between; gap: 20px; margin: 18px 0; }
+    .pos-print-sheet .section { flex: 1; }
+    .pos-print-sheet .section h4,
+    .pos-print-sheet .terms h4 { font-size: 13px; margin: 0 0 8px; }
+    .pos-print-sheet .section p,
+    .pos-print-sheet .terms p { margin: 0 0 6px; line-height: 1.45; }
+    .pos-print-sheet table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .pos-print-sheet th,
+    .pos-print-sheet td { border: 1px solid #d9d9d9; padding: 8px; vertical-align: top; }
+    .pos-print-sheet th { background: #f5f5f5; text-align: left; }
+    .pos-print-sheet .text-right { text-align: right; }
+    .pos-print-sheet .summary { width: 280px; margin-left: auto; margin-top: 18px; }
+    .pos-print-sheet .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .pos-print-sheet .summary-total { font-weight: 700; font-size: 14px; border-top: 1px solid #d9d9d9; margin-top: 6px; padding-top: 10px; }
+    .pos-print-sheet .terms { margin-top: 22px; }
+  </style>
+</head>
+<body>${buildInvoicePrintMarkup()}</body>
+</html>`;
+}
+
+function openInvoicePrintPopupWindow() {
+    const popup = window.open('', '_blank', 'width=960,height=720');
+    if (!popup) {
+        return false;
+    }
+
+    popup.document.open();
+    popup.document.write(buildInvoicePrintDocument());
+    popup.document.close();
+    popup.focus();
+
+    setTimeout(() => {
+        popup.print();
+    }, 250);
+
+    return true;
+}
+
 function buildReceiptData() {
     const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
     const cartMeta = (posCartState && posCartState.cart) ? posCartState.cart : null;
@@ -3063,13 +3315,7 @@ function populateInvoiceModal() {
     const customerName = meta.customerName ? String(meta.customerName).trim() : '';
     const orderTypeLabel = data.orderTypeLabel ? String(data.orderTypeLabel).trim() : '';
 
-    let phone = '';
-    try {
-        const activePane = document.querySelector('.pos-right .tab-pane.show.active');
-        const selectEl = activePane ? activePane.querySelector('select[data-pos-customer-select="1"]') : null;
-        const opt = selectEl && selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
-        phone = opt ? String(opt.getAttribute('data-customer-mobile') || '').trim() : '';
-    } catch {}
+    const phone = getActiveCustomerPhone();
 
     if (billToEl) billToEl.textContent = customerName || 'Walk-in Customer';
     if (billToMetaEl) billToMetaEl.textContent = orderTypeLabel || '-';
@@ -3134,107 +3380,152 @@ function openInvoicePrintWindow() {
         return;
     }
 
-    const rows = data.items.map((item, idx) => {
-        const qty = Number(item.qty) || 0;
-        const unit = Number(item.price) || 0;
-        const amount = unit * qty;
-        const detailParts = [];
-        if (item.size_label) {
-            const sizePrice = Number(item.size_price ?? item.item_price ?? 0);
-            const sizeOffer = Number(item.size_offer_price ?? item.item_offer_price ?? 0);
-            detailParts.push(`Size: ${item.size_label} ${formatPriceWithOfferText(sizePrice, sizeOffer)}`);
+    cleanupInvoicePrintMode();
+
+    const styleEl = document.createElement('style');
+    styleEl.id = 'pos-invoice-print-style';
+    styleEl.textContent = `
+        @page { size: A4; margin: 14mm; }
+        #pos-invoice-print-container { display: none; }
+        @media print {
+            body.pos-printing-invoice > * { display: none !important; }
+            body.pos-printing-invoice #pos-invoice-print-container { display: block !important; }
+            body.pos-printing-invoice {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container {
+                position: static !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                color: #222 !important;
+                font-family: Arial, sans-serif !important;
+                font-size: 12px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .header {
+                display: flex !important;
+                justify-content: space-between !important;
+                gap: 24px !important;
+                align-items: flex-start !important;
+                margin-bottom: 18px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .title {
+                font-size: 24px !important;
+                font-weight: 700 !important;
+                margin: 0 0 6px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .store-name {
+                font-size: 18px !important;
+                font-weight: 700 !important;
+                margin: 0 0 6px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .muted {
+                color: #666 !important;
+                font-size: 11px !important;
+                margin-top: 4px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .section-grid {
+                display: flex !important;
+                justify-content: space-between !important;
+                gap: 20px !important;
+                margin: 18px 0 !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .section {
+                flex: 1 !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .section h4,
+            body.pos-printing-invoice #pos-invoice-print-container .terms h4 {
+                font-size: 13px !important;
+                margin: 0 0 8px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .section p,
+            body.pos-printing-invoice #pos-invoice-print-container .terms p {
+                margin: 0 0 6px !important;
+                line-height: 1.45 !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-top: 14px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container th,
+            body.pos-printing-invoice #pos-invoice-print-container td {
+                border: 1px solid #d9d9d9 !important;
+                padding: 8px !important;
+                vertical-align: top !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container th {
+                background: #f5f5f5 !important;
+                text-align: left !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .text-right {
+                text-align: right !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .summary {
+                width: 280px !important;
+                margin-left: auto !important;
+                margin-top: 18px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .summary-row {
+                display: flex !important;
+                justify-content: space-between !important;
+                gap: 12px !important;
+                padding: 6px 0 !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .summary-total {
+                font-weight: 700 !important;
+                font-size: 14px !important;
+                border-top: 1px solid #d9d9d9 !important;
+                margin-top: 6px !important;
+                padding-top: 10px !important;
+            }
+            body.pos-printing-invoice #pos-invoice-print-container .terms {
+                margin-top: 22px !important;
+            }
         }
-        if (Array.isArray(item.addons) && item.addons.length) {
-            const addonLine = item.addons.map((addon) => {
-                const name = String(addon.name || '');
-                const qty = Math.max(0, Number(addon.qty || 0));
-                return `${name} x${qty} ${formatPriceWithOfferText(addon.price, addon.offer_price)}`;
-            }).join(', ');
-            detailParts.push(`Addons: ${addonLine}`);
-        } else if (item.addon_names) {
-            detailParts.push(`Addons: ${item.addon_names}`);
-        }
-        const detail = detailParts.length ? `<div class="muted">${escapeHtml(detailParts.join(' / '))}</div>` : '';
+    `;
 
-        return `
-            <tr>
-                <td>${idx + 1}</td>
-                <td>${escapeHtml(item.name || 'Item')}${detail}</td>
-                <td style="text-align:right;">${qty}</td>
-                <td style="text-align:right;">${escapeHtml(formatMoneyPlain(unit))}</td>
-                <td style="text-align:right;">${escapeHtml(formatMoneyPlain(amount))}</td>
-            </tr>
-        `;
-    }).join('');
+    const containerEl = document.createElement('div');
+    containerEl.id = 'pos-invoice-print-container';
+    containerEl.innerHTML = buildInvoicePrintMarkup();
 
-    const html = `
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Invoice</title>
-  <style>
-    body { font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 16px; }
-    .row { display: flex; justify-content: space-between; gap: 12px; }
-    .muted { color: #666; font-size: 11px; margin-top: 2px; }
-    h2 { margin: 0 0 6px 0; font-size: 16px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
-    th { background: #f5f5f5; text-align: left; }
-    .totals { margin-top: 12px; max-width: 260px; margin-left: auto; }
-    .totals .row { margin: 4px 0; }
-  </style>
-</head>
-<body>
-  <div class="row">
-    <div>
-      <h2>Invoice</h2>
-      <div class="muted">${escapeHtml(formatReceiptDateTime(data.datetime) || '')}</div>
-      <div class="muted">Invoice: ${escapeHtml(data.orderId ? ('#INV-' + data.orderId) : '-')}</div>
-      <div class="muted">${escapeHtml(data.orderTypeLabel || '')}</div>
-    </div>
-    <div style="text-align:right;">
-      <div><strong>Bill To</strong></div>
-      <div>${escapeHtml((typeof getActiveOrderMeta === 'function' ? (getActiveOrderMeta().customerName || '') : '') || 'Walk-in Customer')}</div>
-    </div>
-  </div>
+    document.head.appendChild(styleEl);
+    document.body.appendChild(containerEl);
+    document.body.classList.add('pos-printing-invoice');
 
-  <table>
-    <thead>
-      <tr>
-        <th style="width:40px;">#</th>
-        <th>Item</th>
-        <th style="width:70px; text-align:right;">Qty</th>
-        <th style="width:90px; text-align:right;">Rate</th>
-        <th style="width:110px; text-align:right;">Amount</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rows}
-    </tbody>
-  </table>
+    window.onafterprint = cleanupInvoicePrintMode;
 
-  <div class="totals">
-    <div class="row"><div>Sub Total</div><div><strong>${escapeHtml(formatMoneyPlain(data.subtotal))}</strong></div></div>
-    <div class="row"><div>Tax (18%)</div><div><strong>${escapeHtml(formatMoneyPlain(data.tax))}</strong></div></div>
-    <div class="row"><div>Total</div><div><strong>${escapeHtml(formatMoneyPlain(data.total))}</strong></div></div>
-  </div>
-</body>
-</html>`;
+    window.print();
+    setTimeout(cleanupInvoicePrintMode, 1500);
+}
 
-    const win = window.open('', '_blank', 'width=900,height=700');
-    if (!win) {
-        showPosMessage('error', 'Popup blocked. Please allow popups to print.');
-        return;
+function handlePosInvoicePrint(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
     }
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => {
-        win.print();
-        win.close();
-    }, 250);
+
+    try {
+        populateInvoiceModal();
+
+        const data = buildReceiptData();
+        if (!data.items || !data.items.length) {
+            showPosMessage('error', 'No items in cart.');
+            return false;
+        }
+
+        const opened = openInvoicePrintPopupWindow();
+        if (!opened) {
+            openInvoicePrintWindow();
+        }
+    } catch (error) {
+        console.error('Invoice print failed:', error);
+        alert((error && error.message) ? error.message : 'Invoice print failed.');
+    }
+
+    return false;
 }
 
 function getCookieValue(name) {
@@ -3363,7 +3654,9 @@ function renderCart() {
 function getActiveOrderMeta() {
     const activeTab = document.querySelector('.pos-right .tab-pane.show.active');
     const activeLink = document.querySelector('.pos-right .pos-tab .nav-link.active');
-    const orderType = activeLink ? activeLink.textContent.trim() : 'Table';
+    const orderType = activeLink
+        ? String(activeLink.getAttribute('data-order-type') || activeLink.textContent || '').trim()
+        : 'Table';
 
     let waiterName = null;
     let customerId = null;
@@ -3422,8 +3715,48 @@ function placeOrder() {
     const meta = getActiveOrderMeta();
     const cartMeta = (posCartState && posCartState.cart) ? posCartState.cart : null;
 
+    function roundOrderAmount(value) {
+        return Number(Number(value || 0).toFixed(2));
+    }
+
+    function buildOrderItemPayload(item) {
+        const qty = Math.max(1, Number(item.qty || 0));
+        const basePrice = Number(item.item_price ?? 0);
+        const addonOriginalTotal = Array.isArray(item.addons)
+            ? item.addons.reduce((sum, addon) => sum + (Number(addon.price || 0) * Math.max(0, Number(addon.qty || 0))), 0)
+            : 0;
+        const unitOriginalPrice = roundOrderAmount(basePrice + (qty > 0 ? (addonOriginalTotal / qty) : 0));
+        const unitEffectivePrice = roundOrderAmount(item.price || 0);
+        const hasOfferPrice = unitEffectivePrice > 0 && (unitOriginalPrice <= 0 || unitEffectivePrice < unitOriginalPrice);
+
+        return {
+            id: Number(item.item_id),
+            name: item.name,
+            qty,
+            price: unitOriginalPrice,
+            offer_price: hasOfferPrice ? unitEffectivePrice : 0,
+            variation: item.size_id ? [{
+                id: String(item.size_id),
+                name: item.size_label || '',
+                qty,
+                price: roundOrderAmount(item.size_price ?? basePrice),
+                offer_price: roundOrderAmount(item.size_offer_price ?? 0),
+            }] : null,
+            addons: Array.isArray(item.addons) && item.addons.length
+                ? item.addons.map((addon) => ({
+                    id: String(addon.id || ''),
+                    name: addon.name || '',
+                    qty: Math.max(0, Number(addon.qty || 0)),
+                    price: roundOrderAmount(addon.price || 0),
+                    offer_price: roundOrderAmount(addon.offer_price || 0),
+                }))
+                : null,
+        };
+    }
+
     const payload = {
         order_type: meta.orderType,
+        customer_id: meta.customerId,
         customer_name: meta.customerName,
         waiter_name: meta.waiterName,
         table_name: meta.tableName,
@@ -3437,14 +3770,7 @@ function placeOrder() {
             customer_id: meta.customerId,
             table_id: meta.tableId,
         },
-        items: cart.map((c) => ({
-            id: Number(c.item_id),
-            name: c.name,
-            qty: c.qty,
-            price: c.price,
-            variation: c.size_id ? { id: Number(c.size_id), label: c.size_label || '' } : null,
-            addons: Array.isArray(c.addons) && c.addons.length ? c.addons : null,
-        })),
+        items: cart.map((c) => buildOrderItemPayload(c)),
     };
 
     const csrfMeta = document.querySelector('meta[name=\"csrf-token\"]');
@@ -3535,6 +3861,26 @@ document.addEventListener('input', function (event) {
 });
 
 document.addEventListener('click', function (event) {
+    const deleteConfirmBtn = event.target.closest('#pos-delete-modal-confirm');
+    if (deleteConfirmBtn) {
+        event.preventDefault();
+        const handler = posDeleteModalHandler;
+        posDeleteModalHandler = null;
+        if (typeof handler === 'function') {
+            const result = handler();
+            if (result && typeof result.finally === 'function') {
+                result.finally(() => {
+                    const modalEl = document.getElementById('delete_modal');
+                    if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                });
+                return;
+            }
+        }
+        const modalEl = document.getElementById('delete_modal');
+        if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        return;
+    }
+
     const draftEditBtn = event.target.closest('.js-pos-draft-edit');
     if (draftEditBtn) {
         event.preventDefault();
@@ -3554,6 +3900,21 @@ document.addEventListener('click', function (event) {
             labelEl.textContent = `Sort by : ${text}`;
         }
         renderDraftTable();
+        return;
+    }
+
+    const draftDeleteBtn = event.target.closest('.js-pos-draft-delete');
+    if (draftDeleteBtn) {
+        event.preventDefault();
+        const cartId = draftDeleteBtn.getAttribute('data-cart-id');
+        const orderId = draftDeleteBtn.getAttribute('data-order-id');
+        const label = orderId ? `#${orderId}` : 'this draft';
+        openDeleteModal({
+            message: `Delete ${label}? This will remove the draft and its items.`,
+            onConfirm: () => deleteDraftCart(cartId).then((ok) => {
+                if (ok) showPosToast(`Deleted ${label}`, 'success');
+            }),
+        });
         return;
     }
 
@@ -3749,20 +4110,11 @@ document.addEventListener('click', function (event) {
                 addPosCartLines(lines).then((ok) => {
                     if (!ok) return;
 
-                    const toastText = document.getElementById('pos-cart-toast');
-                    if (toastText) toastText.textContent = `${name} Added to the cart`;
-                    const toastModal = document.getElementById('item_view');
-                    if (toastModal && window.bootstrap) {
-                        if (detailsModalEl) {
-                            const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
-                            detailsModal.hide();
-                        }
-                        const modal = bootstrap.Modal.getOrCreateInstance(toastModal);
-                        setTimeout(() => {
-                            modal.show();
-                            setTimeout(() => modal.hide(), 1200);
-                        }, 150);
+                    if (detailsModalEl && window.bootstrap) {
+                        const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
+                        detailsModal.hide();
                     }
+                    showPosToast(`${name} Added to the cart`, 'success');
                 });
             });
         }
@@ -3822,6 +4174,20 @@ document.addEventListener('show.bs.modal', function (event) {
         posDraftState.query = searchEl ? String(searchEl.value || '') : '';
         fetchPosDrafts();
     }
+    if (modal && modal.id === 'delete_modal') {
+        const trigger = event.relatedTarget;
+        if (trigger) {
+            const message = trigger.getAttribute('data-delete-message');
+            const action = trigger.getAttribute('data-delete-action');
+            const href = trigger.getAttribute('data-delete-href');
+            setDeleteModalMessage(message || 'Are you sure you want to delete?');
+            if (action === 'navigate' && href) {
+                posDeleteModalHandler = () => {
+                    window.location.href = href;
+                };
+            }
+        }
+    }
 });
 
 document.addEventListener('hide.bs.modal', function (event) {
@@ -3845,6 +4211,9 @@ document.addEventListener('hidden.bs.modal', function (event) {
     }
     if (modal && modal.id === 'item_view') {
         cleanupPosBackdrops();
+    }
+    if (modal && modal.id === 'delete_modal') {
+        posDeleteModalHandler = null;
     }
 });
 
@@ -3909,6 +4278,7 @@ $(document).ready(function () {
 
         const label = buildCustomerLabel(customer);
         const selects = getAllCustomerSelectEls();
+        const activeSelect = selectActive ? getActiveCustomerSelectEl() : null;
 
         selects.forEach((selectEl) => {
             if (!selectEl) return;
@@ -3921,16 +4291,19 @@ $(document).ready(function () {
             }
             optionEl.dataset.customerName = (customer && customer.name) || '';
             optionEl.dataset.customerMobile = (customer && customer.mobile_number) || '';
-        });
 
-        if (selectActive) {
-            const activeSelect = getActiveCustomerSelectEl();
-            if (activeSelect) {
-                $(activeSelect).val(id).trigger('change');
+            const isCurrentSelection = String(selectEl.value || '') === id;
+            if (selectActive && activeSelect && selectEl === activeSelect) {
+                $(selectEl).val(id).trigger('change');
+                return;
             }
-        } else {
-            selects.forEach((selectEl) => $(selectEl).trigger('change.select2'));
-        }
+
+            if (isCurrentSelection) {
+                $(selectEl).trigger('change');
+            } else {
+                $(selectEl).trigger('change.select2');
+            }
+        });
     }
 
     function hideModal(modalId) {
@@ -3969,12 +4342,17 @@ $(document).ready(function () {
                         upsertCustomerOption(response.data, true);
                         hideModal('add_customer');
                         addForm.reset();
+                        const customerName = String((response.data && response.data.name) || '').trim();
+                        showPosToast(
+                            (response && response.msg) || (customerName ? `${customerName} added successfully.` : 'Customer added successfully.'),
+                            'success'
+                        );
                     } else {
-                        alert((response && response.msg) || 'Unable to save customer');
+                        showPosToast((response && response.msg) || 'Unable to save customer', 'danger');
                     }
                 })
                 .fail(function (xhr) {
-                    alert((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to save customer');
+                    showPosToast((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to save customer', 'danger');
                 })
                 .always(function () {
                     $submitBtn.prop('disabled', false);
@@ -3994,7 +4372,7 @@ $(document).ready(function () {
                 const selectEl = getActiveCustomerSelectEl();
                 const selectedId = String((selectEl && selectEl.value) || '').trim();
                 if (!selectedId) {
-                    alert('Please select a customer first');
+                    showPosToast('Please select a customer first', 'danger');
                     event.preventDefault();
                     return;
                 }
@@ -4024,14 +4402,14 @@ $(document).ready(function () {
                             $('#pos-edit-customer-status').val(data.status || 'Active');
                             editForm.setAttribute('action', updateUrlTemplate.replace('__ID__', encodeURIComponent(data.id || selectedId)));
                         } else {
-                            alert((response && response.msg) || 'Unable to load customer');
+                            showPosToast((response && response.msg) || 'Unable to load customer', 'danger');
                             setTimeout(function () {
                                 hideModal('edit_customer');
                             }, 0);
                         }
                     })
                     .fail(function () {
-                        alert('Unable to load customer');
+                        showPosToast('Unable to load customer', 'danger');
                         setTimeout(function () {
                             hideModal('edit_customer');
                         }, 0);
@@ -4073,12 +4451,17 @@ $(document).ready(function () {
                     if (response && response.status === 'success' && response.data) {
                         upsertCustomerOption(response.data, true);
                         hideModal('edit_customer');
+                        const customerName = String((response.data && response.data.name) || '').trim();
+                        showPosToast(
+                            (response && response.msg) || (customerName ? `${customerName} updated successfully.` : 'Customer updated successfully.'),
+                            'success'
+                        );
                     } else {
-                        alert((response && response.msg) || 'Unable to update customer');
+                        showPosToast((response && response.msg) || 'Unable to update customer', 'danger');
                     }
                 })
                 .fail(function (xhr) {
-                    alert((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to update customer');
+                    showPosToast((xhr && xhr.responseJSON && xhr.responseJSON.msg) || 'Unable to update customer', 'danger');
                 })
                 .always(function () {
                     $submitBtn.prop('disabled', false);

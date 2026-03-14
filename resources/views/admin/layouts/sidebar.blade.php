@@ -52,16 +52,11 @@
 					<div class="sidebar-scroll">
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
-
-
-
-
-								
 								<ul>
 									<li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
 									<li><a href="{{ route('admin.pos.index') }}" class="{{ request()->routeIs('admin.pos.index') ? 'active' : '' }}"><i class="icon-combine"></i><span>POS</span></a></li>
-									<li><a href="orders.html"><i class="icon-list-todo"></i><span>Orders</span></a></li>
+									<li><a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.index') ? 'active' : '' }}"><i class="icon-list-todo"></i><span>Orders</span></a></li>
 									<li><a href="kitchen.html"><i class="icon-drumstick"></i><span>Kitchen</span></a></li>
 									<li><a href="reservations.html"><i class="icon-file-clock"></i><span>Reservation</span></a></li>
                                     
@@ -74,7 +69,7 @@
 									<li class="menu-title"><span>Analytics</span></li>
 									<li><a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Tables</span></a></li>
 									<li><a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.index') ? 'active' : '' }}"><i class="icon-user-round"></i><span>Customers</span></a></li>
-									<li><a href="invoices.html"><i class="icon-file-spreadsheet"></i><span>Invoices</span></a></li>
+									<li><a href="{{ route('admin.invoices.index') }}" class="{{ request()->routeIs('admin.invoices.index') ? 'active' : '' }}"><i class="icon-file-spreadsheet"></i><span>Invoices</span></a></li>
 									<li><a href="payments.html"><i class="icon-badge-dollar-sign"></i><span>Payments</span></a></li>
 							
 									<li class="menu-title"><span>Team Control</span></li>

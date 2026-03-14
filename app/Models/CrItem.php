@@ -55,6 +55,11 @@ class CrItem extends Model
     {
         return $this->hasMany(PosCartItemsDetail::class, 'item_id');
     }
+
+    public function orderItems()
+    {
+        return $this->hasMany(PosOrderItemDetail::class, 'item_id');
+    }
     
 
     public static function getCrItemData($id = '', $tenantId = null)

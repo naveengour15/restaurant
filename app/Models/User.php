@@ -49,6 +49,10 @@ class User extends Authenticatable
     }
     public function tenant()
     {
-        return $this->belongsTo(Tenant::class,'id','user_id');
+        if (!empty($this->org_id)) {
+            return $this->belongsTo(Tenant::class, 'org_id', 'id');
+        }
+
+        return $this->hasOne(Tenant::class, 'user_id', 'id');
     }
 }

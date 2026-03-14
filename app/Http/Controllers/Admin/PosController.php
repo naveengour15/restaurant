@@ -10,10 +10,11 @@ use App\Models\CrItemVariation;
 use App\Models\CrItemAddon;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PosOrder;
-use App\Models\PosOrderItem;
+use App\Models\PosOrderItemDetail;
 use App\Models\PosCart;
 use App\Models\PosCartItemsDetail;
 use App\Models\CrTable;
+use App\Models\CrCustomer;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -68,96 +69,95 @@ class PosController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function storeOrder(Request $request)
+
+    private function normalizeOrderVariation($variation, int $defaultQty): ?array
     {
-        $validator = Validator::make($request->all(), [
-            'order_type' => ['required', 'string'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.id' => ['required', 'integer'],
-            'items.*.name' => ['required', 'string'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
-            'items.*.price' => ['required', 'numeric', 'min:0'],
-            'subtotal' => ['required', 'numeric', 'min:0'],
-            'tax' => ['required', 'numeric', 'min:0'],
-            'total' => ['required', 'numeric', 'min:0'],
-            'customer_name' => ['nullable', 'string'],
-            'waiter_name' => ['nullable', 'string'],
-            'table_name' => ['nullable', 'string'],
-            'room_name' => ['nullable', 'string'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['status' => 'error', 'msg' => $validator->errors()->first()], 422);
+        if (is_object($variation)) {
+            $variation = (array) $variation;
         }
 
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-        $today = Carbon::today()->toDateString();
-
-        $lastToken = PosOrder::where('tenant_id', $tenantId)
-            ->whereDate('order_date', $today)
-            ->max('token_no');
-        $tokenNo = $lastToken ? ($lastToken + 1) : 1;
-
-        $order = PosOrder::create([
-            'tenant_id' => $tenantId,
-            'user_id' => $authUser->id,
-            'order_type' => $request->order_type,
-            'customer_name' => $request->customer_name,
-            'waiter_name' => $request->waiter_name,
-            'table_name' => $request->table_name,
-            'room_name' => $request->room_name,
-            'order_date' => $today,
-            'token_no' => $tokenNo,
-            'items_count' => count($request->items),
-            'subtotal' => $request->subtotal,
-            'tax' => $request->tax,
-            'total' => $request->total,
-            'status' => $request->input('status', 'Pending'),
-            'notes' => $request->notes,
-            'meta' => $request->input('meta'),
-        ]);
-
-        $items = [];
-        foreach ($request->items as $item) {
-            $variation = $item['variation'] ?? null;
-            if (is_array($variation) || is_object($variation)) {
-                $variation = json_encode($variation);
-            }
-
-            $addons = $item['addons'] ?? null;
-            if (is_array($addons) || is_object($addons)) {
-                $addons = json_encode($addons);
-            }
-
-            $items[] = [
-                'order_id' => $order->id,
-                'item_id' => $item['id'],
-                'item_name' => $item['name'],
-                'qty' => $item['qty'],
-                'price' => $item['price'],
-                'total' => $item['price'] * $item['qty'],
-                'variation' => $variation,
-                'addons' => $addons,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        if (!is_array($variation) || empty($variation)) {
+            return null;
         }
-        PosOrderItem::insert($items);
 
-        return response()->json([
-            'status' => 'success',
-            'order_id' => $order->id,
-            'token_no' => $order->token_no,
-            'order_type' => $order->order_type,
-            'items_count' => $order->items_count,
-            'total' => $order->total,
-            'customer_name' => $order->customer_name,
-            'table_name' => $order->table_name,
-            'room_name' => $order->room_name,
-        ]);
+        $entries = array_is_list($variation) ? $variation : [$variation];
+
+        $normalized = collect($entries)
+            ->map(function ($entry) use ($defaultQty) {
+                if (is_object($entry)) {
+                    $entry = (array) $entry;
+                }
+
+                if (!is_array($entry)) {
+                    return null;
+                }
+
+                $id = trim((string) ($entry['id'] ?? ''));
+                $name = trim((string) ($entry['name'] ?? $entry['label'] ?? ''));
+                $qty = max(1, (int) ($entry['qty'] ?? $defaultQty));
+
+                if ($id === '' && $name === '') {
+                    return null;
+                }
+
+                return [
+                    'id' => $id,
+                    'name' => $name,
+                    'qty' => $qty,
+                    'price' => (float) round((float) ($entry['price'] ?? 0), 2),
+                    'offer_price' => (float) round((float) ($entry['offer_price'] ?? 0), 2),
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return !empty($normalized) ? $normalized : null;
+    }
+
+    private function normalizeOrderAddons($addons): ?array
+    {
+        if (is_object($addons)) {
+            $addons = (array) $addons;
+        }
+
+        if (!is_array($addons) || empty($addons)) {
+            return null;
+        }
+
+        $entries = array_is_list($addons) ? $addons : [$addons];
+
+        $normalized = collect($entries)
+            ->map(function ($entry) {
+                if (is_object($entry)) {
+                    $entry = (array) $entry;
+                }
+
+                if (!is_array($entry)) {
+                    return null;
+                }
+
+                $id = trim((string) ($entry['id'] ?? ''));
+                $name = trim((string) ($entry['name'] ?? ''));
+                $qty = max(0, (int) ($entry['qty'] ?? 0));
+
+                if (($id === '' && $name === '') || $qty < 1) {
+                    return null;
+                }
+
+                return [
+                    'id' => $id,
+                    'name' => $name,
+                    'qty' => $qty,
+                    'price' => (float) round((float) ($entry['price'] ?? 0), 2),
+                    'offer_price' => (float) round((float) ($entry['offer_price'] ?? 0), 2),
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return !empty($normalized) ? $normalized : null;
     }
 
     
@@ -245,16 +245,6 @@ class PosController extends Controller
         $request->session()->put($this->posCartSessionKey(), $cart->id);
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
     }
-
-    /* private function generateCartOrderId(string $orderType, ?string $tableNo = null): string
-    {
-        $typeKey = strtoupper(str_replace(' ', '', $orderType));
-        if ($orderType === 'Table' && $tableNo) {
-            $typeKey = 'T' . preg_replace('/\\s+/', '', strtoupper($tableNo));
-        }
-        $suffix = strtoupper(substr(uniqid(), -4));
-        return 'ORD-' . $typeKey . '-' . date('YmdHis') . '-' . $suffix;
-    } */
 
     private function generateCartOrderId(string $orderType, ?string $tableNo = null): string
     {
@@ -895,6 +885,31 @@ class PosController extends Controller
 
         // Otherwise, just keep the existing empty cart.
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+    }
+
+    public function destroyCart(Request $request, PosCart $cart)
+    {
+        if ((string) ($cart->status ?? '') !== 'active') {
+            return response()->json(['status' => 'error', 'msg' => 'Draft cart not found.'], 404);
+        }
+
+        $deletedId = (int) $cart->id;
+
+        DB::transaction(function () use ($cart) {
+            PosCartItemsDetail::where('cart_id', $cart->id)->delete();
+            $cart->delete();
+        });
+
+        $sessionKey = $this->posCartSessionKey();
+        $activeCartId = (int) $request->session()->get($sessionKey);
+
+        if ($activeCartId === $deletedId) {
+            $request->session()->forget($sessionKey);
+            $newCart = $this->getOrCreateActiveCart($request);
+            return response()->json(array_merge(['status' => 'success', 'deleted_cart_id' => $deletedId], $this->cartPayload($newCart)));
+        }
+
+        return response()->json(['status' => 'success', 'deleted_cart_id' => $deletedId]);
     }
    
 }

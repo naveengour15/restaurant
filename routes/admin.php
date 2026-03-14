@@ -11,7 +11,9 @@ use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\RolePermissionController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\PosController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -94,7 +96,6 @@ Route::middleware(['web'])->group(function () {
 
       Route::get('pos', [PosController::class, 'index'])->name('pos.index');
       Route::get('pos/item/{item}', [PosController::class, 'itemDetails'])->name('pos.itemDetails');
-      Route::post('pos/order', [PosController::class, 'storeOrder'])->name('pos.order.store');
       
       // POS Cart 
       Route::get('pos/cart', [PosController::class, 'showCart'])->name('pos.cart.show');
@@ -106,6 +107,21 @@ Route::middleware(['web'])->group(function () {
       Route::post('pos/cart/items/{cartItem}/addon-qty', [PosController::class, 'updateCartAddonQty'])->name('pos.cart.items.addonQty');
       Route::delete('pos/cart/items/{cartItem}', [PosController::class, 'destroyCartItem'])->name('pos.cart.items.destroy');
       Route::post('pos/cart/clear', [PosController::class, 'clearCart'])->name('pos.cart.clear');
+      Route::delete('pos/cart/{cart}', [PosController::class, 'destroyCart'])->name('pos.cart.destroy');
+
+      //Invoice
+      Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+      Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('pos.invoiceDetails');
+
+      
+      //Orders
+      Route::post('pos/order', [OrderController::class, 'storeOrder'])->name('pos.order.store');
+      Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+
+
+      
+
+
      //
     });
   });

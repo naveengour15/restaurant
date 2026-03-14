@@ -20,6 +20,10 @@ use App\Repositories\Admin\RolePermissionRepository;
 use App\Repositories\Admin\RolePermissionRepositoryInterface;
 use App\Repositories\Admin\PosRepositoryInterface;
 use App\Repositories\Admin\PosRepository;
+use App\Repositories\Admin\InvoiceRepository;
+use App\Repositories\Admin\InvoiceRepositoryInterface;
+use App\Repositories\Admin\OrderRepository;
+use App\Repositories\Admin\OrderRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -66,6 +70,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             PosRepositoryInterface::class,
             PosRepository::class
+        );
+
+        $this->app->bind(
+            InvoiceRepositoryInterface::class,
+            InvoiceRepository::class
+        );
+
+        $this->app->bind(
+            OrderRepositoryInterface::class,
+            OrderRepository::class
         );
         
     }
