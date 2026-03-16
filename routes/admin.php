@@ -107,6 +107,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('pos/cart/items/{cartItem}/addon-qty', [PosController::class, 'updateCartAddonQty'])->name('pos.cart.items.addonQty');
       Route::delete('pos/cart/items/{cartItem}', [PosController::class, 'destroyCartItem'])->name('pos.cart.items.destroy');
       Route::post('pos/cart/clear', [PosController::class, 'clearCart'])->name('pos.cart.clear');
+      Route::post('pos/cart/send-to-kitchen', [PosController::class, 'sendToKitchen'])->name('pos.cart.sendToKitchen');
       Route::delete('pos/cart/{cart}', [PosController::class, 'destroyCart'])->name('pos.cart.destroy');
 
       //Invoice
@@ -117,7 +118,9 @@ Route::middleware(['web'])->group(function () {
       //Orders
       Route::post('pos/order', [OrderController::class, 'storeOrder'])->name('pos.order.store');
       Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+      Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
 
+   
 
       
 

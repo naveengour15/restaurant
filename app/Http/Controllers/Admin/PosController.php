@@ -18,6 +18,7 @@ use App\Models\CrCustomer;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class PosController extends Controller
 {
@@ -161,12 +162,12 @@ class PosController extends Controller
     }
 
     
-    public function initializeCart(Request $request)
+    public function initializeCartOld(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'order_type' => ['required', 'string', 'in:Table,Take Away,Delivery'],
-            'table_id' => ['required_if:order_type,Table', 'integer'],
-            'customer_id' => ['required_if:order_type,Take Away,Delivery', 'nullable', 'integer'],
+            'table_id' => ['nullable', 'integer'],
+            'customer_id' => ['nullable', 'integer'],
         ]);
 
         if ($validator->fails()) {
@@ -240,11 +241,197 @@ class PosController extends Controller
                 'order_id' => $this->generateCartOrderId($orderType, null),
                 'status' => 'active',
             ]);
-        }
+        }else{
+            if (!empty($customerId)) {
+                $cart->customer_id = $customerId;
+                $cart->save();
+            }
 
+        }
+    
         $request->session()->put($this->posCartSessionKey(), $cart->id);
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
     }
+
+    public function initializeCart(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'order_type' => ['required', 'string', 'in:Table,Take Away,Delivery'],
+            'table_id' => ['required_if:order_type,Table', 'integer'],
+            'customer_id' => ['nullable', 'integer'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => $validator->errors()->first()
+            ], 422);
+        }
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        $orderType  = (string) $request->input('order_type');
+        $customerId = $request->filled('customer_id') ? (int) $request->input('customer_id') : null;
+
+        /*
+        |--------------------------------------------------------------------------
+        | TABLE ORDER
+        |--------------------------------------------------------------------------
+        */
+        if ($orderType === 'Table' && $request->filled('table_id')) {
+
+            $tableId = (int) $request->input('table_id');
+
+            $table = CrTable::where('id', $tableId)
+                ->where('tenant_id', $tenantId)
+                ->firstOrFail();
+
+            $tableNo = (string) ($table->table_name ?? '');
+
+            $cart = PosCart::where('status', 'active')
+                ->where('order_type', 'Table')
+                ->where('table_no', $tableNo)
+                ->latest()
+                ->first();
+
+            if ($cart && empty($cart->order_id)) {
+                $cart->status = 'InActive';
+                $cart->save();
+                $cart = null;
+            }
+
+            if (!$cart) {
+
+                $cart = PosCart::create([
+                    'customer_id' => $customerId,
+                    'order_type'  => 'Table',
+                    'table_no'    => $tableNo,
+                    'order_id'    => $this->generateCartOrderId('Table', $tableNo),
+                    'status'      => 'active',
+                ]);
+
+            } else {
+
+                if (empty($cart->customer_id) && !empty($customerId)) {
+                    $cart->customer_id = $customerId;
+                    $cart->save();
+                }
+            }
+
+            $request->session()->put($this->posCartSessionKey(), $cart->id);
+
+            return response()->json(
+                array_merge(['status' => 'success'], $this->cartPayload($cart))
+            );
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TAKE AWAY / DELIVERY
+        |--------------------------------------------------------------------------
+        */
+
+        $cartQuery = PosCart::where('status', 'active')
+            ->where('order_type', $orderType);
+
+        if ($orderType === 'Table' && !$request->filled('table_id')) {
+            $cartQuery->whereNull('table_no');
+        }
+
+        $cart = $cartQuery->latest()->first();
+
+        if ($cart && empty($cart->order_id)) {
+            $cart->status = 'InActive';
+            $cart->save();
+            $cart = null;
+        }
+
+        if (!$cart) {
+
+            // if customer exists check for previous active cart
+            if (!empty($customerId)) {
+
+                $existingCartQuery = PosCart::where('status', 'active')
+                    ->where('order_type', $orderType)
+                    ->where('customer_id', $customerId);
+
+                if ($orderType === 'Table' && !$request->filled('table_id')) {
+                    $existingCartQuery->whereNull('table_no');
+                }
+
+                $existingCart = $existingCartQuery->first();
+
+                if ($existingCart) {
+
+                    $request->session()->put($this->posCartSessionKey(), $existingCart->id);
+
+                    return response()->json(
+                        array_merge(['status' => 'success'], $this->cartPayload($existingCart))
+                    );
+                }
+            }
+
+            $cart = PosCart::create([
+                'customer_id' => $customerId,
+                'order_type'  => $orderType,
+                'table_no'    => null,
+                'order_id'    => $this->generateCartOrderId($orderType, null),
+                'status'      => 'active',
+            ]);
+
+        } else {
+
+            if (!empty($customerId)) {
+
+                // Case 1: cart has no customer yet
+                if (empty($cart->customer_id)) {
+
+                    $cart->customer_id = $customerId;
+                    $cart->save();
+                }
+
+                // Case 2: same customer selected
+                elseif ($cart->customer_id == $customerId) {
+
+                    // do nothing
+                }
+
+                // Case 3: different customer selected
+                else {
+
+                    $existingCart = PosCart::where('status', 'active')
+                        ->where('order_type', $orderType)
+                        ->where('customer_id', $customerId)
+                        ->first();
+
+                    if ($existingCart) {
+
+                        $cart = $existingCart;
+
+                    } else {
+
+                        $cart = PosCart::create([
+                            'customer_id' => $customerId,
+                            'order_type'  => $orderType,
+                            'table_no'    => null,
+                            'order_id'    => $this->generateCartOrderId($orderType, null),
+                            'status'      => 'active',
+                        ]);
+                    }
+                }
+            }
+        }
+
+        $request->session()->put($this->posCartSessionKey(), $cart->id);
+
+        return response()->json(
+            array_merge(['status' => 'success'], $this->cartPayload($cart))
+        );
+    }
+
+    
 
     private function generateCartOrderId(string $orderType, ?string $tableNo = null): string
     {
@@ -268,7 +455,17 @@ class PosController extends Controller
                 $typeKey = 'OT';
         }
 
-        return 'ORD-' . $typeKey . '-' . date('YmdHis');
+        $uniqueId = strtoupper(Str::random(4));
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+
+        $storeName = $tenant->name;
+
+        // First 3 letters of store name
+        $storeCode = strtoupper(substr(preg_replace('/\s+/', '', $storeName), 0, 3));
+
+        return $storeCode . '-' . $typeKey . '-' . $uniqueId . '-' . date('YmdHis');
     }
 
     private function posCartSessionKey(): string
@@ -529,6 +726,7 @@ class PosController extends Controller
         $cart = $this->getOrCreateActiveCart($request);
 
         $drafts = PosCart::with('customer')
+            //->where('status', 'active')
             ->where('status', 'active')
             ->whereNotNull('order_id')
             ->orderByDesc('updated_at')
@@ -591,6 +789,7 @@ class PosController extends Controller
 
         $cartId = (int) $request->input('cart_id');
         $cart = PosCart::where('id', $cartId)
+            //->where('status', 'active')
             ->where('status', 'active')
             ->first();
 
@@ -844,9 +1043,10 @@ class PosController extends Controller
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
     }
 
-    public function destroyCartItem(Request $request, PosCartItemsDetail $cartItem)
+    public function destroyCartItem1(Request $request, PosCartItemsDetail $cartItem)
     {
         $cart = $this->getOrCreateActiveCart($request);
+        
         if ((int) $cartItem->cart_id !== (int) $cart->id) {
             return response()->json(['status' => 'error', 'msg' => 'Invalid cart item.'], 403);
         }
@@ -854,6 +1054,32 @@ class PosController extends Controller
         $cartItem->delete();
 
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+    }
+
+    public function destroyCartItem(Request $request, PosCartItemsDetail $cartItem)
+    {
+        $cart = $this->getOrCreateActiveCart($request);
+
+        if ((int) $cartItem->cart_id !== (int) $cart->id) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Invalid cart item.'
+            ], 403);
+        }
+
+        // Prevent deleting items already sent to kitchen
+        if ($cartItem->status === 'inprogress') {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Item already sent to kitchen. Cannot remove.'
+            ], 400);
+        }
+
+        $cartItem->delete();
+
+        return response()->json(array_merge([
+            'status' => 'success'
+        ], $this->cartPayload($cart)));
     }
 
     public function clearCart(Request $request)
@@ -910,6 +1136,88 @@ class PosController extends Controller
         }
 
         return response()->json(['status' => 'success', 'deleted_cart_id' => $deletedId]);
+    }
+
+    public function sendToKitchenOld(Request $request)
+    {
+        $cartId = $request->filled('cart_id') ? (int) $request->input('cart_id') : null;
+        $cart = null;
+
+        if ($cartId) {
+            $cart = PosCart::where('id', $cartId)->where('status', 'active')->first();
+        }
+
+        if (!$cart) {
+            $sessionCartId = $request->session()->get($this->posCartSessionKey());
+            if ($sessionCartId) {
+                $cart = PosCart::where('id', (int) $sessionCartId)
+                    //->where('status', 'active')
+                    ->where('status', 'active')
+                    ->first();
+            }
+        }
+
+        if (!$cart) {
+            return response()->json(['status' => 'error', 'msg' => 'Draft cart not found.'], 404);
+        }
+
+        if ((string) ($cart->status ?? '') !== 'active') {
+            return response()->json(['status' => 'error', 'msg' => 'Draft cart not found.'], 404);
+        }
+
+        $cart->status = 'InProgress';
+        $cart->save();
+
+        $request->session()->forget($this->posCartSessionKey());
+
+        return response()->json([
+            'status' => 'success',
+            'cart_id' => (int) $cart->id,
+        ]);
+    }
+
+    public function sendToKitchen(Request $request)
+    {
+        $cartId = $request->filled('cart_id') ? (int) $request->input('cart_id') : null;
+        $cart = null;
+
+        // Check cart by request cart_id
+        if ($cartId) {
+            $cart = PosCart::where('id', $cartId)
+                ->whereIn('status', ['active'])
+                ->first();
+        }
+
+        // If not found, check session cart
+        if (!$cart) {
+            $sessionCartId = $request->session()->get($this->posCartSessionKey());
+
+            if ($sessionCartId) {
+                $cart = PosCart::where('id', (int) $sessionCartId)
+                    ->whereIn('status', ['active'])
+                    ->first();
+            }
+        }
+
+        // Cart not found
+        if (!$cart) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Draft cart not found.'
+            ], 404);
+        }
+
+        // Update cart item status
+        PosCartItemsDetail::where('cart_id', $cart->id)
+            ->update(['status' => 'inprogress']);
+
+        // Remove session cart
+        $request->session()->forget($this->posCartSessionKey());
+
+        return response()->json([
+            'status' => 'success',
+            'cart_id' => (int) $cart->id,
+        ]);
     }
    
 }

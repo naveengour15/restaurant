@@ -48,7 +48,7 @@
                         <!-- Search -->
                         <div class="header-links d-lg-flex d-none">
                             <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center active"><i class="icon-hand-platter me-1"></i>POS</a>
-                            <a href="orders.html" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
+                            <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
                             <a href="kitchen.html" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
                             <a href="reservations.html" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
                             <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
@@ -143,6 +143,66 @@
         <div class="row g-0">
             <div class="col-lg-8 pos-left">
 
+                @php
+                    $recentOrders = $data['recent_orders'] ?? collect();
+                @endphp
+                <div class="slider-wrapper mb-4 pb-4 border-bottom">
+                    <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+                        <h3 class="mb-0">Recent Orders</h3>
+                        <div class="d-flex align-items-center flex-wrap justify-content-between gap-2 flex-fill">
+                            <ul class="nav nav-tabs nav-tabs-solid border-0 align-items-center flex-wrap gap-2" role="tablist">
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link active shadow-sm" data-bs-toggle="tab" data-bs-target="#all">All Orders</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#takeaway" data-order-type="Take Away">Take Away</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#table" data-order-type="Table">Table</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#delivery" data-order-type="Delivery">Delivery</a>
+                                </li>
+                            </ul>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="slick-arrow all-prev"><i class="icon-arrow-left"></i></button>
+                                <button type="button" class="slick-arrow all-next"><i class="icon-arrow-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade active show" id="all">
+                            @include('admin.pos.partials.recent-orders-slider', [
+                                'sliderClass' => 'all-slider',
+                                'orders' => $recentOrders,
+                            ])
+                        </div>
+
+                        <div class="tab-pane fade" id="takeaway">
+                            @include('admin.pos.partials.recent-orders-slider', [
+                                'sliderClass' => 'takeaway-slider',
+                                'orders' => $recentOrders->where('order_type', 'Take Away')->values(),
+                            ])
+                        </div>
+
+                        <div class="tab-pane fade" id="delivery">
+                            @include('admin.pos.partials.recent-orders-slider', [
+                                'sliderClass' => 'delivery-slider',
+                                'orders' => $recentOrders->where('order_type', 'Delivery')->values(),
+                            ])
+                        </div>
+
+                        <div class="tab-pane fade" id="table">
+                            @include('admin.pos.partials.recent-orders-slider', [
+                                'sliderClass' => 'table-slider',
+                                'orders' => $recentOrders->where('order_type', 'Table')->values(),
+                            ])
+                        </div>
+                    </div>
+                </div>
+
+                @if(false)
                 <div class="slider-wrapper mb-4 pb-4 border-bottom">
             
                     <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
@@ -877,6 +937,8 @@
 
                 </div>
 
+                @endif
+
                 <div id="pos-menu">
                     @include('admin.pos.menu')
                 </div>
@@ -1041,32 +1103,48 @@
                     </div>
 
                     <!-- Order Item -->
-                    <div class="p-3">
-                        <a href="#" id="pos-place-order" class="btn btn-primary w-100 mb-4">Place an Order</a>
-                        <!-- start row -->
-                        <div class="row g-3">
-                            <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt"><i class="icon-printer"></i>Print</a>
-                            </div>
-                            <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-open-invoice"><i class="icon-file-chart-column"></i>Invoice</a>
-                            </div>
-                            <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#draft_details"><i class="icon-files"></i>Draft</a>
-                            </div>
-                            {{-- <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#delete_modal" data-delete-action="navigate" data-delete-href="{{ route('admin.pos.index') }}" data-delete-message="Are you sure you want to delete?"><i class="icon-x"></i>Cancel</a>
-                            </div> --}}
-                           <!--  <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"><i class="icon-zap"></i>Void</a>
-                            </div> -->
-                            {{-- <div class="col-sm-4">
-                                <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#transactions_details"><i class="icon-file-chart-line"></i>Tranactions</a>
-                            </div> --}}
-                        </div>
-                        <!-- end row -->
+                  <div class="p-3">
 
+                    <!-- Main Action Buttons -->
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <a href="#" id="send-to-kitchen" 
+                            class="btn btn-warning w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="icon-chef-hat"></i> Send to Kitchen
+                            </a>
+                        </div>
+
+                        <div class="col-6">
+                            <a href="#" id="pos-place-order" 
+                            class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="icon-shopping-cart"></i> Place Order
+                            </a>
+                        </div>
                     </div>
+
+                    <!-- Secondary Buttons -->
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
+                                <i class="icon-printer"></i> Print
+                            </a>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-open-invoice">
+                                <i class="icon-file-chart-column"></i> Invoice
+                            </a>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"
+                            data-bs-toggle="modal" data-bs-target="#draft_details">
+                                <i class="icon-files"></i> Progress
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
                 </div>
             </div>
         </div>
@@ -1511,7 +1589,7 @@
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h4 class="modal-title">Draft</h4>
+                <h4 class="modal-title">Progress</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
             <div class="modal-body p-4">
@@ -1978,6 +2056,34 @@ $(document).ready(function(){
 });
 
 $(document).ready(function(){
+  $('.table-slider').slick({
+    slidesToShow: 3,
+    slidesToScroll: 1,
+    autoplay: true,
+    autoplaySpeed: 3000,
+    arrows: true,
+    dots: false,
+    infinite: true,
+        prevArrow: $('.all-prev'),
+    nextArrow: $('.all-next'),
+    responsive: [
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 2
+        }
+      },
+      {
+        breakpoint: 768,
+        settings: {
+          slidesToShow: 1
+        }
+      }
+    ]
+  });
+});
+
+$(document).ready(function(){
   $('.room-slider').slick({
     slidesToShow: 3,
     slidesToScroll: 1,
@@ -2239,6 +2345,7 @@ const POS_CART_ITEM_QTY_URL = "{{ route('admin.pos.cart.items.qty', ['cartItem' 
 const POS_CART_ITEM_ADDON_QTY_URL = "{{ route('admin.pos.cart.items.addonQty', ['cartItem' => '__ID__']) }}";
 const POS_CART_ITEM_DELETE_URL = "{{ route('admin.pos.cart.items.destroy', ['cartItem' => '__ID__']) }}";
 const POS_CART_CLEAR_URL = "{{ route('admin.pos.cart.clear') }}";
+const POS_CART_SEND_KITCHEN_URL = "{{ route('admin.pos.cart.sendToKitchen') }}";
 const POS_DRAFTS_URL = "{{ route('admin.pos.carts.active') }}";
 const POS_CART_SWITCH_URL = "{{ route('admin.pos.cart.switch') }}";
 const POS_CART_DELETE_URL = "{{ route('admin.pos.cart.destroy', ['cart' => '__ID__']) }}";
@@ -2527,7 +2634,7 @@ function switchToDraftCart(cartId) {
                 }
 
                 const ref = data.cart && data.cart.order_id ? `#${data.cart.order_id}` : '#-';
-                showPosToast(`Loaded draft ${ref}`, 'success');
+                //showPosToast(`Loaded draft ${ref}`, 'success');
                 return true;
             }
 
@@ -2659,22 +2766,7 @@ function ensurePosCartInitialized(opts) {
     const orderType = getActiveOrderTypeForCart();
     const customerId = getActiveCustomerIdForCart();
     const tableMeta = getSelectedTableMeta();
-
-    if (orderType === 'Table') {
-        if (!tableMeta.id) {
-            showPosMessage('error', 'Please select a table first.');
-            const el = document.getElementById('pos-table-select');
-            if (el) el.focus();
-            return Promise.resolve(false);
-        }
-    }
-
-    if (orderType === 'Take Away' || orderType === 'Delivery') {
-        if (!customerId) {
-            showPosMessage('error', 'Please select a customer first.');
-            return Promise.resolve(false);
-        }
-    }
+    const hasTableSelection = !!tableMeta.id;
 
     const current = posCartState && posCartState.cart ? posCartState.cart : null;
     const currentOrderId = current ? String(current.order_id || '').trim() : '';
@@ -2685,7 +2777,7 @@ function ensurePosCartInitialized(opts) {
     const needsInit =
         !currentOrderId ||
         currentType !== orderType ||
-        (orderType === 'Table' && (!currentTableNo || (tableMeta.name && currentTableNo !== tableMeta.name))) ||
+        (orderType === 'Table' && hasTableSelection && (!currentTableNo || (tableMeta.name && currentTableNo !== tableMeta.name))) ||
         (orderType !== 'Table' && currentCustomerId !== customerId) ||
         (orderType === 'Table' && !currentCustomerId && !!customerId);
 
@@ -2695,7 +2787,7 @@ function ensurePosCartInitialized(opts) {
         order_type: orderType,
         customer_id: customerId,
     };
-    if (orderType === 'Table') payload.table_id = tableMeta.id;
+    if (orderType === 'Table' && hasTableSelection) payload.table_id = tableMeta.id;
 
     return posApiFetch(POS_CART_INIT_URL, {
         method: 'POST',
@@ -2706,7 +2798,7 @@ function ensurePosCartInitialized(opts) {
         .then((data) => {
             if (data && data.status === 'success') {
                 setPosCartState(data);
-                if (confirm && data.cart && data.cart.order_id) {
+               /* if (confirm && data.cart && data.cart.order_id) {
                     const ref = `#${data.cart.order_id}`;
                     if (data.cart.order_type === 'Table' && data.cart.table_no) {
                         showPosToast(`Cart ready ${ref} (Table: ${data.cart.table_no})`, 'success');
@@ -2715,7 +2807,7 @@ function ensurePosCartInitialized(opts) {
                     } else {
                         showPosToast(`Cart ready ${ref}`, 'success');
                     }
-                }
+                } */
                 return true;
             }
             showPosMessage('error', (data && data.msg) || 'Unable to initialize cart.');
@@ -2810,6 +2902,27 @@ function clearPosCart() {
                 setPosCartState(data);
                 return true;
             }
+            return false;
+        })
+        .catch(() => false);
+}
+
+function sendCartToKitchen() {
+    return posApiFetch(POS_CART_SEND_KITCHEN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            cart_id: posCartState && posCartState.cart_id ? posCartState.cart_id : null,
+        }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                showPosToast('Sent to kitchen', 'success');
+                fetchPosCart();
+                return true;
+            }
+            if (data && data.msg) showPosMessage('error', data.msg);
             return false;
         })
         .catch(() => false);
@@ -3679,6 +3792,12 @@ function getActiveOrderMeta() {
             customerId = rawCustomer ? Number(rawCustomer) : null;
             const opt = getSelectedOption(customerSelect);
             customerName = opt ? String(opt.getAttribute('data-customer-name') || opt.textContent || '').trim() : null;
+
+            if(customerName=="Select Customer")
+            {
+             customerName =null;
+            }
+
         } else if (orderType === 'Table') {
             const tableSelect = selects[0] || null;
             const rawTable = tableSelect ? String(tableSelect.value || '').trim() : '';
@@ -3691,6 +3810,12 @@ function getActiveOrderMeta() {
             customerId = rawCustomer ? Number(rawCustomer) : null;
             const custOpt = getSelectedOption(customerSelect);
             customerName = custOpt ? String(custOpt.getAttribute('data-customer-name') || custOpt.textContent || '').trim() : null;
+
+            if(customerName=="Select Customer")
+            {
+             customerName =null;
+            }
+
         } else if (orderType === 'Room') {
             const roomSelect = selects[0] || null;
             roomName = roomSelect ? (String(roomSelect.value || '').trim() || null) : null;
@@ -3699,6 +3824,11 @@ function getActiveOrderMeta() {
             customerId = rawCustomer ? Number(rawCustomer) : null;
             const custOpt = getSelectedOption(customerSelect);
             customerName = custOpt ? String(custOpt.getAttribute('data-customer-name') || custOpt.textContent || '').trim() : null;
+
+            if(customerName=="Select Customer")
+            {
+             customerName =null;
+            }
         }
     }
 
@@ -3722,6 +3852,7 @@ function placeOrder() {
     function buildOrderItemPayload(item) {
         const qty = Math.max(1, Number(item.qty || 0));
         const basePrice = Number(item.item_price ?? 0);
+        const image = String(item.image || item.item_image || '');
         const addonOriginalTotal = Array.isArray(item.addons)
             ? item.addons.reduce((sum, addon) => sum + (Number(addon.price || 0) * Math.max(0, Number(addon.qty || 0))), 0)
             : 0;
@@ -3732,6 +3863,7 @@ function placeOrder() {
         return {
             id: Number(item.item_id),
             name: item.name,
+            image,
             qty,
             price: unitOriginalPrice,
             offer_price: hasOfferPrice ? unitEffectivePrice : 0,
@@ -4150,6 +4282,12 @@ document.addEventListener('click', function (event) {
     if (placeOrderBtn) {
         event.preventDefault();
         placeOrder();
+    }
+
+    const sendKitchenBtn = event.target.closest('#send-to-kitchen');
+    if (sendKitchenBtn) {
+        event.preventDefault();
+        sendCartToKitchen();
     }
 });
 

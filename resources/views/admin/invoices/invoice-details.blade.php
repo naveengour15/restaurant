@@ -87,7 +87,7 @@
                     </div>
                     <div class="col-md-4">
                         <div class="d-flex align-items-center justify-content-md-center">
-                            @if(strtolower($status) === 'paid')
+                            @if(strtolower($status) === 'complete')
                                 <img src="{{ asset('adminAssests/img/paid.png') }}" style="max-width: 100px;" alt="paid-invoices-img">
                             @else
                                 <span class="badge badge-soft-warning">UnPaid</span>

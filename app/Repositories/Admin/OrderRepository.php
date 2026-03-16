@@ -6,6 +6,7 @@ use App\Models\PosOrder;
 use App\Models\PosOrderItemDetail;
 use App\Models\CrCustomer;
 use App\Models\CrTable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -27,14 +28,123 @@ class OrderRepository implements OrderRepositoryInterface
         $tenant   = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        // Base query
-        $orders = PosOrder::with(['tenant'])
-            ->where('tenant_id', $tenantId)
-            ->get(); 
+        $query = PosOrder::query()
+            ->with(['customer', 'orderItems'])
+            ->where('tenant_id', $tenantId);
 
-        $collection = collect($orders);
-        $data['list'] = $collection->values();
+        $search = trim((string) $request->input('q', ''));
+        $status = trim((string) $request->input('status', ''));
+        $orderType = trim((string) $request->input('order_type', ''));
+        $dateFrom = trim((string) $request->input('date_from', ''));
+        $dateTo = trim((string) $request->input('date_to', ''));
+
+        if ($search !== '') {
+            $query->where(function (Builder $builder) use ($search) {
+                $builder
+                    ->where('customer_name', 'like', '%' . $search . '%')
+                    ->orWhere('waiter_name', 'like', '%' . $search . '%')
+                    ->orWhere('table_name', 'like', '%' . $search . '%')
+                    ->orWhere('room_name', 'like', '%' . $search . '%')
+                    ->orWhere('order_type', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%');
+
+                if (is_numeric($search)) {
+                    $builder
+                        ->orWhere('id', (int) $search)
+                        ->orWhere('token_no', (int) $search);
+                }
+            });
+        }
+
+        if ($orderType !== '' && strtolower($orderType) !== 'all') {
+            $query->where('order_type', $orderType);
+        }
+
+        if ($status !== '' && strtolower($status) !== 'all') {
+            $normalizedStatus = strtolower($status);
+
+            if ($normalizedStatus === 'cancelled') {
+                $query->whereRaw('LOWER(status) LIKE ?', ['%cancel%']);
+            } elseif ($normalizedStatus === 'completed') {
+                $query->whereRaw('LOWER(status) IN (?, ?, ?, ?, ?)', ['completed', 'complete', 'served', 'delivered', 'paid']);
+            } elseif ($normalizedStatus === 'processing') {
+                $query->whereRaw('LOWER(status) IN (?, ?, ?, ?)', ['processing', 'preparing', 'in progress', 'out for delivery']);
+            } elseif ($normalizedStatus === 'pending') {
+                $query->whereRaw('LOWER(status) IN (?, ?, ?)', ['pending', 'confirmed', 'new']);
+            } else {
+                $query->whereRaw('LOWER(status) = ?', [$normalizedStatus]);
+            }
+        }
+
+        if ($dateFrom !== '' && $dateTo !== '') {
+            $query->whereBetween('order_date', [$dateFrom, $dateTo]);
+        }
+
+        $orders = $query
+            ->orderByDesc('created_at')
+            ->get();
+
+        $statusRows = PosOrder::query()
+            ->where('tenant_id', $tenantId)
+            ->selectRaw('LOWER(status) as status_key, COUNT(*) as total')
+            ->groupBy('status_key')
+            ->get();
+
+        $summary = [
+            'all' => (int) $statusRows->sum('total'),
+            'pending' => 0,
+            'processing' => 0,
+            'completed' => 0,
+            'cancelled' => 0,
+        ];
+
+        foreach ($statusRows as $row) {
+            $statusKey = trim((string) ($row->status_key ?? ''));
+            $total = (int) ($row->total ?? 0);
+
+            if ($statusKey === '') {
+                continue;
+            }
+
+            if (str_contains($statusKey, 'cancel')) {
+                $summary['cancelled'] += $total;
+                continue;
+            }
+
+            if (in_array($statusKey, ['completed', 'complete', 'served', 'delivered', 'paid'], true)) {
+                $summary['completed'] += $total;
+                continue;
+            }
+
+            if (in_array($statusKey, ['processing', 'preparing', 'in progress', 'out for delivery'], true)) {
+                $summary['processing'] += $total;
+                continue;
+            }
+
+            if (in_array($statusKey, ['pending', 'confirmed', 'new'], true)) {
+                $summary['pending'] += $total;
+            }
+        }
+
+        $data['list'] = collect($orders)->values();
         $data['orders'] = $orders;
+        $data['summary'] = $summary;
+        $data['filters'] = [
+            'q' => $search,
+            'status' => $status,
+            'order_type' => $orderType,
+            'date_from' => $dateFrom,
+            'date_to' => $dateTo,
+        ];
+
+       $data['statusOptions'] = [
+            'Pending',
+            'Preparing',
+            'Served',
+            'Delivered',
+            'Complete',
+            'Cancel'
+        ];
 
         return $data;
     }
@@ -136,6 +246,41 @@ class OrderRepository implements OrderRepositoryInterface
             $qty = (int) $item['qty'];
             $price = (float) $item['price'];
             $offerPrice = $item['offer_price'] ?? null;
+            $offerPrice = ($offerPrice === '' || $offerPrice === null) ? null : (float) $offerPrice;
+
+            $variationInput = $item['variation'] ?? null;
+            if (is_object($variationInput)) {
+                $variationInput = (array) $variationInput;
+            }
+
+            $variation = null;
+            if (is_array($variationInput)) {
+                $variation = array_is_list($variationInput)
+                    ? ($variationInput[0] ?? null)
+                    : $variationInput;
+            }
+
+            if (is_object($variation)) {
+                $variation = (array) $variation;
+            }
+            if (!is_array($variation)) {
+                $variation = [];
+            }
+
+            $variationIdRaw = $variation['id'] ?? null;
+            $variationId = (is_numeric($variationIdRaw) && (string) $variationIdRaw !== '')
+                ? (int) $variationIdRaw
+                : null;
+            $variationName = trim((string) ($variation['name'] ?? $variation['label'] ?? ''));
+            $variationQty = ($variationId || $variationName !== '')
+                ? max(1, (int) ($variation['qty'] ?? $qty))
+                : null;
+            $variationPrice = array_key_exists('price', $variation)
+                ? (float) round((float) $variation['price'], 2)
+                : null;
+            $variationOfferPrice = array_key_exists('offer_price', $variation)
+                ? (float) round((float) $variation['offer_price'], 2)
+                : null;
 
             $effectivePrice = $offerPrice ?: $price;
 
@@ -143,10 +288,15 @@ class OrderRepository implements OrderRepositoryInterface
                 'order_id' => $order->id,
                 'item_id' => $item['id'],
                 'item_name' => $item['name'],
-                'item_image' => $item['image'] ?? '',
+                'item_image' => $item['image'] ?? $item['item_image'] ?? '',
                 'item_qty' => $qty,
                 'item_price' => $price,
                 'item_offer_price' => $offerPrice,
+                'variation_id' => $variationId,
+                'variation_name' => $variationName !== '' ? $variationName : null,
+                'variation_qty' => $variationQty,
+                'variation_price' => $variationPrice,
+                'variation_offer_price' => $variationOfferPrice,
                 'addons' => isset($item['addons']) ? json_encode($item['addons']) : null,
                 'total' => round($effectivePrice * $qty, 2),
                 'created_at' => now(),
@@ -174,5 +324,57 @@ class OrderRepository implements OrderRepositoryInterface
             'token_no' => $order->token_no,
             'total' => $order->total
         ];
+    }
+
+    public function updateStatus(Request $request, int $orderId)
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => ['required', 'string', 'max:50'],
+        ]);
+
+        if ($validator->fails()) {
+            return back()->with('error', $validator->errors()->first());
+        }
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        if (!$tenantId) {
+            return back()->with('error', 'Tenant not found.');
+        }
+
+        $order = PosOrder::where('tenant_id', $tenantId)->find($orderId);
+        if (!$order) {
+            return back()->with('error', 'Order not found.');
+        }
+
+        $inputStatus = trim((string) $request->input('status'));
+        $statusKey = strtolower($inputStatus);
+
+        $statusMap = [
+            'pending' => 'Pending',
+            'preparing' => 'Preparing',
+            'processing' => 'Processing',
+            'served' => 'Served',
+            'delivered' => 'Delivered',
+            'complete' => 'Complete',
+            'completed' => 'Complete',
+            'cancel' => 'Cancelled',
+            'cancelled' => 'Cancelled',
+        ];
+
+        if (!array_key_exists($statusKey, $statusMap)) {
+            return back()->with('error', 'Invalid status.');
+        }
+
+        $nextStatus = $statusMap[$statusKey];
+        if ((string) $order->status === $nextStatus) {
+            return back()->with('success', 'Order status is already ' . $nextStatus . '.');
+        }
+
+        $order->status = $nextStatus;
+        $order->save();
+
+        return back()->with('success', 'Order status updated to ' . $nextStatus . '.');
     }
 }

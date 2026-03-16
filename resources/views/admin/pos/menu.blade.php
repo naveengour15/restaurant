@@ -29,10 +29,12 @@
             <div class="d-flex align-items-center gap-2 flex-wrap orders-list">
                 @foreach ($foodTypeOptions as $type => $meta)
                     @php
-                        $isChecked = $hasFoodTypeFilter ? in_array($type, $selectedFoodTypes, true) : true;
+                        $isChecked = $hasFoodTypeFilter
+                            ? in_array($type, $selectedFoodTypes, true)
+                            : $loop->first;
                     @endphp
                     <label class="d-flex align-items-center fs-14 text-dark">
-                        <input class="form-check-input m-0 me-2 js-food-type" type="checkbox" name="food_type[]" value="{{ $type }}" @checked($isChecked)>
+                        <input class="form-check-input m-0 me-2 js-food-type" type="radio" name="food_type" value="{{ $type }}" @checked($isChecked)>
                         <span class="dot {{ $meta['dot'] }} me-1"></span>
                         {{ $type }}
                     </label>
@@ -81,8 +83,7 @@
     </ul> 
 
     <div class="tab-content">
-
-                            <!-- Tab Item -->
+        <!-- Tab Item -->
         <div class="tab-pane fade show active" id="all-menu">
             <div class="row g-3">
                 @if ($items->isEmpty())
@@ -92,6 +93,7 @@
                 @else
                     @foreach ($items as $item)
                         @php
+
                             $categoryName = $item->category->category_name ?? 'Uncategorized';
                             $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
                             $isVeg = $item->food_type === 'Veg';
@@ -99,6 +101,14 @@
                             $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
                             $price = $item->price ?? $item->offer_price ?? 0;
                             $netPrice = $item->offer_price ?? $item->price ?? 0;
+
+
+                            //  <div class="quantity-control">
+                            //                 <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1"><i class="icon-minus"></i></button>
+                            //                 <input type="text" class="quantity-input" value="1" aria-label="Quantity">
+                            //                 <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="1"><i class="icon-plus"></i></button>
+                            //             </div>
+
                         @endphp
                         <div class="col-xl-3 col-md-4 col-sm-6">
                             <div class="bg-white rounded border p-2">
@@ -126,11 +136,31 @@
                                                 &#8377; {{ number_format($price, 2) }}
                                             @endif
                                         </p>
-                                        <div class="quantity-control">
-                                            <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1"><i class="icon-minus"></i></button>
-                                            <input type="text" class="quantity-input" value="1" aria-label="Quantity">
-                                            <button type="button" class="add-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="1"><i class="icon-plus"></i></button>
-                                        </div>
+
+                                    @if(!empty($item->variations[0]))
+                                        <a href="#" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1" style="margin-left: 50px;">
+                                            <i class="icon-shopping-bag"></i> 
+                                             AddtoCart
+                                        </a>
+                                    @else
+
+                                        @php
+                                        $itemPrice = (float) ($item->price ?? 0);
+                                        $itemOfferPrice = (float) ($item->offer_price ?? 0);
+                                        $itemHasOffer = $itemOfferPrice > 0 && ($itemPrice <= 0 || $itemOfferPrice < $itemPrice);
+                                        $basePrice = $itemHasOffer ? $itemOfferPrice : $itemPrice;
+                                        $itemImage = $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png');
+                                        @endphp
+                                        <a href="#"
+                                            class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-add-to-cart"
+                                            data-item-id="{{ $item->id }}"
+                                            data-item-name="{{ $item->item_name }}"
+                                            data-item-price="{{ $basePrice }}"
+                                            data-item-offer-price="{{ $itemOfferPrice }}"
+                                            data-item-image="{{ $itemImage }}"
+                                            data-base-price="{{ $basePrice }}" style="margin-left: 50px;">
+                                            <i class="icon-shopping-bag"></i>AddtoCart</a>
+                                    @endif
                                     </div>
                                 </div>
                             </div>

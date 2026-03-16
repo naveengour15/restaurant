@@ -26,5 +26,10 @@ class OrderController extends Controller
     {
         return $this->orderRepository->storeOrder($request);
     }
+
+    public function updateStatus(Request $request, int $order)
+    {
+        return $this->orderRepository->updateStatus($request, $order);
+    }
    
 }

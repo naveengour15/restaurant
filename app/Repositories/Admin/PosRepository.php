@@ -12,6 +12,7 @@ use App\Models\CrCategory;
 use App\Models\CrItem;
 use App\Models\CrTable;
 use App\Models\CrCustomer;
+use App\Models\PosOrder;
 
 class PosRepository implements PosRepositoryInterface
 {
@@ -52,7 +53,7 @@ class PosRepository implements PosRepositoryInterface
             $foodTypes = [$foodTypes];
         }
 
-        $itemsQuery = CrItem::with('category')
+        $itemsQuery = CrItem::with('category','variations')
             ->where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
             ->where('status', 'Active');
@@ -87,6 +88,13 @@ class PosRepository implements PosRepositoryInterface
             ->groupBy('food_type')
             ->orderBy('food_type')
             ->get();
+
+        $data['recent_orders'] = PosOrder::with('customer')
+            ->where('tenant_id', $tenantId)
+            ->orderByDesc('created_at')
+            ->limit(12)
+            ->get();
+
         $data['filters'] = [
             'q' => $search,
             'food_type' => $foodTypes,
