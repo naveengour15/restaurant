@@ -26,7 +26,11 @@ class PosCartItemsDetail extends Model
         'variation_price',
         'variation_offer_price',
         'addons',
-        'total'
+        'total',
+        'status',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id'
     ];
 
     protected $casts = [

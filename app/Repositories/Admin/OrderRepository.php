@@ -4,6 +4,7 @@ namespace App\Repositories\Admin;
 
 use App\Models\PosOrder;
 use App\Models\PosOrderItemDetail;
+use App\Models\OrderTransaction;
 use App\Models\CrCustomer;
 use App\Models\CrTable;
 use Illuminate\Database\Eloquent\Builder;
@@ -154,6 +155,8 @@ class OrderRepository implements OrderRepositoryInterface
         $validator = Validator::make($request->all(), [
             'order_type' => ['required', 'string'],
             'customer_id' => ['nullable', 'integer', 'min:1'],
+            'meta' => ['nullable', 'array'],
+            //'order_type' => ['required_if:order_type,Table', 'integer', 'min:1'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.id' => ['required', 'integer'],
             'items.*.name' => ['required', 'string'],
@@ -237,6 +240,9 @@ class OrderRepository implements OrderRepositoryInterface
             'status' => $request->input('status', 'Pending'),
             'notes' => $request->notes,
             'meta' => $meta,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
         ]);
 
         $items = [];
@@ -301,6 +307,9 @@ class OrderRepository implements OrderRepositoryInterface
                 'total' => round($effectivePrice * $qty, 2),
                 'created_at' => now(),
                 'updated_at' => now(),
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
             ];
         }
 
@@ -324,6 +333,144 @@ class OrderRepository implements OrderRepositoryInterface
             'token_no' => $order->token_no,
             'total' => $order->total
         ];
+    }
+
+    public function showOrder(Request $request, int $orderId)
+    {
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        if (!$tenantId) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Tenant not found.'
+            ], 404);
+        }
+
+        $order = PosOrder::with('orderItems')
+            ->where('tenant_id', $tenantId)
+            ->find($orderId);
+
+        if (!$order) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Order not found.'
+            ], 404);
+        }
+
+        $items = $order->orderItems->map(function (PosOrderItemDetail $row) {
+            $qty = (int) ($row->item_qty ?? 0);
+            $price = (float) ($row->item_price ?? 0);
+            $offer = $row->item_offer_price !== null ? (float) $row->item_offer_price : 0.0;
+            $unit = $offer > 0 ? $offer : $price;
+            $lineTotal = $row->total !== null ? (float) $row->total : (float) round($unit * $qty, 2);
+
+            return [
+                'id' => (int) $row->id,
+                'item_id' => (int) $row->item_id,
+                'item_name' => (string) ($row->item_name ?? ''),
+                'item_qty' => $qty,
+                'price' => $price,
+                'offer_price' => $offer,
+                'line_total' => $lineTotal,
+                'variation_name' => (string) ($row->variation_name ?? ''),
+                'variation_qty' => (int) ($row->variation_qty ?? 0),
+                'variation_price' => $row->variation_price !== null ? (float) $row->variation_price : null,
+                'variation_offer_price' => $row->variation_offer_price !== null ? (float) $row->variation_offer_price : null,
+                'addons' => $row->addons ?? [],
+            ];
+        })->values();
+
+        return response()->json([
+            'status' => 'success',
+            'order' => [
+                'id' => (int) $order->id,
+                'token_no' => $order->token_no,
+                'order_type' => (string) ($order->order_type ?? ''),
+                'customer_name' => (string) ($order->customer_name ?? ''),
+                'table_name' => (string) ($order->table_name ?? ''),
+                'room_name' => (string) ($order->room_name ?? ''),
+                'waiter_name' => (string) ($order->waiter_name ?? ''),
+                'items_count' => (int) ($order->items_count ?? $items->count()),
+                'subtotal' => (float) ($order->subtotal ?? 0),
+                'tax' => (float) ($order->tax ?? 0),
+                'total' => (float) ($order->total ?? 0),
+                'order_date' => $order->order_date ? Carbon::parse($order->order_date)->toIso8601String() : null,
+                'items' => $items,
+            ]
+        ]);
+    }
+
+    public function completeOrder(Request $request, int $orderId)
+    {
+        $validator = Validator::make($request->all(), [
+            'payment_method' => ['nullable', 'string', 'max:50'],
+            'payment_status' => ['nullable', 'string', 'max:50'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'coupon_code' => ['nullable', 'string', 'max:100'],
+            'pay_amount' => ['required', 'numeric', 'min:0'],
+            'tips_amount' => ['nullable', 'numeric', 'min:0'],
+            'reference_id' => ['nullable', 'string', 'max:191'],
+            'notes' => ['nullable', 'string'],
+            'meta' => ['nullable', 'array'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        if (!$tenantId) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Tenant not found.'
+            ], 404);
+        }
+
+        $order = PosOrder::where('tenant_id', $tenantId)->find($orderId);
+        if (!$order) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Order not found.'
+            ], 404);
+        }
+
+        $discount = (float) ($request->input('discount', 0) ?? 0);
+        $tips = (float) ($request->input('tips_amount', 0) ?? 0);
+        $payAmount = (float) max(0, round(((float) ($order->total ?? 0)) - $discount + $tips, 2));
+
+        $transaction = OrderTransaction::create([
+            'tenant_id' => $tenantId,
+            'order_id' => $order->id,
+            'payment_method' => $request->input('payment_method') ?: null,
+            'payment_status' => $request->input('payment_status', 'paid'),
+            'discount' => $discount,
+            'coupon_code' => $request->input('coupon_code') ?: null,
+            'pay_amount' => $payAmount,
+            'tips_amount' => $tips,
+            'paid_at' => Carbon::now(),
+            'reference_id' => $request->input('reference_id') ?: null,
+            'notes' => $request->input('notes') ?: null,
+            'meta' => $request->input('meta', null),
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+        ]);
+
+        $order->status = 'Complete';
+        $order->save();
+
+        return response()->json([
+            'status' => 'success',
+            'transaction_id' => (int) $transaction->id,
+            'order_id' => (int) $order->id,
+            'order_status' => (string) $order->status,
+        ]);
     }
 
     public function updateStatus(Request $request, int $orderId)

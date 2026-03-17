@@ -161,103 +161,12 @@ class PosController extends Controller
         return !empty($normalized) ? $normalized : null;
     }
 
-    
-    public function initializeCartOld(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'order_type' => ['required', 'string', 'in:Table,Take Away,Delivery'],
-            'table_id' => ['nullable', 'integer'],
-            'customer_id' => ['nullable', 'integer'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['status' => 'error', 'msg' => $validator->errors()->first()], 422);
-        }
-
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-
-        $orderType = (string) $request->input('order_type');
-        $customerId = $request->filled('customer_id') ? (int) $request->input('customer_id') : null;
-
-        if ($orderType === 'Table') {
-            $tableId = (int) $request->input('table_id');
-            $table = CrTable::where('id', $tableId)
-                ->where('tenant_id', $tenantId)
-                ->firstOrFail();
-            $tableNo = (string) ($table->table_name ?? '');
-
-            // Table behavior: one active cart per table (do not overwrite existing cart details).
-            $cart = PosCart::where('status', 'active')
-                ->where('order_type', 'Table')
-                ->where('table_no', $tableNo)
-                ->orderByDesc('id')
-                ->first();
-
-            if ($cart && empty($cart->order_id)) {
-                $cart->status = 'InActive';
-                $cart->save();
-                $cart = null;
-            }
-
-            if (!$cart) {
-                $cart = PosCart::create([
-                    'customer_id' => $customerId,
-                    'order_type' => 'Table',
-                    'table_no' => $tableNo,
-                    'order_id' => $this->generateCartOrderId('Table', $tableNo),
-                    'status' => 'active',
-                ]);
-            } else {
-                // Set customer once (do not overwrite if already set).
-                if (empty($cart->customer_id) && !empty($customerId)) {
-                    $cart->customer_id = $customerId;
-                    $cart->save();
-                }
-            }
-
-            $request->session()->put($this->posCartSessionKey(), $cart->id);
-            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
-        }
-
-        // Take Away / Delivery behavior: one active cart per customer per order type.
-        $cart = PosCart::where('status', 'active')
-            ->where('order_type', $orderType)
-            ->where('customer_id', $customerId)
-            ->orderByDesc('id')
-            ->first();
-
-        if ($cart && empty($cart->order_id)) {
-            $cart->status = 'InActive';
-            $cart->save();
-            $cart = null;
-        }
-
-        if (!$cart) {
-            $cart = PosCart::create([
-                'customer_id' => $customerId,
-                'order_type' => $orderType,
-                'table_no' => null,
-                'order_id' => $this->generateCartOrderId($orderType, null),
-                'status' => 'active',
-            ]);
-        }else{
-            if (!empty($customerId)) {
-                $cart->customer_id = $customerId;
-                $cart->save();
-            }
-
-        }
-    
-        $request->session()->put($this->posCartSessionKey(), $cart->id);
-        return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
-    }
 
     public function initializeCart(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'order_type' => ['required', 'string', 'in:Table,Take Away,Delivery'],
-            'table_id' => ['required_if:order_type,Table', 'integer'],
+            'table_id' => ['nullable', 'integer', 'min:1'],
             'customer_id' => ['nullable', 'integer'],
         ]);
 
@@ -269,6 +178,7 @@ class PosController extends Controller
         }
 
         $authUser = Auth::user();
+        $tenant = $authUser->tenant;
         $tenantId = optional($authUser->tenant)->id;
 
         $orderType  = (string) $request->input('order_type');
@@ -291,6 +201,7 @@ class PosController extends Controller
 
             $cart = PosCart::where('status', 'active')
                 ->where('order_type', 'Table')
+                ->where('tenant_id', $tenantId)
                 ->where('table_no', $tableNo)
                 ->latest()
                 ->first();
@@ -309,6 +220,10 @@ class PosController extends Controller
                     'table_no'    => $tableNo,
                     'order_id'    => $this->generateCartOrderId('Table', $tableNo),
                     'status'      => 'active',
+                    'tenant_id'   => $tenantId,
+                    'updated_by_id'  => $authUser->id,
+                    'updated_by_name'  => $authUser->name,
+                    'updated_by_role_id'  => $authUser->updated_by_role_id
                 ]);
 
             } else {
@@ -334,7 +249,8 @@ class PosController extends Controller
         */
 
         $cartQuery = PosCart::where('status', 'active')
-            ->where('order_type', $orderType);
+            ->where('order_type', $orderType)
+            ->where('tenant_id',$tenantId);
 
         if ($orderType === 'Table' && !$request->filled('table_id')) {
             $cartQuery->whereNull('table_no');
@@ -355,6 +271,7 @@ class PosController extends Controller
 
                 $existingCartQuery = PosCart::where('status', 'active')
                     ->where('order_type', $orderType)
+                    ->where('tenant_id',$tenantId)
                     ->where('customer_id', $customerId);
 
                 if ($orderType === 'Table' && !$request->filled('table_id')) {
@@ -379,6 +296,10 @@ class PosController extends Controller
                 'table_no'    => null,
                 'order_id'    => $this->generateCartOrderId($orderType, null),
                 'status'      => 'active',
+                'tenant_id'   => $tenantId,
+                'updated_by_id'  => $authUser->id,
+                'updated_by_name'  => $authUser->name,
+                'updated_by_role_id'  => $authUser->updated_by_role_id
             ]);
 
         } else {
@@ -403,6 +324,7 @@ class PosController extends Controller
 
                     $existingCart = PosCart::where('status', 'active')
                         ->where('order_type', $orderType)
+                        ->where('tenant_id',$tenantId)
                         ->where('customer_id', $customerId)
                         ->first();
 
@@ -418,6 +340,10 @@ class PosController extends Controller
                             'table_no'    => null,
                             'order_id'    => $this->generateCartOrderId($orderType, null),
                             'status'      => 'active',
+                            'tenant_id'   => $tenantId,
+                            'updated_by_id'  => $authUser->id,
+                            'updated_by_name'  => $authUser->name,
+                            'updated_by_role_id'  => $authUser->updated_by_role_id
                         ]);
                     }
                 }
@@ -477,11 +403,15 @@ class PosController extends Controller
 
     private function getOrCreateActiveCart(Request $request): PosCart
     {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = optional($authUser->tenant)->id;
+
         $sessionKey = $this->posCartSessionKey();
         $cartId = $request->session()->get($sessionKey);
 
         if ($cartId) {
-            $cart = PosCart::where('id', $cartId)->where('status', 'active')->first();
+            $cart = PosCart::where('id', $cartId)->where('tenant_id',$tenantId)->where('status', 'active')->first();
             if ($cart) return $cart;
         }
 
@@ -501,6 +431,7 @@ class PosController extends Controller
     {
         $authUser = Auth::user();
         $tenantId = optional($authUser->tenant)->id;
+        
 
         $items = PosCartItemsDetail::where('cart_id', $cart->id)->orderBy('id')->get();
         $this->refreshCartPrices($items, $tenantId);
@@ -613,6 +544,8 @@ class PosController extends Controller
 
     private function refreshCartPrices($items, ?int $tenantId): void
     {
+        $authUser = Auth::user();
+        
         if (!$tenantId) return;
         if (!$items || (method_exists($items, 'isEmpty') && $items->isEmpty())) return;
 
@@ -711,6 +644,9 @@ class PosController extends Controller
             $row->variation_offer_price = $variation ? (float) ($variation->offer_price ?? 0) : null;
             $row->addons = $normalizedAddons;
             $row->total = ((int) ($row->item_qty ?? 0)) * $effectiveBasePrice + $addonsUnitTotal;
+            $row->updated_by_id= $authUser->id;
+            $row->updated_by_name = $authUser->name;
+            $row->updated_by_role_id = $authUser->updated_by_role_id;
             $row->save();
         }
     }
@@ -723,10 +659,14 @@ class PosController extends Controller
 
     public function activeCarts(Request $request)
     {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = optional($authUser->tenant)->id;
+
         $cart = $this->getOrCreateActiveCart($request);
 
         $drafts = PosCart::with('customer')
-            //->where('status', 'active')
+            ->where('tenant_id', $tenantId)
             ->where('status', 'active')
             ->whereNotNull('order_id')
             ->orderByDesc('updated_at')
@@ -787,9 +727,13 @@ class PosController extends Controller
             return response()->json(['status' => 'error', 'msg' => $validator->errors()->first()], 422);
         }
 
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = optional($authUser->tenant)->id;
+
         $cartId = (int) $request->input('cart_id');
         $cart = PosCart::where('id', $cartId)
-            //->where('status', 'active')
+            ->where('tenant_id', $tenantId)
             ->where('status', 'active')
             ->first();
 
@@ -1138,54 +1082,22 @@ class PosController extends Controller
         return response()->json(['status' => 'success', 'deleted_cart_id' => $deletedId]);
     }
 
-    public function sendToKitchenOld(Request $request)
-    {
-        $cartId = $request->filled('cart_id') ? (int) $request->input('cart_id') : null;
-        $cart = null;
-
-        if ($cartId) {
-            $cart = PosCart::where('id', $cartId)->where('status', 'active')->first();
-        }
-
-        if (!$cart) {
-            $sessionCartId = $request->session()->get($this->posCartSessionKey());
-            if ($sessionCartId) {
-                $cart = PosCart::where('id', (int) $sessionCartId)
-                    //->where('status', 'active')
-                    ->where('status', 'active')
-                    ->first();
-            }
-        }
-
-        if (!$cart) {
-            return response()->json(['status' => 'error', 'msg' => 'Draft cart not found.'], 404);
-        }
-
-        if ((string) ($cart->status ?? '') !== 'active') {
-            return response()->json(['status' => 'error', 'msg' => 'Draft cart not found.'], 404);
-        }
-
-        $cart->status = 'InProgress';
-        $cart->save();
-
-        $request->session()->forget($this->posCartSessionKey());
-
-        return response()->json([
-            'status' => 'success',
-            'cart_id' => (int) $cart->id,
-        ]);
-    }
 
     public function sendToKitchen(Request $request)
     {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = optional($authUser->tenant)->id;
+
         $cartId = $request->filled('cart_id') ? (int) $request->input('cart_id') : null;
         $cart = null;
 
         // Check cart by request cart_id
         if ($cartId) {
             $cart = PosCart::where('id', $cartId)
-                ->whereIn('status', ['active'])
-                ->first();
+                 ->where('tenant_id', $tenantId)
+                 ->whereIn('status', ['active'])
+                 ->first();
         }
 
         // If not found, check session cart
@@ -1195,6 +1107,7 @@ class PosController extends Controller
             if ($sessionCartId) {
                 $cart = PosCart::where('id', (int) $sessionCartId)
                     ->whereIn('status', ['active'])
+                    ->where('tenant_id', $tenantId)
                     ->first();
             }
         }
@@ -1208,7 +1121,7 @@ class PosController extends Controller
         }
 
         // Update cart item status
-        PosCartItemsDetail::where('cart_id', $cart->id)
+        PosCartItemsDetail::where('cart_id', $cart->id)->where('status','pending')
             ->update(['status' => 'inprogress']);
 
         // Remove session cart

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -49,7 +49,7 @@
                         <div class="header-links d-lg-flex d-none">
                             <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center active"><i class="icon-hand-platter me-1"></i>POS</a>
                             <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
-                            <a href="kitchen.html" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
                             <a href="reservations.html" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
                             <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
                         </div>
@@ -1117,7 +1117,7 @@
                         <div class="col-6">
                             <a href="#" id="pos-place-order" 
                             class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
-                                <i class="icon-shopping-cart"></i> Place Order
+                                <i class="icon-pointer me-2"></i> Pay & Complete Order
                             </a>
                         </div>
                     </div>
@@ -1125,21 +1125,21 @@
                     <!-- Secondary Buttons -->
                     <div class="row g-3">
                         <div class="col-sm-4">
-                            <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
-                                <i class="icon-printer"></i> Print
-                            </a>
-                        </div>
-
-                        <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-open-invoice">
                                 <i class="icon-file-chart-column"></i> Invoice
                             </a>
                         </div>
+                      <div class="col-sm-4">
+                        <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
+                            <i class="icon-printer"></i> Print
+                        </a>
+                      </div>
+                        
 
                         <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"
                             data-bs-toggle="modal" data-bs-target="#draft_details">
-                                <i class="icon-files"></i> Progress
+                                <i class="icon-files"></i> In Progress
                             </a>
                         </div>
                     </div>
@@ -1176,7 +1176,7 @@
                     <p class="mb-0"> Items : <span id="pos-order-items" class="text-dark">0</span> </p>
                 </div>
                 <div class="mb-4">
-                    <p class="mb-0"> Total : <span id="pos-order-total" class="text-dark">₹ 0.00</span> </p>
+                    <p class="mb-0"> Total : <span id="pos-order-total" class="text-dark">&#8377; 0.00</span> </p>
                     <p class="mb-0"> Customer/Table/Room : <span id="pos-order-meta" class="text-dark">-</span> </p>
                 </div>
                 <div class="d-flex justify-content-between gap-2">
@@ -1295,7 +1295,7 @@
                                         <td>#23588</td>
                                         <td>Walk-in Customer</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
@@ -1308,7 +1308,7 @@
                                         </td>
                                         <td>#23587</td>
                                         <td>Sue Allen</td>
-                                        <td>₹ 78.20</td>
+                                        <td>&#8377; 78.20</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1320,7 +1320,7 @@
                                         </td>
                                         <td>#23586</td>
                                         <td>Frank Barrett</td>
-                                        <td>₹ 45.10</td>
+                                        <td>&#8377; 45.10</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1332,7 +1332,7 @@
                                         </td>
                                         <td>#23585</td>
                                         <td>Kelley Davis</td>
-                                        <td>₹ 92.80</td>
+                                        <td>&#8377; 92.80</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1344,7 +1344,7 @@
                                         </td>
                                         <td>#23584</td>
                                         <td>Jim Vickers</td>
-                                        <td>₹ 61.40</td>
+                                        <td>&#8377; 61.40</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1356,7 +1356,7 @@
                                         </td>
                                         <td>#23583</td>
                                         <td>Nancy Chapman</td>
-                                        <td>₹ 57.20</td>
+                                        <td>&#8377; 57.20</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1368,7 +1368,7 @@
                                         </td>
                                         <td>#23582</td>
                                         <td>Ron Jude</td>
-                                        <td>₹ 45.30</td>
+                                        <td>&#8377; 45.30</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1380,7 +1380,7 @@
                                         </td>
                                         <td>#23581</td>
                                         <td>Andrea Aponte</td>
-                                        <td>₹ 72.60</td>
+                                        <td>&#8377; 72.60</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1392,7 +1392,7 @@
                                         </td>
                                         <td>#23580</td>
                                         <td>David Belcher</td>
-                                        <td>₹ 32.10</td>
+                                        <td>&#8377; 32.10</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1404,7 +1404,7 @@
                                         </td>
                                         <td>#23579</td>
                                         <td>Julie Kangas</td>
-                                        <td>₹ 40.30</td>
+                                        <td>&#8377; 40.30</td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
@@ -1438,7 +1438,7 @@
                                         <td>#23588</td>
                                         <td>Walk-in Customer</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1452,7 +1452,7 @@
                                         <td>#23588</td>
                                         <td>Walk-in Customer</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1466,7 +1466,7 @@
                                         <td>#23587</td>
                                         <td>Sue Allen</td>
                                         <td>
-                                            ₹ 54.50
+                                            &#8377; 54.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1480,7 +1480,7 @@
                                         <td>#23586</td>
                                         <td>Frank Barrett</td>
                                         <td>
-                                            ₹ 94.50
+                                            &#8377; 94.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1494,7 +1494,7 @@
                                         <td>#23584</td>
                                         <td>Kelley Davis</td>
                                         <td>
-                                            ₹ 14.50
+                                            &#8377; 14.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1508,7 +1508,7 @@
                                         <td>#23588</td>
                                         <td>Walk-in Customer</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1522,7 +1522,7 @@
                                         <td>#23588</td>
                                         <td>Jim Vickers</td>
                                         <td>
-                                            ₹ 19.50
+                                            &#8377; 19.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1536,7 +1536,7 @@
                                         <td>#23582</td>
                                         <td>Nancy Chapman</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1550,7 +1550,7 @@
                                         <td>#23579</td>
                                         <td>Ron Jude</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1564,7 +1564,7 @@
                                         <td>#23588</td>
                                         <td>Walk-in Customer</td>
                                         <td>
-                                            ₹ 34.50
+                                            &#8377; 34.50
                                         </td>
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -1589,7 +1589,7 @@
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
             <div class="modal-header border-0">
-                <h4 class="modal-title">Progress</h4>
+                <h4 class="modal-title">In Progress</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
             <div class="modal-body p-4">
@@ -1668,19 +1668,19 @@
                 <!-- Item 2 -->
                 <div class="mb-3 pb-3 border-bottom" id="pos-receipt-items-block">
                     <h5 class="mb-3 fs-16">Ordered Menus</h5>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Grilled Chicken ×1 <span class="fw-medium text-dark">₹ 49</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Chicken Taco ×2 <span class="fw-medium text-dark"> ₹ 66</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Lobster Thermidor ×1 <span class="fw-medium text-dark"> ₹ 76</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Grilled Chicken ×1 <span class="fw-medium text-dark"> ₹ 62</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Grilled Chicken &times;1 <span class="fw-medium text-dark">&#8377; 49</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Chicken Taco &times;2 <span class="fw-medium text-dark"> &#8377; 66</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Lobster Thermidor &times;1 <span class="fw-medium text-dark"> &#8377; 76</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Grilled Chicken &times;1 <span class="fw-medium text-dark"> &#8377; 62</span> </h6>
                 </div>
 
                 <!-- Item 3 -->
                 <div class="mb-3 pb-3 border-bottom" id="pos-receipt-summary-block">
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span class="fw-medium text-dark">₹ 267</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (10%)<span class="fw-medium text-dark"> ₹ 268</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Service Charge <span class="fw-medium text-dark"> ₹ 15</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span class="fw-medium text-dark">&#8377; 267</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (10%)<span class="fw-medium text-dark"> &#8377; 268</span> </h6>
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Service Charge <span class="fw-medium text-dark"> &#8377; 15</span> </h6>
                 </div>
-                <h5 class="mb-0 d-flex align-items-center justify-content-between">Total <span>₹ 274</span></h5>
+                <h5 class="mb-0 d-flex align-items-center justify-content-between">Total <span>&#8377; 274</span></h5>
             </div>
 
             <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
@@ -1896,7 +1896,7 @@
                                             </div>
                                         </div>
                                         <div class="d-flex justify-content-between algin-item-center">
-                                            <h6>Total (₹ )</h6>
+                                            <h6>Total (&#8377; )</h6>
                                             <h6 id="pos-invoice-total">-</h6>
                                         </div>
                                     </div>
@@ -1922,6 +1922,136 @@
         <div class="d-flex">
             <div id="pos-toast-body" class="toast-body"></div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<!-- Pay & Complete Order modal -->
+<div class="modal fade" id="pay_complete_order">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h4 class="modal-title">Pay & Complete Order</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
+            </div>
+            <div class="modal-body"> 
+                <div class="p-3 border rounded mb-4">
+                    <h3 class="text-center mb-0">Final Total : <span id="pos-pay-final-total">&#8377; 0.00</span></h3>
+                </div>
+                <!-- start row -->
+                <div class="row g-4">
+                    <div class="col-lg-6 border-end">
+                        <!-- Item 1 -->
+                        <div class="mb-3 pb-3 border-bottom">
+                            <h5 class="mb-3 fs-16">Order Info</h5>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Order No <span id="pos-pay-order-no" class="fw-medium text-dark">-</span> </h6>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> No of Items <span id="pos-pay-items-count" class="fw-medium text-dark">0</span> </h6>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Order Type<span id="pos-pay-order-type" class="fw-medium text-dark">-</span> </h6>
+                        </div>
+
+                        <!-- Item 2 -->
+                        <div class="mb-3 pb-3 border-bottom orders-list">
+                            <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                            <div id="pos-pay-ordered-items">
+                                <div class="text-muted fs-13">No items.</div>
+                            </div>
+                        </div>
+
+                        <!-- Item 3 -->
+                        <div>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span id="pos-pay-subtotal" class="fw-medium text-dark">&#8377; 0.00</span> </h6>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (18%)<span id="pos-pay-tax" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Total<span id="pos-pay-total" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                        </div>
+
+                    </div>
+                    <!-- end cold -->
+                    <div class="col-lg-6">
+                        <div>
+                            <h6 class="mb-3">Payment Type</h6>   
+                            <ul class="nav nav-tabs nav-tabs-solid border-0 flex-nowrap mb-4" role="tablist">
+                                <li class="nav-item w-100">                                             
+                                    <a href="#order-tab6" class="nav-link active d-flex align-items-center justify-content-center w-100" data-bs-toggle="tab">&#8377;  Cash</a>
+                                </li>
+                                <li class="nav-item w-100">
+                                    <a href="#order-tab7" class="nav-link d-flex align-items-center justify-content-center w-100" data-bs-toggle="tab"><i class="icon-credit-card me-1"></i>Card</a>
+                                </li>
+                                <li class="nav-item w-100">
+                                    <a href="#order-tab8" class="nav-link d-flex align-items-center justify-content-center w-100" data-bs-toggle="tab"><i class="icon-scan-text me-1"></i>Scan</a>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <!-- Item 1 -->
+                                <div class="tab-pane show active" id="order-tab6">
+                                    {{-- <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Discount <span class="line"></span> <a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#calculator"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Tips <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_tips_calci"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Coupon <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-4">
+                                                <label class="form-label">Pay Amount<span class="text-danger"> *</span></label>
+                                                <input type="text" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div> --}}
+                                    <div class="col-6">
+                                        <label class="form-label">Discount</label>
+                                        <input type="number" name="discount" min="0" step="0.01" id="pos-pay-discount" class="form-control" value="0">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Tips</label>
+                                        <input type="number" min="0" step="0.01" id="pos-pay-tips" class="form-control" name="tips_amount">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Pay Amount</label>
+                                        <input type="text" name="pay_amount" id="pos-pay-amount" class="form-control"  readonly>
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold">Note</label>
+                                        <textarea rows="4" class="form-control"></textarea>
+                                    </div>
+                                </div>
+                                <!-- Item 2 -->
+                                <div class="tab-pane" id="order-tab7">
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Discount <span class="line"></span> <a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#calculator"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Tips <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_tips_calci"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Coupon <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="mb-4 text-center p-4 border rounded d-flex align-items-center justify-content-center flex-column gap-2">
+                                        <img src="{{ asset('adminAssests/img/icons/mobile-phone.svg') }}" alt="Mobile" class="img-fluid d-block custom-line-img-two">
+                                        
+                                        Tap or Swipe your card to pay
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold">Note</label>
+                                        <textarea rows="4" class="form-control"></textarea>
+                                    </div>
+                                </div>
+                                <!-- Item 3 -->
+                                <div class="tab-pane" id="order-tab8">
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Discount <span class="line"></span> <a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#calculator"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Tips <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_tips_calci"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4 fw-medium text-dark">Coupon <span class="line"></span><a href="#" class="btn btn-sm btn-outline-light d-flex align-items-center"><i class="icon-plus me-1"></i>Add</a> </div>
+                                    <div class="mb-4 text-center p-4 border rounded d-flex align-items-center justify-content-center flex-column gap-2">
+                                        <img src="{{ asset('adminAssests/img/icons/qr-img.svg') }}" alt="Mobile" class="img-fluid d-block custom-line-img-two">
+                                        Scan with your UPI app to pay
+                                    </div>
+                                    <div>
+                                        <label class="form-label fw-semibold">Note</label>
+                                        <textarea rows="4" class="form-control"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- end row -->
+            </div>
+
+            <div class="modal-footer d-flex align-items-center justify-content-end flex-nowrap gap-2">
+                <button type="button" class="btn btn-light m-0" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="pos-pay-complete-btn" class="btn btn-primary m-0">Pay & Complete Order</button>
+            </div>
         </div>
     </div>
 </div>
@@ -2338,6 +2468,8 @@ function openItemDetailsWithQty(itemId, delta) {
 
 const POS_TAX_RATE = 0.18;
 const POS_ORDER_URL = "{{ route('admin.pos.order.store') }}";
+const POS_ORDER_SHOW_URL = "{{ route('admin.pos.order.show', ['order' => '__ID__']) }}";
+const POS_ORDER_COMPLETE_URL = "{{ route('admin.pos.order.complete', ['order' => '__ID__']) }}";
 const POS_CART_SHOW_URL = "{{ route('admin.pos.cart.show') }}";
 const POS_CART_INIT_URL = "{{ route('admin.pos.cart.init') }}";
 const POS_CART_ITEMS_STORE_URL = "{{ route('admin.pos.cart.items.store') }}";
@@ -2593,7 +2725,7 @@ function renderDraftTable() {
 
 function fetchPosDrafts() {
     const tbody = document.getElementById('pos-drafts-tbody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Loading…</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Loadingâ€¦</td></tr>';
 
     return posApiFetch(POS_DRAFTS_URL)
         .then((res) => res.json())
@@ -2955,13 +3087,13 @@ function buildCartKey(itemId, sizeId, addonEntries) {
 }
 
 function formatMoney(value) {
-    return `₹ ${Number(value).toFixed(2)}`;
+    return `\u20B9 ${Number(value).toFixed(2)}`;
 }
 
 function formatMoneyPlain(value) {
     const amount = Number(value);
     const safe = Number.isFinite(amount) ? amount : 0;
-    return `₹ ${safe.toFixed(2)}`;
+    return `\u20B9 ${safe.toFixed(2)}`;
 }
 
 function formatPriceWithOfferHtml(price, offer) {
@@ -3285,12 +3417,12 @@ function populateReceiptModal() {
                 } else if (item.addon_names) {
                     detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
                 }
-                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' â€¢ ')}</div>` : '';
 
                 return `
                     <div class="d-flex align-items-start justify-content-between gap-2 ${idx === data.items.length - 1 ? '' : 'pb-2 border-bottom'}">
                         <div class="flex-grow-1">
-                            <div class="fs-14 fw-normal">${name} ×${qty}</div>
+                            <div class="fs-14 fw-normal">${name} &times;${qty}</div>
                             ${detail}
                         </div>
                         <div class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(lineTotal))}</div>
@@ -3349,7 +3481,7 @@ function openReceiptPrintWindow() {
         return `
             <div class="row">
                 <div class="left">
-                    <div><strong>${escapeHtml(item.name || 'Item')}</strong> ×${qty}</div>
+                    <div><strong>${escapeHtml(item.name || 'Item')}</strong> &times;${qty}</div>
                     ${detail}
                 </div>
                 <div class="right">${escapeHtml(formatMoneyPlain(lineTotal))}</div>
@@ -3462,7 +3594,7 @@ function populateInvoiceModal() {
                 } else if (item.addon_names) {
                     detailParts.push(`Addons: ${escapeHtml(item.addon_names)}`);
                 }
-                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' â€¢ ')}</div>` : '';
 
                 return `
                     <tr>
@@ -3681,7 +3813,7 @@ function renderCart() {
                     detailParts.push(`Size: ${escapeHtml(item.size_label)} ${sizePriceHtml}`);
                 }
                 const detailHtml = detailParts.length
-                    ? `<p class="mb-1 fs-12 text-muted">${detailParts.join(' • ')}</p>`
+                    ? `<p class="mb-1 fs-12 text-muted">${detailParts.join(' â€¢ ')}</p>`
                     : '';
                 const addonHtml = Array.isArray(item.addons) && item.addons.length
                     ? `
@@ -3835,6 +3967,203 @@ function getActiveOrderMeta() {
     return { orderType, waiterName, customerId, customerName, tableId, tableName, roomName };
 }
 
+function getOrderTypeLabel(order) {
+    const base = String((order && order.order_type) || '-').trim() || '-';
+    const tableName = String((order && order.table_name) || '').trim();
+    const roomName = String((order && order.room_name) || '').trim();
+    const customerName = String((order && order.customer_name) || '').trim();
+
+    const meta = tableName || roomName || '';
+    if (meta) return `${base} (${meta})`;
+    if (customerName && base !== '-') return `${base} (${customerName})`;
+    return base;
+}
+
+function renderPayCompleteModal(order) {
+    const modalEl = document.getElementById('pay_complete_order');
+    const finalEl = document.getElementById('pos-pay-final-total');
+    const orderNoEl = document.getElementById('pos-pay-order-no');
+    const itemsCountEl = document.getElementById('pos-pay-items-count');
+    const orderTypeEl = document.getElementById('pos-pay-order-type');
+    const itemsWrap = document.getElementById('pos-pay-ordered-items');
+    const subtotalEl = document.getElementById('pos-pay-subtotal');
+    const taxEl = document.getElementById('pos-pay-tax');
+    const totalEl = document.getElementById('pos-pay-total');
+    const discountEl = document.getElementById('pos-pay-discount');
+    const tipsEl = document.getElementById('pos-pay-tips');
+    const payAmountEl = document.getElementById('pos-pay-amount');
+
+    const items = Array.isArray(order && order.items) ? order.items : [];
+    const itemsCount = Number(order && order.items_count) || items.length || 0;
+    const subtotal = Number(order && order.subtotal) || 0;
+    const tax = Number(order && order.tax) || 0;
+    const total = Number(order && order.total) || 0;
+
+    if (modalEl) {
+        modalEl.dataset.orderId = order && order.id ? String(order.id) : '';
+        modalEl.dataset.total = String(total);
+    }
+
+    if (finalEl) finalEl.textContent = formatMoney(total);
+    if (orderNoEl) orderNoEl.textContent = order && order.id ? `#${order.id}` : '-';
+    if (itemsCountEl) itemsCountEl.textContent = itemsCount;
+    if (orderTypeEl) orderTypeEl.textContent = getOrderTypeLabel(order);
+
+    if (itemsWrap) {
+        itemsWrap.innerHTML = '';
+        if (!items.length) {
+            itemsWrap.innerHTML = '<div class=\"text-muted fs-13\">No items.</div>';
+        } else {
+            items.forEach((item, index) => {
+                const name = escapeHtml(String(item.item_name || item.name || 'Item'));
+                const qty = Math.max(1, Number(item.item_qty || item.qty || 0));
+                const unit = Number(item.offer_price || 0) > 0 ? Number(item.offer_price) : Number(item.price || 0);
+                const lineTotal = Number(item.line_total || (unit * qty));
+                const detailParts = [];
+
+                const variationName = String(item.variation_name || '').trim();
+                const variationQty = Number(item.variation_qty || 0);
+                const variationPrice = item.variation_price !== null ? Number(item.variation_price) : null;
+                const variationOffer = item.variation_offer_price !== null ? Number(item.variation_offer_price) : null;
+                if (variationName) {
+                    const variationPriceHtml = formatPriceWithOfferHtml(variationPrice || 0, variationOffer || 0);
+                    const vQty = variationQty > 0 ? variationQty : qty;
+                    detailParts.push(`Size: ${escapeHtml(variationName)} ×${vQty} ${variationPriceHtml}`);
+                }
+
+                if (Array.isArray(item.addons) && item.addons.length) {
+                    const addonsText = item.addons
+                        .filter((addon) => String(addon.name || '').trim())
+                        .map((addon) => {
+                            const addonName = escapeHtml(String(addon.name || '').trim());
+                            const addonQty = Math.max(0, Number(addon.qty || 0));
+                            const addonPrice = Number(addon.price || 0);
+                            const addonOffer = Number(addon.offer_price || 0);
+                            const priceHtml = formatPriceWithOfferHtml(addonPrice, addonOffer);
+                            return `${addonName} ×${addonQty} ${priceHtml}`;
+                        })
+                        .filter(Boolean)
+                        .join(', ');
+                    if (addonsText) detailParts.push(`Addons: ${addonsText}`);
+                }
+                const row = document.createElement('h6');
+                row.className = 'fs-14 fw-normal d-flex align-items-center justify-content-between mb-3 orders-two';
+                row.innerHTML = `${name} ×${qty} <span class=\"line\"></span><span class=\"fw-medium text-dark\">${escapeHtml(formatMoneyPlain(lineTotal))}</span>`;
+                itemsWrap.appendChild(row);
+                if (detailParts.length) {
+                    const detailsEl = document.createElement('div');
+                    detailsEl.className = 'text-muted fs-12 mb-2';
+                    detailsEl.innerHTML = detailParts.join('<br>');
+                    itemsWrap.appendChild(detailsEl);
+                }
+                if (index === items.length - 1) {
+                    row.classList.remove('mb-3');
+                }
+            });
+        }
+    }
+
+    if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal);
+    if (taxEl) taxEl.textContent = formatMoney(tax);
+    if (totalEl) totalEl.textContent = formatMoney(total);
+
+    if (discountEl) discountEl.value = '0';
+    if (tipsEl) tipsEl.value = '0';
+    if (payAmountEl) payAmountEl.value = Number(total).toFixed(2);
+}
+
+function fetchOrderDetails(orderId) {
+    const url = POS_ORDER_SHOW_URL.replace('__ID__', encodeURIComponent(String(orderId || '')));
+    return posApiFetch(url).then((res) => res.json());
+}
+
+function recalcPayAmounts() {
+    const modalEl = document.getElementById('pay_complete_order');
+    if (!modalEl) return;
+    const total = Number(modalEl.dataset.total || 0);
+    const discountEl = document.getElementById('pos-pay-discount');
+    const tipsEl = document.getElementById('pos-pay-tips');
+    const payAmountEl = document.getElementById('pos-pay-amount');
+
+    const discount = discountEl ? Math.max(0, Number(discountEl.value || 0)) : 0;
+    const tips = tipsEl ? Math.max(0, Number(tipsEl.value || 0)) : 0;
+    const payAmount = Math.max(0, Number((total - discount).toFixed(2)));
+
+    if (payAmountEl) payAmountEl.value = payAmount.toFixed(2);
+}
+
+function getActivePaymentPane() {
+    return document.querySelector('#pay_complete_order .tab-pane.active') || null;
+}
+
+function getActivePaymentMethod() {
+    const pane = getActivePaymentPane();
+    const id = pane ? String(pane.getAttribute('id') || '').trim() : '';
+    if (id === 'order-tab7') return 'card';
+    if (id === 'order-tab8') return 'upi';
+    return 'cash';
+}
+
+function getActivePaymentNotes() {
+    const pane = getActivePaymentPane();
+    if (!pane) return '';
+    const textarea = pane.querySelector('textarea');
+    return textarea ? String(textarea.value || '').trim() : '';
+}
+
+function completeOrderTransaction() {
+    const modalEl = document.getElementById('pay_complete_order');
+    const orderId = modalEl ? String(modalEl.dataset.orderId || '').trim() : '';
+    const total = modalEl ? Number(modalEl.dataset.total || 0) : 0;
+    const discountEl = document.getElementById('pos-pay-discount');
+    const tipsEl = document.getElementById('pos-pay-tips');
+    const payAmountEl = document.getElementById('pos-pay-amount');
+    const discount = discountEl ? Math.max(0, Number(discountEl.value || 0)) : 0;
+    const tips = tipsEl ? Math.max(0, Number(tipsEl.value || 0)) : 0;
+    const payAmount = payAmountEl ? Math.max(0, Number(payAmountEl.value || 0)) : Math.max(0, Number((total - discount).toFixed(2)));
+
+    if (!orderId) {
+        showPosToast('Order not found for payment.', 'danger');
+        return;
+    }
+
+    const payload = {
+        payment_method: getActivePaymentMethod(),
+        payment_status: 'paid',
+        discount,
+        tips_amount: tips,
+        pay_amount: payAmount,
+        notes: getActivePaymentNotes(),
+    };
+
+    const btn = document.getElementById('pos-pay-complete-btn');
+    if (btn) btn.disabled = true;
+
+    const url = POS_ORDER_COMPLETE_URL.replace('__ID__', encodeURIComponent(orderId));
+    posApiFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.status === 'success') {
+                showPosToast('Payment completed successfully.', 'success');
+                if (modalEl && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                }
+                return;
+            }
+            showPosToast((data && data.msg) || 'Unable to complete payment.', 'danger');
+        })
+        .catch(() => {
+            showPosToast('Unable to complete payment.', 'danger');
+        })
+        .finally(() => {
+            if (btn) btn.disabled = false;
+        });
+}
+
 function placeOrder() {
     const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
     if (!cart.length) return;
@@ -3844,6 +4173,17 @@ function placeOrder() {
     const total = subtotal + tax;
     const meta = getActiveOrderMeta();
     const cartMeta = (posCartState && posCartState.cart) ? posCartState.cart : null;
+    const orderType = String(meta.orderType || (cartMeta ? cartMeta.order_type : '')).trim();
+
+    if (!orderType) {
+        showPosToast('Please select an order type before placing the order.', 'danger');
+        return;
+    }
+
+    if (orderType === 'Table' && !meta.tableId) {
+        showPosToast('Please select a table before placing the order.', 'danger');
+        return;
+    }
 
     function roundOrderAmount(value) {
         return Number(Number(value || 0).toFixed(2));
@@ -3887,7 +4227,7 @@ function placeOrder() {
     }
 
     const payload = {
-        order_type: meta.orderType,
+        order_type: orderType,
         customer_id: meta.customerId,
         customer_name: meta.customerName,
         waiter_name: meta.waiterName,
@@ -3927,26 +4267,24 @@ function placeOrder() {
         .then((data) => {
             if (data && data.status === 'success') {
                 clearPosCart();
-                const idEl = document.getElementById('pos-order-id');
-                const tokenEl = document.getElementById('pos-order-token');
-                const typeEl = document.getElementById('pos-order-type');
-                const itemsEl = document.getElementById('pos-order-items');
-                const totalEl = document.getElementById('pos-order-total');
-                const metaEl = document.getElementById('pos-order-meta');
-
-                if (idEl) idEl.textContent = `#${data.order_id}`;
-                if (tokenEl) tokenEl.textContent = data.token_no ?? '-';
-                if (typeEl) typeEl.textContent = data.order_type ?? '-';
-                if (itemsEl) itemsEl.textContent = data.items_count ?? 0;
-                if (totalEl) totalEl.textContent = formatMoney(data.total ?? 0);
-                if (metaEl) {
-                    const parts = [data.customer_name, data.table_name, data.room_name].filter(Boolean);
-                    metaEl.textContent = parts.length ? parts.join(' / ') : '-';
-                }
-                const orderModalEl = document.getElementById('order_modal');
-                if (orderModalEl && window.bootstrap) {
-                    const modal = bootstrap.Modal.getOrCreateInstance(orderModalEl);
-                    modal.show();
+                const orderId = data.order_id;
+                if (orderId) {
+                    fetchOrderDetails(orderId)
+                        .then((detail) => {
+                            if (detail && detail.status === 'success' && detail.order) {
+                                renderPayCompleteModal(detail.order);
+                                const payModalEl = document.getElementById('pay_complete_order');
+                                if (payModalEl && window.bootstrap) {
+                                    const modal = bootstrap.Modal.getOrCreateInstance(payModalEl);
+                                    modal.show();
+                                }
+                                return;
+                            }
+                            showPosToast((detail && detail.msg) || 'Unable to load order details', 'danger');
+                        })
+                        .catch(() => {
+                            showPosToast('Unable to load order details', 'danger');
+                        });
                 }
             }
         })
@@ -3978,6 +4316,9 @@ document.addEventListener('change', function (event) {
 });
 
 document.addEventListener('input', function (event) {
+    if (event.target && (event.target.id === 'pos-pay-discount' || event.target.id === 'pos-pay-tips')) {
+        recalcPayAmounts();
+    }
     if (event.target && event.target.id === 'pos-drafts-search') {
         posDraftState.query = String(event.target.value || '');
         renderDraftTable();
@@ -4288,6 +4629,12 @@ document.addEventListener('click', function (event) {
     if (sendKitchenBtn) {
         event.preventDefault();
         sendCartToKitchen();
+    }
+
+    const payCompleteBtn = event.target.closest('#pos-pay-complete-btn');
+    if (payCompleteBtn) {
+        event.preventDefault();
+        completeOrderTransaction();
     }
 });
 

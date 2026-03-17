@@ -26,6 +26,9 @@ class PosOrder extends Model
         'status',
         'notes',
         'meta',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id'
     ];
 
     protected $casts = [
@@ -50,6 +53,11 @@ class PosOrder extends Model
     public function customer()
     {
         return $this->belongsTo(CrCustomer::class, 'customer_id', 'id');
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(OrderTransaction::class, 'order_id');
     }
 
 }

@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\TaxController;
+use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -112,15 +114,28 @@ Route::middleware(['web'])->group(function () {
 
       //Invoice
       Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-      Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('pos.invoiceDetails');
+      Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('invoices.invoiceDetails');
 
       
       //Orders
       Route::post('pos/order', [OrderController::class, 'storeOrder'])->name('pos.order.store');
+      Route::get('pos/order/{order}', [OrderController::class, 'show'])->name('pos.order.show');
+      Route::post('pos/order/{order}/complete', [OrderController::class, 'complete'])->name('pos.order.complete');
       Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
       Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
 
-   
+       //Tax setting
+      Route::get('tax-settings', [TaxController::class, 'index'])->name('tax-settings.index');
+      Route::get('tax-settings/edit/{id}', [TaxController::class, 'edit'])->name('tax-settings.edit');
+      Route::post('tax-settings/store', [TaxController::class, 'store'])->name('tax-settings.store');
+      Route::post('tax-settings/update/{id}', [TaxController::class, 'update'])->name('tax-settings.update');
+      Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
+
+      //Kitchens
+      Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');
+      Route::get('kitchens-details/{id}', [KitchenController::class, 'kitchenDetails'])->name('kitchens.kitchenDetails');
+      Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');
+      Route::post('kitchens/delay', [KitchenController::class, 'markDelay'])->name('kitchens.delay');
 
       
 

@@ -24,6 +24,13 @@ use App\Repositories\Admin\InvoiceRepository;
 use App\Repositories\Admin\InvoiceRepositoryInterface;
 use App\Repositories\Admin\OrderRepository;
 use App\Repositories\Admin\OrderRepositoryInterface;
+use App\Repositories\Admin\TaxRepository;
+use App\Repositories\Admin\TaxRepositoryInterface;
+use App\Repositories\Admin\KitchenRepository;
+use App\Repositories\Admin\KitchenRepositoryInterface;
+
+
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -81,7 +88,17 @@ class AppServiceProvider extends ServiceProvider
             OrderRepositoryInterface::class,
             OrderRepository::class
         );
-        
+
+        $this->app->bind(
+            TaxRepositoryInterface::class,
+            TaxRepository::class
+        );
+
+        $this->app->bind(
+            KitchenRepositoryInterface::class,
+            KitchenRepository::class
+        );
+
     }
 
     /**

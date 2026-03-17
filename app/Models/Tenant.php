@@ -66,4 +66,9 @@ class Tenant extends Model
         return $this->hasMany(CrCustomer::class, 'tenant_id');
     }
 
+    public function orderTransactions()
+    {
+        return $this->hasMany(OrderTransaction::class, 'tenant_id');
+    }
+
 }

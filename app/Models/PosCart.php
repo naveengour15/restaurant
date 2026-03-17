@@ -12,11 +12,15 @@ class PosCart extends Model
     protected $table = 'pos_carts';
 
     protected $fillable = [
-        'customer_id',
+        'tenant_id',
         'order_type',
+        'customer_id',
         'table_no',
         'order_id',
-        'status'
+        'status',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id'
     ];
 
     /*
@@ -41,6 +45,11 @@ class PosCart extends Model
     public function cartItems()
     {
         return $this->hasMany(PosCartItemsDetail::class, 'cart_id');
+    }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
     
