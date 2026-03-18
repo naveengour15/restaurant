@@ -7,6 +7,7 @@ use App\Models\PosOrderItemDetail;
 use App\Models\OrderTransaction;
 use App\Models\CrCustomer;
 use App\Models\CrTable;
+use App\Models\PosCartItemsDetail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -187,6 +188,29 @@ class OrderRepository implements OrderRepositoryInterface
 
         $meta = $request->input('meta');
         $orderType = trim($request->order_type);
+
+        $cartIdRaw = null;
+        if (is_array($meta)) {
+            $cartIdRaw = $meta['cart_id'] ?? null;
+        } elseif (is_object($meta)) {
+            $cartIdRaw = $meta->cart_id ?? null;
+        }
+        $cartId = (is_numeric($cartIdRaw) && (string) $cartIdRaw !== '') ? (int) $cartIdRaw : null;
+
+       /* if ($cartId) {
+            $remaining = PosCartItemsDetail::where('cart_id', $cartId)
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', '!=', 'completed');
+                })
+                ->count();
+
+            if ($remaining > 0) {
+                return [
+                    'status' => 'error',
+                    'msg' => 'Please wait until all items are marked completed in kitchen before Pay & Complete Order.'
+                ];
+            }
+        } */
 
         $customerId = $request->customer_id ?? null;
         $customerName = $request->customer_name ?? '';
@@ -442,7 +466,7 @@ class OrderRepository implements OrderRepositoryInterface
 
         $discount = (float) ($request->input('discount', 0) ?? 0);
         $tips = (float) ($request->input('tips_amount', 0) ?? 0);
-        $payAmount = (float) max(0, round(((float) ($order->total ?? 0)) - $discount + $tips, 2));
+        $payAmount = (float) max(0, round(((float) ($order->total ?? 0)) - $discount, 2));
 
         $transaction = OrderTransaction::create([
             'tenant_id' => $tenantId,
@@ -462,8 +486,8 @@ class OrderRepository implements OrderRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
         ]);
 
-        $order->status = 'Complete';
-        $order->save();
+        //$order->status = 'Complete';
+        //$order->save();
 
         return response()->json([
             'status' => 'success',

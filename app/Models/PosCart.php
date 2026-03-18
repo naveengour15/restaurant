@@ -52,5 +52,10 @@ class PosCart extends Model
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
+    public function subCarts()
+    {
+        return $this->hasMany(PosSubCart::class, 'cart_id');
+    }
+
     
 }

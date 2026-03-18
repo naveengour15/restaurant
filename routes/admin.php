@@ -112,6 +112,8 @@ Route::middleware(['web'])->group(function () {
       Route::post('pos/cart/send-to-kitchen', [PosController::class, 'sendToKitchen'])->name('pos.cart.sendToKitchen');
       Route::delete('pos/cart/{cart}', [PosController::class, 'destroyCart'])->name('pos.cart.destroy');
 
+      Route::post('pos/cart/addSubCartStore', [PosController::class, 'addSubCartStore'])->name('pos.cart.addSubCartStore');
+
       //Invoice
       Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
       Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('invoices.invoiceDetails');

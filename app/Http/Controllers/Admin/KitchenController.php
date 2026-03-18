@@ -28,93 +28,130 @@ class KitchenController extends Controller
 
     public function markDone(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'cart_id' => ['required', 'integer', 'min:1'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => $validator->errors()->first(),
-            ], 422);
-        }
-
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-        $cartId = (int) $request->input('cart_id');
-
-        $cart = PosCart::where('id', $cartId)
-            ->where('tenant_id', $tenantId)
-            ->first();
-
-        if (!$cart) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => 'Kitchen order not found.',
-            ], 404);
-        }
-
-        PosCartItemsDetail::where('cart_id', $cart->id)->where('status','inprogress')->update([
-            'status' => 'completed',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
-
-        if ($request->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'cart_id' => $cart->id,
+        try {
+            $validator = Validator::make($request->all(), [
+                'cart_id' => ['required', 'integer', 'min:1'],
             ]);
-        }
 
-        return back()->with('success', 'Kitchen order marked as completed.');
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => $validator->errors()->first(),
+                ], 422);
+            }
+
+            $authUser = Auth::user();
+            $tenantId = optional($authUser->tenant)->id;
+            $cartId = (int) $request->input('cart_id');
+
+            $cart = PosCart::where('id', $cartId)
+                ->where('tenant_id', $tenantId)
+                ->first();
+
+            if (!$cart) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Kitchen order not found.',
+                ], 404);
+            }
+
+            PosCartItemsDetail::where('cart_id', $cart->id)
+                ->whereIn('status', ['inprogress','completed','delayed'])
+                ->update([
+                    'status' => 'completed',
+                    'updated_at' => now(), // better than date()
+                    'updated_by_id' => $authUser->id,
+                    'updated_by_name' => $authUser->name,
+                    'updated_by_role_id' => $authUser->updated_by_role_id,
+                ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'cart_id' => $cart->id,
+                ]);
+            }
+
+            return back()->with('success', 'Kitchen order marked as completed.');
+
+        } catch (\Exception $e) {
+            Log::error('Mark Done Error: ' . $e->getMessage(), [
+                'cart_id' => $request->input('cart_id'),
+                'user_id' => optional(Auth::user())->id,
+            ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Something went wrong. Please try again.',
+                ], 500);
+            }
+
+            return back()->with('error', 'Something went wrong.');
+        }
     }
 
     public function markDelay(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'cart_id' => ['required', 'integer', 'min:1'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => $validator->errors()->first(),
-            ], 422);
-        }
-
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-        $cartId = (int) $request->input('cart_id');
-
-        $cart = PosCart::where('id', $cartId)
-            ->where('tenant_id', $tenantId)
-            ->first();
-
-        if (!$cart) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => 'Kitchen order not found.',
-            ], 404);
-        }
-
-        PosCartItemsDetail::where('cart_id', $cart->id)
-        ->where('status','inprogress')->update([
-            'status' => 'delayed',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
-
-        if ($request->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'cart_id' => $cart->id,
+        try {
+            $validator = Validator::make($request->all(), [
+                'cart_id' => ['required', 'integer', 'min:1'],
             ]);
-        }
 
-        return back()->with('success', 'Kitchen order marked as delayed.');
+            if ($validator->fails()) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => $validator->errors()->first(),
+                ], 422);
+            }
+
+            $authUser = Auth::user();
+            $tenantId = optional($authUser->tenant)->id;
+            $cartId = (int) $request->input('cart_id');
+
+            $cart = PosCart::where('id', $cartId)
+                ->where('tenant_id', $tenantId)
+                ->first();
+
+            if (!$cart) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Kitchen order not found.',
+                ], 404);
+            }
+
+            PosCartItemsDetail::where('cart_id', $cart->id)
+                ->whereIn('status', ['inprogress','completed','delayed'])
+                ->update([
+                    'status' => 'delayed',
+                    'updated_at' => now(), // better than date()
+                    'updated_by_id' => $authUser->id,
+                    'updated_by_name' => $authUser->name,
+                    'updated_by_role_id' => $authUser->updated_by_role_id,
+                ]);
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'cart_id' => $cart->id,
+                ]);
+            }
+
+            return back()->with('success', 'Kitchen order marked as delayed.');
+
+        } catch (\Exception $e) {
+
+            // Log error for debugging
+            Log::error('Mark Delay Error: ' . $e->getMessage(), [
+                'cart_id' => $request->input('cart_id'),
+                'user_id' => optional(Auth::user())->id,
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Something went wrong. Please try again.',
+            ], 500);
+        }
     }
    
 }

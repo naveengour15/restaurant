@@ -299,6 +299,47 @@ $searchInput.on('input', function () {
 
 
 
+// $(function () {
+//     const $picker = $('.daterangepick');
+//     if (!$picker.length || !window.moment) {
+//         return;
+//     }
+
+//     const $form = $('#ordersFilterForm');
+//     const $from = $form.find('input[name="date_from"]');
+//     const $to = $form.find('input[name="date_to"]');
+//     const initialFrom = $from.val() ? moment($from.val(), 'YYYY-MM-DD') : null;
+//     const initialTo = $to.val() ? moment($to.val(), 'YYYY-MM-DD') : null;
+//     const pickerInstance = $picker.data('daterangepicker');
+
+//     function updateLabel(start, end) {
+//         $picker.find('.reportrange-picker').text(`${start.format('D MMM YY')} - ${end.format('D MMM YY')}`);
+//     }
+
+//     if (pickerInstance) {
+//         if (initialFrom && initialTo) {
+//             pickerInstance.setStartDate(initialFrom);
+//             pickerInstance.setEndDate(initialTo);
+//             updateLabel(initialFrom, initialTo);
+//         } else {
+//             updateLabel(pickerInstance.startDate, pickerInstance.endDate);
+//         }
+//     }
+
+//     $picker.on('apply.daterangepicker', function (ev, picker) {
+//         $from.val(picker.startDate.format('YYYY-MM-DD'));
+//         $to.val(picker.endDate.format('YYYY-MM-DD'));
+//         updateLabel(picker.startDate, picker.endDate);
+//         $form.trigger('submit');
+//     });
+
+//     $picker.on('cancel.daterangepicker', function () {
+//         $from.val('');
+//         $to.val('');
+//         $form.trigger('submit');
+//     });
+// });
+
 $(function () {
     const $picker = $('.daterangepick');
     if (!$picker.length || !window.moment) {
@@ -308,22 +349,28 @@ $(function () {
     const $form = $('#ordersFilterForm');
     const $from = $form.find('input[name="date_from"]');
     const $to = $form.find('input[name="date_to"]');
-    const initialFrom = $from.val() ? moment($from.val(), 'YYYY-MM-DD') : null;
-    const initialTo = $to.val() ? moment($to.val(), 'YYYY-MM-DD') : null;
+
+    const today = moment(); // ✅ today date
+
+    const initialFrom = $from.val() ? moment($from.val(), 'YYYY-MM-DD') : today;
+    const initialTo = $to.val() ? moment($to.val(), 'YYYY-MM-DD') : today;
+
     const pickerInstance = $picker.data('daterangepicker');
 
     function updateLabel(start, end) {
-        $picker.find('.reportrange-picker').text(`${start.format('D MMM YY')} - ${end.format('D MMM YY')}`);
+        $picker.find('.reportrange-picker')
+            .text(`${start.format('D MMM YY')} - ${end.format('D MMM YY')}`);
     }
 
     if (pickerInstance) {
-        if (initialFrom && initialTo) {
-            pickerInstance.setStartDate(initialFrom);
-            pickerInstance.setEndDate(initialTo);
-            updateLabel(initialFrom, initialTo);
-        } else {
-            updateLabel(pickerInstance.startDate, pickerInstance.endDate);
-        }
+        pickerInstance.setStartDate(initialFrom);
+        pickerInstance.setEndDate(initialTo);
+
+        // ✅ also update hidden inputs on load
+        $from.val(initialFrom.format('YYYY-MM-DD'));
+        $to.val(initialTo.format('YYYY-MM-DD'));
+
+        updateLabel(initialFrom, initialTo);
     }
 
     $picker.on('apply.daterangepicker', function (ev, picker) {

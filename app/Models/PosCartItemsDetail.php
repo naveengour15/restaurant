@@ -13,6 +13,7 @@ class PosCartItemsDetail extends Model
 
     protected $fillable = [
         'cart_id',
+        'sub_cart_id',
         'cart_key',
         'item_id',
         'item_name',
@@ -60,4 +61,11 @@ class PosCartItemsDetail extends Model
     {
         return $this->belongsTo(CrItemVariation::class, 'variation_id');
     }
+
+    // Belongs to Sub Cart
+    public function subCart()
+    {
+        return $this->belongsTo(PosSubCart::class, 'sub_cart_id');
+    }
+
 }
