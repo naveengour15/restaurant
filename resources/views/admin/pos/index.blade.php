@@ -1108,6 +1108,9 @@
 
                     <!-- Main Action Buttons -->
                     <div class="row g-2 mb-4">
+                        <div class="col-6">
+                          <button type="button" id="pos-new-order" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"><i class="icon-files"></i> Draft to New Order</button>
+                        </div>
                         <div class="col-6 send-to-kitchen">
                             <a href="#" id="send-to-kitchen" 
                             aria-disabled="true" tabindex="-1"
@@ -1118,13 +1121,9 @@
 
                         <div class="col-6">
                             <a href="#" id="pos-place-order" aria-disabled="true" tabindex="-1"
-                            class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 disabled">
+                            class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 disabled d-none">
                                 <i class="icon-pointer me-2"></i> Pay & Complete Order
                             </a>
-                        </div>
-
-                        <div class="col-6">
-                          <button type="button" id="pos-new-order" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"><i class="icon-files"></i> Draft to New Order</button>
                         </div>
                     </div>
 
@@ -1143,7 +1142,7 @@
                         <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"
                             data-bs-toggle="modal" data-bs-target="#draft_details">
-                                <i class="icon-files"></i> In Progress
+                                <i class="icon-files"></i> Draft
                             </a>
                         </div>
                     </div>
@@ -2564,6 +2563,15 @@ function updatePosPayCompleteState() {
 
     const cartType = posCartState && posCartState.cart ? String(posCartState.cart.order_type || '').trim() : '';
     const orderType = cartType || getActiveOrderTypeForCart();
+    const hide = orderType === 'Table';
+    if (hide) {
+        btn.classList.add('d-none');
+        btn.classList.add('disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.setAttribute('tabindex', '-1');
+        return;
+    }
+    btn.classList.remove('d-none');
     const forceEnabled = orderType === 'Take Away' || orderType === 'Delivery';
     const enabled = forceEnabled || !!(posCartState && posCartState.pay_enabled);
     if (enabled) {
@@ -4184,6 +4192,7 @@ function renderPayCompleteModal(order) {
     const orderNoEl = document.getElementById('pos-pay-order-no');
     const itemsCountEl = document.getElementById('pos-pay-items-count');
     const orderTypeEl = document.getElementById('pos-pay-order-type');
+    const payCompleteBtn = document.getElementById('pos-pay-complete-btn');
     const itemsWrap = document.getElementById('pos-pay-ordered-items');
     const subtotalEl = document.getElementById('pos-pay-subtotal');
     const taxEl = document.getElementById('pos-pay-tax');
@@ -4210,6 +4219,14 @@ function renderPayCompleteModal(order) {
     if (orderNoEl) orderNoEl.textContent = order && order.id ? `#${order.id}` : '-';
     if (itemsCountEl) itemsCountEl.textContent = itemsCount;
     if (orderTypeEl) orderTypeEl.textContent = getOrderTypeLabel(order);
+    if (payCompleteBtn) {
+        const currentType = String((order && order.order_type) || '').trim();
+        if (currentType === 'Table') {
+            payCompleteBtn.classList.add('d-none');
+        } else {
+            payCompleteBtn.classList.remove('d-none');
+        }
+    }
 
     if (itemsWrap) {
         itemsWrap.innerHTML = '';
