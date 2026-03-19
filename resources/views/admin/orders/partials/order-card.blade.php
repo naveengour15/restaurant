@@ -3,6 +3,14 @@
     $status = trim((string) ($order->status ?? 'Pending'));
     $normalizedStatus = strtolower($status);
 
+    $payment_status = optional(optional($order->transactions)->first())->payment_status ?? 'unpaid';
+
+    $isBilled='';
+    if($payment_status=='paid'){
+        $isBilled = 'paid';
+    }
+
+
     $displayNumber = str_pad((string) ($order->id ?? 0), 2, '0', STR_PAD_LEFT);
 
     $tokenNumber = (int) ($order->token_no ?? 0);
@@ -16,12 +24,12 @@
     }
 
     $createdAt = null;
-    if (!empty($order->created_at)) {
-        $createdAt = $order->created_at instanceof \Illuminate\Support\Carbon
-            ? $order->created_at
-            : \Illuminate\Support\Carbon::parse($order->created_at, config('app.timezone'));
-    } elseif (!empty($order->order_date)) {
-        $createdAt = \Illuminate\Support\Carbon::parse($order->order_date, config('app.timezone'));
+    if (!empty($order->updated_at)) {
+        $createdAt = $order->updated_at instanceof \Illuminate\Support\Carbon
+            ? $order->updated_at
+            : \Illuminate\Support\Carbon::parse($order->updated_at, config('app.timezone'));
+    } elseif (!empty($order->created_at)) {
+        $createdAt = \Illuminate\Support\Carbon::parse($order->created_at, config('app.timezone'));
     }
     $timeLabel = $createdAt ? $createdAt->timezone(config('app.timezone'))->format('h:i A') : '--:--';
 
@@ -40,7 +48,7 @@
         $statusClass = 'primary';
     }
 
-    $isBilled = in_array($normalizedStatus, ['completed', 'complete', 'served', 'delivered', 'paid'], true);
+   // $isBilled = in_array($normalizedStatus, ['completed', 'complete', 'served', 'delivered', 'paid'], true);
 
     $statusOptions = $data['statusOptions'];
 @endphp
@@ -68,13 +76,24 @@
                         <i class="icon-ellipsis-vertical"></i>
                     </button>
                     <ul class="dropdown-menu p-3">
-                       <?php  /* <li><a href="{{ route('admin.pos.index') }}" class="dropdown-item rounded d-flex align-items-center"><i class="icon-pencil-line me-2"></i>Edit Order</a></li> */ ?>
+                        @if(strtolower((string) $payment_status) !== 'paid')
+                            <li>
+                                <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-url="{{ url('admin/pos/order/'.$order->id) }}" data-complete-url="{{ url('admin/pos/order/'.$order->id.'/complete') }}">
+                                    <i class="icon-pointer me-2"></i>Pay & Complete
+                                </a>
+                            </li>
+                        @endif
+                        <li>
+                            <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$order->id) }}">
+                                <i class="icon-printer me-2"></i>Print Receipt
+                            </a>
+                        </li>
                         <li>
                             <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $order->id]) }}">
                                 @csrf
-                                <input type="hidden" name="status" value="Complete">
+                                <input type="hidden" name="status" value="Delivered">
                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                    <i class="icon-check-check me-2"></i>Complete
+                                    <i class="icon-check-check me-2"></i>Delivered
                                 </button>
                             </form>
                         </li>
@@ -169,8 +188,11 @@
                 </div>
             </div>
 
+           
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <p class="badge badge-soft-{{ $isBilled ? 'success' : 'warning' }} mb-0">{{ $isBilled ? 'Billed' : 'Unbilled' }}</p>
+                <p> {{ ucfirst($payment_status) }} </p>
+                <?php /*
                 <div class="dropdown">
                     <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
                         {{ $status }}
@@ -201,7 +223,9 @@
                         @endforeach
                     </ul>
                 </div>
+              */  ?>
             </div>
+          
         </div>
     </div>
 </div>

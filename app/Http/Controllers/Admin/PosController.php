@@ -207,7 +207,12 @@ class PosController extends Controller
             // If the current session cart is already a Table order, update it instead of creating a new cart.
             // This prevents duplicate carts when switching from "Table (no table selected yet)" to a selected table.
             $sessionCart = $this->getActiveCartFromSession($request);
-            if (!$forceNew && $sessionCart && (string) ($sessionCart->order_type ?? '') === 'Table') {
+            if (
+                !$forceNew
+                && $sessionCart
+                && (string) ($sessionCart->order_type ?? '') === 'Table'
+                && (trim((string) ($sessionCart->table_no ?? '')) === '' || (string) ($sessionCart->table_no ?? '') === $tableNo)
+            ) {
                 if (empty($sessionCart->order_id)) {
                     $sessionCart->order_id = $this->generateCartOrderId('Table', $tableNo);
                 }
@@ -234,9 +239,12 @@ class PosController extends Controller
                 ->first();
 
             if ($cart && empty($cart->order_id)) {
-                $cart->status = 'InActive';
+                // Keep the same active cart for the table; just ensure it has an order_id.
+                $cart->order_id = $this->generateCartOrderId('Table', $tableNo);
+                $cart->updated_by_id = $authUser->id;
+                $cart->updated_by_name = $authUser->name;
+                $cart->updated_by_role_id = $authUser->updated_by_role_id;
                 $cart->save();
-                $cart = null;
             }
 
             if (!$cart) {
@@ -1035,24 +1043,47 @@ class PosController extends Controller
     public function clearCart(Request $request)
     {
         $cart = $this->getOrCreateActiveCart($request);
-        PosCartItemsDetail::where('cart_id', $cart->id)->delete();
-        $sessionKey = $this->posCartSessionKey();
 
+        // For Table orders, do not clear/modify cart state on Pay & Complete.
+        // Requirement: keep `pos_carts.status`, `pos_sub_carts`, and `pos_cart_items_details` unchanged.
         $orderType = (string) ($cart->order_type ?? '');
+        if ($orderType === 'Table') {
+            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+        }
+
+        // Only clear items that are not yet sent to kitchen.
+        // Keep `inprogress/completed/delayed` items so kitchen can continue processing.
+        PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', 'pending');
+            })
+            ->delete();
+
+        $sessionKey = $this->posCartSessionKey();
         $tableNo = $cart->table_no;
         $customerId = $cart->customer_id;
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
 
         // If this cart is initialized, close it and start a fresh active cart for the same context.
         if ($orderType !== '' || !empty($cart->order_id)) {
             $cart->status = 'InActive';
+            $cart->updated_by_id = $authUser->id;
+            $cart->updated_by_name = $authUser->name;
+            $cart->updated_by_role_id = $authUser->updated_by_role_id;
             $cart->save();
 
             $newCart = PosCart::create([
+                'tenant_id' => $tenantId,
                 'customer_id' => $customerId,
                 'order_type' => $orderType !== '' ? $orderType : null,
                 'table_no' => $orderType === 'Table' ? $tableNo : null,
                 'order_id' => $orderType !== '' ? $this->generateCartOrderId($orderType, $orderType === 'Table' ? $tableNo : null) : null,
                 'status' => 'active',
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id,
             ]);
 
             $request->session()->put($sessionKey, $newCart->id);
@@ -1125,9 +1156,19 @@ class PosController extends Controller
                 ], 404);
             }
 
+            $orderType = trim((string) ($cart->order_type ?? ''));
+            if ($orderType === 'Table' && trim((string) ($cart->table_no ?? '')) === '') {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Please select a table before sending to kitchen.'
+                ], 422);
+            }
+
             // Check pending items
             $pendingCount = PosCartItemsDetail::where('cart_id', $cart->id)
-                ->where('status', 'pending')
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', 'pending');
+                })
                 ->count();
 
             if ($pendingCount <= 0) {
@@ -1137,9 +1178,41 @@ class PosController extends Controller
                 ], 400);
             }
 
-            // Update cart item status
+            // For Table orders: keep the same active cart for the table.
+            // Each "Send to Kitchen" creates a new sub-cart row and assigns only the new batch of items to it.
+            if ($orderType === 'Table') {
+                DB::transaction(function () use ($authUser, $cart) {
+                    $subCart = PosSubCart::create([
+                        'cart_id' => (int) $cart->id,
+                        'status' => 'inprogress',
+                        'updated_by_id' => $authUser->id,
+                        'updated_by_name' => $authUser->name,
+                        'updated_by_role_id' => $authUser->updated_by_role_id,
+                    ]);
+
+                    PosCartItemsDetail::where('cart_id', $cart->id)
+                        ->where(function ($q) {
+                            $q->whereNull('status')->orWhere('status', 'pending');
+                        })
+                        ->update([
+                            'sub_cart_id' => (int) $subCart->id,
+                            'status' => 'inprogress',
+                            'updated_at' => now(),
+                            'updated_by_id' => $authUser->id,
+                            'updated_by_name' => $authUser->name,
+                            'updated_by_role_id' => $authUser->updated_by_role_id,
+                        ]);
+                });
+
+                // Keep the same session cart id for Table.
+                return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+            }
+
+            // Default: just update item status (legacy behavior for other order types).
             PosCartItemsDetail::where('cart_id', $cart->id)
-                ->where('status', 'pending')
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', 'pending');
+                })
                 ->update([
                     'status' => 'inprogress',
                     'updated_at' => now(),
@@ -1148,7 +1221,6 @@ class PosController extends Controller
                     'updated_by_role_id' => $authUser->updated_by_role_id
                 ]);
 
-            // Remove session cart
             $request->session()->forget($this->posCartSessionKey());
 
             return response()->json([
@@ -1176,32 +1248,81 @@ class PosController extends Controller
     public function addSubCartStore(Request $request)
     {
         $cart = $this->getOrCreateActiveCart($request);
-        
-       // PosCartItemsDetail::where('cart_id', $cart->id)->delete();
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
         $sessionKey = $this->posCartSessionKey();
+
+        $itemsCount = PosCartItemsDetail::where('cart_id', $cart->id)->count();
+        if ($itemsCount <= 0) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'No items found in cart.',
+            ], 400);
+        }
 
         $orderType = (string) ($cart->order_type ?? '');
         $tableNo = $cart->table_no;
         $customerId = $cart->customer_id;
 
-        // If this cart is initialized, close it and start a fresh active cart for the same context.
-        if ($orderType !== '' || !empty($cart->order_id)) {
-            // $cart->status = 'InActive';
-            // $cart->save();
+        // Create a sub-cart and move items into kitchen flow.
+        $subCart = PosSubCart::create([
+            'cart_id' => (int) $cart->id,
+            'status' => 'inprogress',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+        ]);
 
-            $sub_cart_id = PosSubCart::create([
-                'cart_id' => $cart->id,
-                'status' => 'inpgrogress'
+        PosCartItemsDetail::where('cart_id', $cart->id)
+            ->whereNull('sub_cart_id')
+            ->update([
+                'sub_cart_id' => (int) $subCart->id,
+                'updated_at' => now(),
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id,
             ]);
-            PosCartItemsDetail::where('cart_id', $cart->id)->update(['sub_cart_id'=>$sub_cart_id,'status'=>'inpgrogress']);
 
-            $request->session()->forget($sessionKey);
+        PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', 'pending');
+            })
+            ->update([
+                'status' => 'inprogress',
+                'updated_at' => now(),
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id,
+            ]);
 
-           // return response()->json(array_merge(['status' => 'success'], $this->cartPayload($newCart)));
+        // Close this cart and start a new draft cart for the same context.
+        if ($orderType !== '' || !empty($cart->order_id)) {
+            $cart->status = 'InActive';
+            $cart->updated_by_id = $authUser->id;
+            $cart->updated_by_name = $authUser->name;
+            $cart->updated_by_role_id = $authUser->updated_by_role_id;
+            $cart->save();
+
+            $newCart = PosCart::create([
+                'tenant_id' => $tenantId,
+                'customer_id' => $customerId,
+                'order_type' => $orderType !== '' ? $orderType : null,
+                'table_no' => $orderType === 'Table' ? $tableNo : null,
+                'order_id' => $orderType !== '' ? $this->generateCartOrderId($orderType, $orderType === 'Table' ? $tableNo : null) : null,
+                'status' => 'active',
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id,
+            ]);
+
+            $request->session()->put($sessionKey, $newCart->id);
+            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($newCart)));
         }
 
-        // Otherwise, just keep the existing empty cart.
-       // return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+        // Otherwise, keep the existing cart active in session.
+        $request->session()->put($sessionKey, $cart->id);
+        return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
     }
    
 }

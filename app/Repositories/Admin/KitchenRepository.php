@@ -50,7 +50,8 @@ class KitchenRepository implements KitchenRepositoryInterface
         } else {
             $query->whereHas('cartItems', function ($itemQuery) {
                 $itemQuery->where(function ($q) {
-                    $q->whereIn('status', ['inprogress', 'delayed', 'completed', 'pending'])
+                    //$q->whereIn('status', ['inprogress', 'delayed', 'completed', 'pending'])
+                    $q->whereIn('status', ['inprogress', 'start'])
                         ->orWhereNull('status');
                 });
             });
@@ -73,10 +74,13 @@ class KitchenRepository implements KitchenRepositoryInterface
             'new' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
                 $q->where('status', 'inprogress');
             })->count(),
-            'in_kitchen' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
+            'done' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
                 $q->where(function ($s) {
-                    $s->whereNull('status')->orWhere('status', 'inprogress');
+                    $s->whereNull('status')->orWhere('status', 'done');
                 });
+            })->count(),
+            'start' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
+                $q->where('status', 'start');
             })->count(),
             'delayed' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
                 $q->where('status', 'delayed');

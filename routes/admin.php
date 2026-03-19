@@ -138,6 +138,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('kitchens-details/{id}', [KitchenController::class, 'kitchenDetails'])->name('kitchens.kitchenDetails');
       Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');
       Route::post('kitchens/delay', [KitchenController::class, 'markDelay'])->name('kitchens.delay');
+      Route::post('kitchens/start', [KitchenController::class, 'markStart'])->name('kitchens.start');
 
       
 

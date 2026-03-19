@@ -976,7 +976,7 @@
 
                         <div class="tab-content">
 
-                            <div class="tab-pane" id="order-tab1">
+                            <div class="tab-pane show active" id="order-tab1">
 
                                 <!-- tab 1 -->
                                 <div class="row g-2">
@@ -1017,7 +1017,7 @@
                             </div>
 
                             <!-- TAb 2 -->
-                            <div class="tab-pane show active" id="order-tab2">
+                            <div class="tab-pane" id="order-tab2">
 
                                 <!-- Start row -->
                                 <div class="row g-2">
@@ -1122,6 +1122,7 @@
                                 <i class="icon-pointer me-2"></i> Pay & Complete Order
                             </a>
                         </div>
+
                         <div class="col-6">
                           <button type="button" id="pos-new-order" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"><i class="icon-files"></i> Draft to New Order</button>
                         </div>
@@ -1134,13 +1135,11 @@
                                 <i class="icon-file-chart-column"></i> Invoice
                             </a>
                         </div>
-                      {{-- <div class="col-sm-4">
-                        <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
-                            <i class="icon-printer"></i> Print
-                        </a>
-                      </div> --}}
-                        
-
+                        {{-- <div class="col-sm-4">
+                            <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
+                                <i class="icon-printer"></i> Print Receipt
+                            </a>
+                        </div> --}}
                         <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"
                             data-bs-toggle="modal" data-bs-target="#draft_details">
@@ -2614,6 +2613,9 @@ function setPosCartState(data) {
         pay_enabled: !!(data && data.pay_enabled),
         send_to_kitchen_enabled: !!(data && data.send_to_kitchen_enabled),
     };
+    if (posCartState && posCartState.cart && posCartState.cart.order_type) {
+        activateOrderTypeTab(posCartState.cart.order_type);
+    }
     renderOrderHeader();
     syncPosInputsFromCart();
     renderCart();
@@ -3142,6 +3144,15 @@ function addPosSubCart() {
 }
 
 function sendCartToKitchen() {
+    const cartType = posCartState && posCartState.cart ? String(posCartState.cart.order_type || '').trim() : '';
+    const meta = getActiveOrderMeta();
+    const orderType = cartType || String(meta.orderType || '').trim();
+
+    if (orderType === 'Table' && !meta.tableId) {
+        showPosToast('Please select a table before sending to kitchen.', 'danger');
+        return Promise.resolve(false);
+    }
+
     return posApiFetch(POS_CART_SEND_KITCHEN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3153,7 +3164,11 @@ function sendCartToKitchen() {
         .then((data) => {
             if (data && data.status === 'success') {
                 showPosToast('Sent to kitchen', 'success');
-                fetchPosCart();
+                if (data && data.cart_id && data.cart) {
+                    setPosCartState(data);
+                } else {
+                    fetchPosCart();
+                }
                 return true;
             }
             if (data && data.msg) showPosMessage('error', data.msg);
@@ -3966,20 +3981,24 @@ function getCookieValue(name) {
 
 function renderCart() {
     const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
+    const visibleCart = cart.filter((item) => {
+        const status = String(item && item.status ? item.status : '').trim().toLowerCase();
+        return !status || status === 'pending';
+    });
     const itemsEl = document.getElementById('pos-cart-items');
     const countEl = document.getElementById('pos-cart-count');
     const subtotalEl = document.getElementById('pos-cart-subtotal');
     const taxEl = document.getElementById('pos-cart-tax');
     const totalEl = document.getElementById('pos-cart-total');
 
-    if (countEl) countEl.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    if (countEl) countEl.textContent = visibleCart.reduce((sum, item) => sum + item.qty, 0);
 
     let subtotal = 0;
     if (itemsEl) {
-        if (!cart.length) {
-            itemsEl.innerHTML = '<div class="text-center text-muted py-3">No items in cart.</div>';
+        if (!visibleCart.length) {
+            itemsEl.innerHTML = '<div class="text-center text-muted py-3">No pending items in cart.</div>';
         } else {
-            const html = cart.map((item) => {
+            const html = visibleCart.map((item) => {
                 const lineTotal = item.price * item.qty;
                 subtotal += lineTotal;
                 const detailParts = [];
@@ -4476,8 +4495,10 @@ function placeOrder() {
         .then((res) => res.json())
         .then((data) => {
             if (data && data.status === 'success') {
-                //alert('test');
-                clearPosCart();
+                // For Table orders, do not clear/modify the cart after Pay & Complete.
+                if (orderType !== 'Table') {
+                    clearPosCart();
+                }
                 //addPosSubCart():
                 const orderId = data.order_id;
                 if (orderId) {

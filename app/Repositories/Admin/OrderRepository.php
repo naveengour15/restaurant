@@ -7,10 +7,13 @@ use App\Models\PosOrderItemDetail;
 use App\Models\OrderTransaction;
 use App\Models\CrCustomer;
 use App\Models\CrTable;
+use App\Models\PosCart;
 use App\Models\PosCartItemsDetail;
+use App\Models\PosSubCart;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 
@@ -30,7 +33,7 @@ class OrderRepository implements OrderRepositoryInterface
         $tenant   = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $query = PosOrder::query()
+        $query = PosOrder::with(['transactions', 'customer', 'orderItems'])
             ->with(['customer', 'orderItems'])
             ->where('tenant_id', $tenantId);
 
@@ -86,6 +89,88 @@ class OrderRepository implements OrderRepositoryInterface
             ->orderByDesc('created_at')
             ->get();
 
+        // Fallback: if order items are missing, hydrate from cart items using meta cart/sub-cart ids.
+        $ordersMissingItems = $orders->filter(function (PosOrder $order) {
+            $items = $order->orderItems ?? null;
+            return !($items instanceof \Illuminate\Support\Collection) || $items->isEmpty();
+        });
+
+        if ($ordersMissingItems->isNotEmpty()) {
+            $cartIds = [];
+            $subCartIds = [];
+
+            foreach ($ordersMissingItems as $order) {
+                $meta = $order->meta;
+                if (!is_array($meta)) {
+                    continue;
+                }
+
+                $cartIdRaw = $meta['cart_id'] ?? null;
+                if (is_numeric($cartIdRaw) && (string) $cartIdRaw !== '') {
+                    $cartIds[] = (int) $cartIdRaw;
+                }
+
+                $subIdsRaw = $meta['sub_cart_ids'] ?? [];
+                if (is_array($subIdsRaw)) {
+                    foreach ($subIdsRaw as $subIdRaw) {
+                        if (is_numeric($subIdRaw) && (string) $subIdRaw !== '') {
+                            $subCartIds[] = (int) $subIdRaw;
+                        }
+                    }
+                }
+            }
+
+            $cartIds = array_values(array_unique($cartIds));
+            $subCartIds = array_values(array_unique($subCartIds));
+
+            if (!empty($cartIds) || !empty($subCartIds)) {
+                $fallbackQuery = PosCartItemsDetail::query();
+
+                if (!empty($cartIds)) {
+                    $fallbackQuery->whereIn('cart_id', $cartIds);
+                }
+
+                if (!empty($subCartIds)) {
+                    if (!empty($cartIds)) {
+                        $fallbackQuery->orWhereIn('sub_cart_id', $subCartIds);
+                    } else {
+                        $fallbackQuery->whereIn('sub_cart_id', $subCartIds);
+                    }
+                }
+
+                $fallbackItems = $fallbackQuery->orderBy('id')->get();
+
+                $itemsByCart = $fallbackItems->groupBy('cart_id');
+                $itemsBySubCart = $fallbackItems->groupBy('sub_cart_id');
+
+                foreach ($ordersMissingItems as $order) {
+                    $meta = is_array($order->meta) ? $order->meta : [];
+                    $orderCartId = $meta['cart_id'] ?? null;
+                    $orderSubCartIds = is_array($meta['sub_cart_ids'] ?? null) ? $meta['sub_cart_ids'] : [];
+
+                    $resolvedItems = collect();
+
+                    if (!empty($orderSubCartIds)) {
+                        foreach ($orderSubCartIds as $subIdRaw) {
+                            $subId = (is_numeric($subIdRaw) && (string) $subIdRaw !== '') ? (int) $subIdRaw : null;
+                            if ($subId && $itemsBySubCart->has($subId)) {
+                                $resolvedItems = $resolvedItems->merge($itemsBySubCart->get($subId));
+                            }
+                        }
+                    } elseif (is_numeric($orderCartId) && (string) $orderCartId !== '') {
+                        $cartId = (int) $orderCartId;
+                        if ($itemsByCart->has($cartId)) {
+                            $resolvedItems = $itemsByCart->get($cartId);
+                        }
+                    }
+
+                    if ($resolvedItems instanceof \Illuminate\Support\Collection && $resolvedItems->isNotEmpty()) {
+                        $order->setRelation('orderItems', $resolvedItems->values());
+                    }
+                }
+            }
+        }
+
         $statusRows = PosOrder::query()
             ->where('tenant_id', $tenantId)
             ->selectRaw('LOWER(status) as status_key, COUNT(*) as total')
@@ -128,9 +213,140 @@ class OrderRepository implements OrderRepositoryInterface
             }
         }
 
+        $kitchenStatuses = ['inprogress'];
+        $progressStatuses = ['start', 'done'];
+
+        $kitchenSubCarts = PosSubCart::query()
+            ->whereIn('status', $kitchenStatuses)
+            ->get();
+
+        $kitchenSubCartIds = $kitchenSubCarts->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+        $kitchenCartIds = $kitchenSubCarts->pluck('cart_id')->map(fn ($id) => (int) $id)->values()->all();
+        $kitchenSubCartsByCart = $kitchenSubCarts->groupBy('cart_id');
+
+        $kitchenItemCounts = collect();
+        if (!empty($kitchenSubCartIds)) {
+            $kitchenItemCounts = PosCartItemsDetail::query()
+                ->selectRaw('cart_id, COUNT(*) as item_count')
+                ->whereIn('sub_cart_id', $kitchenSubCartIds)
+                ->groupBy('cart_id')
+                ->get()
+                ->keyBy('cart_id');
+        }
+
+        $kitchenCarts = collect();
+        if (!empty($kitchenCartIds)) {
+            $kitchenItems = PosCartItemsDetail::query()
+                ->whereIn('cart_id', $kitchenCartIds)
+                ->whereIn('sub_cart_id', $kitchenSubCartIds)
+                ->orderBy('id')
+                ->get()
+                ->groupBy('cart_id');
+
+            $kitchenOrders = PosOrder::query()
+                ->with('transactions')
+                ->where('tenant_id', $tenantId)
+                ->whereIn('meta->cart_id', $kitchenCartIds)
+                ->orderByDesc('id')
+                ->get()
+                ->groupBy(function (PosOrder $order) {
+                    $meta = is_array($order->meta) ? $order->meta : [];
+                    $cartId = $meta['cart_id'] ?? null;
+                    return is_numeric($cartId) ? (int) $cartId : null;
+                });
+
+            $kitchenCarts = PosCart::query()
+                ->where('tenant_id', $tenantId)
+                ->whereIn('id', $kitchenCartIds)
+                ->orderByDesc('id')
+                ->get()
+                ->map(function (PosCart $cart) use ($kitchenItemCounts, $kitchenItems, $kitchenOrders, $kitchenSubCartsByCart) {
+                    $countRow = $kitchenItemCounts->get((int) $cart->id);
+                    $cart->kitchen_items_count = (int) ($countRow->item_count ?? 0);
+                    $cart->kitchen_items = ($kitchenItems->get((int) $cart->id) ?? collect())->values();
+
+                    $orderGroup = $kitchenOrders->get((int) $cart->id);
+                    $order = $orderGroup instanceof \Illuminate\Support\Collection ? $orderGroup->first() : null;
+                    $cart->kitchen_order = $order;
+                    $subCartGroup = $kitchenSubCartsByCart->get((int) $cart->id);
+                    $subCart = $subCartGroup instanceof \Illuminate\Support\Collection ? $subCartGroup->sortByDesc('id')->first() : null;
+                    $cart->kitchen_status = $subCart ? (string) $subCart->status : '';
+                    return $cart;
+                })
+                ->values();
+        }
+
+        $kitchenItemsTotal = (int) $kitchenItemCounts->sum('item_count');
+
+        $progressSubCarts = PosSubCart::query()
+            ->whereIn('status', $progressStatuses)
+            ->get();
+
+        $progressSubCartIds = $progressSubCarts->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+        $progressCartIds = $progressSubCarts->pluck('cart_id')->map(fn ($id) => (int) $id)->values()->all();
+        $progressSubCartsByCart = $progressSubCarts->groupBy('cart_id');
+
+        $progressItemCounts = collect();
+        if (!empty($progressSubCartIds)) {
+            $progressItemCounts = PosCartItemsDetail::query()
+                ->selectRaw('cart_id, COUNT(*) as item_count')
+                ->whereIn('sub_cart_id', $progressSubCartIds)
+                ->groupBy('cart_id')
+                ->get()
+                ->keyBy('cart_id');
+        }
+
+        $progressCarts = collect();
+        if (!empty($progressCartIds)) {
+            $progressItems = PosCartItemsDetail::query()
+                ->whereIn('cart_id', $progressCartIds)
+                ->whereIn('sub_cart_id', $progressSubCartIds)
+                ->orderBy('id')
+                ->get()
+                ->groupBy('cart_id');
+
+            $progressOrders = PosOrder::query()
+                ->with('transactions')
+                ->where('tenant_id', $tenantId)
+                ->whereIn('meta->cart_id', $progressCartIds)
+                ->orderByDesc('id')
+                ->get()
+                ->groupBy(function (PosOrder $order) {
+                    $meta = is_array($order->meta) ? $order->meta : [];
+                    $cartId = $meta['cart_id'] ?? null;
+                    return is_numeric($cartId) ? (int) $cartId : null;
+                });
+
+            $progressCarts = PosCart::query()
+                ->where('tenant_id', $tenantId)
+                ->whereIn('id', $progressCartIds)
+                ->orderByDesc('id')
+                ->get()
+                ->map(function (PosCart $cart) use ($progressItemCounts, $progressItems, $progressOrders, $progressSubCartsByCart) {
+                    $countRow = $progressItemCounts->get((int) $cart->id);
+                    $cart->progress_items_count = (int) ($countRow->item_count ?? 0);
+                    $cart->progress_items = ($progressItems->get((int) $cart->id) ?? collect())->values();
+
+                    $orderGroup = $progressOrders->get((int) $cart->id);
+                    $order = $orderGroup instanceof \Illuminate\Support\Collection ? $orderGroup->first() : null;
+                    $cart->progress_order = $order;
+                    $subCartGroup = $progressSubCartsByCart->get((int) $cart->id);
+                    $subCart = $subCartGroup instanceof \Illuminate\Support\Collection ? $subCartGroup->sortByDesc('id')->first() : null;
+                    $cart->progress_status = $subCart ? (string) $subCart->status : '';
+                    return $cart;
+                })
+                ->values();
+        }
+
+        $progressItemsTotal = (int) $progressItemCounts->sum('item_count');
+
         $data['list'] = collect($orders)->values();
         $data['orders'] = $orders;
         $data['summary'] = $summary;
+        $data['kitchenCarts'] = $kitchenCarts;
+        $data['kitchenItemsTotal'] = $kitchenItemsTotal;
+        $data['progressCarts'] = $progressCarts;
+        $data['progressItemsTotal'] = $progressItemsTotal;
         $data['filters'] = [
             'q' => $search,
             'status' => $status,
@@ -140,12 +356,12 @@ class OrderRepository implements OrderRepositoryInterface
         ];
 
        $data['statusOptions'] = [
-            'Pending',
-            'Preparing',
-            'Served',
             'Delivered',
-            'Complete',
             'Cancel'
+            // 'Pending',
+            // 'Preparing',
+            // 'Served',
+            // 'Complete',
         ];
 
         return $data;
@@ -247,6 +463,36 @@ class OrderRepository implements OrderRepositoryInterface
 
         $tokenNo = $lastToken ? $lastToken + 1 : 1;
 
+        // For Table, build order items from the table cart (cart_id/sub_cart_id) so all sent-to-kitchen items are included.
+        $cartRows = null;
+        $metaToStore = $meta;
+        $itemsCountForOrder = is_array($request->items) ? count($request->items) : 0;
+
+        if ($orderType === 'Table' && $cartId && $tenantId) {
+            $cart = PosCart::where('id', $cartId)
+                ->where('tenant_id', $tenantId)
+                ->where('status', 'active')
+                ->first();
+
+            if ($cart) {
+                $cartRows = PosCartItemsDetail::where('cart_id', $cartId)->orderBy('id')->get();
+                $itemsCountForOrder = $cartRows->count();
+
+                $subCartIds = $cartRows
+                    ->pluck('sub_cart_id')
+                    ->filter(fn ($v) => !is_null($v) && (int) $v > 0)
+                    ->map(fn ($v) => (int) $v)
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $metaArray = is_array($meta) ? $meta : [];
+                $metaArray['cart_id'] = (int) $cartId;
+                $metaArray['sub_cart_ids'] = $subCartIds;
+                $metaToStore = $metaArray;
+            }
+        }
+
         $order = PosOrder::create([
             'tenant_id' => $tenantId,
             'order_type' => $orderType,
@@ -257,13 +503,13 @@ class OrderRepository implements OrderRepositoryInterface
             'room_name' => $request->room_name,
             'order_date' => $orderDateTime,
             'token_no' => $tokenNo,
-            'items_count' => count($request->items),
+            'items_count' => $itemsCountForOrder,
             'subtotal' => $request->subtotal,
             'tax' => $request->tax,
             'total' => $request->total,
             'status' => $request->input('status', 'Pending'),
             'notes' => $request->notes,
-            'meta' => $meta,
+            'meta' => $metaToStore,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
@@ -271,7 +517,32 @@ class OrderRepository implements OrderRepositoryInterface
 
         $items = [];
 
-        foreach ($request->items as $item) {
+        if ($cartRows) {
+            foreach ($cartRows as $row) {
+                $items[] = [
+                    'order_id' => $order->id,
+                    'item_id' => $row->item_id,
+                    'item_name' => $row->item_name,
+                    'item_image' => $row->item_image ?? '',
+                    'item_qty' => (int) ($row->item_qty ?? 0),
+                    'item_price' => (float) ($row->item_price ?? 0),
+                    'item_offer_price' => $row->item_offer_price !== null ? (float) $row->item_offer_price : null,
+                    'variation_id' => $row->variation_id ? (int) $row->variation_id : null,
+                    'variation_name' => !empty($row->variation_name) ? (string) $row->variation_name : null,
+                    'variation_qty' => $row->variation_qty !== null ? (int) $row->variation_qty : null,
+                    'variation_price' => $row->variation_price !== null ? (float) $row->variation_price : null,
+                    'variation_offer_price' => $row->variation_offer_price !== null ? (float) $row->variation_offer_price : null,
+                    'addons' => $row->addons ? json_encode($row->addons) : null,
+                    'total' => $row->total !== null ? (float) $row->total : 0,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                    'updated_by_id' => $authUser->id,
+                    'updated_by_name' => $authUser->name,
+                    'updated_by_role_id' => $authUser->updated_by_role_id,
+                ];
+            }
+        } else {
+            foreach ($request->items as $item) {
 
             $qty = (int) $item['qty'];
             $price = (float) $item['price'];
@@ -335,9 +606,57 @@ class OrderRepository implements OrderRepositoryInterface
                 'updated_by_name' => $authUser->name,
                 'updated_by_role_id' => $authUser->updated_by_role_id
             ];
+            }
         }
 
         PosOrderItemDetail::insert($items);
+
+        // For Take Away orders, move the POS cart into kitchen flow:
+        // - create a sub-cart entry
+        // - mark cart items as `inprogress`
+        // - assign `sub_cart_id` on cart items
+        $orderTypeKey = strtolower(trim((string) $orderType));
+        if ($cartId && in_array($orderTypeKey, ['take away', 'takeaway', 'delivery'], true)) {
+            $cart = PosCart::where('id', $cartId)
+                ->where('tenant_id', $tenantId)
+                ->first();
+
+            if ($cart) {
+                DB::transaction(function () use ($authUser, $cart) {
+                    $subCart = PosSubCart::create([
+                        'cart_id' => (int) $cart->id,
+                        'status' => 'inprogress',
+                        'updated_by_id' => $authUser->id,
+                        'updated_by_name' => $authUser->name,
+                        'updated_by_role_id' => $authUser->updated_by_role_id,
+                    ]);
+
+                    // Assign sub_cart_id to all items that don't have it yet.
+                    PosCartItemsDetail::where('cart_id', $cart->id)
+                        ->whereNull('sub_cart_id')
+                        ->update([
+                            'sub_cart_id' => (int) $subCart->id,
+                            'updated_at' => now(),
+                            'updated_by_id' => $authUser->id,
+                            'updated_by_name' => $authUser->name,
+                            'updated_by_role_id' => $authUser->updated_by_role_id,
+                        ]);
+
+                    // Mark pending/null items as inprogress for kitchen.
+                    PosCartItemsDetail::where('cart_id', $cart->id)
+                        ->where(function ($q) {
+                            $q->whereNull('status')->orWhere('status', 'pending');
+                        })
+                        ->update([
+                            'status' => 'inprogress',
+                            'updated_at' => now(),
+                            'updated_by_id' => $authUser->id,
+                            'updated_by_name' => $authUser->name,
+                            'updated_by_role_id' => $authUser->updated_by_role_id,
+                        ]);
+                });
+            }
+        }
 
          $request->merge([
             'table_name' => 'pos_orders',
@@ -371,7 +690,7 @@ class OrderRepository implements OrderRepositoryInterface
             ], 404);
         }
 
-        $order = PosOrder::with('orderItems')
+        $order = PosOrder::with(['orderItems', 'transactions'])
             ->where('tenant_id', $tenantId)
             ->find($orderId);
 
@@ -405,6 +724,11 @@ class OrderRepository implements OrderRepositoryInterface
             ];
         })->values();
 
+        $transaction = null;
+        if ($order->transactions && $order->transactions->isNotEmpty()) {
+            $transaction = $order->transactions->sortByDesc('id')->first();
+        }
+
         return response()->json([
             'status' => 'success',
             'order' => [
@@ -421,6 +745,14 @@ class OrderRepository implements OrderRepositoryInterface
                 'total' => (float) ($order->total ?? 0),
                 'order_date' => $order->order_date ? Carbon::parse($order->order_date)->toIso8601String() : null,
                 'items' => $items,
+                'transaction' => $transaction ? [
+                    'discount' => (float) ($transaction->discount ?? 0),
+                    'tips_amount' => (float) ($transaction->tips_amount ?? 0),
+                    'pay_amount' => (float) ($transaction->pay_amount ?? 0),
+                    'notes' => (string) ($transaction->notes ?? ''),
+                    'paid_at' => $transaction->paid_at ? Carbon::parse($transaction->paid_at)->toIso8601String() : null,
+                    'payment_status' => (string) ($transaction->payment_status ?? ''),
+                ] : null,
             ]
         ]);
     }
@@ -462,6 +794,60 @@ class OrderRepository implements OrderRepositoryInterface
                 'status' => 'error',
                 'msg' => 'Order not found.'
             ], 404);
+        }
+
+        // Ensure Take Away orders create a kitchen sub-cart and mark items `inprogress`.
+        $orderTypeKey = strtolower(trim((string) ($order->order_type ?? '')));
+        if (in_array($orderTypeKey, ['take away', 'takeaway', 'delivery'], true)) {
+            $meta = $order->meta;
+            $cartIdRaw = is_array($meta) ? ($meta['cart_id'] ?? null) : null;
+            $cartId = (is_numeric($cartIdRaw) && (string) $cartIdRaw !== '') ? (int) $cartIdRaw : null;
+
+            if ($cartId) {
+                $cart = PosCart::where('id', $cartId)
+                    ->where('tenant_id', $tenantId)
+                    ->first();
+
+                if ($cart) {
+                    DB::transaction(function () use ($authUser, $cart) {
+                        $subCart = PosSubCart::where('cart_id', $cart->id)
+                            ->orderByDesc('id')
+                            ->first();
+
+                        if (!$subCart) {
+                            $subCart = PosSubCart::create([
+                                'cart_id' => (int) $cart->id,
+                                'status' => 'inprogress',
+                                'updated_by_id' => $authUser->id,
+                                'updated_by_name' => $authUser->name,
+                                'updated_by_role_id' => $authUser->updated_by_role_id,
+                            ]);
+                        }
+
+                        PosCartItemsDetail::where('cart_id', $cart->id)
+                            ->whereNull('sub_cart_id')
+                            ->update([
+                                'sub_cart_id' => (int) $subCart->id,
+                                'updated_at' => now(),
+                                'updated_by_id' => $authUser->id,
+                                'updated_by_name' => $authUser->name,
+                                'updated_by_role_id' => $authUser->updated_by_role_id,
+                            ]);
+
+                        PosCartItemsDetail::where('cart_id', $cart->id)
+                            ->where(function ($q) {
+                                $q->whereNull('status')->orWhere('status', 'pending');
+                            })
+                            ->update([
+                                'status' => 'inprogress',
+                                'updated_at' => now(),
+                                'updated_by_id' => $authUser->id,
+                                'updated_by_name' => $authUser->name,
+                                'updated_by_role_id' => $authUser->updated_by_role_id,
+                            ]);
+                    });
+                }
+            }
         }
 
         $discount = (float) ($request->input('discount', 0) ?? 0);
@@ -523,14 +909,14 @@ class OrderRepository implements OrderRepositoryInterface
         $statusKey = strtolower($inputStatus);
 
         $statusMap = [
-            'pending' => 'Pending',
-            'preparing' => 'Preparing',
-            'processing' => 'Processing',
-            'served' => 'Served',
-            'delivered' => 'Delivered',
-            'complete' => 'Complete',
-            'completed' => 'Complete',
+            // 'pending' => 'Pending',
+            // 'preparing' => 'Preparing',
+            // 'processing' => 'Processing',
+            // 'served' => 'Served',
+            // 'complete' => 'Complete',
+            // 'completed' => 'Complete',
             'cancel' => 'Cancelled',
+            'delivered' => 'Delivered',
             'cancelled' => 'Cancelled',
         ];
 
@@ -543,7 +929,22 @@ class OrderRepository implements OrderRepositoryInterface
             return back()->with('success', 'Order status is already ' . $nextStatus . '.');
         }
 
+        if ($nextStatus === 'Delivered') {
+            $meta = is_array($order->meta) ? $order->meta : [];
+            $cartIdRaw = $meta['cart_id'] ?? null;
+            $cartId = (is_numeric($cartIdRaw) && (string) $cartIdRaw !== '') ? (int) $cartIdRaw : null;
+
+            if ($cartId) {
+                PosCartItemsDetail::where('cart_id', $cartId)->delete();
+                PosSubCart::where('cart_id', $cartId)->delete();
+                PosCart::where('id', $cartId)
+                    ->where('tenant_id', $tenantId)
+                    ->delete();
+            }
+        }
+
         $order->status = $nextStatus;
+        $order->updated_at = Carbon::now();
         $order->save();
 
         return back()->with('success', 'Order status updated to ' . $nextStatus . '.');

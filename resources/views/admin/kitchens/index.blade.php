@@ -15,10 +15,11 @@
                 $statusLink = function ($status) use ($data) {
                     return request()->fullUrlWithQuery(['status' => $status ?: null]);
                 };
+               
             @endphp
             <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
                 <!-- Item 1 -->
-                <a href="{{ $statusLink('inprogress') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'inprogress' ? 'border-primary' : '' }}">
+                {{-- <a href="{{ $statusLink('inprogress') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'inprogress' ? 'border-primary' : '' }}"> --}}
                     <div class="d-flex align-items-center gap-2">
                         <div class="avatar avatar-sm rounded-circle bg-gray">
                             <i class="icon-newspaper fs-14"></i>
@@ -26,40 +27,26 @@
                         <p class="mb-0 text-dark fw-medium">New Order</p>
                     </div>
                     <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['new'] ?? 0 }}</h5>
-                </a>
+                {{-- </a> --}}
 
-                <!-- Item 2 -->
-                {{-- <a href="{{ $statusLink('in_kitchen') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'in_kitchen' ? 'border-primary' : '' }}">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="avatar avatar-sm rounded-circle bg-secondary">
-                            <i class="icon-package-2 fs-14"></i>
-                        </div>
-                        <p class="mb-0 text-dark fw-medium">In Kitchen</p>
-                    </div>
-                    <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['in_kitchen'] ?? 0 }}</h5>
-                </a> --}}
-
-                <!-- Item 3 -->
-                <a href="{{ $statusLink('delayed') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'delayed' ? 'border-primary' : '' }}">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="avatar avatar-sm rounded-circle bg-danger">
-                            <i class="icon-clock-alert fs-14"></i>
-                        </div>
-                        <p class="mb-0 text-dark fw-medium">Delayed</p>
-                    </div>
-                    <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['delayed'] ?? 0 }}</h5>
-                </a>
-
-                <!-- Item 4 -->
-                <a href="{{ $statusLink('completed') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'completed' ? 'border-primary' : '' }}">
+                {{-- <a href="{{ $statusLink('start') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'start' ? 'border-primary' : '' }}"> --}}
                     <div class="d-flex align-items-center gap-2">
                         <div class="avatar avatar-sm rounded-circle bg-success">
-                            <i class="icon-check-check fs-14"></i>
+                            <i class="icon-clock-alert fs-14"></i>
                         </div>
-                        <p class="mb-0 text-dark fw-medium">Completed</p>
+                        <p class="mb-0 text-dark fw-medium">Cooking Start</p>
                     </div>
-                    <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['completed'] ?? 0 }}</h5>
-                </a>
+                    <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['start'] ?? 0 }}</h5>
+                {{-- </a> --}}
+
+                 <div class="d-flex align-items-center gap-2">
+                        <div class="avatar avatar-sm rounded-circle bg-success">
+                            <i class="icon-clock-alert fs-14"></i>
+                        </div>
+                        <p class="mb-0 text-dark fw-medium">Cooking Complete</p>
+                    </div>
+                    <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['done'] ?? 0 }}</h5>
+
             </div>
             <div class="gap-2 d-flex align-items-center flex-wrap">
                 <form method="get" class="input-group input-group-flat w-auto">
@@ -77,6 +64,7 @@
 
             @forelse ($data['list'] as $cart)
                 @php
+
                     $customerName = optional($cart->customer)->name ?: 'Walk in Customer';
                     $orderTypeRaw = strtolower((string) ($cart->order_type ?? ''));
                     $orderTypeLabel = $orderTypeRaw === 'table' ? 'Dine In'
@@ -88,8 +76,8 @@
                         $filteredItems = $cart->cartItems->where('status', 'inprogress');
                     } elseif ($currentStatus === 'completed') {
                         $filteredItems = $cart->cartItems->where('status', 'completed');
-                    } elseif ($currentStatus === 'delayed') {
-                        $filteredItems = $cart->cartItems->where('status', 'delayed');
+                    } elseif ($currentStatus === 'start') {
+                        $filteredItems = $cart->cartItems->where('status', 'start');
                     } elseif ($currentStatus === 'in_kitchen') {
                         $filteredItems = $cart->cartItems->filter(function ($item) {
                             $statusVal = strtolower((string) ($item->status ?? ''));
@@ -99,16 +87,16 @@
 
                     $itemStatuses = $filteredItems->pluck('status')->filter()->map(fn ($s) => strtolower((string) $s));
                     $status = 'new';
-                    if ($itemStatuses->contains('delayed')) {
-                        $status = 'delayed';
+                    if ($itemStatuses->contains('start')) {
+                        $status = 'start';
                     } elseif ($itemStatuses->contains('inprogress')) {
                         $status = 'inprogress';
                     } elseif ($itemStatuses->contains('completed')) {
                         $status = 'completed';
                     }
 
-                    $headerClass = $status === 'delayed' ? 'bg-danger' : ($status === 'completed' ? 'bg-success' : ($status === 'inprogress' ? 'bg-secondary' : 'bg-gray'));
-                    $dotClass = $status === 'completed' ? 'success' : ($status === 'delayed' ? 'danger' : '');
+                    $headerClass = $status === 'start' ? 'bg-success' : ($status === 'completed' ? 'bg-success' : ($status === 'inprogress' ? 'bg-secondary' : 'bg-gray'));
+                    $dotClass = $status === 'completed' ? 'success' : ($status === 'start' ? 'success' : '');
                 @endphp
                 <div class="col-xl-4 col-lg-6 col-md-6 d-flex kitchen-details">
                     <div class="card flex-fill mb-0">
@@ -162,6 +150,20 @@
                             </div>
                         </div>
 
+                        @if ($cart->cartItems->first()->status == 'inprogress')
+                            <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
+                                <a href="#" class="btn btn-outline-light w-100 js-start-done"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#cooking_start_modal"
+                                   data-cart-id="{{ $cart->id }}"
+                                   data-order-id="{{ $cart->order_id ?? $cart->id }}"
+                                   onclick="document.getElementById('kitchen-start-cart').value='{{ $cart->id }}';document.getElementById('kitchen-start-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
+                                    <i class="icon-check-check me-2"></i>
+                                    <span>Mark Start</span>
+                                </a>
+                            </div>
+                       
+                        @elseif ($cart->cartItems->first()->status == 'start')
                         <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
                             <a href="#" class="btn btn-outline-light w-100 js-mark-done"
                                data-bs-toggle="modal"
@@ -173,17 +175,7 @@
                                 <span>Mark Done</span>
                             </a>
                         </div>
-                        <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
-                            <a href="#" class="btn btn-outline-light w-100 js-delay-done"
-                               data-bs-toggle="modal"
-                               data-bs-target="#cooking_delay_modal"
-                               data-cart-id="{{ $cart->id }}"
-                               data-order-id="{{ $cart->order_id ?? $cart->id }}"
-                               onclick="document.getElementById('kitchen-delay-cart').value='{{ $cart->id }}';document.getElementById('kitchen-delay-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
-                                <i class="icon-check-check me-2"></i>
-                                <span>Mark Delay</span>
-                            </a>
-                        </div>
+                         @endif
 
                     </div>
                 </div>
@@ -203,59 +195,6 @@
 <!-- ========================
     End Page Content
 ========================= -->
-
-<!-- Print details modal -->
-<div class="modal fade" id="print_order">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header border-0">
-                <h4 class="modal-title">Print Reciept</h4>
-                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-            </div>
-            <div class="modal-body"> 
-                <!-- Item 1 -->
-                <div class="mb-3 pb-3 border-bottom">
-                    <h5 class="mb-3 fs-16">Order Info</h5>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Date & Time <span class="fw-medium text-dark">25/11/2025 - 08:45 PM</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Order No <span class="fw-medium text-dark"> #54654</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Token No <span class="fw-medium text-dark"> 20</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> No of Items <span class="fw-medium text-dark"> 4</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Order Type<span class="fw-medium text-dark"> Dine In (TabIe 4) </span> </h6>
-                </div>
-
-                <!-- Item 2 -->
-                <div class="mb-3 pb-3 border-bottom">
-                    <h5 class="mb-3 fs-16">Ordered Menus</h5>
-                    <h6 class="fs-14 fw-normal d-flex align-items-start justify-content-between mb-3 flex-column gap-2">Grilled Chicken Ã—1 
-                        <div class="bg-light rounded py-1 px-2">
-                            <p class="mb-0 fw-medium d-flex align-items-center text-dark"> <i class="icon-badge-info me-1"></i> Notes : Extra Spicy,  With extra Pepperoni</p>
-                        </div>
-                    </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-start justify-content-between mb-3 flex-column gap-2"> Chicken Taco Ã—2 
-                    </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-start justify-content-between mb-3 flex-column gap-2"> Lobster Thermidor Ã—1 
-                        <div class="bg-light rounded py-1 px-2">
-                            <p class="mb-0 fw-medium d-flex align-items-center text-dark"> <i class="icon-badge-info me-1"></i> Notes : Extra Spicy, Remove Scalp</p>
-                        </div> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Grilled Chicken Ã—1 </h6>
-                </div>
-
-                <!-- Item 3 -->
-                <div class="mb-3 pb-3 border-bottom">
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span class="fw-medium text-dark">$267</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (10%)<span class="fw-medium text-dark"> $268</span> </h6>
-                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Service Charge <span class="fw-medium text-dark"> $15</span> </h6>
-                </div>
-                <h5 class="mb-0 d-flex align-items-center justify-content-between">Total <span>$274</span></h5>
-            </div>
-
-            <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
-                <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary w-100 m-0">Print</button>
-            </div>
-        </div>
-    </div>
-</div>
 
 <!-- Start Modal  -->
 <div class="modal fade" id="cooking_started_modal">
@@ -304,7 +243,7 @@
 <!-- End Modal  --> 
 
 <!-- Start Modal  -->
-<div class="modal fade" id="cooking_delay_modal">
+<div class="modal fade" id="cooking_start_modal">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
             <div class="modal-body text-center p-4">
@@ -313,13 +252,13 @@
                         <img src="{{ asset('adminAssests/img/icons/checked-img.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
                     </span>
                 </div>
-                <h4 class="mb-1">Cooking Delayed</h4>
-                <p class="mb-4">Order <span id="kitchen-delay-order" class="text-dark fw-semibold">#</span> has been deleyed</p>
-                <form method="post" action="{{ route('admin.kitchens.delay') }}" class="d-flex justify-content-between gap-2">
+                <h4 class="mb-1">Cooking start</h4>
+                <p class="mb-4">Order <span id="kitchen-start-order" class="text-dark fw-semibold">#</span> has been started</p>
+                <form method="post" action="{{ route('admin.kitchens.start') }}" class="d-flex justify-content-between gap-2">
                     @csrf
-                    <input type="hidden" name="cart_id" id="kitchen-delay-cart" value="">
+                    <input type="hidden" name="cart_id" id="kitchen-start-cart" value="">
                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary w-100">Mark Delay</button>
+                    <button type="submit" class="btn btn-primary w-100">Mark start</button>
                 </form>
             </div>
         </div>
@@ -396,11 +335,11 @@
 
 (function () {
     const init = function () {
-    const modal = document.getElementById('cooking_delay_modal');
+    const modal = document.getElementById('cooking_start_modal');
     if (!modal) return;
 
-    const cartInput = modal.querySelector('#kitchen-delay-cart');
-    const orderLabel = modal.querySelector('#kitchen-delay-order');
+    const cartInput = modal.querySelector('#kitchen-start-cart');
+    const orderLabel = modal.querySelector('#kitchen-start-order');
 
     const fillModal = function (button) {
         if (!button) return;
@@ -410,7 +349,7 @@
         if (orderLabel) orderLabel.textContent = orderId ? `#${orderId}` : '#';
     };
 
-    document.querySelectorAll('.js-delay-done').forEach(function (button) {
+    document.querySelectorAll('.js-start-done').forEach(function (button) {
         button.addEventListener('click', function () {
             fillModal(button);
         });
@@ -437,16 +376,8 @@
     }
 })();
 
-// setInterval(function () {
-//     $('.kitchen-details').each(function () {
-//         let container = $(this);
 
-//         container.load(window.location.href + ' .kitchen-details > *');
-//     });
-// }, 3000);
 </script>
 @endpush
 
 @endsection
-
-

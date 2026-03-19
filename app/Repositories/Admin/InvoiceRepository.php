@@ -16,7 +16,7 @@ class InvoiceRepository implements InvoiceRepositoryInterface
         $tenant   = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $query = PosOrder::with(['tenant', 'customer'])
+        $query = PosOrder::with(['tenant', 'customer','transactions'])
             ->where('tenant_id', $tenantId);
 
         // Search Filter
