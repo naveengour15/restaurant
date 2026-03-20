@@ -49,8 +49,8 @@
 
             </div>
             <div class="gap-2 d-flex align-items-center flex-wrap">
-                <form method="get" class="input-group input-group-flat w-auto">
-                    <input type="text" name="search" class="form-control" placeholder="Search" value="{{ $data['filters']['search'] ?? '' }}">
+                <form method="get" class="input-group input-group-flat w-auto" id="kitchen-search-form">
+                    <input type="text" name="search" class="form-control" id="kitchen-search-input" placeholder="Search" value="{{ $data['filters']['search'] ?? '' }}" autocomplete="off">
                     <button class="input-group-text" type="submit">
                         <i class="icon-search text-dark"></i>
                     </button>
@@ -60,125 +60,156 @@
         <!-- End Page Header -->
 
         <!-- start row -->
-        <div class="row g-4">
+        <div class="row g-4" id="kitchen-results">
 
             @forelse ($data['list'] as $cart)
                 @php
-
+    
                     $customerName = optional($cart->customer)->name ?: 'Walk in Customer';
                     $orderTypeRaw = strtolower((string) ($cart->order_type ?? ''));
-                    $orderTypeLabel = $orderTypeRaw === 'table' ? 'Dine In'
+                    $orderTypeLabel = $orderTypeRaw === 'table' ? 'Table'
                         : ($orderTypeRaw === 'take away' || $orderTypeRaw === 'takeaway' ? 'Take Away'
                         : ($orderTypeRaw === 'delivery' ? 'Delivery' : ucfirst($orderTypeRaw)));
+                    $tableNumber = trim((string) ($cart->table_no ?? ''));
 
                     $filteredItems = $cart->cartItems;
                     if ($currentStatus === 'inprogress') {
                         $filteredItems = $cart->cartItems->where('status', 'inprogress');
-                    } elseif ($currentStatus === 'completed') {
-                        $filteredItems = $cart->cartItems->where('status', 'completed');
-                    } elseif ($currentStatus === 'start') {
+                    }elseif ($currentStatus === 'start') {
                         $filteredItems = $cart->cartItems->where('status', 'start');
-                    } elseif ($currentStatus === 'in_kitchen') {
+                    } 
+                    elseif ($currentStatus === 'done') {
+                        $filteredItems = $cart->cartItems->where('status', 'done');
+                    }
+                    
+                    elseif ($currentStatus === 'in_kitchen') {
                         $filteredItems = $cart->cartItems->filter(function ($item) {
                             $statusVal = strtolower((string) ($item->status ?? ''));
                             return $statusVal === '' || $statusVal === 'pending';
                         });
                     }
 
-                    $itemStatuses = $filteredItems->pluck('status')->filter()->map(fn ($s) => strtolower((string) $s));
-                    $status = 'new';
-                    if ($itemStatuses->contains('start')) {
-                        $status = 'start';
-                    } elseif ($itemStatuses->contains('inprogress')) {
-                        $status = 'inprogress';
-                    } elseif ($itemStatuses->contains('completed')) {
-                        $status = 'completed';
+                    $statusGroups = collect();
+                    if ($currentStatus !== '') {
+                        if ($filteredItems->isNotEmpty()) {
+                            $statusGroups = collect([[
+                                'status' => $currentStatus,
+                                'items' => $filteredItems->values(),
+                            ]]);
+                        }
+                    } else {
+                        $statusGroups = $filteredItems
+                            ->groupBy(function ($item) {
+                                $status = strtolower((string) ($item->status ?? ''));
+                                return in_array($status, ['inprogress', 'start', 'done'], true) ? $status : 'done';
+                            })
+                            ->sortBy(function ($items, $statusKey) {
+                                return match ($statusKey) {
+                                    'inprogress' => 1,
+                                    'start' => 2,
+                                    'done' => 3
+                                };
+                            })
+                            ->map(function ($items, $statusKey) {
+                                return [
+                                    'status' => $statusKey,
+                                    'items' => $items->values(),
+                                ];
+                            })
+                            ->values();
                     }
-
-                    $headerClass = $status === 'start' ? 'bg-success' : ($status === 'completed' ? 'bg-success' : ($status === 'inprogress' ? 'bg-secondary' : 'bg-gray'));
-                    $dotClass = $status === 'completed' ? 'success' : ($status === 'start' ? 'success' : '');
                 @endphp
-                <div class="col-xl-4 col-lg-6 col-md-6 d-flex kitchen-details">
-                    <div class="card flex-fill mb-0">
-                        <div class="card-header {{ $headerClass }}">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="avatar rounded-circle bg-white">
-                                        <i class="icon-hand-platter fs-24 text-dark"></i>
-                                    </div>
-                                    <p class="mb-0 text-white fw-semibold fs-14px">{{ $customerName }}
-                                        <span class="fs-13 fw-normal d-block mt-1">{{ $orderTypeLabel }}</span>
-                                    </p>
-                                </div>
-                                <span class="badge bg-white text-center text-dark">#{{ $cart->order_id ?? $cart->id }}</span>
-                            </div>
-                        </div>
-                        <div class="card-body border-bottom">
-                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                                <h6 class="mb-0 fw-normal fs-14">Token No : <span class="fw-semibold">{{ $cart->id }}</span></h6>
-                                <p class="mb-0 fw-normal text-dark">{{ optional($cart->created_at)->format('d M Y, h:i A') }}</p>
-                            </div>
-                        </div>
-
-                        <div class="card-body">
-                            <div class="orders-list mb-4">
-                                @foreach ($filteredItems->sortBy('id') as $item)
-                                    @php
-                                        $variation = trim((string) ($item->variation_name ?? ''));
-                                        $itemName = trim((string) ($item->item_name ?? ''));
-                                        $displayName = $variation !== '' ? ($itemName . ' - ' . $variation) : $itemName;
-                                        $addons = is_array($item->addons) ? $item->addons : [];
-                                        $addonNames = collect($addons)->map(function ($addon) {
-                                            $name = trim((string) ($addon['name'] ?? ''));
-                                            $qty = (int) ($addon['qty'] ?? 0);
-                                            if ($name == '' || $qty < 1) return null;
-                                            return $name . ' x' . $qty;
-                                        })->filter()->values()->implode(', ');
-                                    @endphp
-                                    <div class="border-bottom-dashed mb-3 pb-3">
-                                        <div class="orders text-dark mb-2">
-                                            <p><span class="dot {{ $dotClass }}"></span>{{ $displayName }}</p>
-                                            <p class="text-dark">&times;{{ (int) ($item->item_qty ?? 0) }}</p>
+                @foreach ($statusGroups as $group)
+                    @php
+                        $groupStatus = $group['status'];
+                        $groupItems = collect($group['items'])->sortBy('id');
+                        $headerClass = $groupStatus === 'start' ? 'bg-success' : ($groupStatus === 'done' ? 'bg-success' : ($groupStatus === 'inprogress' ? 'bg-secondary' : 'bg-gray'));
+                        $dotClass = $groupStatus === 'done' ? 'success' : ($groupStatus === 'start' ? 'success' : '');
+                    @endphp
+                    <div class="col-xl-4 col-lg-6 col-md-6 d-flex kitchen-details">
+                        <div class="card flex-fill mb-0">
+                            <div class="card-header {{ $headerClass }}">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar rounded-circle bg-white">
+                                            <i class="icon-hand-platter fs-24 text-dark"></i>
                                         </div>
-                                        @if ($addonNames !== '')
-                                            <div class="bg-light rounded py-1 px-2">
-                                                <p class="mb-0 fw-medium d-flex align-items-center text-dark"><i class="icon-badge-info me-1"></i> Notes : {{ $addonNames }}</p>
-                                            </div>
-                                        @endif
+                                        <p class="mb-0 text-white fw-semibold fs-14px">{{ $customerName }}
+                                            <span class="fs-13 fw-normal d-block mt-1">{{ $orderTypeLabel }}</span>
+                                            @if ($tableNumber !== '')
+                                                <span class="fs-13 fw-normal d-block">Table No : {{ $tableNumber }}</span>
+                                            @endif
+                                        </p>
                                     </div>
-                                @endforeach
+                                    <span class="badge bg-white text-center text-dark">#{{ $cart->order_id ?? $cart->id }}</span>
+                                </div>
                             </div>
-                        </div>
-
-                        @if ($cart->cartItems->first()->status == 'inprogress')
-                            <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
-                                <a href="#" class="btn btn-outline-light w-100 js-start-done"
-                                   data-bs-toggle="modal"
-                                   data-bs-target="#cooking_start_modal"
-                                   data-cart-id="{{ $cart->id }}"
-                                   data-order-id="{{ $cart->order_id ?? $cart->id }}"
-                                   onclick="document.getElementById('kitchen-start-cart').value='{{ $cart->id }}';document.getElementById('kitchen-start-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
-                                    <i class="icon-check-check me-2"></i>
-                                    <span>Mark Start</span>
-                                </a>
+                            <div class="card-body border-bottom">
+                                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                    <h6 class="mb-0 fw-normal fs-14">Token No : <span class="fw-semibold">{{ $cart->id }}</span></h6>
+                                    <p class="mb-0 fw-normal text-dark">{{ optional($cart->created_at)->format('d M Y, h:i A') }}</p>
+                                </div>
                             </div>
-                       
-                        @elseif ($cart->cartItems->first()->status == 'start')
-                        <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
-                            <a href="#" class="btn btn-outline-light w-100 js-mark-done"
-                               data-bs-toggle="modal"
-                               data-bs-target="#cooking_done_modal"
-                               data-cart-id="{{ $cart->id }}"
-                               data-order-id="{{ $cart->order_id ?? $cart->id }}"
-                               onclick="document.getElementById('kitchen-complete-cart').value='{{ $cart->id }}';document.getElementById('kitchen-complete-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
-                                <i class="icon-check-check me-2"></i>
-                                <span>Mark Done</span>
-                            </a>
-                        </div>
-                         @endif
 
+                            <div class="card-body">
+                                <div class="orders-list mb-4">
+                                    @foreach ($groupItems as $item)
+                                        @php
+                                            $variation = trim((string) ($item->variation_name ?? ''));
+                                            $itemName = trim((string) ($item->item_name ?? ''));
+                                            $displayName = $variation !== '' ? ($itemName . ' - ' . $variation) : $itemName;
+                                            $addons = is_array($item->addons) ? $item->addons : [];
+                                            $addonNames = collect($addons)->map(function ($addon) {
+                                                $name = trim((string) ($addon['name'] ?? ''));
+                                                $qty = (int) ($addon['qty'] ?? 0);
+                                                if ($name == '' || $qty < 1) return null;
+                                                return $name . ' x' . $qty;
+                                            })->filter()->values()->implode(', ');
+                                        @endphp
+                                        <div class="border-bottom-dashed mb-3 pb-3">
+                                            <div class="orders text-dark mb-2">
+                                                <p><span class="dot {{ $dotClass }}"></span>{{ $displayName }}</p>
+                                                <p class="text-dark">&times;{{ (int) ($item->item_qty ?? 0) }}</p>
+                                            </div>
+                                            @if ($addonNames !== '')
+                                                <div class="bg-light rounded py-1 px-2">
+                                                    <p class="mb-0 fw-medium d-flex align-items-center text-dark"><i class="icon-badge-info me-1"></i> Notes : {{ $addonNames }}</p>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            @if ($groupStatus === 'inprogress')
+                                <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
+                                    <a href="#" class="btn btn-outline-light w-100 js-start-done"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#cooking_start_modal"
+                                       data-cart-id="{{ $cart->id }}"
+                                       data-order-id="{{ $cart->order_id ?? $cart->id }}"
+                                       onclick="document.getElementById('kitchen-start-cart').value='{{ $cart->id }}';document.getElementById('kitchen-start-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
+                                        <i class="icon-check-check me-2"></i>
+                                        <span>Mark Start</span>
+                                    </a>
+                                </div>
+                            @elseif ($groupStatus === 'start')
+                                <div class="card-footer d-flex align-items-center justify-content-between gap-2 pt-0 border-0 flex-wrap flex-xl-nowrap">
+                                    <a href="#" class="btn btn-outline-light w-100 js-mark-done"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#cooking_done_modal"
+                                       data-cart-id="{{ $cart->id }}"
+                                       data-order-id="{{ $cart->order_id ?? $cart->id }}"
+                                       onclick="document.getElementById('kitchen-complete-cart').value='{{ $cart->id }}';document.getElementById('kitchen-complete-order').textContent='#{{ $cart->order_id ?? $cart->id }}';">
+                                        <i class="icon-check-check me-2"></i>
+                                        <span>Mark Done</span>
+                                    </a>
+                                </div>
+                            @endif
+
+                        </div>
                     </div>
-                </div>
+                @endforeach
             @empty
                 <div class="col-12">
                     <div class="alert alert-info mb-0">No kitchen orders found.</div>
@@ -289,6 +320,84 @@
 
 @push('scripts')
 <script>
+(function () {
+    const init = function () {
+    const form = document.getElementById('kitchen-search-form');
+    const input = document.getElementById('kitchen-search-input');
+    const results = document.getElementById('kitchen-results');
+    if (!form || !input || !results) return;
+
+    let debounceTimer = null;
+    let controller = null;
+
+    const runSearch = function () {
+        const url = new URL(form.getAttribute('action') || window.location.href, window.location.origin);
+        const params = new URLSearchParams(window.location.search);
+        const searchValue = input.value.trim();
+
+        params.set(input.name, searchValue);
+        if (searchValue === '') {
+            params.delete(input.name);
+        }
+
+        url.search = params.toString();
+
+        if (controller) {
+            controller.abort();
+        }
+
+        controller = new AbortController();
+        input.setAttribute('aria-busy', 'true');
+
+        fetch(url.toString(), {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            signal: controller.signal,
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('Search request failed');
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nextResults = doc.getElementById('kitchen-results');
+                if (!nextResults) return;
+                results.innerHTML = nextResults.innerHTML;
+                window.history.replaceState({}, '', url.toString());
+            })
+            .catch(function (error) {
+                if (error.name !== 'AbortError') {
+                    console.error(error);
+                }
+            })
+            .finally(function () {
+                input.removeAttribute('aria-busy');
+            });
+    };
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearTimeout(debounceTimer);
+        runSearch();
+    });
+
+    input.addEventListener('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(runSearch, 350);
+    });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
+
 (function () {
     const init = function () {
     const modal = document.getElementById('cooking_done_modal');

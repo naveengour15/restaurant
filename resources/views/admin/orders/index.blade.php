@@ -11,9 +11,32 @@
     $searchValue = (string) ($filters['q'] ?? '');
     $dateFrom = (string) ($filters['date_from'] ?? '');
     $dateTo = (string) ($filters['date_to'] ?? '');
+    $activeTab = strtolower(trim((string) ($filters['active_tab'] ?? 'all')));
+    $orderTypes = $data['orderTypes'] ?? collect();
+    if (!($orderTypes instanceof \Illuminate\Support\Collection)) {
+        $orderTypes = collect($orderTypes);
+    }
+    $orderTypeFilter = trim((string) ($filters['order_type'] ?? ''));
+    if ($orderTypeFilter === '') {
+        $orderTypeFilter = 'all';
+    }
+    if (!in_array($activeTab, ['all', 'kitchen', 'progress', 'delivered', 'cancelled'], true)) {
+        $activeTab = 'all';
+    }
 
     $normalizeStatus = static function ($status) {
         return strtolower(trim((string) $status));
+    };
+
+    $stringContains = static function (?string $haystack, string $needle): bool {
+        $haystack = strtolower(trim((string) $haystack));
+        $needle = strtolower(trim($needle));
+
+        if ($needle === '') {
+            return true;
+        }
+
+        return $haystack !== '' && str_contains($haystack, $needle);
     };
 
     $isPending = static function ($status) use ($normalizeStatus) {
@@ -52,12 +75,14 @@
     if (!($kitchenCarts instanceof \Illuminate\Support\Collection)) {
         $kitchenCarts = collect($kitchenCarts);
     }
+    $kitchenOrdersCount = $kitchenCarts->count();
     $kitchenItemsTotal = (int) ($data['kitchenItemsTotal'] ?? $kitchenCarts->sum('kitchen_items_count'));
 
     $progressCarts = $data['progressCarts'] ?? collect();
     if (!($progressCarts instanceof \Illuminate\Support\Collection)) {
         $progressCarts = collect($progressCarts);
     }
+    $progressOrdersCount = $progressCarts->count();
     $progressItemsTotal = (int) ($data['progressItemsTotal'] ?? $progressCarts->sum('progress_items_count'));
 
     $statusBadgeClass = static function (string $status): string {
@@ -70,6 +95,103 @@
             default => 'secondary',
         };
     };
+
+    $orderMatchesSearch = static function ($order) use ($searchValue, $stringContains) {
+        $needle = strtolower(trim($searchValue));
+        if ($needle === '') {
+            return true;
+        }
+
+        $fields = [
+            $order->id ?? '',
+            $order->token_no ?? '',
+            $order->customer_name ?? '',
+            $order->waiter_name ?? '',
+            $order->table_name ?? '',
+            $order->room_name ?? '',
+            $order->order_type ?? '',
+            $order->status ?? '',
+        ];
+
+        foreach ($fields as $field) {
+            if ($stringContains((string) $field, $needle)) {
+                return true;
+            }
+        }
+
+        $items = $order->orderItems ?? collect();
+        if (!($items instanceof \Illuminate\Support\Collection)) {
+            $items = collect($items);
+        }
+
+        foreach ($items as $item) {
+            if (
+                $stringContains((string) ($item->item_name ?? ''), $needle) ||
+                $stringContains((string) ($item->variation_name ?? ''), $needle)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    $cartMatchesSearch = static function ($cart, string $itemsKey, string $linkedOrderKey) use ($searchValue, $stringContains) {
+        $needle = strtolower(trim($searchValue));
+        if ($needle === '') {
+            return true;
+        }
+
+        $linkedOrder = $cart->{$linkedOrderKey} ?? null;
+        $tokenNo = $linkedOrder->token_no ?? null;
+
+        $fields = [
+            $cart->id ?? '',
+            $cart->order_type ?? '',
+            $cart->table_no ?? '',
+            $cart->room_no ?? '',
+            $cart->customer_name ?? '',
+            $cart->waiter_name ?? '',
+            $cart->progress_status ?? '',
+            $cart->kitchen_status ?? '',
+            $tokenNo ?? '',
+        ];
+
+        foreach ($fields as $field) {
+            if ($stringContains((string) $field, $needle)) {
+                return true;
+            }
+        }
+
+        $items = $cart->{$itemsKey} ?? collect();
+        if (!($items instanceof \Illuminate\Support\Collection)) {
+            $items = collect($items);
+        }
+
+        foreach ($items as $item) {
+            if (
+                $stringContains((string) ($item->item_name ?? ''), $needle) ||
+                $stringContains((string) ($item->variation_name ?? ''), $needle)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+
+    $orders = $orders->filter(fn ($order) => $orderMatchesSearch($order))->values();
+    $pendingOrders = $pendingOrders->filter(fn ($order) => $orderMatchesSearch($order))->values();
+    $processingOrders = $processingOrders->filter(fn ($order) => $orderMatchesSearch($order))->values();
+    $completedOrders = $completedOrders->filter(fn ($order) => $orderMatchesSearch($order))->values();
+    $cancelledOrders = $cancelledOrders->filter(fn ($order) => $orderMatchesSearch($order))->values();
+
+    $kitchenCarts = $kitchenCarts->filter(fn ($cart) => $cartMatchesSearch($cart, 'kitchen_items', 'kitchen_order'))->values();
+    $progressCarts = $progressCarts->filter(fn ($cart) => $cartMatchesSearch($cart, 'progress_items', 'progress_order'))->values();
+    $kitchenOrdersCount = $kitchenCarts->count();
+    $progressOrdersCount = $progressCarts->count();
+    $kitchenItemsTotal = (int) $kitchenCarts->sum('kitchen_items_count');
+    $progressItemsTotal = (int) $progressCarts->sum('progress_items_count');
 @endphp
 
 <div class="page-wrapper">
@@ -102,7 +224,7 @@
                         <div class="d-flex align-items-center justify-content-between flex-wrap">
                             <div>
                                 <span class="fs-13 fw-medium mb-1 d-block">In Kitchen</span>
-                                <h4 class="mb-0">{{ $kitchenItemsTotal }}</h4>
+                                <h4 class="mb-0">{{ $kitchenOrdersCount }}</h4>
                             </div>
                             <div class="avatar bg-soft-primary fs-20 rounded-circle flex-shrink-0">
                                 <i class="icon-circle-arrow-out-down-right"></i>
@@ -117,8 +239,8 @@
                     <div class="card-body p-3">
                         <div class="d-flex align-items-center justify-content-between flex-wrap">
                             <div>
-                                <span class="fs-13 fw-medium mb-1 d-block">Processing</span>
-                                <h4 class="mb-0">{{ $processingCount }}</h4>
+                                <span class="fs-13 fw-medium mb-1 d-block">In Progress</span>
+                                <h4 class="mb-0">{{ $progressOrdersCount }}</h4>
                             </div>
                             <div class="avatar bg-soft-orange fs-20 rounded-circle flex-shrink-0">
                                 <i class="icon-loader"></i>
@@ -133,7 +255,7 @@
                     <div class="card-body p-3">
                         <div class="d-flex align-items-center justify-content-between flex-wrap">
                             <div>
-                                <span class="fs-13 fw-medium mb-1 d-block">Delivered</span>
+                                <span class="fs-13 fw-medium mb-1 d-block">Completed</span>
                                 <h4 class="mb-0">{{ $deliveredCount }}</h4>
                             </div>
                             <div class="avatar badge-soft-success fs-20 rounded-circle flex-shrink-0">
@@ -164,19 +286,19 @@
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-4 mb-4 border-bottom">
             <ul class="nav nav-tabs nav-tabs-solid border-0" role="tablist">
                 <li class="nav-item">
-                    <a href="#order-tab1" class="nav-link active" data-bs-toggle="tab">All Orders ({{ $orders->count() }})</a>
+                    <a href="#order-tab1" class="nav-link {{ $activeTab === 'all' ? 'active' : '' }}" data-bs-toggle="tab" data-tab-key="all">All Orders ({{ $orders->count() }})</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#order-tab2" class="nav-link" data-bs-toggle="tab">In Kitchen ({{ $kitchenItemsTotal }})</a>
+                    <a href="#order-tab2" class="nav-link {{ $activeTab === 'kitchen' ? 'active' : '' }}" data-bs-toggle="tab" data-tab-key="kitchen">In Kitchen ({{ $kitchenOrdersCount }})</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#order-tab3" class="nav-link" data-bs-toggle="tab">In Progress ({{ $progressItemsTotal }})</a>
+                    <a href="#order-tab3" class="nav-link {{ $activeTab === 'progress' ? 'active' : '' }}" data-bs-toggle="tab" data-tab-key="progress">In Progress ({{ $progressOrdersCount }})</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#order-tab4" class="nav-link" data-bs-toggle="tab">Delivered ({{ $completedOrders->count() }})</a>
+                    <a href="#order-tab4" class="nav-link {{ $activeTab === 'delivered' ? 'active' : '' }}" data-bs-toggle="tab" data-tab-key="delivered">Completed ({{ $completedOrders->count() }})</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#order-tab5" class="nav-link" data-bs-toggle="tab">Cancelled ({{ $cancelledOrders->count() }})</a>
+                    <a href="#order-tab5" class="nav-link {{ $activeTab === 'cancelled' ? 'active' : '' }}" data-bs-toggle="tab" data-tab-key="cancelled">Cancelled ({{ $cancelledOrders->count() }})</a>
                 </li>
             </ul>
 
@@ -190,14 +312,23 @@
                             <i class="icon-search text-dark"></i>
                         </span>
                     </div>
+                    <div class="input-group input-group-flat w-auto">
+                        <select class="form-select form-select-sm" id="orderTypeFilter" name="order_type" aria-label="Order type">
+                            <option value="all" {{ strcasecmp($orderTypeFilter, 'all') === 0 ? 'selected' : '' }}>All Order Types</option>
+                            @foreach ($orderTypes as $type)
+                                <option value="{{ $type }}" {{ strcasecmp($orderTypeFilter, $type) === 0 ? 'selected' : '' }}>{{ $type }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <input type="hidden" name="date_from" value="{{ $dateFrom }}">
                 <input type="hidden" name="date_to" value="{{ $dateTo }}">
+                <input type="hidden" name="active_tab" id="activeTabInput" value="{{ $activeTab }}">
             </form>
         </div>
 
         <div class="tab-content">
-            <div class="tab-pane show active" id="order-tab1">
+            <div class="tab-pane fade {{ $activeTab === 'all' ? 'show active' : '' }}" id="order-tab1">
                 <div class="row">
                     @forelse($orders as $order)
                         @include('admin.orders.partials.order-card', ['order' => $order])
@@ -211,7 +342,7 @@
                 </div>
             </div>
 
-            <div class="tab-pane show" id="order-tab2">
+            <div class="tab-pane fade {{ $activeTab === 'kitchen' ? 'show active' : '' }}" id="order-tab2">
                 <div class="row">
                     @forelse($kitchenCarts as $cart)
                         @php
@@ -286,7 +417,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="status" value="Delivered">
                                                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                                                    <i class="icon-check-check me-2"></i>Delivered
+                                                                    <i class="icon-check-check me-2"></i>Completed
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -311,21 +442,25 @@
                                             @if($kitchenStatus !== '')
                                                 <span class="badge badge-soft-{{ $kitchenStatusClass }}">Kitchen Status: {{ strtoupper($kitchenStatus) }}</span>
                                             @endif
-                                            <span class="badge badge-soft-primary">Items: {{ $cartItemsCount }}</span>
+                                            {{-- <span class="badge badge-soft-primary">Items: {{ $cartItemsCount }}</span> --}}
                                         </div>
                                     </div>
 
+                                    @php
+                                        $firstItem = $items->first();
+                                        $remainingItemsCount = max(0, $items->count() - 1);
+                                    @endphp
                                     <div class="mb-3 pb-3 border-bottom">
                                         <div class="orders-list">
-                                            @forelse($items as $item)
+                                            @if($firstItem)
                                                 @php
-                                                    $itemName = trim((string) ($item->item_name ?? 'Item'));
-                                                    $itemQty = (int) ($item->item_qty ?? 1);
+                                                    $itemName = trim((string) ($firstItem->item_name ?? 'Item'));
+                                                    $itemQty = (int) ($firstItem->item_qty ?? 1);
 
-                                                    $variationName = trim((string) ($item->variation_name ?? ''));
-                                                    $variationQty = (int) ($item->variation_qty ?? 0);
+                                                    $variationName = trim((string) ($firstItem->variation_name ?? ''));
+                                                    $variationQty = (int) ($firstItem->variation_qty ?? 0);
 
-                                                    $addons = $item->addons ?? null;
+                                                    $addons = $firstItem->addons ?? null;
                                                     if (is_string($addons) && $addons !== '') {
                                                         $decodedAddons = json_decode($addons, true);
                                                         $addons = is_array($decodedAddons) ? $decodedAddons : [];
@@ -376,10 +511,15 @@
                                                         @endif
                                                     </div>
                                                 @endif
-                                            @empty
+                                            @else
                                                 <p class="mb-0 fs-13 text-muted">No items</p>
-                                            @endforelse
+                                            @endif
                                         </div>
+                                        @if($remainingItemsCount > 0)
+                                            <div class="mt-2 d-flex justify-content-end">
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                            </div>
+                                        @endif
                                     </div>
 
                                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -399,7 +539,7 @@
                 </div>
             </div>
 
-            <div class="tab-pane show" id="order-tab3">
+            <div class="tab-pane fade {{ $activeTab === 'progress' ? 'show active' : '' }}" id="order-tab3">
                 <div class="row">
                     @forelse($progressCarts as $cart)
                         @php
@@ -475,7 +615,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="status" value="Delivered">
                                                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                                                    <i class="icon-check-check me-2"></i>Delivered
+                                                                    <i class="icon-check-check me-2"></i>Completed
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -488,6 +628,23 @@
                                                                 </button>
                                                             </form>
                                                         </li>
+                                                    </ul>
+                                                </div>
+                                            @endif
+
+                                            @if(!empty($cartTable) && $progressOrderId == 0)
+                                                <div class="dropstart">
+                                                    <button class="btn btn-sm btn-icon btn-white rounded-circle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
+                                                        <i class="icon-ellipsis-vertical"></i>
+                                                    </button>
+                                                    <ul class="dropdown-menu p-3">
+                                                        @if(strtolower((string) $paymentStatus) !== 'paid')
+                                                            <li>
+                                                                <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-sync-url="{{ url('admin/syncTableCartOrders/'.$cartId) }}">
+                                                                    <i class="icon-pointer me-2"></i>Pay & Complete 
+                                                                </a>
+                                                            </li>
+                                                        @endif
                                                     </ul>
                                                 </div>
                                             @endif
@@ -504,17 +661,21 @@
                                         </div>
                                     </div>
 
+                                    @php
+                                        $firstItem = $items->first();
+                                        $remainingItemsCount = max(0, $items->count() - 1);
+                                    @endphp
                                     <div class="mb-3 pb-3 border-bottom">
                                         <div class="orders-list">
-                                            @forelse($items as $item)
+                                            @if($firstItem)
                                                 @php
-                                                    $itemName = trim((string) ($item->item_name ?? 'Item'));
-                                                    $itemQty = (int) ($item->item_qty ?? 1);
+                                                    $itemName = trim((string) ($firstItem->item_name ?? 'Item'));
+                                                    $itemQty = (int) ($firstItem->item_qty ?? 1);
 
-                                                    $variationName = trim((string) ($item->variation_name ?? ''));
-                                                    $variationQty = (int) ($item->variation_qty ?? 0);
+                                                    $variationName = trim((string) ($firstItem->variation_name ?? ''));
+                                                    $variationQty = (int) ($firstItem->variation_qty ?? 0);
 
-                                                    $addons = $item->addons ?? null;
+                                                    $addons = $firstItem->addons ?? null;
                                                     if (is_string($addons) && $addons !== '') {
                                                         $decodedAddons = json_decode($addons, true);
                                                         $addons = is_array($decodedAddons) ? $decodedAddons : [];
@@ -565,10 +726,15 @@
                                                         @endif
                                                     </div>
                                                 @endif
-                                            @empty
+                                            @else
                                                 <p class="mb-0 fs-13 text-muted">No items</p>
-                                            @endforelse
+                                            @endif
                                         </div>
+                                        @if($remainingItemsCount > 0)
+                                            <div class="mt-2 d-flex justify-content-end">
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$progressOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                            </div>
+                                        @endif
                                     </div>
 
                                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -588,7 +754,7 @@
                 </div>
             </div>
 
-            <div class="tab-pane show" id="order-tab4">
+            <div class="tab-pane fade {{ $activeTab === 'delivered' ? 'show active' : '' }}" id="order-tab4">
                 <div class="row">
                     @forelse($completedOrders as $order)
                         @include('admin.orders.partials.order-card', ['order' => $order])
@@ -602,7 +768,7 @@
                 </div>
             </div>
 
-            <div class="tab-pane show" id="order-tab5">
+            <div class="tab-pane fade {{ $activeTab === 'cancelled' ? 'show active' : '' }}" id="order-tab5">
                 <div class="row">
                     @forelse($cancelledOrders as $order)
                         @include('admin.orders.partials.order-card', ['order' => $order])
@@ -790,11 +956,44 @@
 
 @push('scripts')
 <script>
+function showAjaxMessage(type, message) {
+    var cls = type === 'success' ? 'alert-success' : 'alert-danger';
+    var $box = $('#ajax-message-box');
+
+    if (!$box.length) {
+        $('body').append(
+            '<div id="ajax-message-box" style="position:fixed;bottom:20px;right:20px;z-index:2000;min-width:280px;max-width:420px;"></div>'
+        );
+        $box = $('#ajax-message-box');
+    }
+
+    var $alert = $(
+        '<div class="alert ' + cls + ' alert-dismissible fade show shadow-sm mb-2" role="alert">' +
+            $('<div/>').text(message).html() +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+        '</div>'
+    );
+
+    $box.html($alert);
+    setTimeout(function () {
+        $alert.alert('close');
+    }, 2500);
+}
+
+@if (session('success'))
+    showAjaxMessage('success', {!! json_encode(session('success')) !!});
+@endif
+@if (session('error'))
+    showAjaxMessage('error', {!! json_encode(session('error')) !!});
+@endif
+
 
     
 (function () {
 var $searchInput = $('#searchInput');
 var $searchForm = $('#ordersFilterForm');
+var $activeTabInput = $('#activeTabInput');
+var $orderTypeFilter = $('#orderTypeFilter');
 var debounceTimer = null;
 
 $searchInput.on('input', function () {
@@ -802,6 +1001,19 @@ $searchInput.on('input', function () {
     debounceTimer = setTimeout(function () {
         $searchForm.trigger('submit');
     }, 400);
+});
+ 
+ if ($orderTypeFilter.length) {
+     $orderTypeFilter.on('change', function () {
+         $searchForm.trigger('submit');
+     });
+ }
+
+$('[data-bs-toggle="tab"][data-tab-key]').on('shown.bs.tab', function () {
+    var tabKey = $(this).data('tab-key') || 'all';
+    if ($activeTabInput.length) {
+        $activeTabInput.val(tabKey);
+    }
 });
 })();
 
@@ -917,11 +1129,35 @@ function formatMoneyPlain(value) {
     return `${receiptCurrencySymbol} ${num.toFixed(2)}`;
 }
 
-function formatReceiptDateTime(value) {
+/* function formatReceiptDateTime(value) {
     if (!value) return '-';
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) return '-';
     return date.toLocaleString();
+} */
+
+
+function formatReceiptDateTime(value) {
+    if (!value) return '-';
+
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return '-';
+
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+    const ampm = hours >= 12 ? 'AM' : 'PM'; 
+    const ampmFixed = hours >= 12 ? 'PM' : 'AM';
+
+    hours = hours % 12 || 12;
+    hours = String(hours).padStart(2, '0');
+
+    return `${day}-${month}-${year}, ${hours}:${minutes}:${seconds} ${ampmFixed}`;
 }
 
 function buildReceiptDataFromOrder(order) {
@@ -1228,7 +1464,77 @@ function recalcPayAmount() {
     const discount = fields.discountEl ? Math.max(0, Number(fields.discountEl.value || 0)) : 0;
     const payAmount = Math.max(0, Number((total - discount).toFixed(2)));
     if (fields.payAmountEl) fields.payAmountEl.value = payAmount.toFixed(2);
-    if (fields.tipsEl) fields.tipsEl.value = Math.max(0, Number(fields.tipsEl.value || 0)).toFixed(2);
+}
+
+const orderBaseUrl = "{{ url('admin/pos/order') }}";
+
+function openPayCompleteModal(orderUrl, completeUrl) {
+    if (!orderUrl || !completeUrl || !payCompleteModalEl) return;
+
+    fetch(orderUrl, { headers: { 'Accept': 'application/json' } })
+        .then((resp) => resp.json())
+        .then((payload) => {
+            if (!payload || payload.status !== 'success' || !payload.order) {
+                alert(payload && payload.msg ? payload.msg : 'Unable to load order.');
+                return;
+            }
+            const order = payload.order;
+            payCompleteModalEl.dataset.orderId = String(order.id || '');
+            payCompleteModalEl.dataset.total = String(order.total || 0);
+            payCompleteModalEl.dataset.completeUrl = completeUrl;
+
+            payCompleteData = buildPayCompleteDataFromOrder(order);
+            populatePayCompleteModal(payCompleteData);
+            recalcPayAmount();
+
+            if (window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(payCompleteModalEl).show();
+            }
+        })
+        .catch(() => {
+            alert('Unable to load order.');
+        });
+}
+
+function syncAndOpenPayComplete(syncUrl) {
+    if (!syncUrl) return;
+
+    fetch(syncUrl, { headers: { 'Accept': 'application/json' } })
+        .then((resp) => resp.json())
+        .then((payload) => {
+            if (!payload || payload.status !== 'success') {
+                const message = payload && payload.msg ? payload.msg : 'Unable to sync order.';
+                if (typeof showAjaxMessage === 'function') {
+                    showAjaxMessage('error', message);
+                } else {
+                    alert(message);
+                }
+                return;
+            }
+
+            const orderId = payload.order_id ? String(payload.order_id) : '';
+            const orderUrl = payload.order_url || (orderId ? `${orderBaseUrl}/${orderId}` : '');
+            const completeUrl = payload.complete_url || (orderId ? `${orderBaseUrl}/${orderId}/complete` : '');
+            if (!orderUrl || !completeUrl) {
+                const message = 'Unable to load order.';
+                if (typeof showAjaxMessage === 'function') {
+                    showAjaxMessage('error', message);
+                } else {
+                    alert(message);
+                }
+                return;
+            }
+
+            openPayCompleteModal(orderUrl, completeUrl);
+        })
+        .catch(() => {
+            const message = 'Unable to sync order.';
+            if (typeof showAjaxMessage === 'function') {
+                showAjaxMessage('error', message);
+            } else {
+                alert(message);
+            }
+        });
 }
 
 document.addEventListener('click', function (event) {
@@ -1268,33 +1574,14 @@ document.addEventListener('click', function (event) {
     const payCompleteBtn = event.target.closest('.js-order-pay-complete');
     if (payCompleteBtn) {
         event.preventDefault();
+        const syncUrl = payCompleteBtn.getAttribute('data-sync-url');
         const url = payCompleteBtn.getAttribute('data-url');
         const completeUrl = payCompleteBtn.getAttribute('data-complete-url');
-        if (!url || !completeUrl || !payCompleteModalEl) return;
-
-        fetch(url, { headers: { 'Accept': 'application/json' } })
-            .then((resp) => resp.json())
-            .then((payload) => {
-                if (!payload || payload.status !== 'success' || !payload.order) {
-                    alert(payload && payload.msg ? payload.msg : 'Unable to load order.');
-                    return;
-                }
-                const order = payload.order;
-                payCompleteModalEl.dataset.orderId = String(order.id || '');
-                payCompleteModalEl.dataset.total = String(order.total || 0);
-                payCompleteModalEl.dataset.completeUrl = completeUrl;
-
-                payCompleteData = buildPayCompleteDataFromOrder(order);
-                populatePayCompleteModal(payCompleteData);
-                recalcPayAmount();
-
-                if (window.bootstrap) {
-                    bootstrap.Modal.getOrCreateInstance(payCompleteModalEl).show();
-                }
-            })
-            .catch(() => {
-                alert('Unable to load order.');
-            });
+        if (syncUrl) {
+            syncAndOpenPayComplete(syncUrl);
+            return;
+        }
+        openPayCompleteModal(url, completeUrl);
     }
 
     const submitPayCompleteBtn = event.target.closest('#pos-pay-complete-btn');

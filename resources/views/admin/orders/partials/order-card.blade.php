@@ -4,6 +4,8 @@
     $normalizedStatus = strtolower($status);
 
     $payment_status = optional(optional($order->transactions)->first())->payment_status ?? 'unpaid';
+    $orderId = (int) ($order->id ?? 0);
+    $displaySourceId = (int) ($order->display_id ?? $orderId);
 
     $isBilled='';
     if($payment_status=='paid'){
@@ -11,7 +13,7 @@
     }
 
 
-    $displayNumber = str_pad((string) ($order->id ?? 0), 2, '0', STR_PAD_LEFT);
+    $displayNumber = str_pad((string) $displaySourceId, 2, '0', STR_PAD_LEFT);
 
     $tokenNumber = (int) ($order->token_no ?? 0);
     $customerName = trim((string) ($order->customer_name ?: optional($order->customer)->name ?: 'Walk-in Customer'));
@@ -71,61 +73,121 @@
                         </p>
                     </div>
                 </div>
-                <div class="dropstart">
-                    <button class="btn btn-sm btn-icon btn-white rounded-circle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
-                        <i class="icon-ellipsis-vertical"></i>
-                    </button>
-                    <ul class="dropdown-menu p-3">
-                        @if(strtolower((string) $payment_status) !== 'paid')
+                
+                @if($orderId > 0 && $orderType !== 'Table')
+                    <div class="dropstart">
+                        <button class="btn btn-sm btn-icon btn-white rounded-circle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
+                            <i class="icon-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu p-3">
+                            @if(strtolower((string) $payment_status) !== 'paid')
+                                <li>
+                                    <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-url="{{ url('admin/pos/order/'.$orderId) }}" data-complete-url="{{ url('admin/pos/order/'.$orderId.'/complete') }}">
+                                        <i class="icon-pointer me-2"></i>Pay & Complete
+                                    </a>
+                                </li>
+                            @endif
                             <li>
-                                <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-url="{{ url('admin/pos/order/'.$order->id) }}" data-complete-url="{{ url('admin/pos/order/'.$order->id.'/complete') }}">
-                                    <i class="icon-pointer me-2"></i>Pay & Complete
+                                <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">
+                                    <i class="icon-printer me-2"></i>Print Receipt
                                 </a>
                             </li>
-                        @endif
-                        <li>
-                            <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$order->id) }}">
-                                <i class="icon-printer me-2"></i>Print Receipt
-                            </a>
-                        </li>
-                        <li>
-                            <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $order->id]) }}">
-                                @csrf
-                                <input type="hidden" name="status" value="Delivered">
-                                <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                    <i class="icon-check-check me-2"></i>Delivered
-                                </button>
-                            </form>
-                        </li>
-                        <li>
-                            <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $order->id]) }}">
-                                @csrf
-                                <input type="hidden" name="status" value="Cancel">
-                                <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                    <i class="icon-x me-2"></i>Cancel
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+                            <li>
+                                <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="Delivered">
+                                    <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
+                                        <i class="icon-check-check me-2"></i>Completed
+                                    </button>
+                                </form>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="Cancel">
+                                    <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
+                                        <i class="icon-x me-2"></i>Cancel
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endif
+           
+                @if($orderType=='Table')
+                    @php
+                        $isCartFallback = (bool) ($order->is_cart_fallback ?? false);
+                        $cartId = (int) ($order->cart_id ?? 0);
+                    @endphp
+                    <div class="dropstart">
+                        <button class="btn btn-sm btn-icon btn-white rounded-circle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
+                            <i class="icon-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu p-3">
+                            @if(strtolower((string) $payment_status) !== 'paid')
+                                <li>
+                                    @if($isCartFallback && $cartId > 0)
+                                        <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-sync-url="{{ url('admin/syncTableCartOrders/'.$cartId) }}">
+                                            <i class="icon-pointer me-2"></i>Pay & Complete
+                                        </a>
+                                    @elseif($orderId > 0)
+                                        <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-url="{{ url('admin/pos/order/'.$orderId) }}" data-complete-url="{{ url('admin/pos/order/'.$orderId.'/complete') }}">
+                                            <i class="icon-pointer me-2"></i>Pay & Complete
+                                        </a>
+                                    @endif
+                                </li>
+                            @endif
+                            @if(strtolower((string) $payment_status)== 'paid' && $orderId > 0)
+                            <li>
+                                <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">
+                                    <i class="icon-printer me-2"></i>Print Receipt
+                                </a>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="Delivered">
+                                    <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
+                                        <i class="icon-check-check me-2"></i>Completed
+                                    </button>
+                                </form>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="Cancel">
+                                    <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
+                                        <i class="icon-x me-2"></i>Cancel
+                                    </button>
+                                </form>
+                            </li>
+                            @endif
+                        </ul>
+                    </div>
+                @endif
+                
+             </div>
 
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <p class="mb-0 fs-14 fw-semibold text-dark"><span class="fw-normal">Token No :</span> {{ $tokenNumber > 0 ? $tokenNumber : '-' }}</p>
                 <h6 class="mb-0 fw-semibold d-flex align-items-center gap-1"><i class="icon-clock fs-14"></i> {{ $timeLabel }}</h6>
             </div>
 
+            @php
+                $firstItem = $items->first();
+                $remainingItemsCount = max(0, $items->count() - 1);
+            @endphp
             <div class="mb-3 pb-3 border-bottom">
                 <div class="orders-list">
-                    @forelse($items as $item)
+                    @if($firstItem)
                         @php
-                            $itemName = trim((string) ($item->item_name ?? 'Item'));
-                            $itemQty = (int) ($item->item_qty ?? 1);
+                            $itemName = trim((string) ($firstItem->item_name ?? 'Item'));
+                            $itemQty = (int) ($firstItem->item_qty ?? 1);
 
-                            $variationName = trim((string) ($item->variation_name ?? ''));
-                            $variationQty = (int) ($item->variation_qty ?? 0);
+                            $variationName = trim((string) ($firstItem->variation_name ?? ''));
+                            $variationQty = (int) ($firstItem->variation_qty ?? 0);
 
-                            $addons = $item->addons;
+                            $addons = $firstItem->addons;
                             if (is_string($addons) && $addons !== '') {
                                 $decodedAddons = json_decode($addons, true);
                                 $addons = is_array($decodedAddons) ? $decodedAddons : [];
@@ -176,9 +238,9 @@
                                 @endif
                             </div>
                         @endif
-                    @empty
+                    @else
                         <p class="mb-0 fs-13 text-muted">No items</p>
-                    @endforelse
+                    @endif
 
                     @if(!empty($order->notes))
                         <div class="bg-light rounded py-1 px-2 mb-3">
@@ -186,6 +248,11 @@
                         </div>
                     @endif
                 </div>
+                @if($remainingItemsCount > 0 && $orderId > 0)
+                    <div class="mt-2 d-flex justify-content-end">
+                        <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">View More ({{ $remainingItemsCount }})</a>
+                    </div>
+                @endif
             </div>
 
            

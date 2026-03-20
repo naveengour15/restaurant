@@ -33,6 +33,19 @@ class KitchenRepository implements KitchenRepositoryInterface
             });
         }
 
+        // Order Type Filter
+        $orderType = strtolower(trim((string) $request->input('order_type', '')));
+        if ($orderType !== '') {
+            $normalizedOrderType = match ($orderType) {
+                'table', 'dine_in', 'dinein' => 'table',
+                'take_away', 'takeaway', 'take away' => 'take away',
+                'delivery' => 'delivery',
+                default => $orderType,
+            };
+
+            $query->whereRaw('LOWER(order_type) = ?', [$normalizedOrderType]);
+        }
+
         // Status Filter
         $status = strtolower((string) $request->input('status', ''));
         if ($status !== '') {
@@ -58,7 +71,8 @@ class KitchenRepository implements KitchenRepositoryInterface
         }
 
         // Sorting
-        $query->orderByDesc('created_at');
+        //$query->orderByDesc('created_at');
+        $query->orderByRaw("status = 'inprogress' DESC");
 
         $data['filters'] = [
             'search' => $request->search,

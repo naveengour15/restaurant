@@ -126,6 +126,13 @@ Route::middleware(['web'])->group(function () {
       Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
       Route::post('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
 
+      Route::get('syncTableCartOrders/{cartId}', function ($cartId) {
+        return app(\App\Repositories\Admin\OrderRepositoryInterface::class)
+          ->syncTableCartOrders($cartId);
+      })->name('orders.syncTableCartOrders');
+
+      
+
        //Tax setting
       Route::get('tax-settings', [TaxController::class, 'index'])->name('tax-settings.index');
       Route::get('tax-settings/edit/{id}', [TaxController::class, 'edit'])->name('tax-settings.edit');

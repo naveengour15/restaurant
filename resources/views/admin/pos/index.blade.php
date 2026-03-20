@@ -948,7 +948,7 @@
                     <!-- Title  -->
                     <div class="p-3 d-flex align-items-center justify-content-between flex-wrap border-bottom">
                         <h6 class="mb-0">Order <span id="pos-order-ref">#-</span></h6>
-                        <p class="mb-0">{{ date('d M, Y h:i A') }}</p> 
+                        <p class="mb-0">{{ date('d M, Y h:i A') }}</p>  
                     </div>
 
                     <!-- Tabs  -->
@@ -2897,8 +2897,25 @@ function deleteDraftCart(cartId) {
         .catch(() => false);
 }
 
+function getActiveOrderPaneElement() {
+    const activeTabLink = document.querySelector('.pos-right .pos-tab a.nav-link.active');
+    if (activeTabLink) {
+        const targetAttr = activeTabLink.dataset.bsTarget || activeTabLink.getAttribute('href');
+        const targetSelector = targetAttr ? String(targetAttr).trim() : '';
+        if (targetSelector) {
+            const pane = document.querySelector(targetSelector);
+            if (pane) return pane;
+        }
+    }
+    return (
+        document.querySelector('.pos-right .tab-content .tab-pane.active') ||
+        document.querySelector('.pos-right .tab-content .tab-pane.show') ||
+        document.querySelector('.pos-right .tab-pane')
+    );
+}
+
 function getActiveOrderTypeForCart() {
-    const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
+    const activePane = getActiveOrderPaneElement();
     if (activePane) {
         if (activePane.id === 'order-tab1') return 'Table';
         if (activePane.id === 'order-tab2') return 'Take Away';
@@ -2956,7 +2973,7 @@ document.addEventListener('shown.bs.tab', function (event) {
 });
 
 function getActiveCustomerIdForCart() {
-    const activePane = document.querySelector('.pos-right .tab-content .tab-pane.active.show');
+    const activePane = getActiveOrderPaneElement();
     const selectEl = activePane
         ? activePane.querySelector('select[data-pos-customer-select="1"]')
         : document.querySelector('select[data-pos-customer-select="1"]');
@@ -3177,6 +3194,10 @@ function sendCartToKitchen() {
                 } else {
                     fetchPosCart();
                 }
+                // Refresh to reflect latest kitchen state and clear any stale UI.
+                setTimeout(() => {
+                    window.location.reload();
+                }, 300);
                 return true;
             }
             if (data && data.msg) showPosMessage('error', data.msg);
@@ -3264,7 +3285,7 @@ function formatReceiptDateTime(date) {
 
 function getActiveCustomerPhone() {
     try {
-        const activePane = document.querySelector('.pos-right .tab-pane.show.active');
+        const activePane = getActiveOrderPaneElement();
         const selectEl = activePane ? activePane.querySelector('select[data-pos-customer-select="1"]') : null;
         const opt = selectEl && selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
         return opt ? String(opt.getAttribute('data-customer-mobile') || '').trim() : '';
@@ -5043,7 +5064,7 @@ $(document).ready(function () {
     }
 
     function getActiveCustomerSelectEl() {
-        const activePane = document.querySelector('.tab-pane.active.show');
+        const activePane = getActiveOrderPaneElement();
         if (activePane) {
             const within = activePane.querySelector('select[data-pos-customer-select="1"]');
             if (within) return within;

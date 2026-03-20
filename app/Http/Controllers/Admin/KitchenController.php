@@ -30,78 +30,6 @@ class KitchenController extends Controller
         return view('admin.kitchens.index', compact('data'));
     }
 
-    public function markDoneOld(Request $request)
-    {
-        try {
-            $validator = Validator::make($request->all(), [
-                'cart_id' => ['required', 'integer', 'min:1'],
-            ]);
-
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => 'error',
-                    'msg' => $validator->errors()->first(),
-                ], 422);
-            }
-
-            $authUser = Auth::user();
-            $tenantId = optional($authUser->tenant)->id;
-            $cartId = (int) $request->input('cart_id');
-
-            $cart = PosCart::where('id', $cartId)
-                ->where('tenant_id', $tenantId)
-                ->first();
-
-            if (!$cart) {
-                return response()->json([
-                    'status' => 'error',
-                    'msg' => 'Kitchen order not found.',
-                ], 404);
-            }
-
-            DB::transaction(function () use ($authUser, $tenantId, $cart) {
-                // Mark items completed first (keeps existing behavior for Table/Room).
-                PosCartItemsDetail::where('cart_id', $cart->id)
-                    ->whereIn('status', ['start'])
-                    ->update([
-                        'status' => 'done',
-                        'updated_at' => now(),
-                        'updated_by_id' => $authUser->id,
-                        'updated_by_name' => $authUser->name,
-                        'updated_by_role_id' => $authUser->updated_by_role_id,
-                    ]);
-
-                $orderTypeKey = strtolower(trim((string) ($cart->order_type ?? '')));
-               
-              
-            });
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'status' => 'success',
-                    'cart_id' => $cart->id,
-                ]);
-            }
-
-            return back()->with('success', 'Kitchen order marked as completed.');
-
-        } catch (\Exception $e) {
-            Log::error('Mark Done Error: ' . $e->getMessage(), [
-                'cart_id' => $request->input('cart_id'),
-                'user_id' => optional(Auth::user())->id,
-            ]);
-
-            if ($request->ajax()) {
-                return response()->json([
-                    'status' => 'error',
-                    'msg' => 'Something went wrong. Please try again.',
-                ], 500);
-            }
-
-            return back()->with('error', 'Something went wrong.');
-        }
-    }
-
     public function markDone(Request $request)
     {
         try {
@@ -152,7 +80,7 @@ class KitchenController extends Controller
                         // Update items of that sub cart
                         PosCartItemsDetail::where('cart_id', $cart->id)
                             ->where('sub_cart_id', $subCart->id)
-                            ->whereIn('status', ['start', 'inprogress'])
+                            ->whereIn('status', ['start'])
                             ->update([
                                 'status' => 'done',
                                 'updated_at' => now(),
@@ -302,7 +230,7 @@ class KitchenController extends Controller
                     // Update items of that sub cart
                     PosCartItemsDetail::where('cart_id', $cart->id)
                         ->where('sub_cart_id', $subCart->id)
-                        ->whereIn('status', ['inprogress', 'start'])
+                        ->whereIn('status', ['inprogress'])
                         ->update([
                             'status' => 'start',
                             'updated_at' => now(),
