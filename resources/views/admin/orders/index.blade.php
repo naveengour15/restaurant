@@ -517,12 +517,7 @@
                                         </div>
                                         @if($remainingItemsCount > 0)
                                             <div class="mt-2 d-flex justify-content-end">
-                                                <a href="#"
-                                                   class="fs-13 fw-medium text-primary js-order-view-more"
-                                                   data-url="{{ $kitchenOrderId > 0 ? url('admin/pos/order/'.$kitchenOrderId) : '' }}"
-                                                   data-sync-url="{{ $kitchenOrderId > 0 ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
-                                                    View More ({{ $remainingItemsCount }})
-                                                </a>
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
                                             </div>
                                         @endif
                                     </div>
@@ -736,13 +731,8 @@
                                             @endif
                                         </div>
                                         @if($remainingItemsCount > 0)
-                                            <div class="mt-2 d-flex justify-content-end">
-                                                <a href="#"
-                                                   class="fs-13 fw-medium text-primary js-order-view-more"
-                                                   data-url="{{ $progressOrderId > 0 ? url('admin/pos/order/'.$progressOrderId) : '' }}"
-                                                   data-sync-url="{{ $progressOrderId > 0 ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
-                                                    View More ({{ $remainingItemsCount }})
-                                                </a>
+                                            <<div class="mt-2 d-flex justify-content-end">
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
                                             </div>
                                         @endif
                                     </div>

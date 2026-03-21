@@ -248,52 +248,14 @@
                 </div>
                 @if($remainingItemsCount > 0 && ($orderId > 0 || ($isCartFallback && $cartId > 0)))
                     <div class="mt-2 d-flex justify-content-end">
-                        <a href="#"
-                           class="fs-13 fw-medium text-primary js-order-view-more"
-                           data-url="{{ $orderId > 0 ? url('admin/pos/order/'.$orderId) : '' }}"
-                           data-sync-url="{{ ($orderId > 0 || !$isCartFallback || $cartId <= 0) ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
-                            View More ({{ $remainingItemsCount }})
-                        </a>
+                        <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">View More ({{ $remainingItemsCount }})</a>
                     </div>
                 @endif
             </div>
-
            
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <p class="badge badge-soft-{{ $isBilled ? 'success' : 'warning' }} mb-0">{{ $isBilled ? 'Billed' : 'Unbilled' }}</p>
                 <p> {{ ucfirst($payment_status) }} </p>
-                <?php /*
-                <div class="dropdown">
-                    <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
-                        {{ $status }}
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end p-3">
-                        @foreach($statusOptions as $option)
-                            @php
-                                $optionKey = strtolower($option);
-                                $isCurrent = false;
-
-                                if ($optionKey === 'cancel') {
-                                    $isCurrent = str_contains($normalizedStatus, 'cancel');
-                                } elseif ($optionKey === 'complete') {
-                                    $isCurrent = in_array($normalizedStatus, ['complete', 'completed'], true);
-                                } else {
-                                    $isCurrent = $normalizedStatus === $optionKey;
-                                }
-                            @endphp
-                            <li>
-                                <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $order->id]) }}">
-                                    @csrf
-                                    <input type="hidden" name="status" value="{{ $option }}">
-                                    <button type="submit" class="dropdown-item rounded {{ $isCurrent ? 'active' : '' }}" {{ $isCurrent ? 'disabled' : '' }}>
-                                        {{ $option }}
-                                    </button>
-                                </form>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-              */  ?>
             </div>
           
         </div>
