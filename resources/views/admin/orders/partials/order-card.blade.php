@@ -6,6 +6,8 @@
     $payment_status = optional(optional($order->transactions)->first())->payment_status ?? 'unpaid';
     $orderId = (int) ($order->id ?? 0);
     $displaySourceId = (int) ($order->display_id ?? $orderId);
+    $isCartFallback = (bool) ($order->is_cart_fallback ?? false);
+    $cartId = (int) ($order->cart_id ?? 0);
 
     $isBilled='';
     if($payment_status=='paid'){
@@ -115,10 +117,6 @@
                 @endif
            
                 @if($orderType=='Table')
-                    @php
-                        $isCartFallback = (bool) ($order->is_cart_fallback ?? false);
-                        $cartId = (int) ($order->cart_id ?? 0);
-                    @endphp
                     <div class="dropstart">
                         <button class="btn btn-sm btn-icon btn-white rounded-circle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
                             <i class="icon-ellipsis-vertical"></i>
@@ -248,9 +246,14 @@
                         </div>
                     @endif
                 </div>
-                @if($remainingItemsCount > 0 && $orderId > 0)
+                @if($remainingItemsCount > 0 && ($orderId > 0 || ($isCartFallback && $cartId > 0)))
                     <div class="mt-2 d-flex justify-content-end">
-                        <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">View More ({{ $remainingItemsCount }})</a>
+                        <a href="#"
+                           class="fs-13 fw-medium text-primary js-order-view-more"
+                           data-url="{{ $orderId > 0 ? url('admin/pos/order/'.$orderId) : '' }}"
+                           data-sync-url="{{ ($orderId > 0 || !$isCartFallback || $cartId <= 0) ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
+                            View More ({{ $remainingItemsCount }})
+                        </a>
                     </div>
                 @endif
             </div>

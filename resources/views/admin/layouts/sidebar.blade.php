@@ -58,7 +58,7 @@
 									<li><a href="{{ route('admin.pos.index') }}" class="{{ request()->routeIs('admin.pos.index') ? 'active' : '' }}"><i class="icon-combine"></i><span>POS</span></a></li>
 									<li><a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.index') ? 'active' : '' }}"><i class="icon-list-todo"></i><span>Orders</span></a></li>
 									<li><a href="{{ route('admin.kitchens.index') }}" class="{{ request()->routeIs('admin.kitchens.index') ? 'active' : '' }}"><i class="icon-drumstick"></i><span>Kitchen</span></a></li>
-									<li><a href="reservations.html"><i class="icon-file-clock"></i><span>Reservation</span></a></li>
+									<li><a href="{{ route('admin.table-reservations.index') }}" class="{{ request()->routeIs('admin.table-reservations') ? 'active' : '' }}"><i class="icon-file-clock"></i><span>Reservation</span></a></li>
                                     
 									<li class="menu-title"><span>Food Catalog </span></li>
 									<li><a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Categories</span></a></li>

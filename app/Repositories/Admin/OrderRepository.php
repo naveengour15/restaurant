@@ -96,23 +96,42 @@ class OrderRepository implements OrderRepositoryInterface
             }
         }
 
-        if ($dateFrom !== '' && $dateTo !== '') {
+        $rangeStart = null;
+        $rangeEnd = null;
+        if ($dateFrom !== '' || $dateTo !== '') {
             try {
-                $rangeStart = Carbon::parse($dateFrom, config('app.timezone'))->startOfDay();
-                $rangeEnd = Carbon::parse($dateTo, config('app.timezone'))->endOfDay();
+                $rangeStart = $dateFrom !== ''
+                    ? Carbon::parse($dateFrom, config('app.timezone'))->startOfDay()
+                    : null;
+                $rangeEnd = $dateTo !== ''
+                    ? Carbon::parse($dateTo, config('app.timezone'))->endOfDay()
+                    : null;
 
-                $query->whereBetween('order_date', [$rangeStart, $rangeEnd]);
+                $query->where(function (Builder $builder) use ($rangeStart, $rangeEnd) {
+                    $dateColumn = 'order_date';
+                    $fallbackColumn = 'created_at';
+
+                    $applyRange = function (Builder $q, string $column) use ($rangeStart, $rangeEnd) {
+                        if ($rangeStart && $rangeEnd) {
+                            $q->whereBetween($column, [$rangeStart, $rangeEnd]);
+                        } elseif ($rangeStart) {
+                            $q->where($column, '>=', $rangeStart);
+                        } elseif ($rangeEnd) {
+                            $q->where($column, '<=', $rangeEnd);
+                        }
+                    };
+
+                    $builder->where(function (Builder $q) use ($applyRange, $dateColumn) {
+                        $applyRange($q, $dateColumn);
+                    })->orWhere(function (Builder $q) use ($applyRange, $dateColumn, $fallbackColumn) {
+                        $q->whereNull($dateColumn);
+                        $applyRange($q, $fallbackColumn);
+                    });
+                });
             } catch (\Throwable $exception) {
                 // Ignore invalid date input and return the unfiltered order list.
             }
         }
-
-       /* $activeKitchenCartIds = PosSubCart::query()
-            ->whereIn('status', ['inprogress', 'start', 'done'])
-            ->pluck('cart_id')
-            ->map(fn ($id) => (int) $id)
-            ->values()
-            ->all();  */
 
         $orders = $query
             ->orderByDesc('created_at')
@@ -385,6 +404,34 @@ class OrderRepository implements OrderRepositoryInterface
             $progressCarts = $progressCarts->filter(fn ($cart) => $orderTypeMatches($cart->order_type))->values();
         }
         $progressItemsTotal = (int) $progressCarts->sum('progress_items_count');
+
+        if ($rangeStart || $rangeEnd) {
+            $cartInDateRange = function ($cart) use ($rangeStart, $rangeEnd) {
+                $date = $cart->updated_at ?? $cart->created_at ?? null;
+                if (!$date) {
+                    return true;
+                }
+
+                $date = $date instanceof Carbon
+                    ? $date
+                    : Carbon::parse($date, config('app.timezone'));
+
+                if ($rangeStart && $date->lt($rangeStart)) {
+                    return false;
+                }
+                if ($rangeEnd && $date->gt($rangeEnd)) {
+                    return false;
+                }
+                return true;
+            };
+
+            $kitchenCarts = $kitchenCarts->filter($cartInDateRange)->values();
+            $progressCarts = $progressCarts->filter($cartInDateRange)->values();
+            $kitchenOrdersCount = $kitchenCarts->count();
+            $progressOrdersCount = $progressCarts->count();
+            $kitchenItemsTotal = (int) $kitchenCarts->sum('kitchen_items_count');
+            $progressItemsTotal = (int) $progressCarts->sum('progress_items_count');
+        }
 
         $existingOrderCartIds = $orders
             ->map(function (PosOrder $order) {
@@ -1094,164 +1141,6 @@ class OrderRepository implements OrderRepositoryInterface
         $order->save();
 
         return back()->with('success', 'Order status updated to ' . $nextStatus . '.');
-    }
-
-
-    public function syncTableCartOrdersOld($cartId)
-    {
-        $authUser = Auth::user();
-        $tenant = $authUser ? $authUser->tenant : null;
-        $tenantId = $tenant ? $tenant->id : null;
-
-        $cartId = is_numeric($cartId) ? (int) $cartId : 0;
-        if (!$tenantId || $cartId <= 0) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => 'Invalid cart or tenant.',
-            ], 422);
-        }
-
-        $existingOrder = PosOrder::query()
-            ->where('tenant_id', $tenantId)
-            ->orderByDesc('id')
-            ->get()
-            ->first(function (PosOrder $order) use ($cartId) {
-                $meta = is_array($order->meta) ? $order->meta : [];
-                $metaCartId = $meta['cart_id'] ?? null;
-                return is_numeric($metaCartId) && (int) $metaCartId === $cartId;
-            });
-
-        if ($existingOrder) {
-            return response()->json([
-                'status' => 'success',
-                'order_id' => (int) $existingOrder->id,
-                'order_url' => url('admin/pos/order/' . (int) $existingOrder->id),
-                'complete_url' => url('admin/pos/order/' . (int) $existingOrder->id . '/complete'),
-                'created' => false,
-            ]);
-        }
-
-        $cart = PosCart::query()
-            ->with(['items', 'customer'])
-            ->where('tenant_id', $tenantId)
-            ->where('order_type', 'Table')
-            ->find($cartId);
-
-        if (!$cart) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => 'Table cart not found.',
-            ], 404);
-        }
-
-        $cartItems = $cart->items ?? collect();
-        if (!($cartItems instanceof \Illuminate\Support\Collection) || $cartItems->isEmpty()) {
-            return response()->json([
-                'status' => 'error',
-                'msg' => 'Cart has no items.',
-            ], 422);
-        }
-
-        $nextToken = ((int) PosOrder::query()
-            ->where('tenant_id', $tenantId)
-            ->whereDate('order_date', Carbon::today()->toDateString())
-            ->max('token_no')) + 1;
-
-        $subCartIds = $cartItems
-            ->pluck('sub_cart_id')
-            ->filter(fn ($v) => !is_null($v) && (int) $v > 0)
-            ->map(fn ($v) => (int) $v)
-            ->unique()
-            ->values()
-            ->all();
-
-        $subtotal = (float) $cartItems->sum(function ($item) {
-            if ($item->total !== null) {
-                return (float) $item->total;
-            }
-
-            $qty = (int) ($item->item_qty ?? 0);
-            $price = $item->item_offer_price !== null
-                ? (float) $item->item_offer_price
-                : (float) ($item->item_price ?? 0);
-
-            return round($qty * $price, 2);
-        });
-
-        $order = PosOrder::create([
-            'tenant_id' => $tenantId,
-            'order_type' => 'Table',
-            'customer_id' => $cart->customer_id,
-            'customer_name' => $cart->customer->name ?? null,
-            'waiter_name' => null,
-            'table_name' => $cart->table_no ?: null,
-            'room_name' => null,
-            'order_date' => $cart->created_at ?? Carbon::now(),
-            'token_no' => $nextToken++,
-            'items_count' => (int) $cartItems->count(),
-            'subtotal' => $subtotal,
-            'tax' => 0,
-            'total' => $subtotal,
-            'status' => 'Pending',
-            'notes' => null,
-            'meta' => [
-                'cart_id' => (int) $cart->id,
-                'sub_cart_ids' => $subCartIds,
-            ],
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
-
-        $orderItems = [];
-        foreach ($cartItems as $item) {
-            $qty = (int) ($item->item_qty ?? 0);
-            $price = (float) ($item->item_price ?? 0);
-            $offerPrice = $item->item_offer_price !== null ? (float) $item->item_offer_price : null;
-            $lineTotal = $item->total !== null
-                ? (float) $item->total
-                : round(($offerPrice ?: $price) * $qty, 2);
-
-            $orderItems[] = [
-                'order_id' => $order->id,
-                'item_id' => $item->item_id,
-                'item_name' => $item->item_name,
-                'item_image' => $item->item_image ?? '',
-                'item_qty' => $qty,
-                'item_price' => $price,
-                'item_offer_price' => $offerPrice,
-                'variation_id' => $item->variation_id ? (int) $item->variation_id : null,
-                'variation_name' => $item->variation_name ?: null,
-                'variation_qty' => $item->variation_qty !== null ? (int) $item->variation_qty : null,
-                'variation_price' => $item->variation_price !== null ? (float) $item->variation_price : null,
-                'variation_offer_price' => $item->variation_offer_price !== null ? (float) $item->variation_offer_price : null,
-                'addons' => $item->addons ? json_encode($item->addons) : null,
-                'total' => $lineTotal,
-                'created_at' => now(),
-                'updated_at' => now(),
-                'updated_by_id' => $authUser->id,
-                'updated_by_name' => $authUser->name,
-                'updated_by_role_id' => $authUser->updated_by_role_id,
-            ];
-        }
-
-        if (!empty($orderItems)) {
-            PosOrderItemDetail::insert($orderItems);
-        }
-
-        $cart->order_id = $order->id;
-        $cart->updated_by_id = $authUser->id;
-        $cart->updated_by_name = $authUser->name;
-        $cart->updated_by_role_id = $authUser->updated_by_role_id;
-        $cart->save();
-
-        return response()->json([
-            'status' => 'success',
-            'order_id' => (int) $order->id,
-            'order_url' => url('admin/pos/order/' . (int) $order->id),
-            'complete_url' => url('admin/pos/order/' . (int) $order->id . '/complete'),
-            'created' => true,
-        ]);
     }
 
     public function syncTableCartOrders($cartId)

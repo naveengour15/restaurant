@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\KitchenController;
+use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -73,6 +74,7 @@ Route::middleware(['web'])->group(function () {
 
       //Customers
       Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+      Route::get('customers/search', [CustomerController::class, 'search'])->name('customers.search');
       Route::get('customers/edit/{id}', [CustomerController::class, 'edit'])->name('customers.edit');
       Route::post('customers/store', [CustomerController::class, 'store'])->name('customers.store');
       Route::post('customers/update/{id}', [CustomerController::class, 'update'])->name('customers.update');
@@ -146,6 +148,13 @@ Route::middleware(['web'])->group(function () {
       Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');
       Route::post('kitchens/delay', [KitchenController::class, 'markDelay'])->name('kitchens.delay');
       Route::post('kitchens/start', [KitchenController::class, 'markStart'])->name('kitchens.start');
+
+      //Table Reservations
+      Route::get('table-reservations', [TableReservationController::class, 'index'])->name('table-reservations.index');
+      Route::get('table-reservations/edit/{id}', [TableReservationController::class, 'edit'])->name('table-reservations.edit');
+      Route::post('table-reservations/store', [TableReservationController::class, 'store'])->name('table-reservations.store');
+      Route::post('table-reservations/update/{id}', [TableReservationController::class, 'update'])->name('table-reservations.update');
+      Route::post('table-reservations/delete/{id}', [TableReservationController::class, 'destroy'])->name('table-reservations.destroy');
 
       
 

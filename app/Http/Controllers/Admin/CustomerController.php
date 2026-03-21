@@ -28,6 +28,11 @@ class CustomerController extends Controller
         return $this->customerRepository->store($request);
     }
 
+    public function search(Request $request)
+    {
+        return response()->json($this->customerRepository->search($request));
+    }
+
     public function edit($id)
     {
         return response()->json($this->customerRepository->edit($id));

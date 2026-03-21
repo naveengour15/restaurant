@@ -55,4 +55,11 @@ class User extends Authenticatable
 
         return $this->hasOne(Tenant::class, 'user_id', 'id');
     }
+
+    public function updatedReservations()
+    {
+        return $this->hasMany(TableReservation::class, 'updated_by_id');
+    }
+
+    
 }

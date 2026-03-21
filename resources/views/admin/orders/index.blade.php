@@ -517,7 +517,12 @@
                                         </div>
                                         @if($remainingItemsCount > 0)
                                             <div class="mt-2 d-flex justify-content-end">
-                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                                <a href="#"
+                                                   class="fs-13 fw-medium text-primary js-order-view-more"
+                                                   data-url="{{ $kitchenOrderId > 0 ? url('admin/pos/order/'.$kitchenOrderId) : '' }}"
+                                                   data-sync-url="{{ $kitchenOrderId > 0 ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
+                                                    View More ({{ $remainingItemsCount }})
+                                                </a>
                                             </div>
                                         @endif
                                     </div>
@@ -732,7 +737,12 @@
                                         </div>
                                         @if($remainingItemsCount > 0)
                                             <div class="mt-2 d-flex justify-content-end">
-                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$progressOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                                <a href="#"
+                                                   class="fs-13 fw-medium text-primary js-order-view-more"
+                                                   data-url="{{ $progressOrderId > 0 ? url('admin/pos/order/'.$progressOrderId) : '' }}"
+                                                   data-sync-url="{{ $progressOrderId > 0 ? '' : url('admin/syncTableCartOrders/'.$cartId) }}">
+                                                    View More ({{ $remainingItemsCount }})
+                                                </a>
                                             </div>
                                         @endif
                                     </div>
@@ -811,6 +821,27 @@
             <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                 <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
                 <button type="button" id="pos-receipt-print-btn" class="btn btn-primary w-100 m-0">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Unpaid order view more modal -->
+<div class="modal fade" id="unpaid_order_view_more">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h4 class="modal-title">Order Details</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 pb-3 border-bottom" id="unpaid-order-info-block"></div>
+                <div class="mb-3 pb-3 border-bottom" id="unpaid-order-items-block"></div>
+                <div class="mb-3 pb-3 border-bottom" id="unpaid-order-summary-block"></div>
+                <div id="unpaid-order-payment-block"></div>
+            </div>
+            <div class="modal-footer d-flex align-items-center justify-content-end flex-nowrap gap-2">
+                <button type="button" class="btn btn-light m-0" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -1018,49 +1049,6 @@ $('[data-bs-toggle="tab"][data-tab-key]').on('shown.bs.tab', function () {
 })();
 
 
-
-
-// $(function () {
-//     const $picker = $('.daterangepick');
-//     if (!$picker.length || !window.moment) {
-//         return;
-//     }
-
-//     const $form = $('#ordersFilterForm');
-//     const $from = $form.find('input[name="date_from"]');
-//     const $to = $form.find('input[name="date_to"]');
-//     const initialFrom = $from.val() ? moment($from.val(), 'YYYY-MM-DD') : null;
-//     const initialTo = $to.val() ? moment($to.val(), 'YYYY-MM-DD') : null;
-//     const pickerInstance = $picker.data('daterangepicker');
-
-//     function updateLabel(start, end) {
-//         $picker.find('.reportrange-picker').text(`${start.format('D MMM YY')} - ${end.format('D MMM YY')}`);
-//     }
-
-//     if (pickerInstance) {
-//         if (initialFrom && initialTo) {
-//             pickerInstance.setStartDate(initialFrom);
-//             pickerInstance.setEndDate(initialTo);
-//             updateLabel(initialFrom, initialTo);
-//         } else {
-//             updateLabel(pickerInstance.startDate, pickerInstance.endDate);
-//         }
-//     }
-
-//     $picker.on('apply.daterangepicker', function (ev, picker) {
-//         $from.val(picker.startDate.format('YYYY-MM-DD'));
-//         $to.val(picker.endDate.format('YYYY-MM-DD'));
-//         updateLabel(picker.startDate, picker.endDate);
-//         $form.trigger('submit');
-//     });
-
-//     $picker.on('cancel.daterangepicker', function () {
-//         $from.val('');
-//         $to.val('');
-//         $form.trigger('submit');
-//     });
-// });
-
 $(function () {
     const $picker = $('.daterangepick');
     if (!$picker.length || !window.moment) {
@@ -1110,6 +1098,8 @@ $(function () {
 
 let orderReceiptData = null;
 const receiptModalEl = document.getElementById('print_reciept');
+const unpaidOrderModalEl = document.getElementById('unpaid_order_view_more');
+let unpaidOrderData = null;
 const payCompleteModalEl = document.getElementById('pay_complete_order');
 let payCompleteData = null;
 const receiptCurrencySymbol = '₹';
@@ -1203,6 +1193,140 @@ function buildReceiptDataFromOrder(order) {
     };
 }
 
+function buildUnpaidOrderDataFromOrder(order) {
+    const items = Array.isArray(order.items) ? order.items : [];
+    const mappedItems = items.map((item) => {
+        const qty = Number(item.item_qty || 0);
+        const unit = Number(item.offer_price || 0) > 0 ? Number(item.offer_price) : Number(item.price || 0);
+        const lineTotal = Number(item.line_total ?? (unit * qty));
+        const variation = item.variation_name ? `${item.variation_name}${item.variation_qty ? ` (x${item.variation_qty})` : ''}` : '';
+        const addons = Array.isArray(item.addons) ? item.addons : [];
+        const addonLabel = addons.map((addon) => {
+            const name = addon.name || addon.label || '';
+            const addonQty = Number(addon.qty || 0);
+            return name ? `${name}${addonQty ? ` x${addonQty}` : ''}` : '';
+        }).filter(Boolean).join(', ');
+
+        return {
+            name: item.item_name || 'Item',
+            qty,
+            unit,
+            lineTotal,
+            variation,
+            addons: addonLabel,
+        };
+    });
+
+    const transaction = order.transaction || (Array.isArray(order.transactions) ? order.transactions[0] : null);
+
+    return {
+        datetime: order.order_date || order.created_at || new Date(),
+        orderId: order.id,
+        tokenNo: order.token_no || '',
+        orderType: order.order_type || '-',
+        status: order.status || '-',
+        customer: order.customer_name || '-',
+        waiter: order.waiter_name || '-',
+        table: order.table_name || order.table_no || '-',
+        room: order.room_name || order.room_no || '-',
+        itemsCount: Number(order.items_count || mappedItems.length || 0),
+        items: mappedItems,
+        subtotal: Number(order.subtotal || 0),
+        tax: Number(order.tax || 0),
+        total: Number(order.total || 0),
+        discount: Number(transaction?.discount || 0),
+        tips: Number(transaction?.tips_amount || 0),
+        payAmount: Number(transaction?.pay_amount || 0),
+        paymentStatus: String(transaction?.payment_status || 'unpaid'),
+        notes: transaction?.notes || '',
+        paidAt: transaction?.paid_at || null,
+    };
+}
+
+function populateUnpaidOrderModal(data) {
+    if (!unpaidOrderModalEl || !data) return;
+
+    const infoBlock = unpaidOrderModalEl.querySelector('#unpaid-order-info-block');
+    /* if (infoBlock) {
+        const paidAtLabel = data.paidAt ? formatReceiptDateTime(data.paidAt) : '';
+        const notesLabel = data.notes ? escapeHtml(data.notes) : '';
+        infoBlock.innerHTML = `
+            <h5 class="mb-3 fs-16">Order Info</h5>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Date &amp; Time <span class="fw-medium text-dark">${escapeHtml(formatReceiptDateTime(data.datetime))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Order No <span class="fw-medium text-dark">${data.orderId ? `#${escapeHtml(data.orderId)}` : '-'}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Token No <span class="fw-medium text-dark">${data.tokenNo ? escapeHtml(String(data.tokenNo)) : '-'}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Order Type <span class="fw-medium text-dark">${escapeHtml(data.orderType || '-')}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Status <span class="fw-medium text-dark">${escapeHtml(String(data.status || '-'))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Customer <span class="fw-medium text-dark">${escapeHtml(String(data.customer || '-'))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Waiter <span class="fw-medium text-dark">${escapeHtml(String(data.waiter || '-'))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Table <span class="fw-medium text-dark">${escapeHtml(String(data.table || '-'))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between ${paidAtLabel || notesLabel ? 'mb-3' : 'mb-0'}">Room <span class="fw-medium text-dark">${escapeHtml(String(data.room || '-'))}</span></h6>
+            ${paidAtLabel ? `<h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between ${notesLabel ? 'mb-3' : 'mb-0'}">Paid At <span class="fw-medium text-dark">${escapeHtml(paidAtLabel)}</span></h6>` : ''}
+            ${notesLabel ? `<h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Notes <span class="fw-medium text-dark">${notesLabel}</span></h6>` : ''}
+        `;
+    } */
+
+    const itemsBlock = unpaidOrderModalEl.querySelector('#unpaid-order-items-block');
+    if (itemsBlock) {
+        if (!data.items || !data.items.length) {
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="text-center text-muted py-2">No items.</div>
+            `;
+        } else {
+            const linesHtml = data.items.map((item, idx) => {
+                const detailParts = [];
+                if (item.variation) detailParts.push(`Variation: ${escapeHtml(item.variation)}`);
+                if (item.addons) detailParts.push(`Addons: ${escapeHtml(item.addons)}`);
+                const detail = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+                return `
+                    <div class="d-flex align-items-start justify-content-between gap-2 ${idx === data.items.length - 1 ? '' : 'pb-2 border-bottom'}">
+                        <div class="flex-grow-1">
+                            <div class="fs-14 fw-normal">${escapeHtml(item.name)} &times;${item.qty}</div>
+                            ${detail}
+                        </div>
+                        <div class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(item.lineTotal))}</div>
+                    </div>
+                `;
+            }).join('');
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="d-flex flex-column gap-2">${linesHtml}</div>
+            `;
+        }
+    }
+
+    const summaryBlock = unpaidOrderModalEl.querySelector('#unpaid-order-summary-block');
+    if (summaryBlock) {
+        const hasDiscount = Number(data.discount || 0) > 0;
+        const hasTips = Number(data.tips || 0) > 0;
+        const hasPayAmount = Number(data.payAmount || 0) > 0;
+
+        summaryBlock.innerHTML = `
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.subtotal))}</span></h6>
+            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between ${hasDiscount || hasTips || hasPayAmount ? 'mb-3' : 'mb-0'}">Tax <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.tax))}</span></h6>
+            ${hasDiscount ? `<h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between ${hasTips || hasPayAmount ? 'mb-3' : 'mb-0'}">Discount <span class="fw-medium text-dark">- ${escapeHtml(formatMoneyPlain(data.discount))}</span></h6>` : ''}
+            ${hasTips ? `<h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between ${hasPayAmount ? 'mb-3' : 'mb-0'}">Tips <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.tips))}</span></h6>` : ''}
+            ${hasPayAmount ? `<h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Paid Amount <span class="fw-medium text-dark">${escapeHtml(formatMoneyPlain(data.payAmount))}</span></h6>` : ''}
+        `;
+    }
+
+    const paymentBlock = unpaidOrderModalEl.querySelector('#unpaid-order-payment-block');
+    if (paymentBlock) {
+        const status = String(data.paymentStatus || 'unpaid').toLowerCase();
+        const badgeClass = status === 'paid' ? 'success' : 'warning';
+        paymentBlock.innerHTML = `
+            <div class="d-flex align-items-center justify-content-between">
+                <h5 class="mb-0 d-flex align-items-center">Total</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-soft-${badgeClass}">${escapeHtml(status)}</span>
+                    <span class="fw-semibold text-dark">${escapeHtml(formatMoneyPlain(data.total))}</span>
+                </div>
+            </div>
+        `;
+    }
+}
+
 function populateReceiptModalFromOrder(data) {
     if (!receiptModalEl || !data) return;
 
@@ -1268,6 +1392,27 @@ function populateReceiptModalFromOrder(data) {
 
     const totalSpan = receiptModalEl.querySelector('.modal-body h5.mb-0 span');
     if (totalSpan) totalSpan.textContent = formatMoneyPlain(data.total);
+}
+
+function openUnpaidOrderModal(orderUrl) {
+    if (!orderUrl || !unpaidOrderModalEl) return;
+
+    fetch(orderUrl, { headers: { 'Accept': 'application/json' } })
+        .then((resp) => resp.json())
+        .then((payload) => {
+            if (!payload || payload.status !== 'success' || !payload.order) {
+                alert(payload && payload.msg ? payload.msg : 'Unable to load order details.');
+                return;
+            }
+            unpaidOrderData = buildUnpaidOrderDataFromOrder(payload.order);
+            populateUnpaidOrderModal(unpaidOrderData);
+            if (unpaidOrderModalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(unpaidOrderModalEl).show();
+            }
+        })
+        .catch(() => {
+            alert('Unable to load order details.');
+        });
 }
 
 function openReceiptPrintWindow(data) {
@@ -1537,6 +1682,46 @@ function syncAndOpenPayComplete(syncUrl) {
         });
 }
 
+function syncAndOpenUnpaidView(syncUrl) {
+    if (!syncUrl) return;
+
+    fetch(syncUrl, { headers: { 'Accept': 'application/json' } })
+        .then((resp) => resp.json())
+        .then((payload) => {
+            if (!payload || payload.status !== 'success') {
+                const message = payload && payload.msg ? payload.msg : 'Unable to sync order.';
+                if (typeof showAjaxMessage === 'function') {
+                    showAjaxMessage('error', message);
+                } else {
+                    alert(message);
+                }
+                return;
+            }
+
+            const orderId = payload.order_id ? String(payload.order_id) : '';
+            const orderUrl = payload.order_url || (orderId ? `${orderBaseUrl}/${orderId}` : '');
+            if (!orderUrl) {
+                const message = 'Unable to load order details.';
+                if (typeof showAjaxMessage === 'function') {
+                    showAjaxMessage('error', message);
+                } else {
+                    alert(message);
+                }
+                return;
+            }
+
+            openUnpaidOrderModal(orderUrl);
+        })
+        .catch(() => {
+            const message = 'Unable to sync order.';
+            if (typeof showAjaxMessage === 'function') {
+                showAjaxMessage('error', message);
+            } else {
+                alert(message);
+            }
+        });
+}
+
 document.addEventListener('click', function (event) {
     const receiptOpenBtn = event.target.closest('.js-order-print-receipt');
     if (receiptOpenBtn) {
@@ -1560,6 +1745,19 @@ document.addEventListener('click', function (event) {
             .catch(() => {
                 alert('Unable to load receipt.');
             });
+        return;
+    }
+
+    const viewMoreBtn = event.target.closest('.js-order-view-more');
+    if (viewMoreBtn) {
+        event.preventDefault();
+        const syncUrl = viewMoreBtn.getAttribute('data-sync-url');
+        const url = viewMoreBtn.getAttribute('data-url');
+        if (syncUrl) {
+            syncAndOpenUnpaidView(syncUrl);
+            return;
+        }
+        openUnpaidOrderModal(url);
         return;
     }
 

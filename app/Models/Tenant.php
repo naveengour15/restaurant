@@ -71,4 +71,9 @@ class Tenant extends Model
         return $this->hasMany(OrderTransaction::class, 'tenant_id');
     }
 
+    public function reservations()
+    {
+        return $this->hasMany(TableReservation::class, 'tenant_id');
+    }
+
 }

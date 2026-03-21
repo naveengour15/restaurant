@@ -28,7 +28,8 @@ use App\Repositories\Admin\TaxRepository;
 use App\Repositories\Admin\TaxRepositoryInterface;
 use App\Repositories\Admin\KitchenRepository;
 use App\Repositories\Admin\KitchenRepositoryInterface;
-
+use App\Repositories\Admin\TableReservationRepository;
+use App\Repositories\Admin\TableReservationRepositoryInterface;
 
 
 
@@ -97,6 +98,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             KitchenRepositoryInterface::class,
             KitchenRepository::class
+        );
+
+        $this->app->bind(
+            TableReservationRepositoryInterface::class,
+            TableReservationRepository::class
         );
 
     }

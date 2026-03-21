@@ -81,4 +81,11 @@ class CrCustomer extends Model
     {
         return $this->hasMany(PosOrder::class, 'customer_id', 'id');
     }
+
+    public function reservations()
+    {
+        return $this->hasMany(TableReservation::class, 'customer_id');
+    }
+
+    
 }

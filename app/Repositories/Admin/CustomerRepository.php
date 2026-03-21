@@ -152,6 +152,53 @@ class CustomerRepository implements CustomerRepositoryInterface
         ];
     }
 
+    public function search(Request $request)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $term = trim((string) $request->get('term', $request->get('q', '')));
+        $page = max(1, (int) $request->get('page', 1));
+        $perPage = 20;
+
+        $query = CrCustomer::where('tenant_id', $tenantId)
+            ->whereNull('deleted_at');
+
+        if ($term !== '') {
+            $query->where(function ($subQuery) use ($term) {
+                $subQuery->where('name', 'like', '%' . $term . '%')
+                    ->orWhere('mobile_number', 'like', '%' . $term . '%')
+                    ->orWhere('email', 'like', '%' . $term . '%');
+            });
+        }
+
+        $total = (clone $query)->count();
+        $customers = $query->orderBy('name', 'asc')
+            ->forPage($page, $perPage)
+            ->get(['id', 'name', 'mobile_number']);
+
+        $results = $customers->map(function ($customer) {
+            $label = $customer->name;
+            if ($customer->mobile_number) {
+                $label .= ' (' . $customer->mobile_number . ')';
+            }
+            return [
+                'id' => $customer->id,
+                'text' => $label,
+                'name' => $customer->name,
+                'mobile_number' => $customer->mobile_number,
+            ];
+        })->values();
+
+        return [
+            'results' => $results,
+            'pagination' => [
+                'more' => ($page * $perPage) < $total,
+            ],
+        ];
+    }
+
     public function edit($id)
     {
         $authUser = Auth::user();
