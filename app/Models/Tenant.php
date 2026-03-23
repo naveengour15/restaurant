@@ -38,6 +38,7 @@ class Tenant extends Model
         'status',
         'css_theme',
         'theme',
+        'qr_theme',
         'favicon',
         'dark_logo',
         'seo_title',
