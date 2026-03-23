@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Web\HomeCtrl;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\DomainVerify;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Artisan;
+
 
 //All clear
 Route::get('all-clear', function() {
@@ -18,6 +20,7 @@ Route::get('all-clear', function() {
 
 $host = request()->getHost();
 
+
 if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
     
     Route::prefix('admin')->name('admin.')->group(base_path('routes/admin.php'));
@@ -25,7 +28,7 @@ if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
     Route::prefix('superadmin')->name('superadmin.')->group(base_path('routes/superadmin.php'));
 
 } else {
-
+    
     Route::middleware([DomainVerify::class])->group(function () {
 
         $tenant = request()->tenant;
@@ -40,9 +43,22 @@ if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
         if (! $tenant) {
             abort(404, 'Tenant not found');
         }
-        // if (in_array($tenant->theme, ['webapp5', 'webapp6'])) {
-        //     require base_path('routes/themeroutes/webapp5.php');
-        // } else {
+
+        
+
+        if (request()->has('qrmenu'))
+        {
+            
+            require base_path('routes/qrtheme/qrmenu.php');
+        }else{
+            require base_path('routes/webtheme/webapp.php');
+        }
+
+
+        
+        // if (in_array($te require base_path('routes/themeroutes/webapp5.php');
+        // } else {nant->theme, ['webapp5', 'webapp6'])) {
+        //    
         //     require base_path('routes/themeroutes/webapp.php');
         // }
     });
