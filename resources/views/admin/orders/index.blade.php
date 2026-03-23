@@ -412,6 +412,7 @@
                                                                 <i class="icon-printer me-2"></i>Print Receipt
                                                             </a>
                                                         </li>
+                                                        @if(strtolower((string) $kitchenStatus)!= 'delivered')
                                                         <li>
                                                             <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $kitchenOrderId]) }}">
                                                                 @csrf
@@ -421,6 +422,8 @@
                                                                 </button>
                                                             </form>
                                                         </li>
+                                                        @endif
+                                                       
                                                         <li>
                                                             <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $kitchenOrderId]) }}">
                                                                 @csrf
@@ -449,6 +452,66 @@
                                     @php
                                         $firstItem = $items->first();
                                         $remainingItemsCount = max(0, $items->count() - 1);
+                                        $cartRoom = trim((string) ($cart->room_no ?? ''));
+                                        $cartCustomer = trim((string) ($cart->customer_name ?? ''));
+                                        $cartWaiter = trim((string) ($cart->waiter_name ?? ''));
+                                        $cartNotes = trim((string) ($cart->notes ?? ''));
+                                        $kitchenDetailItems = $items->map(function ($item) {
+                                            $itemName = trim((string) ($item->item_name ?? 'Item'));
+                                            $itemQty = max(1, (int) ($item->item_qty ?? 1));
+
+                                            $variationName = trim((string) ($item->variation_name ?? ''));
+                                            $variationQty = (int) ($item->variation_qty ?? 0);
+
+                                            $addons = $item->addons ?? null;
+                                            if (is_string($addons) && $addons !== '') {
+                                                $decodedAddons = json_decode($addons, true);
+                                                $addons = is_array($decodedAddons) ? $decodedAddons : [];
+                                            }
+                                            if (!is_array($addons)) {
+                                                $addons = [];
+                                            }
+
+                                            $addonParts = collect($addons)
+                                                ->map(function ($addon) {
+                                                    if (is_object($addon)) {
+                                                        $addon = (array) $addon;
+                                                    }
+                                                    if (!is_array($addon)) {
+                                                        return null;
+                                                    }
+                                                    $name = trim((string) ($addon['name'] ?? $addon['label'] ?? ''));
+                                                    $qty = (int) ($addon['qty'] ?? 0);
+                                                    if ($name === '') {
+                                                        return null;
+                                                    }
+                                                    return $qty > 0 ? ($name . ' x' . $qty) : $name;
+                                                })
+                                                ->filter()
+                                                ->values()
+                                                ->all();
+
+                                            return [
+                                                'name' => $itemName,
+                                                'qty' => $itemQty,
+                                                'variation_name' => $variationName,
+                                                'variation_qty' => $variationQty,
+                                                'addons' => $addonParts,
+                                            ];
+                                        })->values()->all();
+                                        $kitchenViewMeta = [
+                                            'display' => "#{$displayNumber}",
+                                            'orderId' => $kitchenOrderId,
+                                            'type' => $cartType !== '' ? $cartType : 'Order',
+                                            'status' => $kitchenStatus,
+                                            'token' => $tokenNumber > 0 ? $tokenNumber : '',
+                                            'time' => $cartTimeLabel,
+                                            'table' => $cartTable,
+                                            'room' => $cartRoom,
+                                            'customer' => $cartCustomer,
+                                            'waiter' => $cartWaiter,
+                                            'notes' => $cartNotes,
+                                        ];
                                     @endphp
                                     <div class="mb-3 pb-3 border-bottom">
                                         <div class="orders-list">
@@ -517,7 +580,10 @@
                                         </div>
                                         @if($remainingItemsCount > 0)
                                             <div class="mt-2 d-flex justify-content-end">
-                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-view-more"
+                                                    data-order-items='@json($kitchenDetailItems, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                                                    data-order-meta='@json($kitchenViewMeta, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                                                >View More ({{ $remainingItemsCount }})</a>
                                             </div>
                                         @endif
                                     </div>
@@ -571,6 +637,62 @@
                             }
                             $paymentStatus = $paymentStatus ?: 'unpaid';
                             $isBilled = strtolower((string) $paymentStatus) === 'paid';
+                            $progressDetailItems = $items->map(function ($item) {
+                                $itemName = trim((string) ($item->item_name ?? 'Item'));
+                                $itemQty = max(1, (int) ($item->item_qty ?? 1));
+
+                                $variationName = trim((string) ($item->variation_name ?? ''));
+                                $variationQty = (int) ($item->variation_qty ?? 0);
+
+                                $addons = $item->addons ?? null;
+                                if (is_string($addons) && $addons !== '') {
+                                    $decodedAddons = json_decode($addons, true);
+                                    $addons = is_array($decodedAddons) ? $decodedAddons : [];
+                                }
+                                if (!is_array($addons)) {
+                                    $addons = [];
+                                }
+
+                                $addonParts = collect($addons)
+                                    ->map(function ($addon) {
+                                        if (is_object($addon)) {
+                                            $addon = (array) $addon;
+                                        }
+                                        if (!is_array($addon)) {
+                                            return null;
+                                        }
+                                        $name = trim((string) ($addon['name'] ?? $addon['label'] ?? ''));
+                                        $qty = (int) ($addon['qty'] ?? 0);
+                                        if ($name === '') {
+                                            return null;
+                                        }
+                                        return $qty > 0 ? ($name . ' x' . $qty) : $name;
+                                    })
+                                    ->filter()
+                                    ->values()
+                                    ->all();
+
+                                return [
+                                    'name' => $itemName,
+                                    'qty' => $itemQty,
+                                    'variation_name' => $variationName,
+                                    'variation_qty' => $variationQty,
+                                    'addons' => $addonParts,
+                                ];
+                            })->values()->all();
+                            $progressViewMeta = [
+                                'display' => "#{$displayNumber}",
+                                'orderId' => $progressOrderId,
+                                'type' => $cartType !== '' ? $cartType : 'Order',
+                                'status' => $progressStatus,
+                                'token' => $tokenNumber > 0 ? $tokenNumber : '',
+                                'time' => $cartTimeLabel,
+                                'table' => $cartTable,
+                                'room' => '',
+                                'customer' => trim((string) ($cart->customer_name ?? '')),
+                                'waiter' => trim((string) ($cart->waiter_name ?? '')),
+                                'notes' => trim((string) ($cart->notes ?? '')),
+                            ];
                         @endphp
                         <div class="col-xxl-4 col-xl-6 col-md-6 d-flex">
                             <div class="card flex-fill">
@@ -610,15 +732,18 @@
                                                                 <i class="icon-printer me-2"></i>Print Receipt
                                                             </a>
                                                         </li>
-                                                        <li>
-                                                            <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $progressOrderId]) }}">
-                                                                @csrf
+                                                        @if(strtolower((string) $progressStatus)!= 'delivered')
+                                                       <li>
+                                                           <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $progressOrderId]) }}">
+                                                               @csrf
                                                                 <input type="hidden" name="status" value="Delivered">
                                                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
                                                                     <i class="icon-check-check me-2"></i>Completed
                                                                 </button>
                                                             </form>
                                                         </li>
+                                                        @endif
+                                                        @if(strtolower((string) $paymentStatus) !== 'paid')
                                                         <li>
                                                             <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $progressOrderId]) }}">
                                                                 @csrf
@@ -628,6 +753,7 @@
                                                                 </button>
                                                             </form>
                                                         </li>
+                                                        @endif
                                                     </ul>
                                                 </div>
                                             @endif
@@ -731,8 +857,11 @@
                                             @endif
                                         </div>
                                         @if($remainingItemsCount > 0)
-                                            <<div class="mt-2 d-flex justify-content-end">
-                                                <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$kitchenOrderId) }}">View More ({{ $remainingItemsCount }})</a>
+                                            <div class="mt-2 d-flex justify-content-end">
+                                                <a href="#" class="fs-13 fw-medium text-primary js-order-view-more"
+                                                    data-order-items='@json($progressDetailItems, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                                                    data-order-meta='@json($progressViewMeta, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                                                >View More ({{ $remainingItemsCount }})</a>
                                             </div>
                                         @endif
                                     </div>
@@ -811,6 +940,26 @@
             <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                 <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
                 <button type="button" id="pos-receipt-print-btn" class="btn btn-primary w-100 m-0">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kitchen order more details modal -->
+<div class="modal fade" id="order_more_details_modal">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h4 class="modal-title">Order Details</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 pb-3 border-bottom" id="order-more-info-block"></div>
+                <div class="mb-3 pb-3 border-bottom" id="order-more-items-block"></div>
+                <div class="mb-3" id="order-more-notes-block"></div>
+            </div>
+            <div class="modal-footer d-flex align-items-center justify-content-end flex-nowrap gap-2">
+                <button type="button" class="btn btn-light m-0" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -1089,6 +1238,7 @@ $(function () {
 let orderReceiptData = null;
 const receiptModalEl = document.getElementById('print_reciept');
 const unpaidOrderModalEl = document.getElementById('unpaid_order_view_more');
+const orderMoreModalEl = document.getElementById('order_more_details_modal');
 let unpaidOrderData = null;
 const payCompleteModalEl = document.getElementById('pay_complete_order');
 let payCompleteData = null;
@@ -1382,6 +1532,93 @@ function populateReceiptModalFromOrder(data) {
 
     const totalSpan = receiptModalEl.querySelector('.modal-body h5.mb-0 span');
     if (totalSpan) totalSpan.textContent = formatMoneyPlain(data.total);
+}
+
+function populateOrderMoreModal(info, items) {
+    if (!orderMoreModalEl) return;
+
+    const infoBlock = orderMoreModalEl.querySelector('#order-more-info-block');
+    if (infoBlock) {
+        const displayLabel = info.display || (info.orderId ? `#${info.orderId}` : '-');
+        const locationLabel = [info.table, info.room].filter(Boolean).join(' / ') || '-';
+        const contactLabel = [info.customer, info.waiter].filter(Boolean).join(' / ') || '-';
+        const updatedLabel = info.time || '-';
+
+        infoBlock.innerHTML = `
+            <h5 class="mb-3 fs-16">Order Info</h5>
+            <div class="row g-2">
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Order <span class="fw-medium text-dark">${escapeHtml(displayLabel)}</span></h6>
+                </div>
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Status <span class="fw-medium text-dark">${escapeHtml(info.status || '-')}</span></h6>
+                </div>
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Type <span class="fw-medium text-dark">${escapeHtml(info.type || '-')}</span></h6>
+                </div>
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Token <span class="fw-medium text-dark">${escapeHtml(info.token || '-')}</span></h6>
+                </div>
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Location <span class="fw-medium text-dark">${escapeHtml(locationLabel)}</span></h6>
+                </div>
+                <div class="col-6">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Contacts <span class="fw-medium text-dark">${escapeHtml(contactLabel)}</span></h6>
+                </div>
+                <div class="col-12">
+                    <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Updated <span class="fw-medium text-dark">${escapeHtml(updatedLabel)}</span></h6>
+                </div>
+            </div>
+        `;
+    }
+
+    const itemsBlock = orderMoreModalEl.querySelector('#order-more-items-block');
+    if (itemsBlock) {
+        if (!Array.isArray(items) || !items.length) {
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="text-center text-muted py-2">No items.</div>
+            `;
+        } else {
+            const linesHtml = items.map((item, idx) => {
+                const variationName = String(item.variation_name || '').trim();
+                const detailParts = [];
+                if (variationName) {
+                    const variationQty = Number(item.variation_qty || 0);
+                    detailParts.push(`Variation: ${escapeHtml(variationName)}${variationQty > 0 ? ` (x${variationQty})` : ''}`);
+                }
+                if (Array.isArray(item.addons) && item.addons.length) {
+                    detailParts.push(`Addons: ${escapeHtml(item.addons.join(', '))}`);
+                }
+                const detailHtml = detailParts.length ? `<div class="fs-12 text-muted">${detailParts.join(' • ')}</div>` : '';
+                return `
+                    <div class="d-flex align-items-start justify-content-between gap-2 ${idx === items.length - 1 ? '' : 'pb-2 border-bottom'}">
+                        <div class="flex-grow-1">
+                            <div class="fs-14 fw-normal">${escapeHtml(item.name || 'Item')} &times;${escapeHtml(String(item.qty || 0))}</div>
+                            ${detailHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            itemsBlock.innerHTML = `
+                <h5 class="mb-3 fs-16">Ordered Menus</h5>
+                <div class="d-flex flex-column gap-2">${linesHtml}</div>
+            `;
+        }
+    }
+
+    const notesBlock = orderMoreModalEl.querySelector('#order-more-notes-block');
+    if (notesBlock) {
+        if (info.notes) {
+            notesBlock.innerHTML = `
+                <div class="bg-light rounded py-2 px-3">
+                    <p class="mb-0 fs-13 text-dark"><strong>Notes:</strong> ${escapeHtml(info.notes)}</p>
+                </div>
+            `;
+        } else {
+            notesBlock.innerHTML = '';
+        }
+    }
 }
 
 function openUnpaidOrderModal(orderUrl) {
@@ -1741,13 +1978,41 @@ document.addEventListener('click', function (event) {
     const viewMoreBtn = event.target.closest('.js-order-view-more');
     if (viewMoreBtn) {
         event.preventDefault();
-        const syncUrl = viewMoreBtn.getAttribute('data-sync-url');
-        const url = viewMoreBtn.getAttribute('data-url');
-        if (syncUrl) {
-            syncAndOpenUnpaidView(syncUrl);
-            return;
+        const itemsPayload = viewMoreBtn.getAttribute('data-order-items');
+        let parsedItems = [];
+        if (itemsPayload) {
+            try {
+                parsedItems = JSON.parse(itemsPayload);
+            } catch (err) {
+                parsedItems = [];
+            }
         }
-        openUnpaidOrderModal(url);
+        let orderInfo = {};
+        const metaPayload = viewMoreBtn.getAttribute('data-order-meta');
+        if (metaPayload) {
+            try {
+                orderInfo = JSON.parse(metaPayload);
+            } catch (err) {
+                orderInfo = {};
+            }
+        }
+        orderInfo = {
+            display: orderInfo.display || '',
+            orderId: orderInfo.orderId || '',
+            type: orderInfo.type || '',
+            status: orderInfo.status || '',
+            token: orderInfo.token || '',
+            time: orderInfo.time || '',
+            table: orderInfo.table || '',
+            room: orderInfo.room || '',
+            customer: orderInfo.customer || '',
+            waiter: orderInfo.waiter || '',
+            notes: orderInfo.notes || '',
+        };
+        populateOrderMoreModal(orderInfo, parsedItems);
+        if (orderMoreModalEl && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(orderMoreModalEl).show();
+        }
         return;
     }
 

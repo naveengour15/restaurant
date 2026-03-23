@@ -128,10 +128,18 @@
                                         <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-sync-url="{{ url('admin/syncTableCartOrders/'.$cartId) }}">
                                             <i class="icon-pointer me-2"></i>Pay & Complete
                                         </a>
-                                    @elseif($orderId > 0)
+                                    @elseif($orderId > 0 )
+                                    @if(strtolower((string) $status)!= 'cancelled')
                                         <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-pay-complete" data-url="{{ url('admin/pos/order/'.$orderId) }}" data-complete-url="{{ url('admin/pos/order/'.$orderId.'/complete') }}">
                                             <i class="icon-pointer me-2"></i>Pay & Complete
                                         </a>
+                                    @else
+                                    <li>
+                                        <a href="#" class="dropdown-item rounded d-flex align-items-center js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">
+                                            <i class="icon-printer me-2"></i>Print Receipt
+                                        </a>
+                                    </li>
+                                    @endif
                                     @endif
                                 </li>
                             @endif
@@ -141,6 +149,7 @@
                                     <i class="icon-printer me-2"></i>Print Receipt
                                 </a>
                             </li>
+                            @if(strtolower((string) $status)!= 'delivered')
                             <li>
                                 <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
                                     @csrf
@@ -150,6 +159,7 @@
                                     </button>
                                 </form>
                             </li>
+                            @if(strtolower((string) $payment_status)!= 'paid' && strtolower((string) $status)!= 'completed')
                             <li>
                                 <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
                                     @csrf
@@ -159,6 +169,8 @@
                                     </button>
                                 </form>
                             </li>
+                            @endif
+                            @endif
                             @endif
                         </ul>
                     </div>
@@ -172,8 +184,64 @@
             </div>
 
             @php
-                $firstItem = $items->first();
-                $remainingItemsCount = max(0, $items->count() - 1);
+    $firstItem = $items->first();
+    $remainingItemsCount = max(0, $items->count() - 1);
+    $orderDetailItems = $items->map(function ($item) {
+        $itemName = trim((string) ($item->item_name ?? 'Item'));
+        $itemQty = max(1, (int) ($item->item_qty ?? 1));
+
+        $variationName = trim((string) ($item->variation_name ?? ''));
+        $variationQty = (int) ($item->variation_qty ?? 0);
+
+        $addons = $item->addons;
+        if (is_string($addons) && $addons !== '') {
+            $decodedAddons = json_decode($addons, true);
+            $addons = is_array($decodedAddons) ? $decodedAddons : [];
+        }
+        if (!is_array($addons)) {
+            $addons = [];
+        }
+
+        $addonParts = collect($addons)
+            ->map(function ($addon) {
+                if (is_object($addon)) {
+                    $addon = (array) $addon;
+                }
+                if (!is_array($addon)) {
+                    return null;
+                }
+                $name = trim((string) ($addon['name'] ?? $addon['label'] ?? ''));
+                $qty = (int) ($addon['qty'] ?? 0);
+                if ($name === '') {
+                    return null;
+                }
+                return $qty > 0 ? ($name . ' x' . $qty) : $name;
+            })
+            ->filter()
+            ->values()
+            ->all();
+
+        return [
+            'name' => $itemName,
+            'qty' => $itemQty,
+            'variation_name' => $variationName,
+            'variation_qty' => $variationQty,
+            'addons' => $addonParts,
+        ];
+    })->values()->all();
+    $orderViewMeta = [
+        'display' => "#{$displayNumber}",
+        'orderId' => $orderId,
+        'type' => $orderType,
+        'status' => $status,
+        'token' => $tokenNumber > 0 ? $tokenNumber : '',
+        'time' => $timeLabel,
+        'table' => $order->table_name ?: ($order->table_no ?? ''),
+        'room' => $order->room_name ?: ($order->room_no ?? ''),
+        'customer' => $customerName,
+        'waiter' => trim((string) ($order->waiter_name ?? '')),
+        'notes' => trim((string) ($order->notes ?? '')),
+    ];
             @endphp
             <div class="mb-3 pb-3 border-bottom">
                 <div class="orders-list">
@@ -248,7 +316,10 @@
                 </div>
                 @if($remainingItemsCount > 0 && ($orderId > 0 || ($isCartFallback && $cartId > 0)))
                     <div class="mt-2 d-flex justify-content-end">
-                        <a href="#" class="fs-13 fw-medium text-primary js-order-print-receipt" data-url="{{ url('admin/pos/order/'.$orderId) }}">View More ({{ $remainingItemsCount }})</a>
+                        <a href="#" class="fs-13 fw-medium text-primary js-order-view-more"
+                            data-order-items='@json($orderDetailItems, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                            data-order-meta='@json($orderViewMeta, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)'
+                        >View More ({{ $remainingItemsCount }})</a>
                     </div>
                 @endif
             </div>
@@ -256,8 +327,10 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <p class="badge badge-soft-{{ $isBilled ? 'success' : 'warning' }} mb-0">{{ $isBilled ? 'Billed' : 'Unbilled' }}</p>
                 <p> {{ ucfirst($payment_status) }} </p>
+                <p class="badge badge-soft-{{ $statusClass }} mb-0 text-capitalize">{{ $status ?: 'Pending' }}</p>
             </div>
           
         </div>
     </div>
 </div>
+
