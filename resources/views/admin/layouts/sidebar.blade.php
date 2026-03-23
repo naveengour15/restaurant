@@ -78,7 +78,7 @@
 									<li><a href="earning-report.html"><i class="icon-file-spreadsheet"></i><span>Reports</span></a></li>
 						
 									<li class="menu-title"><span>Configurations</span></li>
-									<li><a href="store-settings.html"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
+									<li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
 									<li><a href="{{ route('admin.tax-settings.index') }}"><i class="icon-diamond-percent"></i><span>Tax</span></a></li>
 									<li><a href="print-settings.html"><i class="icon-printer"></i><span>Print</span></a></li>
 									<li><a href="payment-settings.html"><i class="icon-circle-dollar-sign"></i><span>Payment Types</span></a></li>

@@ -28,6 +28,7 @@ class Tenant extends Model
         'gstin', 
         'is_gst',
         'address',
+        'address1',
         'landmark', 
         'pincode', 
         'city', 

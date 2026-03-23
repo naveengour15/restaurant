@@ -38,6 +38,18 @@
                                     <img src="{{ asset('adminAssests/img/tables/'.$maxCapacity.'.png') }}" alt="table" class="img-fluid custom-line-img">
                                 </a>
                             </div>
+                            {{-- QR Code Display --}}
+                            @if($row->qrcode)
+                                <div class="border rounded p-2 text-center mb-3">
+                                    <p class="mb-1 fw-semibold">Scan QR</p>
+                                    <a href="{{ url('admin/tables/qrcode/'.$row->id) }}" target="_blank">
+                                        <img src="{{ asset($row->qrcode) }}" 
+                                            alt="QR Code" 
+                                            class="qr-img"
+                                            style="width:90px; height:90px;">
+                                    </a>
+                                </div>
+                            @endif
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <h6 class="fs-14 fw-semibold mb-1">
@@ -58,6 +70,11 @@
                                     <ul class="dropdown-menu dropdown-menu-split">
                                         <li><a href="javascript:void(0);" class="dropdown-item" onclick="editTablePop('{{ $row->id }}')"><i class="icon-pencil-line me-2"></i>Edit</a></li>
                                         <li><a href="javascript:void(0);" class="dropdown-item" onclick="confirmTableDelete('You want to delete this table?', '{{ url('admin/tables/delete/'.$row->id) }}')" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2 me-2"></i>Delete</a></li>
+
+                                        @if($row->qrcode)
+                                        <li><a href="{{ url('admin/tables/qrcode/'.$row->id) }}" style="margin-left: 10px;"><i class="icon-download me-2"></i>QrCode</a></li>
+                                        </li>
+                                         @endif
                                     </ul>
                                 </div>
                             </div>
@@ -151,7 +168,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">No of Guests</label>
-                            <input type="number" class="form-control" name="no_of_guests" id="edit-no-of-guests" min="1" required>
+                            <input type="number" class="form-control" name="no_of_guests" id="edit-no-of-guests" min="1">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status<span class="text-danger"> *</span></label>

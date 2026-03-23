@@ -19,6 +19,7 @@ class CrTable extends Model
         'floor_id',
         'table_capacity',
         'no_of_guests',
+        'qrcode',
         'status',
         'updated_by_id',
         'updated_by_name',

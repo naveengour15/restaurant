@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\TableReservationController;
+use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -71,6 +72,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('tables/store', [TableController::class, 'store'])->name('tables.store');
       Route::post('tables/update/{id}', [TableController::class, 'update'])->name('tables.update');
       Route::post('tables/delete/{id}', [TableController::class, 'destroy'])->name('tables.destroy');
+      Route::get('tables/qrcode/{id}', [TableController::class, 'downloadQr']);
 
       //Customers
       Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
@@ -155,6 +157,11 @@ Route::middleware(['web'])->group(function () {
       Route::post('table-reservations/store', [TableReservationController::class, 'store'])->name('table-reservations.store');
       Route::post('table-reservations/update/{id}', [TableReservationController::class, 'update'])->name('table-reservations.update');
       Route::post('table-reservations/delete/{id}', [TableReservationController::class, 'destroy'])->name('table-reservations.destroy');
+
+      //Store Settings
+      Route::get('store-settings', [StoreSettingController::class, 'index'])->name('store-settings.index');
+      Route::post('store-settings/update/{id}', [StoreSettingController::class, 'update'])->name('store-settings.update');
+      Route::get('/getcities/{state}', [StoreSettingController::class, 'getCity']);
 
       
 

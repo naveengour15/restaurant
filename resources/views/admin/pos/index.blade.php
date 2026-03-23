@@ -96,7 +96,7 @@
                                         <div class="p-3">
 
                                             <!-- Item-->
-                                            <a href="store-settings.html" class="dropdown-item">
+                                            <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
                                                 <i class="icon-warehouse me-2 fs-16 align-middle"></i>
                                                 <span class="align-middle">Store Settings</span>
                                             </a>
