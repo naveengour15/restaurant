@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Controllers\Admin\StoreSettingController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -121,6 +122,8 @@ Route::middleware(['web'])->group(function () {
       //Invoice
       Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
       Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('invoices.invoiceDetails');
+      Route::get('/order-invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice']);
+      Route::get('/order-print/pdf/{id}', [InvoiceController::class, 'downloadPrint']);
 
       
       //Orders
@@ -162,6 +165,9 @@ Route::middleware(['web'])->group(function () {
       Route::get('store-settings', [StoreSettingController::class, 'index'])->name('store-settings.index');
       Route::post('store-settings/update/{id}', [StoreSettingController::class, 'update'])->name('store-settings.update');
       Route::get('/getcities/{state}', [StoreSettingController::class, 'getCity']);
+
+
+      Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 
       
 

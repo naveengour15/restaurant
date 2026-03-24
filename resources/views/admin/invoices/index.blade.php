@@ -115,7 +115,7 @@
                                         <span class="badge {{ $statusClass }}">{{ $status ?: 'Unknown' }}</span>
                                     </td>
                                     <td>
-                                        <a href="#" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-download"></i></a>
+                                        <a href="{{ url('admin/order-invoice/pdf/'.$order->id) }}" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-download"></i></a>
                                         <a href="{{ url('admin/invoice-details/'.$order->id) }}" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-eye"></i></a>
                                     </td>
                                 </tr>

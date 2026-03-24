@@ -188,8 +188,8 @@
             </div>
 
             <div class="d-flex justify-content-center algin-item-center flex-wrap gap-3">
-                <button type="button" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i>Download PDF</button>
-                <button type="button" class="btn btn-white d-flex align-items-center" id="btn-print-invoice"><i class="icon-printer me-1"></i>Print Invoice</button>
+                <a href="{{ url('admin/order-invoice/pdf/'.$order->id) }}" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i> Download PDF</a>
+                <a href="{{ url('admin/order-print/pdf/'.$order->id) }}" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i> Print Invoice</a>
             </div>
         </div>
     </div>

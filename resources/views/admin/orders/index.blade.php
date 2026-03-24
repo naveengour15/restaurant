@@ -418,7 +418,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="status" value="Delivered">
                                                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                                                    <i class="icon-check-check me-2"></i>Completed
+                                                                    <i class="icon-check-check me-2"></i>Completed 
                                                                 </button>
                                                             </form>
                                                         </li>

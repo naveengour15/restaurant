@@ -94,6 +94,7 @@
                                     <i class="icon-printer me-2"></i>Print Receipt
                                 </a>
                             </li>
+                            @if(strtolower($status)!='delivered')
                             <li>
                                 <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">
                                     @csrf
@@ -112,6 +113,7 @@
                                     </button>
                                 </form>
                             </li>
+                            @endif
                         </ul>
                     </div>
                 @endif
