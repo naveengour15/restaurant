@@ -553,7 +553,8 @@
                                                         ->implode(', ');
                                                 @endphp
                                                 <div class="orders text-dark mb-3">
-                                                    <p><span class="dot"></span>{{ $itemName }}</p>
+                                                    {{-- <p><span class="dot"></span>{{ $itemName }}</p> --}}
+                                                    <p>{{ $itemName }}</p>
                                                     <span class="line"></span>
                                                     <p class="text-dark">x{{ $itemQty }}</p>
                                                 </div>
@@ -831,7 +832,8 @@
                                                         ->implode(', ');
                                                 @endphp
                                                 <div class="orders text-dark mb-3">
-                                                    <p><span class="dot"></span>{{ $itemName }}</p>
+                                                    {{-- <p><span class="dot"></span>{{ $itemName }}</p> --}}
+                                                    <p>{{ $itemName }}</p>
                                                     <span class="line"></span>
                                                     <p class="text-dark">x{{ $itemQty }}</p>
                                                 </div>

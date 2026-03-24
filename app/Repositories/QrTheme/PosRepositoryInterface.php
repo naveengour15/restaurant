@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Admin;
+namespace App\Repositories\QrTheme;
 
 use Illuminate\Http\Request;
 

@@ -947,7 +947,7 @@
 
                     <!-- Title  -->
                     <div class="p-3 d-flex align-items-center justify-content-between flex-wrap border-bottom">
-                        <h6 class="mb-0">Order <span id="pos-order-ref">#-</span></h6>
+                        {{-- <h6 class="mb-0">Order <span id="pos-order-ref">#-</span></h6> --}}
                         <p class="mb-0">{{ date('d M, Y h:i A') }}</p>  
                     </div>
 
@@ -987,7 +987,8 @@
                                                 @php
                                                     $customerLabel = $table->table_name;
                                                 @endphp
-                                                <option value="{{ $table->id }}" data-table-name="{{ $table->table_name }}">{{ $customerLabel }}</option>
+                                                <option value="{{ $table->id }}" >{{ $customerLabel }}</option>
+                                                {{-- data-table-name="{{ $table->table_name }}" --}}
                                             @endforeach
                                         </select>
                                     </div>
@@ -995,14 +996,9 @@
                                         <div class="input-item d-flex align-items-center gap-2">
                                             <select class="select2" data-pos-customer-select="1">
                                                 <option value="">Select Customer</option>
-                                                @foreach(($data['customers'] ?? []) as $customer)
-                                                    @php
-                                                        $customerLabel = $customer->name;
-                                                        if (!empty($customer->mobile_number)) {
-                                                            $customerLabel .= ' - ' . $customer->mobile_number;
-                                                        }
-                                                    @endphp
-                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                               @foreach(($data['customers']) as $customer)
+                                                    {{-- data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}" --}}
+                                                        <option value="{{ $table->id }}">{{$customer->name}}</option>
                                                 @endforeach
                                             </select>
                                             <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
@@ -1032,7 +1028,8 @@
                                                             $customerLabel .= ' - ' . $customer->mobile_number;
                                                         }
                                                     @endphp
-                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                                    <option value="{{ $customer->id }}">{{ $customerLabel }}</option>
+                                                     {{-- data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}" --}}
                                                 @endforeach
                                             </select>
                                             <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
@@ -1062,7 +1059,8 @@
                                                             $customerLabel .= ' - ' . $customer->mobile_number;
                                                         }
                                                     @endphp
-                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
+                                                    <option value="{{ $customer->id }}">{{ $customerLabel }}</option>
+                                                    {{-- data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}" --}}
                                                 @endforeach
                                             </select>
                                             <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>
@@ -1117,6 +1115,7 @@
                             class="btn btn-warning w-100 d-flex align-items-center justify-content-center gap-2 disabled">
                                 <i class="icon-chef-hat"></i> Send to Kitchen
                             </a>
+                            {{-- <span id="send-to-kitchen-badge" class="badge bg-dark text-uppercase d-none mt-2">Needs Table</span> --}}
                         </div>
 
                         <div class="col-6">
@@ -2506,6 +2505,56 @@ let posLastOrderForPrint = null;
 let posLastPaymentForPrint = null;
 let posCartInitInFlight = null;
 let posCartInitInFlightKey = '';
+let posPendingLines = [];
+
+function isPendingId(id) {
+    return String(id || '').startsWith('pending:');
+}
+
+function pendingKeyFromId(id) {
+    return String(id || '').replace(/^pending:/, '');
+}
+
+function makePendingId(cartKey) {
+    return `pending:${String(cartKey || '')}`;
+}
+
+function normalizePendingItem(line) {
+    const qty = Math.max(1, Number(line.qty || 0));
+    const price = Number(line.price || 0);
+    return {
+        id: makePendingId(line.cart_key),
+        cartKey: String(line.cart_key || ''),
+        item_id: String(line.item_id || ''),
+        name: String(line.name || ''),
+        price,
+        item_price: price,
+        item_offer_price: line.item_offer_price ?? null,
+        image: String(line.image || ''),
+        qty,
+        size_id: line.size_id ? String(line.size_id) : null,
+        size_label: String(line.size_label || ''),
+        size_price: price,
+        size_offer_price: null,
+        addons: Array.isArray(line.addons) ? line.addons : [],
+        status: 'pending',
+    };
+}
+
+function setPendingCartStateFromLines() {
+    const items = posPendingLines.map(normalizePendingItem);
+    posCartState = {
+        cart_id: null,
+        cart: null,
+        items,
+        pay_enabled: false,
+        send_to_kitchen_enabled: false,
+    };
+    renderOrderHeader();
+    renderCart();
+    updatePosPayCompleteState();
+    updatePosSendToKitchenState();
+}
 
 function renderOrderHeader() {
     const el = document.getElementById('pos-order-ref');
@@ -2537,7 +2586,7 @@ function syncPosInputsFromCart() {
             const pane = document.getElementById('order-tab1');
             const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
             if (custSelect && String(custSelect.value || '') !== customerId) {
-                $(custSelect).val(customerId).trigger('change');
+                //$(custSelect).val(customerId).trigger('change');
             }
         } else if (orderType === 'Take Away') {
             const pane = document.getElementById('order-tab2');
@@ -2589,6 +2638,7 @@ function updatePosPayCompleteState() {
 function updatePosSendToKitchenState() {
     const btn = document.getElementById('send-to-kitchen');
     const wrap = document.querySelector('.send-to-kitchen');
+    const badge = document.getElementById('send-to-kitchen-badge');
     if (!btn) return;
 
     const cartType = posCartState && posCartState.cart ? String(posCartState.cart.order_type || '').trim() : '';
@@ -2598,9 +2648,19 @@ function updatePosSendToKitchenState() {
         if (hide) wrap.classList.add('d-none');
         else wrap.classList.remove('d-none');
     }
-    if (hide) return;
+    if (hide) {
+        if (badge) badge.classList.add('d-none');
+        return;
+    }
 
-    const enabled = !!(posCartState && posCartState.send_to_kitchen_enabled);
+    const tableMeta = getSelectedTableMeta();
+    const hasTable = orderType === 'Table' && tableMeta && tableMeta.id;
+    const hasPending = orderType === 'Table' && !hasTable && posPendingLines.length > 0;
+    const enabled = hasPending || !!(posCartState && posCartState.send_to_kitchen_enabled);
+    if (badge) {
+        if (hasPending && !hasTable) badge.classList.remove('d-none');
+        else badge.classList.add('d-none');
+    }
     if (enabled) {
         btn.classList.remove('disabled');
         btn.removeAttribute('aria-disabled');
@@ -2684,7 +2744,21 @@ function posApiFetch(url, options) {
 }
 
 function fetchPosCart() {
-    return posApiFetch(POS_CART_SHOW_URL)
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
+    if (orderType === 'Table' && !(tableMeta && tableMeta.id) && posPendingLines.length) {
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
+    let url = POS_CART_SHOW_URL;
+    if (orderType === 'Table') {
+        const qs = new URLSearchParams({ order_type: 'Table' });
+        if (tableMeta && tableMeta.id) {
+            qs.set('table_id', String(tableMeta.id));
+        }
+        url += (url.includes('?') ? '&' : '?') + qs.toString();
+    }
+    return posApiFetch(url)
         .then((res) => res.json())
         .then((data) => {
             if (data && data.status === 'success') {
@@ -2986,7 +3060,9 @@ function getSelectedTableMeta() {
     if (!selectEl) return { id: null, name: null };
     const id = String(selectEl.value || '').trim();
     const opt = selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
-    const name = opt ? String(opt.getAttribute('data-table-name') || '') : '';
+    const nameFromAttr = opt ? String(opt.getAttribute('data-table-name') || '').trim() : '';
+    const nameFromText = opt ? String(opt.textContent || '').trim() : '';
+    const name = nameFromAttr || nameFromText || '';
     return { id: id ? Number(id) : null, name: name || null };
 }
 
@@ -2998,6 +3074,13 @@ function ensurePosCartInitialized(opts) {
     const customerId = getActiveCustomerIdForCart();
     const tableMeta = getSelectedTableMeta();
     const hasTableSelection = !!tableMeta.id;
+
+    if (orderType === 'Table' && !hasTableSelection) {
+        if (confirm) {
+            showPosToast('Please select a table first.', 'danger');
+        }
+        return Promise.resolve(false);
+    }
 
     const initKey = `${String(orderType || '')}|${String(customerId || '')}|${String((orderType === 'Table' && hasTableSelection) ? tableMeta.id : '')}|${forceNew ? 'new' : ''}`;
 
@@ -3038,7 +3121,16 @@ function ensurePosCartInitialized(opts) {
         .then((data) => {
             if (data && data.status === 'success') {
                 setPosCartState(data);
-               /* if (confirm && data.cart && data.cart.order_id) {
+                if (orderType === 'Table' && posPendingLines.length) {
+                    const pending = posPendingLines.slice();
+                    return addPosCartLines(pending).then((ok) => {
+                        if (ok) {
+                            posPendingLines = [];
+                        }
+                        return ok;
+                    });
+                }
+                /* if (confirm && data.cart && data.cart.order_id) {
                     const ref = `#${data.cart.order_id}`;
                     if (data.cart.order_type === 'Table' && data.cart.table_no) {
                         showPosToast(`Cart ready ${ref} (Table: ${data.cart.table_no})`, 'success');
@@ -3064,10 +3156,30 @@ function ensurePosCartInitialized(opts) {
 }
 
 function addPosCartLines(lines) {
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
+    if (orderType === 'Table' && !(tableMeta && tableMeta.id)) {
+        (lines || []).forEach((line) => {
+            const cartKey = String(line.cart_key || '');
+            if (!cartKey) return;
+            const existing = posPendingLines.find((row) => String(row.cart_key || '') === cartKey);
+            if (existing) {
+                existing.qty = Math.max(1, Number(existing.qty || 0) + Number(line.qty || 0));
+            } else {
+                posPendingLines.push(Object.assign({}, line));
+            }
+        });
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
     return posApiFetch(POS_CART_ITEMS_STORE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lines: lines || [] }),
+        body: JSON.stringify({
+            lines: lines || [],
+            order_type: orderType,
+            table_id: orderType === 'Table' ? (tableMeta ? tableMeta.id : null) : null,
+        }),
     })
         .then((res) => res.json())
         .then((data) => {
@@ -3082,11 +3194,26 @@ function addPosCartLines(lines) {
 }
 
 function updatePosCartItemQty(itemId, delta) {
+    if (isPendingId(itemId)) {
+        const key = pendingKeyFromId(itemId);
+        const pending = posPendingLines.find((row) => String(row.cart_key || '') === key);
+        if (!pending) return Promise.resolve(false);
+        const nextQty = Math.max(1, Number(pending.qty || 0) + Number(delta || 0));
+        pending.qty = nextQty;
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
     const url = POS_CART_ITEM_QTY_URL.replace('__ID__', itemId);
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
     return posApiFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ delta }),
+        body: JSON.stringify({
+            delta,
+            order_type: orderType,
+            table_id: orderType === 'Table' ? (tableMeta ? tableMeta.id : null) : null,
+        }),
     })
         .then((res) => res.json())
         .then((data) => {
@@ -3101,11 +3228,48 @@ function updatePosCartItemQty(itemId, delta) {
 }
 
 function updatePosCartAddonQty(itemId, addonId, delta) {
+    if (isPendingId(itemId)) {
+        const key = pendingKeyFromId(itemId);
+        const pending = posPendingLines.find((row) => String(row.cart_key || '') === key);
+        if (!pending) return Promise.resolve(false);
+        const addons = Array.isArray(pending.addons) ? pending.addons : [];
+        const addonKey = String(addonId || '');
+        let found = false;
+        const nextAddons = addons.map((addon) => {
+            if (String(addon.id || '') !== addonKey) return addon;
+            found = true;
+            const nextQty = Math.max(0, Number(addon.qty || 0) + Number(delta || 0));
+            return Object.assign({}, addon, { qty: nextQty });
+        }).filter((addon) => Math.max(0, Number(addon.qty || 0)) > 0);
+
+        if (!found) return Promise.resolve(false);
+
+        pending.addons = nextAddons;
+        const newKey = buildCartKey(Number(pending.item_id || 0), pending.size_id || '', nextAddons);
+        if (newKey !== String(pending.cart_key || '')) {
+            const existing = posPendingLines.find((row) => String(row.cart_key || '') === newKey);
+            if (existing && existing !== pending) {
+                existing.qty = Math.max(1, Number(existing.qty || 0) + Number(pending.qty || 0));
+                posPendingLines = posPendingLines.filter((row) => row !== pending);
+            } else {
+                pending.cart_key = newKey;
+            }
+        }
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
     const url = POS_CART_ITEM_ADDON_QTY_URL.replace('__ID__', itemId);
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
     return posApiFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ addon_id: addonId, delta }),
+        body: JSON.stringify({
+            addon_id: addonId,
+            delta,
+            order_type: orderType,
+            table_id: orderType === 'Table' ? (tableMeta ? tableMeta.id : null) : null,
+        }),
     })
         .then((res) => res.json())
         .then((data) => {
@@ -3120,7 +3284,22 @@ function updatePosCartAddonQty(itemId, addonId, delta) {
 }
 
 function removePosCartItem(itemId) {
-    const url = POS_CART_ITEM_DELETE_URL.replace('__ID__', itemId);
+    if (isPendingId(itemId)) {
+        const key = pendingKeyFromId(itemId);
+        posPendingLines = posPendingLines.filter((row) => String(row.cart_key || '') !== key);
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
+    let url = POS_CART_ITEM_DELETE_URL.replace('__ID__', itemId);
+    if (orderType === 'Table' && tableMeta && tableMeta.id) {
+        const qs = new URLSearchParams({
+            order_type: 'Table',
+            table_id: String(tableMeta.id),
+        });
+        url += (url.includes('?') ? '&' : '?') + qs.toString();
+    }
     return posApiFetch(url, { method: 'DELETE' })
         .then((res) => res.json())
         .then((data) => {
@@ -3135,10 +3314,20 @@ function removePosCartItem(itemId) {
 }
 
 function clearPosCart() {
+    const orderType = getActiveOrderTypeForCart();
+    const tableMeta = getSelectedTableMeta();
+    if (orderType === 'Table' && !(tableMeta && tableMeta.id)) {
+        posPendingLines = [];
+        setPendingCartStateFromLines();
+        return Promise.resolve(true);
+    }
     return posApiFetch(POS_CART_CLEAR_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({
+            order_type: orderType,
+            table_id: orderType === 'Table' ? (tableMeta ? tableMeta.id : null) : null,
+        }),
     })
         .then((res) => res.json())
         .then((data) => {
@@ -3178,32 +3367,35 @@ function sendCartToKitchen() {
         return Promise.resolve(false);
     }
 
-    return posApiFetch(POS_CART_SEND_KITCHEN_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            cart_id: posCartState && posCartState.cart_id ? posCartState.cart_id : null,
-        }),
-    })
-        .then((res) => res.json())
-        .then((data) => {
-            if (data && data.status === 'success') {
-                showPosToast('Sent to kitchen', 'success');
-                if (data && data.cart_id && data.cart) {
-                    setPosCartState(data);
-                } else {
-                    fetchPosCart();
-                }
-                // Refresh to reflect latest kitchen state and clear any stale UI.
-                setTimeout(() => {
-                    window.location.reload();
-                }, 300);
-                return true;
-            }
-            if (data && data.msg) showPosMessage('error', data.msg);
-            return false;
+    return ensurePosCartInitialized({ confirm: false }).then((ready) => {
+        if (!ready) return false;
+        return posApiFetch(POS_CART_SEND_KITCHEN_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                cart_id: posCartState && posCartState.cart_id ? posCartState.cart_id : null,
+            }),
         })
-        .catch(() => false);
+            .then((res) => res.json())
+            .then((data) => {
+                if (data && data.status === 'success') {
+                    showPosToast('Sent to kitchen', 'success');
+                    if (data && data.cart_id && data.cart) {
+                        setPosCartState(data);
+                    } else {
+                        fetchPosCart();
+                    }
+                    // Refresh to reflect latest kitchen state and clear any stale UI.
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 300);
+                    return true;
+                }
+                if (data && data.msg) showPosMessage('error', data.msg);
+                return false;
+            })
+            .catch(() => false);
+    });
 }
 
 function buildAddonKey(addonEntries) {
@@ -4849,7 +5041,11 @@ document.addEventListener('click', function (event) {
             }
 
             if (!lines.length) return;
-            ensurePosCartInitialized().then((ready) => {
+            const activeType = getActiveOrderTypeForCart();
+            const tableMeta = getSelectedTableMeta();
+            const needsInit = !(activeType === 'Table' && !(tableMeta && tableMeta.id));
+            const initPromise = needsInit ? ensurePosCartInitialized() : Promise.resolve(true);
+            initPromise.then((ready) => {
                 if (!ready) return;
                 addPosCartLines(lines).then((ok) => {
                     if (!ok) return;

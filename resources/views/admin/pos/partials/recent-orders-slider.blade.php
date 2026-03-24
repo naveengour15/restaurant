@@ -6,8 +6,25 @@
     @forelse($orders as $order)
         @php
             $orderType = trim((string) ($order->order_type ?? 'Order'));
-            $status = trim((string) ($order->status ?? 'Pending'));
-            $normalizedStatus = strtolower($status);
+            $orderStatus = trim((string) ($order->status ?? ''));
+            $rawKitchenStatus = trim((string) ($order->kitchen_status ?? $orderStatus ?: 'Pending'));
+            $normalizedStatus = strtolower($rawKitchenStatus);
+
+            // Normalize kitchen flow labels (start -> inprogress -> done), and delivered -> Completed
+            $displayStatus = $rawKitchenStatus !== '' ? $rawKitchenStatus : 'Pending';
+            if (strtolower($orderStatus) === 'delivered') {
+                $displayStatus = 'Completed';
+                $normalizedStatus = 'completed';
+            } elseif (in_array($normalizedStatus, ['done', 'completed', 'complete', 'served'], true)) {
+                $displayStatus = 'Done';
+                $normalizedStatus = 'done';
+            } elseif (in_array($normalizedStatus, ['start', 'started'], true)) {
+                $displayStatus = 'Start';
+                $normalizedStatus = 'start';
+            } elseif (in_array($normalizedStatus, ['inprogress', 'in progress', 'processing', 'preparing'], true)) {
+                $displayStatus = 'Inprogress';
+                $normalizedStatus = 'inprogress';
+            }
             $displayNumber = str_pad((string) ($order->token_no ?: $order->id), 5, '0', STR_PAD_LEFT);
             $customerName = trim((string) ($order->customer_name ?: optional($order->customer)->name ?: 'Walk-in Customer'));
             $createdAt = null;
@@ -46,14 +63,18 @@
                 $progressWidth = 100;
                 $progressClass = 'danger';
                 $statusIcon = 'icon-x';
-            } elseif (in_array($normalizedStatus, ['paid', 'completed', 'complete', 'served', 'delivered'], true)) {
+            } elseif (in_array($normalizedStatus, ['done', 'completed', 'complete', 'served', 'delivered'], true)) {
                 $progressWidth = 100;
                 $progressClass = 'success';
                 $statusIcon = 'icon-check-check';
-            } elseif (in_array($normalizedStatus, ['processing', 'preparing', 'in progress', 'out for delivery'], true)) {
+            } elseif (in_array($normalizedStatus, ['inprogress', 'in progress', 'processing', 'preparing', 'out for delivery'], true)) {
                 $progressWidth = 65;
                 $progressClass = 'warning';
                 $statusIcon = 'icon-loader';
+            } elseif ($normalizedStatus === 'start') {
+                $progressWidth = 35;
+                $progressClass = 'info';
+                $statusIcon = 'icon-play';
             }
 
             $typeIcon = 'icon-hand-platter';
@@ -99,7 +120,7 @@
                         <div class="progress-bar bg-{{ $progressClass }}" style="width: {{ $progressWidth }}%;"></div>
                     </div>
                     <p class="mb-0 fs-10 fw-normal d-flex align-items-center">
-                        <i class="{{ $statusIcon }} me-1"></i>{{ $status }}
+                        <i class="{{ $statusIcon }} me-1"></i>{{ $displayStatus }}
                     </p>
                 </div>
             </div>
@@ -115,4 +136,3 @@
         </div>
     @endforelse
 </div>
-

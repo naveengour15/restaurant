@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories\Admin;
+namespace App\Repositories\QrTheme;
 
 use App\Models\CrRolePermission;
 use Illuminate\Http\Request;

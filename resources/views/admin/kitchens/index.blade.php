@@ -168,7 +168,8 @@
                                         @endphp
                                         <div class="border-bottom-dashed mb-3 pb-3">
                                             <div class="orders text-dark mb-2">
-                                                <p><span class="dot {{ $dotClass }}"></span>{{ $displayName }}</p>
+                                                {{-- <p><span class="dot {{ $dotClass }}"></span>{{ $displayName }}</p> --}}
+                                                <p>{{ $displayName }}</p>
                                                 <p class="text-dark">&times;{{ (int) ($item->item_qty ?? 0) }}</p>
                                             </div>
                                             @if ($addonNames !== '')
