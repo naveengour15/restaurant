@@ -21,6 +21,7 @@ class ReportController extends Controller
 
     public function index(Request $request)
     {
+       // $data = $this->staffRepository->index($request);
         return view('admin.reports.index');
     }
    
