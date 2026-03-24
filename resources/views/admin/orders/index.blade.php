@@ -418,7 +418,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="status" value="Delivered">
                                                                 <button type="submit" class="dropdown-item rounded d-flex align-items-center border-0 bg-transparent w-100 text-start">
-                                                                    <i class="icon-check-check me-2"></i>Completed
+                                                                    <i class="icon-check-check me-2"></i>Completed 
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -941,7 +941,8 @@
 
             <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
                 <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Close</button>
-                <button type="button" id="pos-receipt-print-btn" class="btn btn-primary w-100 m-0">Print</button>
+                {{-- <button type="button" id="pos-receipt-print-btn" class="btn btn-primary w-100 m-0">Print</button> --}}
+                <a href="#" id="pos-receipt-print-link" class="btn btn-primary w-100 m-0" target="_blank" rel="noopener">Print</a>
             </div>
         </div>
     </div>
@@ -1245,6 +1246,8 @@ let unpaidOrderData = null;
 const payCompleteModalEl = document.getElementById('pay_complete_order');
 let payCompleteData = null;
 const receiptCurrencySymbol = '₹';
+const receiptPrintBaseUrl = "{{ url('admin/order-print/pdf') }}";
+const receiptInvoiceBaseUrl = "{{ url('admin/order-invoice/pdf') }}";
 
 function escapeHtml(value) {
     if (value === null || value === undefined) return '';
@@ -1293,6 +1296,7 @@ function formatReceiptDateTime(value) {
 }
 
 function buildReceiptDataFromOrder(order) {
+    const orderId = order.id ?? order.order_id ?? order.orderId ?? null;
     const items = Array.isArray(order.items) ? order.items : [];
     const mappedItems = items.map((item) => {
         const qty = Number(item.item_qty || 0);
@@ -1320,7 +1324,7 @@ function buildReceiptDataFromOrder(order) {
 
     return {
         datetime: order.order_date || order.created_at || new Date(),
-        orderId: order.id,
+        orderId,
         orderType: order.order_type || '-',
         itemsCount: Number(order.items_count || mappedItems.length || 0),
         items: mappedItems,
@@ -1471,6 +1475,28 @@ function populateUnpaidOrderModal(data) {
 
 function populateReceiptModalFromOrder(data) {
     if (!receiptModalEl || !data) return;
+
+    const printLink = receiptModalEl.querySelector('#pos-receipt-print-link');
+    if (printLink) {
+        if (data.orderId) {
+            printLink.href = `${receiptPrintBaseUrl}/${encodeURIComponent(data.orderId)}`;
+            printLink.classList.remove('disabled');
+        } else {
+            printLink.href = '#';
+            printLink.classList.add('disabled');
+        }
+    }
+
+    const invoiceLink = receiptModalEl.querySelector('#pos-receipt-invoice-link');
+    if (invoiceLink) {
+        if (data.orderId) {
+            invoiceLink.href = `${receiptInvoiceBaseUrl}/${encodeURIComponent(data.orderId)}`;
+            invoiceLink.classList.remove('disabled');
+        } else {
+            invoiceLink.href = '#';
+            invoiceLink.classList.add('disabled');
+        }
+    }
 
     const infoBlock = receiptModalEl.querySelector('#pos-receipt-info-block');
     if (infoBlock) {

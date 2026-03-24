@@ -11,6 +11,16 @@
             <h3 class="mb-0">Dashboard <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
         </div>
         <div class="gap-2 d-flex align-items-center flex-wrap">
+           
+
+            <div class="form-check form-switch">
+            <input class="form-check-input" id="onoffstatus" 
+                    type="checkbox" name="online_status" value="offline">
+            <label class="form-check-label text-danger" for="onoffstatus">
+                Offline
+            </label>
+            </div>
+ 
             <a href="#" class="btn btn-white d-inline-flex align-items-center"><i class="icon-folder-sync me-2"></i>Sync Data</a>
             <div class="dropdown">
                 <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -746,4 +756,36 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     
     <script src="https://www.gstatic.com/charts/loader.js"></script>
+    
+    <script>
+     $('#onoffstatus').on('change', function() {
+        let isChecked = $(this).is(':checked');
+        let status = isChecked ? 'online' : 'offline';
+
+        let label = $(this).next('label');
+
+            if(isChecked) {
+            label.text('Online')
+                .removeClass('text-danger')
+                .addClass('text-success');
+            } else {
+            label.text('Offline')
+                .removeClass('text-success')
+                .addClass('text-danger');
+            }
+
+            $.ajax({
+                 url: "{{ route('admin.update-online-status') }}",
+                type: 'POST',
+                 data: {
+                    online_status: status,
+                    ajax: true,
+                    _token: "{{ csrf_token() }}" 
+                },
+                success: function(res) {
+                console.log(res);
+                }
+            });
+        });
+    </script>
 @endpush

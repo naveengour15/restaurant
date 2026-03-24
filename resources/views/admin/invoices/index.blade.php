@@ -80,6 +80,7 @@
                                 <th>Order Type</th>
                                 <th>Amount</th>
                                 <th>Status</th>
+                                <th>Payment Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -91,6 +92,7 @@
                                         ?: (optional($order->customer)->name ?? '-');
                                     $orderDate = $order->order_date ?? $order->created_at;
                                     $status = (string) ($order->status ?? '');
+                                    $pstatus = optional($order->transactions->first())->payment_status ?? 'unpaid';
                                     $statusKey = strtolower($status);
                                     $statusClass = $statusKey === 'paid'
                                         ? 'badge-soft-success'
@@ -115,7 +117,10 @@
                                         <span class="badge {{ $statusClass }}">{{ $status ?: 'Unknown' }}</span>
                                     </td>
                                     <td>
-                                        <a href="#" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-download"></i></a>
+                                        <span class="badge {{ $statusClass }}">{{ $pstatus ?: 'Unknown' }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url('admin/order-invoice/pdf/'.$order->id) }}" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-download"></i></a>
                                         <a href="{{ url('admin/invoice-details/'.$order->id) }}" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-eye"></i></a>
                                     </td>
                                 </tr>
