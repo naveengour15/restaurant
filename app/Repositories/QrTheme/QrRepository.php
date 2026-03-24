@@ -14,29 +14,12 @@ use App\Models\CrTable;
 use App\Models\CrCustomer;
 use App\Models\PosOrder;
 
-class PosRepository implements PosRepositoryInterface
+class QrRepository implements QrRepositoryInterface
 {
-    protected $actionLogRepository;
-
-    public function __construct(ActionLogRepository $actionLogRepository)
-    {
-        $this->actionLogRepository = $actionLogRepository;
-    }
-
+    
     public function index(Request $request)
     {
-        $authUser = Auth::user();
-        $tenant   = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-
-        // Base query
-        $rolePermissions = CrRolePermission::with(['tenant','role'])
-            ->where('tenant_id', $tenantId)
-            ->get(); 
-
-        $collection = collect($rolePermissions);
-        $data['list'] = $collection->values();
-        $data['rolePermissions'] = $rolePermissions;
+     $tenantId = $request->tenant->id;
 
         $data['categories'] = CrCategory::withCount(['items as items_count' => function ($query) use ($tenantId) {
                 $query->where('tenant_id', $tenantId)->whereNull('deleted_at');
@@ -46,6 +29,10 @@ class PosRepository implements PosRepositoryInterface
             ->where('status', 'Active')
             ->orderBy('category_name', 'asc')
             ->get();
+
+            //  echo "<pre>";
+            //  print_r($data);
+            //    die;
 
         $search = trim((string) $request->get('q', ''));
         $foodTypes = $request->input('food_type', []);
@@ -58,6 +45,11 @@ class PosRepository implements PosRepositoryInterface
             ->whereNull('deleted_at')
             ->where('status', 'Active');
 
+        // CATEGORY FILTER
+        if ($request->filled('category') && $request->category != 'all') {
+            $itemsQuery->where('category_id', $request->category);
+        }
+
         if ($search !== '') {
             $itemsQuery->where('item_name', 'like', '%' . $search . '%');
         }
@@ -66,7 +58,14 @@ class PosRepository implements PosRepositoryInterface
             $itemsQuery->whereIn('food_type', $foodTypes);
         }
 
+        $suggestedQuery = CrItem::with('category','variations')
+            ->where('tenant_id', $tenantId)
+            ->whereNull('deleted_at')
+            ->where('status', 'Active');
+
         $data['items'] = $itemsQuery->orderBy('item_name', 'asc')->get();
+
+        $data['suggested'] = (clone $suggestedQuery)->orderBy('price', 'desc')->get();
 
         $data['customers'] = CrCustomer::where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
@@ -100,6 +99,7 @@ class PosRepository implements PosRepositoryInterface
             'food_type' => $foodTypes,
         ];
 
+      
         return $data;
     }
     

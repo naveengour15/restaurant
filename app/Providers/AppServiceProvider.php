@@ -33,6 +33,9 @@ use App\Repositories\Admin\TableReservationRepositoryInterface;
 use App\Repositories\Admin\StoreSettingRepository;
 use App\Repositories\Admin\StoreSettingRepositoryInterface;
 
+use App\Repositories\QrTheme\QrRepositoryInterface;
+use App\Repositories\QrTheme\QrRepository;
+
 
 
 
@@ -111,6 +114,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             StoreSettingRepositoryInterface::class,
             StoreSettingRepository::class
+        );
+
+
+        $this->app->bind(
+            QrRepositoryInterface::class,
+            QrRepository::class
         );
         
 
