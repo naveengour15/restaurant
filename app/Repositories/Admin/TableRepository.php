@@ -7,6 +7,11 @@ use App\Models\CrTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Writer;
+use Illuminate\Support\Facades\File;
 
 class TableRepository implements TableRepositoryInterface
 {
@@ -112,6 +117,11 @@ class TableRepository implements TableRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
+        //Generate qr code
+        $qrData = $this->generateQr($tenantId, $table->id);
+
+        CrTable::where('id',$table->id)->update(['qrcode' => $qrData['qr_image_url']]);
+
         $request->merge([
             'table_name' => 'cr_tables',
             'table_id' => $table->id,
@@ -191,6 +201,9 @@ class TableRepository implements TableRepositoryInterface
             ];
         }
 
+        // Generate QR Code (SVG)
+        $qrData = $this->generateQr($tenantId, $id);
+
         $table->update([
             'table_name' => $request->table_name,
             'floor_id' => $request->floor_id,
@@ -200,7 +213,8 @@ class TableRepository implements TableRepositoryInterface
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'qrcode' => $qrData['qr_image_url']
         ]);
 
         $request->merge([
@@ -255,5 +269,66 @@ class TableRepository implements TableRepositoryInterface
             'msg' => 'Table deleted successfully'
         ];
     }
+
+ 
+
+    public function generateQr($tenantId, $tableId)
+    {
+        
+        $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
+
+        // QR Renderer
+        $renderer = new ImageRenderer(
+            new RendererStyle(300),
+            new SvgImageBackEnd()
+        );
+
+        $writer = new Writer($renderer);
+
+        // Generate QR SVG
+        $qrCode = $writer->writeString($url);
+
+        // File name & path
+        $fileName = 'qrcodes/table_' . $tableId . '.svg';
+        $filePath = public_path($fileName);
+
+        // Create folder if not exists
+        if (!\File::exists(public_path('qrcodes'))) {
+            \File::makeDirectory(public_path('qrcodes'), 0755, true);
+        }
+
+        // Save file
+        file_put_contents($filePath, $qrCode);
+
+        $fullUrl = asset($fileName);
+
+        return [
+            'qr_image_url' => $fullUrl, 
+            'qr_scan_url'  => $url,   
+            'path'         => $fileName
+        ];
+    }
+
+    public function downloadQr($id)
+    {
+        $table = CrTable::findOrFail($id);
+
+        if (empty($table->qrcode)) {
+            return back()->with('error', 'QR not found');
+        }
+
+        // Extract file name (handles full URL or wrong data)
+        $fileName = basename($table->qrcode);
+
+        // Correct full path
+        $path = public_path('qrcodes/' . $fileName);
+
+        if (!file_exists($path)) {
+            return back()->with('error', 'File not found');
+        }
+
+        return response()->download($path, $fileName);
+    }
+    
     
 }

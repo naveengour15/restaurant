@@ -30,6 +30,9 @@ use App\Repositories\Admin\KitchenRepository;
 use App\Repositories\Admin\KitchenRepositoryInterface;
 use App\Repositories\Admin\TableReservationRepository;
 use App\Repositories\Admin\TableReservationRepositoryInterface;
+use App\Repositories\Admin\StoreSettingRepository;
+use App\Repositories\Admin\StoreSettingRepositoryInterface;
+
 
 
 
@@ -104,6 +107,12 @@ class AppServiceProvider extends ServiceProvider
             TableReservationRepositoryInterface::class,
             TableReservationRepository::class
         );
+
+        $this->app->bind(
+            StoreSettingRepositoryInterface::class,
+            StoreSettingRepository::class
+        );
+        
 
     }
 

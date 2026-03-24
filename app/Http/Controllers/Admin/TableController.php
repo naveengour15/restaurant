@@ -40,6 +40,11 @@ class TableController extends Controller
         return $this->tableRepository->destroy($request,$id);
     }
 
+    public function downloadQr($id)
+    {
+        return $this->tableRepository->downloadQr($id);
+    }
+    
 
 
 }
