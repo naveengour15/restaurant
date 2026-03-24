@@ -31,7 +31,7 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end p-3">
                     <li>
-                        <a href="#" class="dropdown-item rounded">Export as PDF</a>
+                        <a href="{{ url('admin/order-invoice/pdf/'.$order->id) }}" class="dropdown-item rounded">Export as PDF</a>
                     </li>
                     <li>
                         <a href="#" class="dropdown-item rounded">Export as Excel</a>
@@ -189,7 +189,7 @@
 
             <div class="d-flex justify-content-center algin-item-center flex-wrap gap-3">
                 <a href="{{ url('admin/order-invoice/pdf/'.$order->id) }}" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i> Download PDF</a>
-                <a href="{{ url('admin/order-print/pdf/'.$order->id) }}" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i> Print Invoice</a>
+                <a href="{{ url('admin/order-print/pdf/'.$order->id) }}" class="btn btn-white d-flex align-items-center"><i class="icon-download me-1"></i> Print Receipt</a>
             </div>
         </div>
     </div>
