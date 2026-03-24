@@ -33,6 +33,7 @@ Route::middleware(['web'])->group(function () {
     Route::middleware(['auth:web'])->group(function () {
    
       Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
+      Route::post('/update-online-status', [DashboardCtrl::class, 'updateOnlineStatus'])->name('update-online-status');
       Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
       // Category Routes
