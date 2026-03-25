@@ -63,13 +63,13 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             return back()->with('error', 'Enquiry not found.');
         }
         
-        $tempPassword = 'admin@123';
+        $tempPassword = 'Admin@00';
         // Prepare user data
         $userData = [
             'name' => $enquiry->name,
             'email' => $enquiry->google_email,
             'mobile_number' => $enquiry->phone,
-            'password' => bcrypt($tempPassword),
+            'password' => Hash::make($tempPassword),
         ];
 
         // Validate duplicate user
