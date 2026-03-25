@@ -235,6 +235,22 @@ document.addEventListener("click", function(e){
 });
 
 </script>
+
+<script>
+    // Get cart sidebar and close button
+    const cartSidebar = document.getElementById('cartSidebar');
+    const cartCloseBtn = document.getElementById('cartCloseBtn');
+
+    // Hide cart sidebar when clicking the back arrow
+    cartCloseBtn.addEventListener('click', () => {
+        cartSidebar.style.display = 'none';
+    });
+
+    // Optional: Show cart function if needed
+    function openCart() {
+        cartSidebar.style.display = 'block';
+    }
+</script>
 </body>
 
 </html>
