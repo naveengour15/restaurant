@@ -32,6 +32,8 @@ use App\Repositories\Admin\TableReservationRepository;
 use App\Repositories\Admin\TableReservationRepositoryInterface;
 use App\Repositories\Admin\StoreSettingRepository;
 use App\Repositories\Admin\StoreSettingRepositoryInterface;
+use App\Repositories\Admin\ReportRepository;
+use App\Repositories\Admin\ReportRepositoryInterface;
 use App\Repositories\Admin\MainCategoryRepository;
 use App\Repositories\Admin\MainCategoryRepositoryInterface;
 use App\Repositories\SuperAdmin\WebEnquiryRepository;
@@ -122,6 +124,9 @@ class AppServiceProvider extends ServiceProvider
             StoreSettingRepository::class
         );
 
+         $this->app->bind(
+            ReportRepositoryInterface::class,
+            ReportRepository::class
 
         $this->app->bind(
             QrRepositoryInterface::class,
