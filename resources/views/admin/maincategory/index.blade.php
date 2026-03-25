@@ -93,7 +93,8 @@
 
                                               
                                                     @if($row->image)
-                                                        <img src="{{ asset('main_category/'.$row->image) }}" alt="main_category" class="img-fluid">
+                                                        {{-- <img src="{{ asset('main_category/'.$row->image) }}" alt="main_category" class="img-fluid"> --}}
+                                                        <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="main_category" class="img-fluid">
                                                     @else
                                                         <img src="{{ asset('adminAssests/img/main_category/category-01.png') }}" alt="main_category" class="img-fluid">
                                                     @endif  
@@ -503,8 +504,9 @@
                         $('#edit-category-status').val(detail.status || 'active').trigger('change');
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
 
-                        if (detail.image) {
-                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                    if (detail.image) {
+                            // setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                               setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', detail.image);
                         } else {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', '');
                         }
