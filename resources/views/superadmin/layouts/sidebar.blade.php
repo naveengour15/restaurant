@@ -42,7 +42,7 @@
                         </a>
                         <ul class="nk-menu-sub">
                             <li class="nk-menu-item">
-                                <a href="" class="nk-menu-link">
+                                <a href="{{ route('superadmin.app-enquiries.web-enquiries') }}" class="nk-menu-link">
                                     <span class="nk-menu-text"> 7-Days Free</span>
                                 </a>
                             </li>

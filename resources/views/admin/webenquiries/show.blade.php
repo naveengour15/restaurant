@@ -9,7 +9,7 @@
                 </h3>
             </div>
             <div class="nk-block-head-content">
-                <a href="{{ route('superadmin.app-enquiries.web-enquiries') }}"
+                <a href="{{ route('superadmin.app-enquiries.web-inquiries') }}"
                     class="btn btn-outline-light bg-white d-none d-sm-inline-flex">
                     <em class="icon ni ni-arrow-left"></em><span>Back</span>
                 </a>

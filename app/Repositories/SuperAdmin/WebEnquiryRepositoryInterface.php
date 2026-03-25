@@ -6,10 +6,9 @@ use Illuminate\Http\Request;
 
 interface WebEnquiryRepositoryInterface
 {
-    public function show($id);
+    public function webEnquiries(Request $request);
     public function createWebStore($id);
-    public function webInquiries(Request $request);
-    public function updateInquiryStatus(Request $request,$id);
-    
-    
+    public function show($id);
+    public function deleteEnquiry($id);
+    public function updateInquiryStatus(Request $request,$id); 
 }

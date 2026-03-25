@@ -3,6 +3,7 @@
 namespace App\Repositories\SuperAdmin;
 
 use App\Models\WebEnquiry;
+use App\Models\Billing;
 use App\Models\CrRole;
 use App\Models\User;
 use App\Models\Tenant;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Repositories\Admin\ActionLogRepository;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class WebEnquiryRepository implements WebEnquiryRepositoryInterface
 {
@@ -23,15 +25,15 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         $this->actionLogRepository = $actionLogRepository;
     }
 
-    public function webInquiries(Request $request)
+    public function webEnquiries(Request $request)
     {
 
         $search = $request->input('search');
 
-        $webInquiries = WebEnquiry::query();
+        $webEnquiries = WebEnquiry::query();
          
         if ($search) {
-            $webInquiries->where(function ($query) use ($search) {
+            $webEnquiries->where(function ($query) use ($search) {
                 $query->where('name', 'like', '%'.$search.'%')
                     ->orWhere('phone', 'like', '%'.$search.'%')
                     ->orWhere('name', 'like', '%'.$search.'%')
@@ -45,7 +47,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             });
         }
 
-        $data['webInquiries'] = $webInquiries->orderBy('created_at', 'desc')->paginate(10);
+        $data['webEnquiries'] = $webEnquiries->orderBy('created_at', 'desc')->paginate(10);
         $data['search'] = $search;
 
         return $data;
@@ -70,7 +72,6 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             'password' => bcrypt($tempPassword),
         ];
 
- 
         // Validate duplicate user
         if ($this->checkUserExists($userData['email'], $userData['mobile_number'])) {
             return back()->with('error', 'User with this email or phone already exists.');
@@ -99,16 +100,16 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'store_status' => 'active',
             ]);
  
-            //$this->updateOrCreateBilling($tenant->id, $enquiry);
+            $this->updateOrCreateBilling($tenant->id, $enquiry);
            
             // updated inquiry
             $enquiry->update(['inquiry_status' => 'completed']);
  
             // Update billing if already paid
-            //$this->updateBilling($tenant->id, $enquiry);
+            $this->updateBilling($tenant->id, $enquiry);
             DB::commit();
  
-            /* BuildEmailHelper::sendStoreLiveMail([
+           /* BuildEmailHelper::sendStoreLiveMail([
                 'customer_id' => $user->id,
                 'notification_type_id' => $user->id,
                 'tenant_id' => $tenant->id,
@@ -117,9 +118,9 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'password' => $tempPassword,
                 'store_url' => route('ecom-login'),
                 'dashboard_url' => route('ecom-login'),
-            ]); */
+            ]);  */
  
-            //BuildSmsHelper::sendStoreCreated($user->id, $tenant->id, $tenant->phone);
+           // BuildSmsHelper::sendStoreCreated($user->id, $tenant->id, $tenant->phone);
  
             return back()->with('success', 'Web store created successfully for enquiry ID: '.$id);
    
@@ -134,7 +135,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
     {
         $contact = $enquiry->phone;
         $startDate = Carbon::now();
-        $billing = EcomBilling::where('contact', $contact)->first();
+        $billing = Billing::where('contact', $contact)->first();
        
         // CASE 1: Billing already exists
         if ($billing) {
@@ -171,7 +172,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         // CASE 2: No billing found → Free Trial
         else {
  
-            EcomBilling::create([
+            Billing::create([
                 'tenant_id' => $tenantId,
                 'contact' => $contact,
                 'plan_id' => 0,
@@ -195,7 +196,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
 
     public function updateBilling($tenantId, $enquiry)
     {
-        $billing = EcomBilling::where('contact', $enquiry->phone)->first();
+        $billing = Billing::where('contact', $enquiry->phone)->first();
  
         if (! $billing) {
             return;
@@ -225,8 +226,8 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
 
     public function show($id)
     {
-        $inquiry = WebEnquiry::findOrFail($id);
-        return $inquiry;
+        $enquiry = WebEnquiry::findOrFail($id);
+        return $enquiry;
     }
 
     private function checkUserExists($email, $phone)
@@ -236,7 +237,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             ->exists();
     }
 
-    public function deleteInquiry($id)
+    public function deleteEnquiry($id)
     {
         $inquiry = WebEnquiry::findOrFail($id);
         $inquiry->delete();

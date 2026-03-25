@@ -12,7 +12,7 @@
             <div class="nk-block-head-content">
                 <h3 class="nk-block-title page-title">7-Days Free Trial Inquiries</h3>
                 <div class="nk-block-des text-soft">
-                    <p>Total 1 inquiries received.</p>
+                    <p>Total {{ $webEnquiries->total() }} inquiries received.</p>
                 </div>
 
                 <form method="get" action="{{ route('superadmin.app-enquiries.web-enquiries') }}">
@@ -36,14 +36,12 @@
 
                             <div class="nk-tb-col"><span class="sub-text">logo</span></div>
                             <div class="nk-tb-col"><span class="sub-text">Details</span></div>
-                            {{-- <div class="nk-tb-col"><span class="sub-text">categories</span></div>
-                            <div class="nk-tb-col"><span class="sub-text">brands</span></div> --}}
                             <div class="nk-tb-col"><span class="sub-text">Date</span></div>
                             <div class="nk-tb-col"><span class="sub-text">Store Link</span></div>
                             <div class="nk-tb-col"><span class="sub-text">Action</span></div>
                         </div>
 
-                        @forelse($webInquiries as $enquiry)
+                        @forelse($webEnquiries as $enquiry)
                             <div class="nk-tb-item">
 
                                 {{-- <div class="nk-tb-col" style="width:100px;">
@@ -132,8 +130,6 @@
                                         <span class="icon ni ni-lock"></span>Pin Code- {{ $enquiry->pincode ?? 'N/A' }}
                                     </span>
 
-
-
                                     <span class="sub-text">
                                         <span class="icon ni ni-map-pin"></span> City - {{ $enquiry->city ?? 'N/A' }}
                                     </span>
@@ -141,8 +137,6 @@
                                     <span class="sub-text">
                                         <span class="icon ni ni-lock"></span>State- {{ $enquiry->state ?? 'N/A' }}
                                     </span>
-
-
 
                                     <span class="sub-text">
                                         <span class="icon ni ni-instagram"></span> Instagram -
@@ -167,52 +161,6 @@
                                     </span>
 
                                 </div>
-                                {{-- 
-                                    <div class="nk-tb-col">
-                                        @php
-                                            $categoryNames = isset($enquiry->category_name) ? json_decode($enquiry->category_name, true) : [];
-                                        @endphp
-                                        {{ implode(', ', $categoryNames) }}
-                                    </div>
-
-                                    <div class="nk-tb-col">
-                                        @php
-                                            $brandNames = isset($enquiry->brand_name) ? json_decode($enquiry->brand_name, true) : [];
-                                        @endphp
-                                        {{ implode(', ', $brandNames) }}
-                                    </div> --}}
-
-                                {{-- <div class="nk-tb-col">
-                                    @if (!empty($enquiry->category_name) && count($enquiry->category_name) > 0)
-                                        {{ implode(', ', $enquiry->category_name ?? []) }}
-                                    @endif
-                                </div>
-
-                                <div class="nk-tb-col">
-                                    @if (!empty($enquiry->brand_name) && count($enquiry->brand_name) > 0)
-                                        {{ implode(', ', $enquiry->brand_name ?? []) }}
-                                    @elseif(!empty($enquiry->brands))
-                                        @php
-                                            $brands = json_decode($enquiry->brands);
-
-                                            $groupedData = [];
-
-                                            foreach ($brands as $item) {
-                                                $groupedData[$item->category_name][] = $item->brand_name;
-                                            }
-
-                                            // Step 2: Display category-wise brands
-
-                                            foreach ($groupedData as $category => $brands) {
-                                                echo "<h6 class='text-bold'>$category</h6>";
-                                                echo implode(', ', $brands);
-                                                echo '<br><br>';
-                                            }
-
-                                        @endphp
-                                    @endif
-                                </div> --}}
-
 
                                 <div class="nk-tb-col">
                                     {{ \Carbon\Carbon::parse($enquiry->created_at)->format('d M Y h:i A') }}</div>
@@ -268,8 +216,8 @@
                 <div class="card-inner">
                     <div class="nk-block-between-md g-3">
                         <div class="g">
-                            {{-- {{ $webInquiries->links('superadmin.bootstrap-5') }} --}}
-                            {{ $webInquiries->appends(['search' => request()->input('search')])->links('superadmin.bootstrap-5') }}
+                            {{-- {{ $webEnquiries->links('superadmin.bootstrap-5') }} --}}
+                            {{ $webEnquiries->appends(['search' => request()->input('search')])->links('superadmin.bootstrap-5') }}
 
                         </div>
                         <div class="g">
@@ -279,14 +227,14 @@
                                     <div>
                                         <select name="limit" onchange="this.form.submit();"
                                             class="form-select js-select2">
-                                            {{-- @foreach ([5, 10, 20, 50, 100, 200] as $limit)
+                                            @foreach ([5, 10, 20, 50, 100, 200] as $limit)
                                                 <option value="{{ $limit }}"
-                                                    @if ($webInquiries->perPage() == $limit) selected @endif>{{ $limit }}
+                                                    @if ($webEnquiries->perPage() == $limit) selected @endif>{{ $limit }}
                                                 </option>
-                                            @endforeach --}}
+                                            @endforeach
                                         </select>
                                     </div>
-                                    {{-- <div>of {{ $webInquiries->total() }}</div> --}}
+                                    <div>of {{ $webEnquiries->total() }}</div>
                                 </div>
                             </form>
                         </div>

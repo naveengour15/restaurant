@@ -16,13 +16,13 @@ class WebEnquiryController extends Controller
     }
 
 
-    public function webInquiries(Request $request)
+    public function webEnquiries(Request $request)
     {
-        $data = $this->webEnquiryRepository->webInquiries($request);
-        $webInquiries = $data['webInquiries'];
+        $data = $this->webEnquiryRepository->webEnquiries($request);
+        $webEnquiries = $data['webEnquiries'];
         $search = $data['search'];
 
-        return view('superadmin.webenquiries.index', compact('search','webInquiries'));
+        return view('superadmin.webenquiries.index', compact('search','webEnquiries'));
     }
 
     public function createWebStore($id)
@@ -32,13 +32,13 @@ class WebEnquiryController extends Controller
 
     public function show($id)
     {
-        $inquiry = $this->webEnquiryRepository->show($id);
-        return view('superadmin.webenquiries.show', compact('inquiry'));
+        $enquiry = $this->webEnquiryRepository->show($id);
+        return view('superadmin.webenquiries.show', compact('enquiry'));
     }
 
-    public function deleteInquiry($id)
+    public function deleteEnquiry($id)
     {
-        return $this->webEnquiryRepository->deleteInquiry($id);
+        return $this->webEnquiryRepository->deleteEnquiry($id);
     }
 
     public function updateInquiryStatus(Request $request, $id)

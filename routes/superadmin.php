@@ -20,12 +20,12 @@ Route::middleware(['web'])->group(function () {
      // Route::post('web-enquiries/update/{id}', [WebEnquiryController::class, 'update'])->name('app-enquiries.status.update');
 
 
-      Route::get('web-enquiries', [WebEnquiryController::class, 'webInquiries'])->name('app-enquiries.web-enquiries');
+      Route::get('web-enquiries', [WebEnquiryController::class, 'webEnquiries'])->name('app-enquiries.web-enquiries');
       Route::get('web-enquiries/show/{id}', [WebEnquiryController::class, 'show'])->name('app-enquiries.web-enquiries.show');
       Route::get('create-web-store/{id}', [WebEnquiryController::class, 'createWebStore'])->name('app-create-web-store');
       Route::put('web-inquiries/{id}', [WebEnquiryController::class, 'updateInquiryStatus'])->name('app-enquiries.status.update');
 
-      Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteInquiry'])->name('app-enquiries.delete');
+      Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteEnquiry'])->name('app-enquiries.delete');
       
 
     });
