@@ -2,7 +2,7 @@
 
 
 namespace App\Http\Controllers\QrMenu;
-
+use App\Repositories\QrTheme\QrRepositoryInterface;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -11,30 +11,36 @@ use Illuminate\Support\Facades\Http;
 
 class HomeCtrl extends Controller
 {
-    public function index(Request $request)
-    {
-    
-        $title = 'Restaurants';
+    protected $qrRepository;
 
-        return view('qrtheme.'.$request->tenant->qr_theme.'.home', compact('title'));
+    public function __construct(QrRepositoryInterface $qrRepository)
+    {
+        $this->qrRepository = $qrRepository;
     }
 
-  public function allCategories(Request $request)
-{ 
-   
-    //  echo "Tenant ID: ";
-    // print_r($request->tenant->id);
+    public function index(Request $request)
+    {
+        $data = $this->qrRepository->index($request);
 
-    // echo "<br>Table ID: ";
-    // print_r($request->table_id);
+        // If it's an AJAX request (for category click), return partial
+        if ($request->ajax()) {
+            $itemHtml = view(
+                'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
+                compact('data')
+            )->render();
 
-    // echo "<br>QR Menu: ";
-    // print_r($request->qrmenu);
+            return response()->json(['itemHtml' => $itemHtml]);
+        }
 
-    // die;
-     $title = 'All-categories';
+        // Normal page load with filters
+        return view(
+            'qrtheme.' . $request->tenant->qr_theme . '.home',
+            compact('data')
+        );
+    }
 
-    return view('qrtheme.'.$request->tenant->qr_theme.'.allcategories', compact('title'));
-}
     
+    
+
+  
 }

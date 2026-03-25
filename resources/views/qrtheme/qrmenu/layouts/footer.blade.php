@@ -126,6 +126,115 @@
             }
         })
     </script>
+    <script>
+    let searchTimeout;
+    let foodSwiper;
+
+    function initSwiper() {
+        if(foodSwiper) foodSwiper.destroy(true, true);
+        foodSwiper = new Swiper(".food-card-slider", {
+            slidesPerView: 2,
+            spaceBetween: 12,
+            loop: false
+        });
+    }
+
+    $(document).on('keyup','#search_all', function() {
+        clearTimeout(searchTimeout);
+        let q = $(this).val();
+        searchTimeout = setTimeout(function() {
+            $.ajax({
+                url: "{{ url()->current() }}",
+                type: "GET",
+                data: {
+                    q: q,
+                    tenant_id: "{{ request('tenant_id') }}",
+                    table_id: "{{ request('table_id') }}",
+                    qrmenu: "{{ request('qrmenu') }}"
+                },
+                success: function(res) {
+                    $('#items-section').html(res.itemHtml);
+                    initSwiper();
+                },
+                error: function(err) {
+                    console.error('Search failed:', err);
+                }
+            });
+        }, 300);
+    });
+
+    $(document).on('click','.category-filter',function(){
+
+        let category = $(this).data('category');
+
+        $('.categoryBox').removeClass('active');
+        $(this).addClass('active');
+
+        $.ajax({
+
+            url:"{{ url()->current() }}",
+
+            type:"GET",
+
+            data:{
+                category:category,
+                tenant_id:"{{ request('tenant_id') }}",
+                table_id:"{{ request('table_id') }}",
+                qrmenu:"{{ request('qrmenu') }}"
+            },
+
+            success:function(res){
+
+                $('#items-section').html(res.itemHtml);
+                initSwiper();
+
+            }
+
+        });
+
+    });
+
+    // $(document).on('click', '.category-filter', function() {
+    //     var selectedCategory = $(this).data('category') || 'all'; // default to 'all'
+    //     $('.openAllItems').data('category', selectedCategory);
+    // });
+
+    // $(document).on('click', '.openAllItems', function() {
+    //       var category = $(this).data('category') || 'all'; // default to all
+
+    //     $.ajax({
+    //         url:"{{ url()->current() }}",s
+    //         type: "GET",
+    //         data: {
+    //             category: category,
+    //             tenant_id: "{{ request('tenant_id') }}"
+    //         },
+    //         success: function(res) {
+    //             // Populate the overlay with filtered items
+    //             $('#allItemsOverlay .all-items-container').html(res);
+    //             $('#allItemsOverlay').fadeIn();
+    //         }
+    //     });
+    // });
+
+
+
+</script>
+<script>
+
+document.addEventListener("click", function(e){
+
+    if(e.target.closest(".openAllItems")){
+        document.getElementById("allItemsOverlay").classList.add("active");
+    }
+
+    if(e.target.closest("#closeAllItems")){
+        document.getElementById("allItemsOverlay").classList.remove("active");
+    }
+
+});
+
+</script>
 </body>
 
 </html>

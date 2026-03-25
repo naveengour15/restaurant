@@ -36,6 +36,9 @@ use App\Repositories\Admin\MainCategoryRepository;
 use App\Repositories\Admin\MainCategoryRepositoryInterface;
 
 
+use App\Repositories\QrTheme\QrRepositoryInterface;
+use App\Repositories\QrTheme\QrRepository;
+
 
 
 
@@ -114,6 +117,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             StoreSettingRepositoryInterface::class,
             StoreSettingRepository::class
+        );
+
+
+        $this->app->bind(
+            QrRepositoryInterface::class,
+            QrRepository::class
         );
         
          $this->app->bind(

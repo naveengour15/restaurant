@@ -3,485 +3,184 @@
     <div class="home01-section">
         <div class="">
             <div class="home01-wrapper mobile">
-                <!-- <div class="sidebar" id="sidebar">
-                    <div class="side-header">Menu
-                        <i class="fa fa-xmark close" id="closeBtn"></i>
-                    </div>
-                    <ul>
-                        <li><i class="fa fa-home"></i> Home</li>
-                        <li><i class="fa fa-utensils"></i> Restaurants</li>
-                        <li><i class="fa fa-heart"></i> Favorites</li>
-                        <li><i class="fa fa-user"></i> Profile</li>
-                        <li><i class="fa fa-gear"></i> Settings</li>
-                    </ul>
-                </div> -->
+                
                 <div class="overlay" id="overlay"></div>
-                <div class="home01-content-box boxpaddingbottm">
-                    <!-- HEADER -->
-                    <div class="home01-header-box">
-                        <div class="home01-title-info">
-                            <div class="menu-icon">
-                                <a href="#" id="menuBtn">
-                                    <svg width="18" height="14" viewBox="0 0 18 14" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M1 13L11 13" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round" />
-                                        <path d="M1 7L17 7" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round" />
-                                        <path d="M1 1L7 1" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round" />
-                                    </svg>
+                    <div class="home01-content-box boxpaddingbottm">
+                        <!-- HEADER -->
+                        <div class="home01-header-box">
+                            <div class="home01-title-info">
+                                <div class="menu-icon">
+                                    <a href="#" id="menuBtn">
+                                        <svg width="18" height="14" viewBox="0 0 18 14" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M1 13L11 13" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" />
+                                            <path d="M1 7L17 7" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" />
+                                            <path d="M1 1L7 1" stroke="#181C2E" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" />
+                                        </svg>
 
-                                </a>
+                                    </a>
+                                </div>
+                                <div class="welcome-text-box">
+                                    <p>Welcome</p>
+                                    <h3>To, chaloonline</h3>
+                                </div>
                             </div>
-                            <div class="welcome-text-box">
-                                <p>Welcome</p>
-                                <h3>To, chaloonline</h3>
-                            </div>
-                        </div>
-                        <a href="#" class="home01-cart-box">
-                            <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M4 1L1 5V19C1 19.5304 1.21071 20.0391 1.58579 20.4142C1.96086 20.7893 2.46957 21 3 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V5L16 1H4Z"
-                                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                <path d="M1 5H19" stroke="white" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                                <path
-                                    d="M14 9C14 10.0609 13.5786 11.0783 12.8284 11.8284C12.0783 12.5786 11.0609 13 10 13C8.93913 13 7.92172 12.5786 7.17157 11.8284C6.42143 11.0783 6 10.0609 6 9"
-                                    stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
+                            <a href="#" class="home01-cart-box">
+                                <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M4 1L1 5V19C1 19.5304 1.21071 20.0391 1.58579 20.4142C1.96086 20.7893 2.46957 21 3 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V5L16 1H4Z"
+                                        stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M1 5H19" stroke="white" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path
+                                        d="M14 9C14 10.0609 13.5786 11.0783 12.8284 11.8284C12.0783 12.5786 11.0609 13 10 13C8.93913 13 7.92172 12.5786 7.17157 11.8284C6.42143 11.0783 6 10.0609 6 9"
+                                        stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
 
-                            <span>2</span>
-                        </a>
-                    </div>
-
-                    <div class="home01-search-box">
-                        <h2>Hey Septa, <span> Good Afternoon!</span></h2>
-                        <div class="search">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z"
-                                    stroke="#403F3E" stroke-width="1.5" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                                <path d="M22 22L20 20" stroke="#403F3E" stroke-width="1.5" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-
-                            <input placeholder="What will you like to eat?">
-                        </div>
-                    </div>
-                    <div class="orderqr">
-                    <div class="home01-order-card-box">
-                        <div class="home01-order-top-box">
-                            <span>Order ID : #SPAFD0012</span>
-                            <span>Table 01</span>
+                                <span>2</span>
+                            </a>
                         </div>
 
-                        <div class="home01-order-price-box">
-                            <div class="total-item">
-                                <p>Total 7 items</p>
-                                <h2>₹ 2000.00</h2>
-                            </div>
+                        <div class="home01-search-box">
+                            <h2>Hey Septa, <span> Good Afternoon!</span></h2>
+                            <div class="search">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z"
+                                        stroke="#403F3E" stroke-width="1.5" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M22 22L20 20" stroke="#403F3E" stroke-width="1.5" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
 
-                            <div class="time-box">
-                                <p>15 Nov 2025 | 08:00 PM</p>
-                                <p style="color: #fff; font-size: 13px;"><b>Status:</b> Preparing</p>
+                                <input placeholder="What will you like to eat?" id="search_all">
                             </div>
                         </div>
-                    </div>
-                    <div class="orderqr_bottom">
-                    <a href="vieworder.html" class="orderviewbtn">View Order & Bill</a>
-                </div>
-            </div>
+                        
 
-                    <div class="section-title-box">
-                        <h4>All Categories</h4>
-                       <a href="{{ route('categories') }}"> See All</a>
-                            <svg width="7" height="12" viewBox="0 0 7 12" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1 11L6 6L1 1" stroke="#A0A5BA" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-                        </a>
-                    </div>
+                    {{-- ************category components*********** --}}
+                    <div class="home01-categories-box" id="category-section">
 
-                    <div class="home01-categories-box">
-                        <div class="categoryBox active">
+                        {{-- Default All --}}
+                        
+                        <a href="javascript:void(0)"
+                            class="categoryBox category-filter active"
+                            data-category="all">
+
                             <div class="category-img">
-                                {{-- <img src="images/category-img-01.png" alt=""> --}}
-                                <img src="{{ asset('qrmenu/images/category-img-01.png') }}" alt="">
+                            <img src="{{ asset('qrmenu/images/category-img-01.png') }}">
                             </div>
+
                             <p>All</p>
-                        </div>
 
-                        <div class="categoryBox">
-                            <div class="category-img">
-                                {{-- <img src="images/category-img-02.png" alt=""> --}}
-                                <img src="{{ asset('qrmenu/images/category-img-02.png') }}" alt="">
-                            </div>
-                            <p>Pizza</p>
-                        </div>
+                        </a>
+                        {{-- Dynamic Categories --}}
+                        @foreach($data['categories'] as $category)
 
-                        <div class="categoryBox">
-                            <div class="category-img">
-                                {{-- <img src="images/category-img-03.png" alt=""> --}}
-                                <img src="{{ asset('qrmenu/images/category-img-03.png') }}" alt="">
-                            </div>
-                            <p>Burger</p>
-                        </div>
+                        @include('qrtheme.'.request()->tenant->qr_theme.'.components.categoryCart',[
+                        'category'=>$category
+                        ])
+
+                        @endforeach
 
                     </div>
 
-                    <!-- RESTAURANTS -->
-                    <div class="section-title-box">
-                        <h4>Open Restaurants</h4>
-                        <a href="allitems.html">See All
-                            <svg width="7" height="12" viewBox="0 0 7 12" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1 11L6 6L1 1" stroke="#A0A5BA" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
+                    {{-- ************category components*********** --}}
+
+                    
+                    {{-- ************all items components*********** --}}
+                
+
+                   <div id="items-section">
+
+                        {{-- <div class="section-title-box">
+                            <h4>Open Restaurants</h4>
+
+                          <a href="javascript:void(0)" class="openAllItems" data-category="all">
+                            See All filter
+                            <svg width="7" height="12" viewBox="0 0 7 12">
+                                <path d="M1 11L6 6L1 1" stroke="#A0A5BA" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </a>
+                        </div> --}}
+
+                        <div class="food-card-box">
+                            <div class="swiper food-card-slider">
+                                <div class="swiper-wrapper">
+
+                                    @foreach($data['items']->take(4) as $item)
+
+                                        @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
+                                            'item' => $item
+                                        ])
+
+                                    @endforeach
+
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <div class="food-card-box">
-                        <div class="swiper food-card-slider">
-                            <div class="swiper-wrapper">
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                           <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                  
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
 
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
+                    {{-- All Items Component --}}
+                    {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.allItems',[
+                        'items' => $data['items']
+                    ]) --}}
 
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                    {{-- ************all order*********** --}}
+                     
+                    <div class="orderqr mt-4">
+                        <div class="home01-order-card-box">
+                            <div class="home01-order-top-box">
+                                <span>Order ID : #SPAFD0012</span>
+                                <span>Table 01</span>
+                            </div>
+
+                            <div class="home01-order-price-box">
+                                <div class="total-item">
+                                    <p>Total 0 items</p>
+                                    <h2>₹ 0.00</h2>
                                 </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
 
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="time-box">
+                                    <p>25 March 2026 | 08:00 PM</p>
+                                    <p style="color: #fff; font-size: 13px;"><b>Status:</b> Pending</p>
                                 </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
+                            </div>
+                        </div>
+                        <div class="orderqr_bottom">
+                            <a href="#" class="orderviewbtn">View Order & Bill</a>
+                        </div>
+                    </div>
+                    {{-- ************all order end*********** --}}
+                     <div class= "">
+                        <div class="section-title-box">
+                            <h4>Suggested Food</h4>
+                        </div>
+                        <div class="food-card-box">
+                            <div class="swiper food-card-slider">
+                                <div class="swiper-wrapper">
 
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
+                                    @foreach($data['suggested']->take(2) as $suggest)
 
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
+                                        @include('qrtheme.'.request()->tenant->qr_theme.'.components.suggestedCart',[
+                                            'suggest' => $suggest
+                                        ])
 
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
+                                    @endforeach
 
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="section-title-box">
-                        <h4>Open Restaurants</h4>
-                        <a href="allitems.html">See All
-                            <svg width="7" height="12" viewBox="0 0 7 12" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1 11L6 6L1 1" stroke="#A0A5BA" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                            </svg>
-                        </a>
-                    </div>
-
-                    <div class="food-card-box">
-                        <div class="swiper food-card-slider">
-                            <div class="swiper-wrapper">
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
-
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
-
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
-
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="swiper-slide">
-                                    <div class="food-card">
-                                        <div class="food-img">
-                                            {{-- <img src="images/food-img-01.png"> --}}
-                                            <img src="{{ asset('qrmenu/images/food-img-01.png') }}" alt="">
-                                        </div>
-                                        <div class="food-content-box">
-                                            <h3>Frittata Spinach</h3>
-                                             <!-- <p>Savory, fluffy, nutritious delight.</p> -->
-                                            <h4 class="pricebx">₹ 120.00</h4>
-                                            <div class="food-bottom-box">
-                                                <div class="food-info">
-                                                    <span class="rating"> 4
-                                                        <i class="fa-solid fa-star"></i>
-                                                    </span>
-                                                    <span class="time">⏱ 30min</span>
-                                                </div>
-
-                                                <div class="add-section">
-                                                    <button class="add-btn">+</button>
-                                                    <div class="counter">
-                                                        <button class="minus">-</button>
-                                                        <span class="count">1</span>
-                                                        <button class="plus">+</button>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- SUGGESTED -->
-                    <div class="section-title-box">
-                        <h4>Suggested Food</h4>
-                    </div>
-
-                    <div class="suggest-food-section">
-                        <div class="suggest-food-item">
-                            <div class="item-img">
-                                {{-- <img src="images/suggest-img-01.png"> --}}
-                                <img src="{{ asset('qrmenu/images/suggest-img-01.png') }}" alt="">
-                            </div>
-                            <div class="item-text">
-                                <h5>Pizza</h5>
-                                <p>
-                                    <svg width="16" height="15" viewBox="0 0 16 15" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M7.52499 1.13861C7.58459 0.953795 7.84607 0.953795 7.90568 1.13861L9.34571 5.60377C9.37241 5.68654 9.44953 5.74257 9.5365 5.74238L14.2281 5.73213C14.4223 5.7317 14.5031 5.98039 14.3458 6.09419L10.5441 8.84355C10.4737 8.89452 10.4442 8.98518 10.4713 9.06783L11.9308 13.5267C11.9912 13.7112 11.7797 13.8649 11.6228 13.7504L7.83324 10.9845C7.763 10.9332 7.66767 10.9332 7.59742 10.9845L3.80785 13.7504C3.651 13.8649 3.43945 13.7112 3.49987 13.5267L4.95941 9.06783C4.98646 8.98518 4.95701 8.89452 4.88654 8.84355L1.08491 6.09419C0.927559 5.98039 1.00836 5.7317 1.20255 5.73213L5.89417 5.74238C5.98113 5.74257 6.05826 5.68654 6.08495 5.60377L7.52499 1.13861Z"
-                                            stroke="#FF7622" stroke-width="2" />
-                                    </svg>
-                                    4.7
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="suggest-food-item">
-                            <div class="item-img">
-                                {{-- <img src="images/suggest-img-02.png"> --}}
-                                <img src="{{ asset('qrmenu/images/suggest-img-02.png') }}" alt="">
-                            </div>
-                            <div class="item-text">
-                                <h5>Burger</h5>
-                                <p>
-                                    <svg width="16" height="15" viewBox="0 0 16 15" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M7.52499 1.13861C7.58459 0.953795 7.84607 0.953795 7.90568 1.13861L9.34571 5.60377C9.37241 5.68654 9.44953 5.74257 9.5365 5.74238L14.2281 5.73213C14.4223 5.7317 14.5031 5.98039 14.3458 6.09419L10.5441 8.84355C10.4737 8.89452 10.4442 8.98518 10.4713 9.06783L11.9308 13.5267C11.9912 13.7112 11.7797 13.8649 11.6228 13.7504L7.83324 10.9845C7.763 10.9332 7.66767 10.9332 7.59742 10.9845L3.80785 13.7504C3.651 13.8649 3.43945 13.7112 3.49987 13.5267L4.95941 9.06783C4.98646 8.98518 4.95701 8.89452 4.88654 8.84355L1.08491 6.09419C0.927559 5.98039 1.00836 5.7317 1.20255 5.73213L5.89417 5.74238C5.98113 5.74257 6.05826 5.68654 6.08495 5.60377L7.52499 1.13861Z"
-                                            stroke="#FF7622" stroke-width="2" />
-                                    </svg>
-                                    4.3
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="suggest-food-item">
-                            <div class="item-img">
-                                {{-- <img src="images/suggest-img-03.png"> --}}
-                                <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                            </div>
-                            <div class="item-text">
-                                <h5>Coffee</h5>
-                                <p>
-                                    <svg width="16" height="15" viewBox="0 0 16 15" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M7.52499 1.13861C7.58459 0.953795 7.84607 0.953795 7.90568 1.13861L9.34571 5.60377C9.37241 5.68654 9.44953 5.74257 9.5365 5.74238L14.2281 5.73213C14.4223 5.7317 14.5031 5.98039 14.3458 6.09419L10.5441 8.84355C10.4737 8.89452 10.4442 8.98518 10.4713 9.06783L11.9308 13.5267C11.9912 13.7112 11.7797 13.8649 11.6228 13.7504L7.83324 10.9845C7.763 10.9332 7.66767 10.9332 7.59742 10.9845L3.80785 13.7504C3.651 13.8649 3.43945 13.7112 3.49987 13.5267L4.95941 9.06783C4.98646 8.98518 4.95701 8.89452 4.88654 8.84355L1.08491 6.09419C0.927559 5.98039 1.00836 5.7317 1.20255 5.73213L5.89417 5.74238C5.98113 5.74257 6.05826 5.68654 6.08495 5.60377L7.52499 1.13861Z"
-                                            stroke="#FF7622" stroke-width="2" />
-                                    </svg>
-                                    4.0
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                   
                     <div class="bottomnavboxbox_one">
                         <div class="bottom-nav-box">
                             <ul>
@@ -533,6 +232,15 @@
                             </ul>
                         </div>
                     </div>
+
+                
+                    {{-- ************all items suggeste end*********** --}}
+            
+
+                    
+                    <!-- SUGGESTED -->
+                   
+
                 </div>
             </div>
         </div>
@@ -758,5 +466,20 @@
 
         </div>
     </div>
+    
 
 
+<style>
+    .food-card{
+    display:flex;
+    flex-direction:column;
+    }
+
+    .food-img{
+    flex-shrink:0;
+    }
+
+    .food-content-box{
+    flex-grow:1;
+    }
+</style>

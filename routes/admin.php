@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -34,6 +35,7 @@ Route::middleware(['web'])->group(function () {
     Route::middleware(['auth:web'])->group(function () {
    
       Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
+      Route::post('/update-online-status', [DashboardCtrl::class, 'updateOnlineStatus'])->name('update-online-status');
       Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
       // Category Routes
@@ -122,6 +124,8 @@ Route::middleware(['web'])->group(function () {
       //Invoice
       Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
       Route::get('invoice-details/{id}', [InvoiceController::class, 'invoiceDetails'])->name('invoices.invoiceDetails');
+      Route::get('/order-invoice/pdf/{id}', [InvoiceController::class, 'downloadInvoice']);
+      Route::get('/order-print/pdf/{id}', [InvoiceController::class, 'downloadPrint']);
 
       
       //Orders
@@ -170,6 +174,10 @@ Route::middleware(['web'])->group(function () {
       Route::post('main-category/store', [MainCategoryController::class, 'store'])->name('maincategories.store');
       Route::post('main-category/update/{id}', [MainCategoryController::class, 'update'])->name('maincategories.update');
       Route::post('main-category/delete/{id}', [MainCategoryController::class, 'destroy'])->name('maincategories.destroy');
+
+      Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+
+      
 
 
      //
