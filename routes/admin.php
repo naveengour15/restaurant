@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Controllers\Admin\StoreSettingController;
+use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
@@ -167,6 +168,12 @@ Route::middleware(['web'])->group(function () {
       Route::post('store-settings/update/{id}', [StoreSettingController::class, 'update'])->name('store-settings.update');
       Route::get('/getcities/{state}', [StoreSettingController::class, 'getCity']);
 
+      //Main Category
+      Route::get('main-category', [MainCategoryController::class, 'index'])->name('maincategories.index');
+      Route::get('main-category/edit/{id}', [MainCategoryController::class, 'edit'])->name('maincategories.edit');
+      Route::post('main-category/store', [MainCategoryController::class, 'store'])->name('maincategories.store');
+      Route::post('main-category/update/{id}', [MainCategoryController::class, 'update'])->name('maincategories.update');
+      Route::post('main-category/delete/{id}', [MainCategoryController::class, 'destroy'])->name('maincategories.destroy');
 
       Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
       

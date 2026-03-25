@@ -17,7 +17,7 @@
 	<link rel="stylesheet" href="{{ asset('adminAssests/plugins/daterangepicker/daterangepicker.css') }}">
     <link rel="stylesheet" href="{{ asset('adminAssests/css/style.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css"/>
 </head>
 <style>
     .category-slider .slick-slide {
@@ -1726,6 +1726,22 @@
                                 <input type="email" class="form-control" name="email">
                             </div>
                         </div>
+                        <div class="col-lg-12">
+                                <div>
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" name="dob">
+                                </div>
+                            </div>
+                            <div class="col-lg-12">
+                                <div>
+                                    <label class="form-label">Gender</label>
+                                    <select class="select" name="gender">
+                                        <option value="">Select</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                    </select>
+                                </div>
+                            </div>
                     </div>
                 </div>
                 <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
@@ -1769,6 +1785,22 @@
                             <div>
                                 <label class="form-label">Email</label>
                                 <input type="email" class="form-control" id="pos-edit-customer-email" name="email">
+                            </div>
+                        </div>
+                        <div class="col-lg-12">
+                                <div>
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" class="form-control" id="pos-edit-customer-dob" name="dob">
+                                </div>
+                        </div>
+                        <div class="col-lg-12">
+                            <div>
+                                <label class="form-label">Gender</label>
+                                <select class="select" name="gender" id="pos-edit-customer-gender">
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -2506,6 +2538,7 @@ let posLastPaymentForPrint = null;
 let posCartInitInFlight = null;
 let posCartInitInFlightKey = '';
 let posPendingLines = [];
+let posPayCompleteInFlight = false;
 
 function isPendingId(id) {
     return String(id || '').startsWith('pending:');
@@ -2763,6 +2796,12 @@ function fetchPosCart() {
         .then((data) => {
             if (data && data.status === 'success') {
                 setPosCartState(data);
+                const activeType = getActiveOrderTypeForCart();
+                const hasItems = data && Array.isArray(data.items) && data.items.length > 0;
+                const hasCart = !!(data && data.cart);
+                if ((activeType === 'Take Away' || activeType === 'Delivery') && (!hasCart || !hasItems)) {
+                    resetPosOrderSelections();
+                }
             }
         })
         .catch(() => {});
@@ -3075,12 +3114,12 @@ function ensurePosCartInitialized(opts) {
     const tableMeta = getSelectedTableMeta();
     const hasTableSelection = !!tableMeta.id;
 
-    if (orderType === 'Table' && !hasTableSelection) {
+   /* if (orderType === 'Table' && !hasTableSelection) {
         if (confirm) {
             showPosToast('Please select a table first.', 'danger');
         }
         return Promise.resolve(false);
-    }
+    } */
 
     const initKey = `${String(orderType || '')}|${String(customerId || '')}|${String((orderType === 'Table' && hasTableSelection) ? tableMeta.id : '')}|${forceNew ? 'new' : ''}`;
 
@@ -3096,6 +3135,7 @@ function ensurePosCartInitialized(opts) {
         currentType !== orderType ||
         (orderType === 'Table' && hasTableSelection && (!currentTableNo || (tableMeta.name && currentTableNo !== tableMeta.name))) ||
         (orderType !== 'Table' && !!customerId && currentCustomerId !== customerId) ||
+        (orderType !== 'Table' && !customerId && !!currentCustomerId) ||
         (orderType === 'Table' && !currentCustomerId && !!customerId);
 
     if (!needsInit) return Promise.resolve(true);
@@ -3153,6 +3193,29 @@ function ensurePosCartInitialized(opts) {
             posCartInitInFlight = null;
             posCartInitInFlightKey = '';
         });
+}
+
+function resetPosOrderSelections() {
+    try {
+        posSyncingInputs += 1;
+        const customerSelects = document.querySelectorAll('.pos-right select[data-pos-customer-select="1"]');
+        customerSelects.forEach((selectEl) => {
+            if (!selectEl) return;
+            $(selectEl).val('').trigger('change');
+        });
+        const tableSelect = document.getElementById('pos-table-select');
+        if (tableSelect) {
+            $(tableSelect).val('').trigger('change');
+        }
+    } finally {
+        posSyncingInputs = Math.max(0, (posSyncingInputs || 0) - 1);
+    }
+}
+
+function startFreshPosOrder(opts) {
+    resetPosOrderSelections();
+    const options = Object.assign({ confirm: false, force_new: true }, opts || {});
+    return ensurePosCartInitialized(options);
 }
 
 function addPosCartLines(lines) {
@@ -3313,9 +3376,12 @@ function removePosCartItem(itemId) {
         .catch(() => false);
 }
 
-function clearPosCart() {
-    const orderType = getActiveOrderTypeForCart();
-    const tableMeta = getSelectedTableMeta();
+function clearPosCart(options) {
+    const opts = options || {};
+    const orderType = String(opts.order_type || getActiveOrderTypeForCart() || '').trim() || 'Table';
+    const tableMeta = (orderType === 'Table' && opts.table_id)
+        ? { id: Number(opts.table_id) || null, name: null }
+        : getSelectedTableMeta();
     if (orderType === 'Table' && !(tableMeta && tableMeta.id)) {
         posPendingLines = [];
         setPendingCartStateFromLines();
@@ -3340,11 +3406,19 @@ function clearPosCart() {
         .catch(() => false);
 }
 
-function addPosSubCart() {
+function addPosSubCart(meta) {
+    const payload = Object.assign({}, meta || {});
+    if (!payload.cart_id) {
+        const cartId = (posCartState && posCartState.cart && posCartState.cart.id) ? posCartState.cart.id : (posCartState ? posCartState.cart_id : null);
+        if (cartId) payload.cart_id = cartId;
+    }
+    if (!payload.order_type) {
+        payload.order_type = getActiveOrderTypeForCart();
+    }
     return posApiFetch(POS_ADD_SUB_CART_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify(payload),
     })
         .then((res) => res.json())
         .then((data) => {
@@ -4559,6 +4633,7 @@ function getActivePaymentNotes() {
 }
 
 function completeOrderTransaction() {
+    if (posPayCompleteInFlight) return;
     const modalEl = document.getElementById('pay_complete_order');
     const orderId = modalEl ? String(modalEl.dataset.orderId || '').trim() : '';
     const total = modalEl ? Number(modalEl.dataset.total || 0) : 0;
@@ -4586,6 +4661,7 @@ function completeOrderTransaction() {
 
     const btn = document.getElementById('pos-pay-complete-btn');
     if (btn) btn.disabled = true;
+    posPayCompleteInFlight = true;
 
     const url = POS_ORDER_COMPLETE_URL.replace('__ID__', encodeURIComponent(orderId));
     posApiFetch(url, {
@@ -4601,6 +4677,15 @@ function completeOrderTransaction() {
                 if (modalEl && window.bootstrap) {
                     bootstrap.Modal.getOrCreateInstance(modalEl).hide();
                 }
+                const lastType = posLastOrderForPrint ? String(posLastOrderForPrint.order_type || '').trim() : '';
+                if (lastType === 'Take Away' || lastType === 'Delivery') {
+                    clearPosCart({ order_type: lastType }).finally(() => {
+                        resetPosOrderSelections();
+                        fetchPosCart();
+                    });
+                } else {
+                    fetchPosCart();
+                }
                 return;
             }
             showPosToast((data && data.msg) || 'Unable to complete payment.', 'danger');
@@ -4610,6 +4695,7 @@ function completeOrderTransaction() {
         })
         .finally(() => {
             if (btn) btn.disabled = false;
+            posPayCompleteInFlight = false;
         });
 }
 
@@ -4725,12 +4811,9 @@ function placeOrder() {
         .then((res) => res.json())
         .then((data) => {
             if (data && data.status === 'success') {
-                // For Table orders, do not clear/modify the cart after Pay & Complete.
-                if (orderType !== 'Table') {
-                    clearPosCart();
-                }
-                //addPosSubCart():
                 const orderId = data.order_id;
+                const cartId = (posCartState && posCartState.cart && posCartState.cart.id) ? posCartState.cart.id : (posCartState ? posCartState.cart_id : null);
+                addPosSubCart({ cart_id: cartId, order_id: orderId || null, order_type: orderType });
                 if (orderId) {
                     fetchOrderDetails(orderId)
                         .then((detail) => {
@@ -5389,6 +5472,8 @@ $(document).ready(function () {
                     $('#pos-edit-customer-name').val(selectedOption.dataset.customerName || '');
                     $('#pos-edit-customer-mobile').val(selectedOption.dataset.customerMobile || '');
                     $('#pos-edit-customer-email').val('');
+                    $('#pos-edit-customer-dob').val('');
+                    $('#pos-edit-customer-gender').val('');
                 }
 
                 $('#pos-edit-customer-id').val(selectedId);
@@ -5406,6 +5491,8 @@ $(document).ready(function () {
                             $('#pos-edit-customer-name').val(data.name || '');
                             $('#pos-edit-customer-mobile').val(data.mobile_number || '');
                             $('#pos-edit-customer-email').val(data.email || '');
+                            $('#pos-edit-customer-dob').val(data.dob || '');
+                            $('#pos-edit-customer-gender').val(data.gender || '');
                             $('#pos-edit-customer-status').val(data.status || 'Active');
                             editForm.setAttribute('action', updateUrlTemplate.replace('__ID__', encodeURIComponent(data.id || selectedId)));
                         } else {

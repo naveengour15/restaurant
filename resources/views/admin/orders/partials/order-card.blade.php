@@ -94,6 +94,11 @@
                                     <i class="icon-printer me-2"></i>Print Receipt
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ url('admin/order-invoice/pdf/'.$orderId) }}" class="dropdown-item rounded d-flex align-items-center">
+                                    <i class="icon-printer me-2"></i>Invoice Download
+                                </a>
+                            </li>
                             @if(strtolower($status)!='delivered')
                             <li>
                                 <form method="POST" action="{{ route('admin.orders.status.update', ['order' => $orderId]) }}">

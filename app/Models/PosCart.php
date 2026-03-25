@@ -14,6 +14,7 @@ class PosCart extends Model
     protected $fillable = [
         'tenant_id',
         'order_type',
+        'order_from',
         'customer_id',
         'table_no',
         'order_id',
