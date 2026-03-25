@@ -169,7 +169,6 @@ Route::middleware(['web'])->group(function () {
 
 
       Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-
       
 
 
