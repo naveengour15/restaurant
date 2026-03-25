@@ -9,7 +9,14 @@ use App\Http\Controllers\QrMenu\HomeCtrl;
   Route::get('/', [HomeCtrl::class, 'index']);
 
   Route::get('/cart/ajax', [HomeCtrl::class, 'loadCart'])->name('cart.ajax');
-  
-  // Route::get('/qrcategories/', [HomeCtrl::class, 'allCategories'])->name('categories');
 
-  // Route::get('/all-items', [HomeCtrl::class,'allItems'])->name('all.items');
+  
+  Route::post('/cart/add-cart-item', [HomeCtrl::class,'addCartItem'])->name('cart.item.add');
+  Route::post('/cart/qty-update', [HomeCtrl::class,'updateCartQty'])->name('cart.qty-update');
+
+  Route::post('/cart/delete-item',[HomeCtrl::class,'deleteCartItem'])->name('cart.item.delete');
+
+
+
+Route::get('/item-variants/{item}', [HomeCtrl::class, 'getVariants'])->name('item.variants');
+ 

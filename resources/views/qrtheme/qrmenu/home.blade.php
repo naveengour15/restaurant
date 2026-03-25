@@ -22,13 +22,15 @@
                                         </svg>
 
                                     </a>
+
+                                    
                                 </div>
                                 <div class="welcome-text-box">
                                     <p>Welcome</p>
                                     <h3>To, chaloonline</h3>
                                 </div>
                             </div>
-                            <a href="#" class="home01-cart-box">
+                            {{-- <a href="#" class="home01-cart-box">
                                 <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -42,8 +44,28 @@
                                 </svg>
 
                                 <span>2</span>
-                            </a>
+                            </a> --}}
+
+                            <a href="javascript:void(0);" class="home01-cart-box"
+                                data-table="{{ request('table_id') }}" 
+                                data-tenant="{{ request('tenant_id') }}" 
+                                data-qrmenu="{{ request('qrmenu') }}">
+                                    <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 1L1 5V19C1 19.5304 1.21071 20.0391 1.58579 20.4142C1.96086 20.7893 2.46957 21 3 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V5L16 1H4Z"
+                                            stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                        <path d="M1 5H19" stroke="white" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                        <path d="M14 9C14 10.0609 13.5786 11.0783 12.8284 11.8284C12.0783 12.5786 11.0609 13 10 13C8.93913 13 7.92172 12.5786 7.17157 11.8284C6.42143 11.0783 6 10.0609 6 9"
+                                            stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <span>2</span>
+                                </a>
+
+                               
+
                         </div>
+                         <div id="cartContainer"></div>
 
                         <div class="home01-search-box">
                             <h2>Hey Septa, <span> Good Afternoon!</span></h2>
@@ -111,22 +133,24 @@
                         </div> --}}
 
                         <div class="food-card-box">
-                            <div class="swiper food-card-slider">
-                                <div class="swiper-wrapper">
+                            <div class="row">
+                              
 
-                                    @foreach($data['items']->take(4) as $item)
+                                    @foreach($data['items'] as $item)
+                                        <div class="col-md-6">
+                                                @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
+                                                    'item' => $item
+                                                ])
 
-                                        @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
-                                            'item' => $item
-                                        ])
-
+                                        </div>
                                     @endforeach
 
-                                </div>
                             </div>
                         </div>
 
                     </div>
+
+                    
 
 
                     {{-- All Items Component --}}
@@ -247,15 +271,18 @@
     </div>
     <!-- ++++++++++++ home01 section end +++++++++++++ -->
 
+    @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemVariant'
+                    )
+
     <!-- ++++++++++++ home cart section start +++++++++++++ -->
 
      {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.cartHome',[
                         'items' => $data['items']
                     ]) --}}
 
-<button id="openCartBtn">Open Cart</button>
-<div id="cartContainer"></div> <!-- AJAX will load cart here -->
-    
+    {{-- <button id="openCartBtn" data-table="{{ request('table_id') }}" data-tenant="{{ request('tenant_id') }}" data-qrmenu="{{ request('qrmenu') }}">Open Cart</button>
+
+    <div id="cartContainer"></div>  --}}
     <!-- ++++++++++++ home cart section end +++++++++++++ -->
 
     <div class="offer-popoup-box">
@@ -292,3 +319,4 @@
     flex-grow:1;
     }
 </style>
+

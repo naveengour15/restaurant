@@ -53,14 +53,6 @@ if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
         }else{
             require base_path('routes/webtheme/webapp.php');
         }
-
-
-        
-        // if (in_array($te require base_path('routes/themeroutes/webapp5.php');
-        // } else {nant->theme, ['webapp5', 'webapp6'])) {
-        //    
-        //     require base_path('routes/themeroutes/webapp.php');
-        // }
     });
 
 }

@@ -40,9 +40,11 @@ $imageSrc = $item->image
 
                 </div>
 
-                <div class="add-section">
+                {{-- <div class="add-section">
 
-                    <button class="add-btn">+</button>
+                    
+                    <button class="add-btn ">+</button>
+                    
 
                     <div class="counter">
                         <button class="minus">-</button>
@@ -50,7 +52,34 @@ $imageSrc = $item->image
                         <button class="plus">+</button>
                     </div>
 
-                </div>
+                </div> --}}
+
+                <button class="openItemVariant" 
+                        data-id="{{ $item->id }}"
+                        data-name="{{ $item->item_name }}"
+                        data-tenant="{{ request('tenant_id') }}"
+                        data-table="{{ request('table_id') }}"
+                        style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                    +
+                </button>
+
+                {{-- <div class="add-section">
+
+                    <button class="add-btn" data-id="{{ $item->id }}">+</button>
+
+                    <div class="counter" style="display:none;">
+
+                    <button class="count decrease" data-id="{{ $item->id }}">-</button>
+
+                    <span class="countNum">1</span>
+
+                    <button class="count increase" data-id="{{ $item->id }}">+</button>
+
+                    </div>
+
+                </div> --}}
+
+               
 
             </div>
 
@@ -59,3 +88,9 @@ $imageSrc = $item->image
     </div>
 
 </div>
+ 
+
+
+
+{{-- ***********item vairnt file code here************* --}}
+<!-- Item Variant Modal (one per page) -->
