@@ -195,12 +195,12 @@ class PosController extends Controller
         |--------------------------------------------------------------------------
         */
         if ($orderType === 'Table') {
-            if (!$request->filled('table_id')) {
-                return response()->json([
-                    'status' => 'error',
-                    'msg' => 'Please select a table to start a new order.'
-                ], 422);
-            }
+            // if (!$request->filled('table_id')) {
+            //     return response()->json([
+            //         'status' => 'error',
+            //         'msg' => 'Please select a table to start a new order.'
+            //     ], 422);
+            // }
 
             $tableMeta = $this->resolveTableMeta($request, $tenantId);
             $tableNo = (string) ($tableMeta['table_no'] ?? '');
@@ -210,7 +210,7 @@ class PosController extends Controller
                     ->where('order_type', 'Table')
                     ->where('tenant_id', $tenantId)
                     ->where('table_no', $tableNo)
-                    ->update(['status' => 'InActive']);
+                    ->update(['status' => 'inActive']);
             }
 
             $cart = PosCart::where('status', 'active')
@@ -295,7 +295,7 @@ class PosController extends Controller
                 ->first();
 
             if ($cart && empty($cart->order_id)) {
-                $cart->status = 'InActive';
+                $cart->status = 'inActive';
                 $cart->save();
                 $cart = null;
             }
@@ -1164,38 +1164,28 @@ class PosController extends Controller
             ->delete();
 
         $sessionKey = $this->posCartSessionKey();
-        $tableNo = $cart->table_no;
-        $customerId = $cart->customer_id;
 
         $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-
-        // If this cart is initialized, close it and start a fresh active cart for the same context.
+        // For Take Away / Delivery: close the cart but do NOT auto-create a new one.
+        // The next order will create a fresh cart via initializeCart().
         if ($orderType !== '' || !empty($cart->order_id)) {
-            $cart->status = 'InActive';
+            $cart->status = 'inActive';
             $cart->updated_by_id = $authUser->id;
             $cart->updated_by_name = $authUser->name;
             $cart->updated_by_role_id = $authUser->updated_by_role_id;
             $cart->save();
-
-            $newCart = PosCart::create([
-                'tenant_id' => $tenantId,
-                'customer_id' => $customerId,
-                'order_type' => $orderType !== '' ? $orderType : null,
-                'table_no' => $orderType === 'Table' ? $tableNo : null,
-                'order_id' => $orderType !== '' ? $this->generateCartOrderId($orderType, $orderType === 'Table' ? $tableNo : null) : null,
-                'status' => 'active',
-                'updated_by_id' => $authUser->id,
-                'updated_by_name' => $authUser->name,
-                'updated_by_role_id' => $authUser->updated_by_role_id,
-            ]);
-
-            $request->session()->put($sessionKey, $newCart->id);
-            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($newCart)));
         }
 
-        // Otherwise, just keep the existing empty cart.
-        return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+        $request->session()->forget($sessionKey);
+
+        return response()->json([
+            'status' => 'success',
+            'cart_id' => null,
+            'pay_enabled' => false,
+            'send_to_kitchen_enabled' => false,
+            'cart' => null,
+            'items' => [],
+        ]);
     }
 
     public function destroyCart(Request $request, PosCart $cart)
@@ -1400,31 +1390,13 @@ class PosController extends Controller
                 'updated_by_role_id' => $authUser->updated_by_role_id,
             ]);
 
-        // Close this cart and start a new draft cart for the same context.
-        if ($orderType !== '' || !empty($cart->order_id)) {
-            $cart->status = 'InActive';
-            $cart->updated_by_id = $authUser->id;
-            $cart->updated_by_name = $authUser->name;
-            $cart->updated_by_role_id = $authUser->updated_by_role_id;
-            $cart->save();
-
-            $newCart = PosCart::create([
-                'tenant_id' => $tenantId,
-                'customer_id' => $customerId,
-                'order_type' => $orderType !== '' ? $orderType : null,
-                'table_no' => $orderType === 'Table' ? $tableNo : null,
-                'order_id' => $orderType !== '' ? $this->generateCartOrderId($orderType, $orderType === 'Table' ? $tableNo : null) : null,
-                'status' => 'active',
-                'updated_by_id' => $authUser->id,
-                'updated_by_name' => $authUser->name,
-                'updated_by_role_id' => $authUser->updated_by_role_id,
-            ]);
-
-            $request->session()->put($sessionKey, $newCart->id);
-            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($newCart)));
+        // For Take Away / Delivery: keep the same cart active (no auto new cart).
+        if ($orderType !== 'Table') {
+            $request->session()->put($sessionKey, $cart->id);
+            return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
         }
 
-        // Otherwise, keep the existing cart active in session.
+        // Table flow can stay as-is (keep existing cart active).
         $request->session()->put($sessionKey, $cart->id);
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
     }
