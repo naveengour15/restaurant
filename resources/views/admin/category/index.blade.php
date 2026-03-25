@@ -137,7 +137,8 @@
                                                
                                               
                                                     @if($row->image)
-                                                        <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid">
+                                                        {{-- <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid"> --}}
+                                                          <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
                                                     @else
                                                         <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
                                                     @endif  
