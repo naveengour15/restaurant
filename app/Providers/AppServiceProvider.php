@@ -32,6 +32,9 @@ use App\Repositories\Admin\TableReservationRepository;
 use App\Repositories\Admin\TableReservationRepositoryInterface;
 use App\Repositories\Admin\StoreSettingRepository;
 use App\Repositories\Admin\StoreSettingRepositoryInterface;
+use App\Repositories\Admin\MainCategoryRepository;
+use App\Repositories\Admin\MainCategoryRepositoryInterface;
+
 
 
 
@@ -113,6 +116,10 @@ class AppServiceProvider extends ServiceProvider
             StoreSettingRepository::class
         );
         
+         $this->app->bind(
+        MainCategoryRepositoryInterface::class,
+        MainCategoryRepository::class
+    );
 
     }
 
