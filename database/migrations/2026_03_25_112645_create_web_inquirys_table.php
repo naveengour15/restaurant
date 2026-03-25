@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('web_inquirys', function (Blueprint $table) {
+        Schema::create('web_enquiries', function (Blueprint $table) {
             $table->id();
             $table->string('name',255)->nullable();
             $table->string('phone')->required();
@@ -43,6 +43,7 @@ return new class extends Migration
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         
         });
     }

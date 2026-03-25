@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-class WebInquiry extends Model
+class WebEnquiry extends Model
 {
-    protected $table = 'web_inquirys';
+    use SoftDeletes;
+    protected $table = 'web_enquiries';
 
     protected $primaryKey = 'id';
 
