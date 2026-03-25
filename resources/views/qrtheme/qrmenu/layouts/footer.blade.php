@@ -251,6 +251,41 @@ document.addEventListener("click", function(e){
         cartSidebar.style.display = 'block';
     }
 </script>
+
+<script>
+    const cartContainer = document.getElementById('cartContainer');
+    const openCartBtn = document.getElementById('openCartBtn');
+
+    openCartBtn.addEventListener('click', () => {
+        // Make AJAX request to load cart content
+        fetch('{{ route("cart.ajax") }}?table_no=1', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.text())
+        .then(html => {
+            document.getElementById('cartContainer').innerHTML = html;
+            document.getElementById('cartSidebar').style.display = 'block';
+        });
+        .then(response => response.text())
+        .then(html => {
+            cartContainer.innerHTML = html;
+
+            // Show cart sidebar
+            const cartSidebar = document.getElementById('cartSidebar');
+            if(cartSidebar) cartSidebar.style.display = 'block';
+
+            // Close button inside the loaded cart
+            const cartClose = document.getElementById('cartClose');
+            if(cartClose) {
+                cartClose.addEventListener('click', () => {
+                    cartSidebar.style.display = 'none';
+                });
+            }
+
+            // You can also attach JS for remove item / qty update here if needed
+        });
+    });
+</script>
 </body>
 
 </html>

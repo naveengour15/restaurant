@@ -7,6 +7,8 @@ use App\Http\Controllers\QrMenu\HomeCtrl;
 
   
   Route::get('/', [HomeCtrl::class, 'index']);
+
+  Route::get('/cart/ajax', [HomeCtrl::class, 'loadCart'])->name('cart.ajax');
   
   // Route::get('/qrcategories/', [HomeCtrl::class, 'allCategories'])->name('categories');
 
