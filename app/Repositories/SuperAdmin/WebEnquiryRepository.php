@@ -43,11 +43,13 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                     ->orWhere('state', 'like', '%'.$search.'%')
                     ->orWhere('instagram_id', 'like', '%'.$search.'%')
                     ->orWhere('facebook_id', 'like', '%'.$search.'%')
+                    ->orWhere('system_type', 'like', '%'.$search.'%')
                     ->orWhere('domain', 'like', '%'.$search.'%');
             });
         }
 
-        $data['webEnquiries'] = $webEnquiries->orderBy('created_at', 'desc')->paginate(10);
+        $data['webEnquiries'] = $webEnquiries->orderBy('id', 'desc')->paginate(10);
+
         $data['search'] = $search;
 
         return $data;
@@ -63,13 +65,13 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             return back()->with('error', 'Enquiry not found.');
         }
         
-        $tempPassword = 'admin@123';
+        $tempPassword = 'Admin@00';
         // Prepare user data
         $userData = [
             'name' => $enquiry->name,
             'email' => $enquiry->google_email,
             'mobile_number' => $enquiry->phone,
-            'password' => bcrypt($tempPassword),
+            'password' => Hash::make($tempPassword),
         ];
 
         // Validate duplicate user
@@ -97,6 +99,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'city' => $enquiry->city,
                 'state' => $enquiry->state,
                 'status' => 1,
+                'system_type' => $enquiry->system_type,
                 'store_status' => 'active',
             ]);
  

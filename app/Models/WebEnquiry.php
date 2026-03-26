@@ -38,6 +38,7 @@ class WebEnquiry extends Model
         'website_theme_name',
         'domain',
         'inquiry_status',
+        'system_type',
         'updated_by_id',
         'updated_by_name',
         'updated_by_role_id',

@@ -222,19 +222,82 @@
 </script>
 <script>
 
-document.addEventListener("click", function(e){
+    document.addEventListener("click", function(e){
 
-    if(e.target.closest(".openAllItems")){
-        document.getElementById("allItemsOverlay").classList.add("active");
-    }
+        if(e.target.closest(".openAllItems")){
+            document.getElementById("allItemsOverlay").classList.add("active");
+        }
 
-    if(e.target.closest("#closeAllItems")){
-        document.getElementById("allItemsOverlay").classList.remove("active");
-    }
+        if(e.target.closest("#closeAllItems")){
+            document.getElementById("allItemsOverlay").classList.remove("active");
+        }
 
-});
+    });
 
 </script>
+
+<script>
+    // Get cart sidebar and close button
+    const cartSidebar = document.getElementById('cartSidebar');
+    const cartCloseBtn = document.getElementById('cartCloseBtn');
+
+    // Hide cart sidebar when clicking the back arrow
+    cartCloseBtn.addEventListener('click', () => {
+        cartSidebar.style.display = 'none';
+    });
+
+    // Optional: Show cart function if needed
+    function openCart() {
+        cartSidebar.style.display = 'block';
+    }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cartIcon = document.querySelector('.home01-cart-box');
+    const cartContainer = document.getElementById('cartContainer');
+
+    if(cartIcon){
+        cartIcon.addEventListener('click', () => {
+
+                console.log('Cart button clicked!'); 
+            const tableId = cartIcon.dataset.table;
+            const tenantId = cartIcon.dataset.tenant;
+            const qrmenu  = cartIcon.dataset.qrmenu;
+
+            fetch(`/cart/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.text())
+            .then(html => {
+                // Inject the cart HTML
+                cartContainer.innerHTML = html;
+
+                // After injection, select sidebar and close button
+                const cartSidebar = document.getElementById('cartSidebar');
+                const cartClose   = document.getElementById('cartClose');
+
+                // Open sidebar
+                if(cartSidebar) cartSidebar.classList.add('active');
+
+                // Close button click
+                if(cartClose){
+                    cartClose.addEventListener('click', () => {
+                        cartSidebar.classList.remove('active');
+                    });
+                }
+
+                // OPTIONAL: attach qty + / - and remove item events here
+            })
+            .catch(err => console.error('AJAX cart load error:', err));
+        });
+    }
+});
+</script>
+
+
+
+
 </body>
 
 </html>

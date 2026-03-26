@@ -176,7 +176,6 @@ Route::middleware(['web'])->group(function () {
       Route::post('main-category/delete/{id}', [MainCategoryController::class, 'destroy'])->name('maincategories.destroy');
 
       Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
-
       
 
 

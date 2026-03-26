@@ -9,7 +9,7 @@
     <!-- Page Header -->
     <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
         <div class="flex-grow-1">
-            <h3 class="mb-0">Reports <a href="#" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+            <h3 class="mb-0">Reports <a href="{{ route('admin.reports.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
         </div>
         <div class="gap-2 d-flex align-items-center flex-wrap">
             <div class="dropdown">
@@ -53,118 +53,64 @@
     <div class="card mb-0">
         <div class="card-body">
             
-
+         <form id="filterForm" method="GET" action="{{ route('admin.reports.index') }}">
             <div class="border-bottom earning-report-filter-wrap">
+                <div class="mb-3">
+                    <label class="form-label">Start Date<span class="text-danger ms-1"></span></label>
+                        <input type="date" 
+                            name="start_date"
+                            id="start_date"
+                            class="form-control"
+                            data-provider="flatpickr"
+                            data-date-format="d/m/Y"
+                            placeholder="dd/mm/yyyy"
+                            value="{{ request('start_date') ?? '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">End Date<span class="text-danger ms-1"></span></label>
+                    <input type="date" 
+                        class="form-control" 
+                        name="end_date"
+                        id="end_date"
+                        data-provider="flatpickr"
+                        data-date-format="d/m/Y"
+                        placeholder="dd/mm/yyyy"
+                        value="{{ request('end_date') ?? '' }}">
+                </div><!-- end col -->
+              
                 <div class="report-filter">
                     <div class="mb-3">
-                        <label class="form-label">Start Date<span class="text-danger ms-1">*</span></label>
-                        <div class="input-group w-auto input-group-flat">
-                            <input type="text" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy">
-                            <span class="input-group-text">
-                                <i class="icon-calendar-fold"></i>
-                            </span>
-                        </div>
+                        <label class="form-label">Customer<span class="text-danger ms-1"></span></label>
+                        <select name="customer" id="customer" class="form-select">
+                            <option value=""> Select Customer</option>
+                            @foreach($customers as $name)
+                                <option value="{{ $name }}" @if(request('customer') == $name) selected @endif>
+                                    {{ $name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
-                </div> <!-- end col -->
+                </div>
                 <div class="report-filter">
                     <div class="mb-3">
-                        <label class="form-label">End Date<span class="text-danger ms-1">*</span></label>
-                        <div class="input-group w-auto input-group-flat">
-                            <input type="text" class="form-control" data-provider="flatpickr" data-date-format="d/m/Y" placeholder="dd/mm/yyyy">
-                            <span class="input-group-text">
-                                <i class="icon-calendar-fold"></i>
-                            </span>
-                        </div>
+                        <label class="form-label">Payment Method<span class="text-danger ms-1"></span></label>
+                        <select name="payment_method" id="payment_method" class="form-select">
+                            <option value="">Select Payment Method </option>
+                            @foreach($paymentMethods as $method)
+                                <option value="{{ $method }}" @if(request('payment_method') == $method) selected @endif>
+                                    {{ ucfirst($method) }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
-                </div> <!-- end col -->
+                </div>
                 <div class="report-filter">
-                    <div class="mb-3">
-                        <label class="form-label">Customer<span class="text-danger ms-1">*</span></label>
-                        <div class="dropdown">
-                            <a href="#" class="dropdown-toggle btn btn-white d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                                Select
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-end p-3 w-100">
-                                <h6 class="fs-14 fw-semibold mb-3">Customer</h6>
-                                <div class="input-icon-end input-icon position-relative mb-3">
-                                    <span class="input-icon-addon">
-                                        <i class="icon-search text-dark"></i>
-                                    </span>
-                                    <input type="text" class="form-control form-control-md" placeholder="Search">
-                                </div>  
-                                <div class="vstack gap-2">
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Walk-in Customer
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Sue Allen
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Frank Barrett
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Kelley Davis
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Jim Vickers
-                                        </label>
-                                    </div>
-                                </div>  
-                            </div>
-                        </div>
-                    </div>
-                </div> <!-- end col -->
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <label class="form-label">Payment Method<span class="text-danger ms-1">*</span></label>
-                        <div class="dropdown">
-                            <a href="#" class="dropdown-toggle btn btn-white d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                                Select
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-end p-3 w-100">
-                                <h6 class="fs-14 fw-semibold mb-3">Payment Method</h6>
-                                <div class="input-icon-end input-icon position-relative mb-3">
-                                    <span class="input-icon-addon">
-                                        <i class="icon-search text-dark"></i>
-                                    </span>
-                                    <input type="text" class="form-control form-control-md" placeholder="Search">
-                                </div>  
-                                <div class="vstack gap-2">
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Credit Card
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">Cash
-                                        </label>
-                                    </div>
-                                    <div>
-                                        <label class="d-flex align-items-center">
-                                            <input class="form-check-input m-0 me-2" type="checkbox">PayPal
-                                        </label>
-                                    </div>
-                                </div>  
-                            </div>
-                        </div>
-                    </div>
-                </div> <!-- end col -->
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <a href="#" class="btn btn-primary d-inline-flex align-items-center">Submit</a>
-                    </div>
+                        <button type="submit" class="btn btn-primary ">Submit</button>
                 </div> <!-- end col -->
             </div>
+
+          </form>
 
             <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
 
@@ -176,24 +122,27 @@
 
                     <!-- sort by -->
                     <div class="dropdown">
-                        <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
-                            Sort by : Newest
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end p-3">
-                            <li>
-                                <a href="javascript:void(0);" class="dropdown-item">Newest</a>
-                            </li>
-                            <li>
-                                <a href="javascript:void(0);" class="dropdown-item">Oldest</a>
-                            </li>
-                            <li>
-                                <a href="javascript:void(0);" class="dropdown-item">Ascending</a>
-                            </li>
-                            <li>
-                                <a href="javascript:void(0);" class="dropdown-item">Descending</a>
-                            </li>
-                        </ul>
-                    </div>
+                                    <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                                        Sort by : {{ $data['sort_label'] ?? 'Newest' }}
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end p-3">
+                                        <li>
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'newest']) }}" 
+                                            class="dropdown-item {{ ($data['filters']['sort'] ?? 'newest') === 'newest' ? 'active' : '' }}">
+                                            Newest
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'oldest', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'oldest' ? 'active' : '' }}">Oldest</a>
+                                        </li>
+                                        <li>
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'ascending', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'ascending' ? 'active' : '' }}">Ascending</a>
+                                        </li>
+                                        <li>
+                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'descending', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'descending' ? 'active' : '' }}">Descending</a>
+                                        </li>
+                                    </ul>
+                                </div>
                 </div>
 
             </div>
@@ -202,9 +151,9 @@
             <div class="table-responsive table-nowrap">
                 <table class="table mb-0 border datatable">
                     <thead>
-                        <tr>
-                            <th>Earning ID</th>
-                            <th>Date</th>
+                         <tr>
+                            <th>Transaction ID</th>
+                            <th>Order Date</th>
                             <th>Order ID</th>
                             <th>Customer</th>
                             <th>Type</th>
@@ -214,131 +163,32 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>#ERN0016</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23588</td>
-                            <td>Walk-in Customer</td>
-                            <td>Dine In</td>
-                            <td>Credit Card</td>
-                            <td class="fw-medium text-dark">₹ 34.50</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0015</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23587</td>
-                            <td>Sue Allen</td>
-                            <td>Take Away</td>
-                            <td>Cash</td>
-                            <td class="fw-medium text-dark">₹ 78.20</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0014</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23586</td>
-                            <td>Frank Barrett</td>
-                            <td>Dine In</td>
-                            <td>PayPal</td>
-                            <td class="fw-medium text-dark">₹ 45.10</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0013</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23585</td>
-                            <td>Kelley Davis</td>
-                            <td>Take Away</td>
-                            <td>Credit Card</td>
-                            <td class="fw-medium text-dark">₹ 92.80</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0012</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23584</td>
-                            <td>Jim Vickers</td>
-                            <td>Dine In</td>
-                            <td>Cash</td>
-                            <td class="fw-medium text-dark">₹ 61.40</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0010</td>
-                            <td>01 Nov 2025</td>
-                            <td>#23583</td>
-                            <td>Nancy Chapman</td>
-                            <td>Take Away</td>
-                            <td>PayPal</td>
-                            <td class="fw-medium text-dark">₹ 57.20</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0009</td>
-                            <td>31 Oct 2025</td>
-                            <td>#23582</td>
-                            <td>Ron Jude</td>
-                            <td>Take Away</td>
-                            <td>Cash</td>
-                            <td class="fw-medium text-dark">₹ 45.30</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0008</td>
-                            <td>31 Oct 2025</td>
-                            <td>#23581</td>
-                            <td>Andrea Aponte</td>
-                            <td>Take Away</td>
-                            <td>Credit Card</td>
-                            <td class="fw-medium text-dark">₹ 72.60</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0007</td>
-                            <td>31 Oct 2025</td>
-                            <td>#23580</td>
-                            <td>David Belcher</td>
-                            <td>Take Away</td>
-                            <td>Cash</td>
-                            <td class="fw-medium text-dark">₹ 32.10</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>#ERN0006</td>
-                            <td>31 Oct 2025</td>
-                            <td>#23579</td>
-                            <td>Julie Kangas</td>
-                            <td>Take Away</td>
-                            <td>Cash</td>
-                            <td class="fw-medium text-dark">₹ 40.30</td>
-                            <td>
-                                <span class="badge badge-soft-success">Completed</span>
-                            </td>
-                        </tr>
+                        {{-- @foreach ($data as $item) --}}
+                         @forelse($data['list'] as $item)
+                          
+                     <tr>
+                        <td>{{ $item->transactions->first()?->id ?? '-' }}</td>
+                        <td>{{ \Carbon\Carbon::parse($item->order_date)->format('d-m-Y') }}</td>
+                        <td>{{ $item->id }}</td>
+                        <td>{{ $item->customer_name ?? '-' }}</td>
+                        <td>{{ $item->order_type ?? '-' }}</td>
+                        <td>{{ $item->transactions->first()->payment_method ?? '-' }}</td>
+                        <td class="fw-medium text-dark">{{ $item->total }}</td>
+                        <td>
+                            <span class="badge badge-soft-success">
+                                {{ $item->transactions->first()->payment_status ?? '-' }}
+                            </span>
+                        </td>
+                    </tr>
+                          
+                        @endforeach
                     </tbody>
                 </table>
             </div>
             <!-- table end -->
+          
         </div>
+
 
     </div>
     <!-- card start -->
@@ -347,5 +197,28 @@
 <!-- End Content -->  
 
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+$(document).ready(function() {
+    $('#filterForm').on('submit', function(e) {
+        var startDate = $('#start_date').val();
+        var endDate = $('#end_date').val();
+
+        if (startDate && !endDate) {
+            e.preventDefault(); // stop form submission
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Please select End Date!',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+        }
+    });
+});
+</script>
 
 @endsection

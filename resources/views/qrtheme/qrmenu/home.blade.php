@@ -22,13 +22,15 @@
                                         </svg>
 
                                     </a>
+
+                                    
                                 </div>
                                 <div class="welcome-text-box">
                                     <p>Welcome</p>
                                     <h3>To, chaloonline</h3>
                                 </div>
                             </div>
-                            <a href="#" class="home01-cart-box">
+                            {{-- <a href="#" class="home01-cart-box">
                                 <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
                                     <path
@@ -42,8 +44,28 @@
                                 </svg>
 
                                 <span>2</span>
-                            </a>
+                            </a> --}}
+
+                            <a href="javascript:void(0);" class="home01-cart-box"
+                                data-table="{{ request('table_id') }}" 
+                                data-tenant="{{ request('tenant_id') }}" 
+                                data-qrmenu="{{ request('qrmenu') }}">
+                                    <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M4 1L1 5V19C1 19.5304 1.21071 20.0391 1.58579 20.4142C1.96086 20.7893 2.46957 21 3 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V5L16 1H4Z"
+                                            stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                        <path d="M1 5H19" stroke="white" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                        <path d="M14 9C14 10.0609 13.5786 11.0783 12.8284 11.8284C12.0783 12.5786 11.0609 13 10 13C8.93913 13 7.92172 12.5786 7.17157 11.8284C6.42143 11.0783 6 10.0609 6 9"
+                                            stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <span>2</span>
+                                </a>
+
+                               
+
                         </div>
+                         <div id="cartContainer"></div>
 
                         <div class="home01-search-box">
                             <h2>Hey Septa, <span> Good Afternoon!</span></h2>
@@ -111,22 +133,24 @@
                         </div> --}}
 
                         <div class="food-card-box">
-                            <div class="swiper food-card-slider">
-                                <div class="swiper-wrapper">
+                            <div class="row">
+                              
 
-                                    @foreach($data['items']->take(4) as $item)
+                                    @foreach($data['items'] as $item)
+                                        <div class="col-md-6">
+                                                @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
+                                                    'item' => $item
+                                                ])
 
-                                        @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
-                                            'item' => $item
-                                        ])
-
+                                        </div>
                                     @endforeach
 
-                                </div>
                             </div>
                         </div>
 
                     </div>
+
+                    
 
 
                     {{-- All Items Component --}}
@@ -247,207 +271,19 @@
     </div>
     <!-- ++++++++++++ home01 section end +++++++++++++ -->
 
-    <!-- ++++++++++++ home01 sidebar section start +++++++++++++ -->
-    <div class="home01-cart-sidebar" id="cartSidebar">
-        <div class="home01-cart-page">
-            <div class="home01-cart-header" style="justify-content: flex-start;">
-                <a href="home.html" style="color: #000; margin-right: 20px;">
-                    <i class="fa-solid fa-chevron-left" id="cartClose"></i>
-                </a>
-                <h3>Cart</h3>
-            </div>
-            <div class="home01-cart-items">
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-01.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-01.png') }}" alt="">
+    @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemVariant'
+                    )
 
-                    <div class="item-text">
-                        <h4>Pansi Restaurant</h4>
-                        <span class="price">Rs19.98</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">02</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
+    <!-- ++++++++++++ home cart section start +++++++++++++ -->
 
+     {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.cartHome',[
+                        'items' => $data['items']
+                    ]) --}}
 
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-02.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-02.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>American Spicy Burger Shop</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
+    {{-- <button id="openCartBtn" data-table="{{ request('table_id') }}" data-tenant="{{ request('tenant_id') }}" data-qrmenu="{{ request('qrmenu') }}">Open Cart</button>
 
-
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-
-                
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="cart-item">
-                    {{-- <img src="images/suggest-img-03.png"> --}}
-                    <img src="{{ asset('qrmenu/images/suggest-img-03.png') }}" alt="">
-                    <div class="item-text">
-                        <h4>Cafenio Coffee Club</h4>
-                        <span class="price">Rs12.99</span>
-                    </div>
-                    <div class="item-action">
-                        <span class="remove">
-                            <i class="fa fa-xmark close" id="closeBtn"></i>
-                        </span>
-                        <div class="home01-qty-box">
-                            <button class="count">-</button>
-                            <span class="countNum">01</span>
-                            <button class="count">+</button>
-                        </div>
-                    </div>
-                </div>
-
-
-
-
-            </div>
-            <!-- <div class="home01-promo-box">
-                <input class="promocode" type="text" placeholder="Promo Code">
-                <button id="openOfferBtn">Apply</button>
-            </div>
-            <div class="home01-view-promo">
-                <a href="promo.html">View Promo Code</a>
-            </div> -->
-            <div class="home01-price-box">
-                <!-- <div class="price-row">
-                    <span>Subtotal</span>
-                    <span>₹ 45.99 </span>
-                </div> -->
-
-                <!-- <div class="price-row">
-                    <span>Shipping</span>
-                    <span>₹ 4.99  </span>
-                </div> -->
-
-                <div class="price-row total">
-                    <span>Total (4 items)</span>
-                    <span>₹ 50.98  </span>
-                </div>
-
-            </div>
-            <div class="home01-checkout-btn">
-                <button class="checkout-btn">
-                    Order Now
-                </button>
-            </div>
-        </div>
-    </div>
+    <div id="cartContainer"></div>  --}}
+    <!-- ++++++++++++ home cart section end +++++++++++++ -->
 
     <div class="offer-popoup-box">
         <div class="offer-overlay" id="offerOverlayBtn">
@@ -483,3 +319,4 @@
     flex-grow:1;
     }
 </style>
+

@@ -60,4 +60,9 @@ class OrderTransaction extends Model
     {
         return $this->belongsTo(User::class, 'updated_by_id');
     }
+    
+    public function posOrder()
+    {
+        return $this->belongsTo(\App\Models\PosOrder::class, 'order_id', 'id');
+    }
 }
