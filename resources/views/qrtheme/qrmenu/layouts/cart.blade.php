@@ -2,6 +2,7 @@
 const cartQtyUpdateUrl = "{{ route('cart.qty-update') }}";
 const cartDeleteUrl = "{{ route('cart.item.delete') }}";
 const cartAddUrl = "{{ route('cart.item.add') }}";
+let sendToKitchenUrl = "{{ route('send.to.kitchen') }}";
 
 
 
@@ -252,5 +253,61 @@ $(document).on('click','.add-btn-varient',function(){
         });
 
     });
+</script>
+  {{-- /* =========================
+   SEND TO KITCHEN
+========================= */ --}}
+<script>
+
+$(document).on('click', '.sendToKitchen', function(){
+
+    let btn = $(this);
+
+    // Simple loading text
+    btn.prop('disabled', true).text('Sending...');
+
+    const meta = getCartMeta();
+
+    fetch(sendToKitchenUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            tenant_id: meta.tenantId,
+            table_id: meta.tableId,
+            qrmenu: 1
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        if(res.status){
+
+            // Direct UI update
+            $('#cartItems').html('<p style="text-align:center;">Cart Empty</p>');
+            $('#cartTotalPrice').text('₹ 0.00');
+            $('#cartTotalQty').text('Total (0 items)');
+
+            // Cart count reset
+           
+
+            // Button back to normal
+            btn.prop('disabled', false).text('Order Now');
+
+        }else{
+            btn.prop('disabled', false).text('Order Now');
+        }
+
+    })
+    .catch(err => {
+        console.error(err);
+        btn.prop('disabled', false).text('Order Now');
+    });
+
+});
+
 </script>
 

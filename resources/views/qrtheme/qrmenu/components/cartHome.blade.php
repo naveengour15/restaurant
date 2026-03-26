@@ -88,9 +88,8 @@
 
         </div>
 
-        <div class="home01-checkout-btn">
-            <button class="checkout-btn">Order Now</button>
+       <div class="home01-checkout-btn">
+            <button class="checkout-btn sendToKitchen">Order Now</button>
         </div>
-
     </div>
 </div>

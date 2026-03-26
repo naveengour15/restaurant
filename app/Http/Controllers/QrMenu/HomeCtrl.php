@@ -8,6 +8,7 @@ use App\Models\PosCart;
 use App\Models\CrItem;
 use App\Models\CrItemVariation;
 use App\Models\PosCartItemsDetail;
+use App\Models\PosSubCart;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -56,12 +57,20 @@ class HomeCtrl extends Controller
 
             $tableNo = 'Table '.$tableNo;
 
-            $cart = PosCart::with('items.item')
-                    ->where('tenant_id', $tenantId)
-                    ->where('table_no', $tableNo)
-                    ->where('order_from', 'QR')
-                    ->where('status', 'Active')
-                    ->first();
+            // $cart = PosCart::with('items.item')
+            //         ->where('tenant_id', $tenantId)
+            //         ->where('table_no', $tableNo)
+            //         ->where('order_from', 'QR')
+            //         ->where('status', 'Active')
+            //         ->first();
+            $cart = PosCart::with(['items' => function($q){
+                                $q->where('status', 'Pending');
+                            }, 'items.item'])
+                            ->where('tenant_id', $tenantId)
+                            ->where('table_no', $tableNo)
+                            ->where('order_from', 'QR')
+                            ->where('status', 'Active')
+                            ->first();
 
                     // dd($cart->items);
 
@@ -162,12 +171,22 @@ class HomeCtrl extends Controller
         }
 
         // ✅ 4. Load cart
-        $cart = PosCart::with('items')
-            ->where('tenant_id', $tenantId)
-            ->where('order_from', 'QR')
-            ->where('table_no', $tableNo)
-            ->where('status','Active')
-            ->first();
+       $cart = PosCart::where('tenant_id', $tenantId)
+                    ->where('order_from', 'QR')
+                    ->where('table_no', $tableNo)
+                    ->where('status', 'Active')
+
+                    // 🔥 Cart tabhi mile jab pending items ho
+                    ->whereHas('items', function($q){
+                        $q->where('status', 'Pending');
+                    })
+
+                    // 🔥 Sirf pending items load karo
+                    ->with(['items' => function($q){
+                        $q->where('status', 'Pending');
+                    }])
+
+                    ->first();
 
         // ✅ 5. Correct qty mapping
         $variantQty = [];
@@ -223,6 +242,7 @@ class HomeCtrl extends Controller
         // ✅ Find existing item
         $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
             ->where('item_id', $itemId)
+            ->where('status', 'pending')
             ->where('variation_id', $variationId)
             ->first();
 
@@ -366,11 +386,61 @@ class HomeCtrl extends Controller
             'qty' => $qty,
             'itemTotal' => $cartItem ? number_format($cartItem->total, 2, '.', '') : '0.00',
             'cartTotal' => $cart ? number_format($cart->items->sum('total'), 2, '.', '') : '0.00',
-            'cartQty' => $cart ? $cart->items->sum(function($item){
+            'cartQty' => $cart ? $cart->items->where('status', 'pending')->sum(function($item){
                 return !empty($item->variation_id)
                     ? $item->variation_qty
                     : $item->item_qty;
             }) : 0
+        ]);
+    }
+
+    // **********send to kichen**************
+
+    public function sendToKitchen(Request $request)
+    {
+        $tenantId = $request->tenant_id;
+        $tableId  = $request->table_id;
+        $tableNo  = 'Table '.$tableId;
+
+        // ✅ Get cart
+        $cart = PosCart::with('items')
+            ->where('tenant_id', $tenantId)
+            ->where('table_no', $tableNo)
+            ->where('order_from', 'QR')
+            ->where('status', 'Active')
+            ->first();
+
+        if(!$cart || !$cart->items->count()){
+            return response()->json([
+                'status' => false,
+                'message' => 'Cart empty'
+            ]);
+        }
+
+        // ✅ Create Sub Cart (Kitchen Order)
+        $subCart = PosSubCart::create([
+            'cart_id' => $cart->id,
+            'status' => 'inprogress',
+            'updated_by_id' => null,
+            'updated_by_name' => 'QR User',
+            'updated_by_role_id' => null
+        ]);
+
+        // ✅ Update all cart items
+        foreach($cart->items as $item){
+
+            $item->update([
+                'sub_cart_id' => $subCart->id,
+                'status' => 'inprogress'
+            ]);
+        }
+
+        // ✅ Optional: update main cart
+        
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Order sent to kitchen'
         ]);
     }
 
