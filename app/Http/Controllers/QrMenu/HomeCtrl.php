@@ -59,6 +59,7 @@ class HomeCtrl extends Controller
             $cart = PosCart::with('items.item')
                     ->where('tenant_id', $tenantId)
                     ->where('table_no', $tableNo)
+                    ->where('order_from', 'QR')
                     ->where('status', 'Active')
                     ->first();
 
@@ -94,6 +95,7 @@ class HomeCtrl extends Controller
         // Fetch the cart
         $cart = PosCart::with('items')
             ->where('tenant_id',$tenantId)
+            ->where('order_from', 'QR')
             ->where('table_no','Table '.$tableId)
             ->first();
 
@@ -162,6 +164,7 @@ class HomeCtrl extends Controller
         // ✅ 4. Load cart
         $cart = PosCart::with('items')
             ->where('tenant_id', $tenantId)
+            ->where('order_from', 'QR')
             ->where('table_no', $tableNo)
             ->where('status','Active')
             ->first();
