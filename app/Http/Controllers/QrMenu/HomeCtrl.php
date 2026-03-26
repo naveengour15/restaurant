@@ -444,38 +444,69 @@ class HomeCtrl extends Controller
         ]);
     }
     public function loadBill(Request $request)
-{
-    if($request->ajax()){
+    {
+        if($request->ajax()){
 
-        $tenantId = $request->tenant_id ?? null;
-        $tableNo  = $request->table_no ?? null;
+            $tenantId = $request->tenant_id ?? null;
+            $tableNo  = $request->table_no ?? null;
 
-        if (!$tenantId || !$tableNo) {
-            return response()->json(['error' => 'Missing data'], 404);
+            if (!$tenantId || !$tableNo) {
+                return response()->json(['error' => 'Missing data'], 404);
+            }
+
+            $tableNo = 'Table '.$tableNo;
+
+            $cartKichen = PosCart::with([
+                'items' => function($q){
+                    $q->where('status','!=','pending'); // ✅ only completed items
+                },
+                'items.item'
+            ])
+            ->where('tenant_id', $tenantId)
+            ->where('table_no', $tableNo)
+            ->where('order_from', 'QR')
+            ->where('status', 'Active')
+            ->first();
+
+            return view(
+                'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
+                compact('cartKichen')
+            );
         }
 
-        $tableNo = 'Table '.$tableNo;
-
-        $cartKichen = PosCart::with([
-            'items' => function($q){
-                $q->where('status','!=','pending'); // ✅ only completed items
-            },
-            'items.item'
-        ])
-        ->where('tenant_id', $tenantId)
-        ->where('table_no', $tableNo)
-        ->where('order_from', 'QR')
-        ->where('status', 'Active')
-        ->first();
-
-        return view(
-            'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
-            compact('cartKichen')
-        );
+        abort(404);
     }
 
-    abort(404);
-}
+    public function loadSendCard(Request $request)
+    {
+        if($request->ajax()){
+
+            $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
+            $tableNo  = $request->table_no ?? session('table_no');
+
+            if (!$tenantId || !$tableNo) {
+                return '';
+            }
+
+            $tableNo = 'Table '.$tableNo;
+
+            $cart = PosCart::with(['items' => function($q){
+                    $q->where('status','!=','pending');
+                }])
+                ->where('tenant_id', $tenantId)
+                ->where('table_no', $tableNo)
+                ->where('order_from', 'QR')
+                ->where('status', 'Active')
+                ->first();
+
+            return view(
+                'qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',
+                compact('cart')
+            );
+        }
+
+        return '';
+    }
     
     
 

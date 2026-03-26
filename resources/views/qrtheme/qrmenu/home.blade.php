@@ -160,8 +160,10 @@
 
                     {{-- ************all order*********** --}}
 
-                    @include('qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',[
-                        'items' => $data['items']])
+                    {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',[
+                        'items' => $data['items']]) --}}
+
+                        <div id="sendCardWrapper"></div>
                      
                     <div id="billContainer"></div>
                     

@@ -315,7 +315,7 @@ $(document).on('click', '.sendToKitchen', function(){
             $('#cartTotalQty').text('Total (0 items)');
 
             // Cart count reset
-           
+           loadSendCard(); 
 
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
@@ -383,4 +383,39 @@ document.addEventListener('click', function(e){
     }
 });
 
+</script>
+<script>
+    function loadSendCard() {
+        const tenantId = "{{ request('tenant_id') }}";
+        const tableId  = "{{ request('table_id') }}";
+        const qrmenu   = "{{ request('qrmenu') }}";
+
+        fetch(`/send-card/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.text())
+        .then(html => {
+            const container = document.getElementById('sendCardWrapper');
+
+            // Agar server se html empty aaye ya 0 items ka response ho
+            if (html.trim() === '' || html.includes('0 items')) {
+                container.style.display = 'none'; // div hide kar do
+                container.innerHTML = '';
+            } else {
+                container.innerHTML = html;
+                container.style.display = 'block'; // div show kar do
+            }
+
+        })
+        .catch(err => console.error('SendCard load error:', err));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadSendCard(); // auto load
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadSendCard(); // 🔥 auto load
+    });
 </script>
