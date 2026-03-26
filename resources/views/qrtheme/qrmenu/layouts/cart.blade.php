@@ -2,6 +2,7 @@
 const cartQtyUpdateUrl = "{{ route('cart.qty-update') }}";
 const cartDeleteUrl = "{{ route('cart.item.delete') }}";
 const cartAddUrl = "{{ route('cart.item.add') }}";
+let sendToKitchenUrl = "{{ route('send.to.kitchen') }}";
 
 
 
@@ -17,17 +18,22 @@ function getCartMeta(){
 /* =========================
    QTY UPDATE
 ========================= */
-
-$(document).on('click','.increase, .decrease',function(){
-
-    console.log('increase/decrease clicked');
+$(document).on('click', '.increase, .decrease', function(){
 
     let btn = $(this);
-    let itemId = btn.data('id');
     let type = btn.hasClass('increase') ? 'increase' : 'decrease';
     let row = btn.closest('.cart-item');
+    let itemId = btn.data('id');
+    let variantId = btn.data('variant-id') || null;
 
-    const meta = getCartMeta();
+    let currentQty = parseInt(row.find('.countNum').text());
+
+    // Prevent decreasing below 1
+    if(type === 'decrease' && currentQty <= 1){
+        return; // do nothing
+    }
+
+    const meta = getCartMeta(); // tenant_id, table_id
 
     fetch(cartQtyUpdateUrl,{
         method:'POST',
@@ -37,34 +43,28 @@ $(document).on('click','.increase, .decrease',function(){
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
         body: JSON.stringify({
-            item_id:itemId,
-            type:type,
-            tenant_id:meta.tenantId,
-            table_id:meta.tableId,
-            qrmenu:1
+            item_id: itemId,
+            type: type,
+            variant_id: variantId,
+            tenant_id: meta.tenantId,
+            table_id: meta.tableId,
+            qrmenu: 1
         })
     })
+    .then(res => res.json())
     .then(res => {
-        if(!res.ok){
-            throw new Error("Server error: " + res.status);
-        }
-        return res.json();
-    })
-    .then(res => {
-
         if(res.status){
-
             row.find('.countNum').text(res.qty);
             row.find('.itemTotal').text(res.itemTotal);
 
+            // Disable decrease button if qty = 1
+            row.find('.decrease').prop('disabled', res.qty <= 1);
+
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
-
         }
-
     })
     .catch(err => console.error(err));
-
 });
 
 
@@ -111,8 +111,15 @@ $(document).on('click','.remove-item',function(){
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
 
             if(res.cartQty == 0){
+                // ✅ Cart empty text
                 $('#cartItems').html('<p style="text-align:center;">Cart Empty</p>');
-            }
+
+                // 🔥 HIDE PRICE BOX
+                $('.home01-price-box').hide();
+
+                // 🔥 HIDE ORDER BUTTON
+                $('.home01-checkout-btn').hide();
+            S}
 
         }
 
@@ -174,78 +181,140 @@ $(document).on('click','.add-btn-varient',function(){
 
 
 <script>
-$(document).ready(function() {
+    $(document).ready(function() {
 
-    const variantOverlay = $("#itemVariantOverlay");
-    const variantItemName = $("#variantItemName");
-    const variantList = $("#variantList");
+        const variantOverlay = $("#itemVariantOverlay");
+        const variantItemName = $("#variantItemName");
+        const variantList = $("#variantList");
 
-    $(document).on('click', '.openItemVariant', function() {
-        const itemId = $(this).data('id');
-        const itemName = $(this).data('name');
+        $(document).on('click', '.openItemVariant', function() {
+            const itemId = $(this).data('id');
+            const itemName = $(this).data('name');
+            const itemimg = $(this).data('itemimg');
+            const tenantId = $(this).data('tenant') || "{{ request('tenant_id') }}";
+            const tableId  = $(this).data('table')  || "{{ request('table_id') }}";
 
-        // If you have tenant/table in JS (from page data)
-        const tenantId = $(this).data('tenant') || "{{ request('tenant_id') }}";
-        const tableId  = $(this).data('table')  || "{{ request('table_id') }}";
+            variantItemName.text(itemName);
+            variantList.html('<p style="text-align:center;">Loading variants...</p>');
 
-        // Set dynamic item name in modal
-        variantItemName.text(itemName);
+            $.ajax({
+                url: `/item-variants/${itemId}`,
+                type: 'GET',
+                data: { tenant_id: tenantId, table_no: tableId, qrmenu: 1 },
+                success: function(res){
+                    const variants = res.variants;
+                    const variantQty = res.variantQty || {};
 
-        // Clear previous variants
-        variantList.html('<p>Loading variants...</p>');
+                    if(variants.length === 0){
+                        variantList.html('<p style="text-align:center;">No variants available</p>');
+                        return;
+                    }
 
-        // AJAX call to fetch variants
-        $.ajax({
-            url: `/item-variants/${itemId}`,
-            type: 'GET',
-            data: {
-                tenant_id: tenantId,
-                table_id: tableId,
-                 qrmenu:1
-            },
-            success: function(res) {
-                
-                const variants = res.variants;
-
-                if (variants.length === 0) {
-                    variantList.html('<p>No variants available</p>');
-                    return;
-                }
-
-                let html = '';
-                variants.forEach(v => {
-                    html += `
-                    <div class="variant-item">
-                        <div class="variant-left">
-                            <h4>${v.name}</h4>
-                            <p>₹ ${v.price}</p>
-                        </div>
-                        <div class="variant-right">
+                    let html = '';
+                    variants.forEach(v => {
+                        const qty = variantQty[v.id] || 0;
+                        html += `
+                        <div class="variant-item">
+                            <div class="variant-left">
+                                <img src="${itemimg ? '/items/'+itemimg : '/adminAssests/imgfood/food-1.png'}" alt="${v.name}">
+                                <div class="item-text">
+                                    <h4>${v.name}</h4>
+                                    <span>₹ ${v.price}</span>
+                                </div>
+                            </div>
                             <div class="variant-right">
-                                <button class="add-btn-varient"
-                                        data-id="${itemId}"       
-                                        data-variant-id="${v.id}">+</button>
+                                <button class="decrease" data-id="${itemId}" data-variant-id="${v.id}" ${qty <= 0 ? 'disabled' : ''}>-</button>
+                                <span class="qty" id="qty-${v.id}">${qty}</span>
+                                <button class="increase" data-id="${itemId}" data-variant-id="${v.id}">+</button>
                             </div>
                         </div>
-                    </div>
-                    `;
-                });
+                        `;
+                    });
 
-                variantList.html(html);
-            },
-            error: function() {
-                variantList.html('<p>Error fetching variants</p>');
-            }
+                    variantList.html(html);
+                },
+                error: function(){
+                    variantList.html('<p style="text-align:center;">Error fetching variants</p>');
+                }
+            });
+
+            variantOverlay.addClass("filter-overlay-active");
         });
 
-        // Show modal
-        variantOverlay.addClass("filter-overlay-active");
-    });
+        $(document).on('click', '#closeItemVariant', function() {
+            variantOverlay.removeClass("filter-overlay-active");
+        });
 
-    // Close modal
-    $(document).on('click', '#closeItemVariant', function() {
-        variantOverlay.removeClass("filter-overlay-active");
+        // Quantity buttons
+        $(document).on('click', '.increase', function() {
+            const id = $(this).data('variant-id');
+            let qtyEl = $(`#qty-${id}`);
+            qtyEl.text(parseInt(qtyEl.text()) + 1);
+        });
+
+        $(document).on('click', '.decrease', function() {
+            const id = $(this).data('variant-id');
+            let qtyEl = $(`#qty-${id}`);
+            let qty = parseInt(qtyEl.text());
+            if (qty > 0) qtyEl.text(qty - 1);
+        });
+
+    });
+</script>
+  {{-- /* =========================
+   SEND TO KITCHEN
+========================= */ --}}
+<script>
+
+$(document).on('click', '.sendToKitchen', function(){
+
+    let btn = $(this);
+
+    // Simple loading text
+    btn.prop('disabled', true).text('Sending...');
+
+    const meta = getCartMeta();
+
+    fetch(sendToKitchenUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            tenant_id: meta.tenantId,
+            table_id: meta.tableId,
+            qrmenu: 1
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        if(res.status){
+
+            // Direct UI update
+            $('#cartItems').html('<p style="text-align:center;">Cart Empty</p>');
+            $('#cartTotalPrice').text('₹ 0.00');
+            $('#cartTotalQty').text('Total (0 items)');
+
+            // Cart count reset
+           
+
+            // Button back to normal
+            btn.prop('disabled', false).text('Order Now');
+
+        }else{
+            btn.prop('disabled', false).text('Order Now');
+        }
+
+    })
+    .catch(err => {
+        console.error(err);
+        btn.prop('disabled', false).text('Order Now');
     });
 
 });
+
 </script>
+
