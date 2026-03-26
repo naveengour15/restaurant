@@ -57,6 +57,7 @@ $imageSrc = $item->image
                 <button class="openItemVariant" 
                         data-id="{{ $item->id }}"
                         data-name="{{ $item->item_name }}"
+                        data-itemimg="{{ $item->image }}"
                         data-tenant="{{ request('tenant_id') }}"
                         data-table="{{ request('table_id') }}"
                         style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
