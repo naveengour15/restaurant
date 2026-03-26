@@ -23,8 +23,15 @@ class Kernel extends HttpKernel
      */
     protected $middlewareGroups = [
         'web' => [
-             \App\Http\Middleware\LogActivity::class,
-        ],
+                \App\Http\Middleware\EncryptCookies::class,
+                \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+                \Illuminate\Session\Middleware\StartSession::class,
+                \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+                \App\Http\Middleware\VerifyCsrfToken::class,
+                \Illuminate\Routing\Middleware\SubstituteBindings::class,
+
+                \App\Http\Middleware\LogActivity::class,
+            ],
 
         'api' => [
             \App\Http\Middleware\LogActivity::class,
@@ -38,6 +45,10 @@ class Kernel extends HttpKernel
      *
      * @var array
      */
+    
+
     protected $routeMiddleware = [
+        'check.system.access' => \App\Http\Middleware\CheckSystemAccess::class,
     ];
+    
 }

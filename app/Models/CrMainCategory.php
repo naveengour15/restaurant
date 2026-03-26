@@ -34,8 +34,13 @@ class CrMainCategory extends Model
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
-      public function items()
+    public function items()
     {
         return $this->hasMany(CrItem::class, 'category_id');
+    }
+
+    public function categories()
+    {
+        return $this->hasMany(YourCategoryModel::class, 'main_category_id');
     }
 }
