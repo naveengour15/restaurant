@@ -11,4 +11,7 @@ interface OrderRepositoryInterface
     public function showOrder(Request $request, int $orderId);
     public function completeOrder(Request $request, int $orderId);
     public function updateStatus(Request $request, int $orderId);
+    public function countOrder($startDate, $endDate);
+    public function getRevenueData($startDate, $type);
+    
 }

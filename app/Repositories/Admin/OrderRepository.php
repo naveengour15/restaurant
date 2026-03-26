@@ -10,6 +10,8 @@ use App\Models\CrTable;
 use App\Models\PosCart;
 use App\Models\PosCartItemsDetail;
 use App\Models\PosSubCart;
+
+use App\Models\CrTableReservation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -1306,5 +1308,135 @@ class OrderRepository implements OrderRepositoryInterface
             'created' => true,
         ]);
     }
+
+    function countOrder($startDate, $endDate) {
+
+        $authUser = Auth::user();
+        $tenant   = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+        $fromDate = $request->from_date ?? now();
+        $toDate = $request->to_date ?? now();
+
+        $order = PosOrder::where('tenant_id', $tenantId)
+        ->where('status', 'Delivered')
+        ->whereBetween('order_date', [
+            Carbon::parse($fromDate)->startOfDay(),
+            Carbon::parse($toDate)->endOfDay()
+        ])
+        ->count();
+
+        $sales = PosOrder::where('tenant_id', $tenantId)
+        ->where('status', 'Delivered')
+        ->whereBetween('order_date', [
+            Carbon::parse($fromDate)->startOfDay(),
+            Carbon::parse($toDate)->endOfDay()
+        ])
+        ->sum('total');
+
+        $totalItemQty = PosOrderItemDetail::whereHas('order', function ($q) use ($tenantId, $fromDate, $toDate) {
+            $q->where('tenant_id', $tenantId)
+            ->where('status', 'Delivered')
+            ->whereBetween('order_date', [
+                Carbon::parse($fromDate)->startOfDay(),
+                Carbon::parse($toDate)->endOfDay()
+            ]);
+        })->sum('item_qty');
+
+
+        
+        $totalReservation = CrTableReservation::where('tenant_id', $tenantId)
+        ->where('status', 'Booked')
+        ->whereBetween('reserve_datetime', [
+            Carbon::parse($fromDate)->startOfDay(),
+            Carbon::parse($toDate)->endOfDay()
+        ])
+        ->count();
+
+        $averageValues = $totalItemQty ? round($sales / $totalItemQty, 2) : 0;
+        return [
+            'total_orders' => $order,
+            'total_sales' => $sales,
+            'average_value' => $averageValues,
+            'total_reservation' => $totalReservation,
+        ];
+    }
+
+    public function getRevenueData($startDate, $type)
+    {
+        $authUser = Auth::user();
+        $tenant   = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $startDate = Carbon::parse($startDate);
+
+        if ($type == 'weekly') {
+
+            $start = $startDate->copy()->startOfWeek();
+            $end   = $startDate->copy()->endOfWeek();
+
+            $select = DB::raw('DAYOFWEEK(order_date) as group_key');
+
+            $map = [
+                2 => 'Mon', 3 => 'Tue', 4 => 'Wed',
+                5 => 'Thu', 6 => 'Fri', 7 => 'Sat', 1 => 'Sun'
+            ];
+
+        } elseif ($type == 'monthly') {
+
+            $start = $startDate->copy()->startOfMonth();
+            $end   = $startDate->copy()->endOfMonth();
+
+            $select = DB::raw('DAY(order_date) as group_key');
+
+            $map = [];
+            for ($i = 1; $i <= $start->daysInMonth; $i++) {
+                $map[$i] = $i;
+            }
+
+        } else { // yearly
+
+            $start = $startDate->copy()->startOfYear();
+            $end   = $startDate->copy()->endOfYear();
+
+            $select = DB::raw('MONTH(order_date) as group_key');
+
+            $map = [
+                1=>'Jan',2=>'Feb',3=>'Mar',4=>'Apr',
+                5=>'May',6=>'Jun',7=>'Jul',8=>'Aug',
+                9=>'Sep',10=>'Oct',11=>'Nov',12=>'Dec'
+            ];
+        }
+
+        // ✅ CORRECT QUERY
+        $query = PosOrder::where('tenant_id', $tenantId)
+            ->where('status', 'Delivered')
+            ->whereBetween('order_date', [$start, $end])
+            ->select(
+                $select,
+                DB::raw('SUM(total) as total_amount')
+            )
+            ->groupBy('group_key')
+            ->pluck('total_amount', 'group_key');
+
+        $labels = [];
+        $finalData = [];
+
+        foreach ($map as $key => $label) {
+            $labels[] = $label;
+            $finalData[] = $query[$key] ?? 0;
+        }
+
+        $totalRevenue = PosOrder::where('tenant_id', $tenantId)
+            ->where('status', 'Delivered')
+            ->whereBetween('order_date', [$start, $end])
+            ->sum('total');
+
+        return [
+            'labels' => $labels,
+            'data'   => $finalData,
+            'total_revenue' => $totalRevenue,
+        ];
+    }
+
 
 }

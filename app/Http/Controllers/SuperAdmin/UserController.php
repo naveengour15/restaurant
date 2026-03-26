@@ -15,14 +15,13 @@ class UserController extends Controller
         $this->userRepository = $userRepository;
     }
 
-
     public function index(Request $request)
     {
         $data   = $this->userRepository->index($request);
         $users  = $data['users'];
-        $search = $data['search'];
+        
 
-        return view('superadmin.users.index', compact('search','users'));
+        return view('superadmin.users.index', compact('data','users'));
     }
 
    

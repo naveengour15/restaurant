@@ -334,44 +334,48 @@ $(document).on('click', '.sendToKitchen', function(){
 
 </script>
 
+
+
 <script>
+$(document).ready(function() {
 
-document.addEventListener('DOMContentLoaded', function () {
+    // 🔥 delegated click handler for dynamically added elements
+    $(document).on('click', '.orderviewbtn', function(e) {
+        e.preventDefault(); // prevent default link behavior
 
-    const viewBillBtn = document.querySelector('.orderviewbtn');
-    const billContainer = document.getElementById('billContainer');
+        const tableId = $(this).data('table');
+        const tenantId = $(this).data('tenant');
+        const qrmenu = $(this).data('qrmenu');
 
-    if(viewBillBtn){
+        const billContainer = $('#billContainer');
 
-        viewBillBtn.addEventListener('click', function () {
+        $.ajax({
+            url: `/bill/ajax`,
+            method: 'GET',
+            data: {
+                tenant_id: tenantId,
+                table_no: tableId,
+                qrmenu: qrmenu
+            },
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            success: function(html) {
+                billContainer.html(html);
 
-            const tableId = this.dataset.table;
-            const tenantId = this.dataset.tenant;
-            const qrmenu = this.dataset.qrmenu;
-
-            fetch(`/bill/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(res => res.text())
-            .then(html => {
-
-                // 🔥 inject HTML
-                billContainer.innerHTML = html;
-
-                // 🔥 open bill
-                const billSection = document.getElementById('billSection');
-                if(billSection){
+                const billSection = $('#billSection');
+                if(billSection.length){
                     setTimeout(() => {
-                        billSection.classList.add('active');
+                        billSection.addClass('active');
                     }, 50);
                 }
-
-            })
-            .catch(err => console.error('Bill load error:', err));
+            },
+            error: function(err){
+                console.error('Bill load error:', err);
+            }
         });
-    }
+    });
 
 });
+
 
 // ✅ CLOSE BILL (event delegation)
 document.addEventListener('click', function(e){
@@ -414,8 +418,4 @@ document.addEventListener('click', function(e){
         loadSendCard(); // auto load
     });
 </script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        loadSendCard(); // 🔥 auto load
-    });
-</script>
+

@@ -51,7 +51,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">6986<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_orders }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Total Orders</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
@@ -68,7 +68,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">₹ 7516<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">₹ {{$total_sales }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Total Sales</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-primary count-icon border-end border-primary border-2">
@@ -85,7 +85,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">₹ 25.36<span class="badge badge-sm bg-danger text-white rounded-pill ms-2">-8.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">₹ {{ $average_value }} <span class="badge badge-sm bg-danger text-white rounded-pill ms-2">-8.5%</span></h4>
                             <p class="mb-0">Average Value</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-orange count-icon border-end border-orange border-2">
@@ -102,7 +102,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">496<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{ $total_reservation }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Reservations</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-success count-icon border-end border-success border-2">
@@ -152,7 +152,7 @@
                             </div>
                             <div>
                                 <p class="mb-1">Total Revenue</p>
-                                <h4 class="mb-0">₹ 3989</h4>
+                                <h4 class="mb-0 total_revenue" >₹ 3989</h4>
                             </div>
                         </div>
                         <p class="d-inline-flex align-items-center mb-0"><i class="icon-square text-primary me-1"></i>Revenue</p>
@@ -246,7 +246,7 @@
     </div>
     
 
-    
+{{--     
     <div class="row">
 
         <div class="col-lg-6 col-xxl-4 d-flex">
@@ -743,7 +743,7 @@
             </div> 
         </div> 
 
-    </div>
+    </div> --}}
     
                     
 </div>
@@ -751,41 +751,108 @@
 @endsection
 
 
-
 @push('scripts')
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    
-    <script src="https://www.gstatic.com/charts/loader.js"></script>
-    
-    <script>
-     $('#onoffstatus').on('change', function() {
-        let isChecked = $(this).is(':checked');
-        let status = isChecked ? 'online' : 'offline';
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-        let label = $(this).next('label');
+<script src="https://www.gstatic.com/charts/loader.js"></script>
 
-            if(isChecked) {
-            label.text('Online')
-                .removeClass('text-danger')
-                .addClass('text-success');
-            } else {
-            label.text('Offline')
-                .removeClass('text-success')
-                .addClass('text-danger');
-            }
+<!-- Moment.js (REQUIRED) -->
+<script src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<!-- DateRangePicker CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 
-            $.ajax({
-                 url: "{{ route('admin.update-online-status') }}",
-                type: 'POST',
-                 data: {
-                    online_status: status,
-                    ajax: true,
-                    _token: "{{ csrf_token() }}" 
-                },
-                success: function(res) {
-                console.log(res);
+<!-- DateRangePicker JS -->
+<script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script>
+console.log('test');
+    console.log(typeof $.fn.daterangepicker);
+function loadRevenueChart(type = 'weekly') {    
+    let url = "{{ route('admin.revenue-data') }}" + "?type=" + type;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(res => {
+
+        var options = {
+            series: [{
+                name: 'Revenue',
+                data: res.data
+            }],
+            chart: {
+                height: 220,
+                type: 'bar',
+                toolbar: { show: false }
+            },
+            plotOptions: {
+                bar: {
+                    borderRadius: 10,
+                    dataLabels: { position: 'top' }
                 }
-            });
-        });
-    </script>
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return "₹ " + val.toLocaleString();
+                },
+                offsetY: -20
+            },
+            xaxis: {
+                categories: res.labels
+            },
+            yaxis: {
+                labels: {
+                    formatter: function (val) {
+                        return "₹ " + val.toLocaleString();;
+                    }
+                }
+            },
+            colors: ['#0D76E1']
+        };
+        console.log(res.total_revenue);
+        $('.total_revenue').html("₹ "+res.total_revenue);
+        document.querySelector("#revenue-chart").innerHTML = "";
+        var chart = new ApexCharts(document.querySelector("#revenue-chart"), options);
+        chart.render();
+    });
+}
+
+loadRevenueChart('weekly');
+
+$('.dropdown-item').click(function () {
+    let type = $(this).text().toLowerCase();
+    loadRevenueChart(type);
+});
+
+$('#onoffstatus').on('change', function() {
+    let isChecked = $(this).is(':checked');
+    let status = isChecked ? 'online' : 'offline';
+
+    let label = $(this).next('label');
+
+    if(isChecked) {
+        label.text('Online')
+        .removeClass('text-danger')
+        .addClass('text-success');
+    } else {
+        label.text('Offline')
+        .removeClass('text-success')
+        .addClass('text-danger');
+    }
+
+    $.ajax({
+            url: "{{ route('admin.update-online-status') }}",
+        type: 'POST',
+            data: {
+            online_status: status,
+            ajax: true,
+            _token: "{{ csrf_token() }}" 
+        },
+        success: function(res) {
+        console.log(res);
+        }
+    });
+});
+
+</script>
 @endpush

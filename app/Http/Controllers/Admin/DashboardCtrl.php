@@ -6,12 +6,21 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
-
-
 use App\Models\Tenant;
+
+use App\Repositories\Admin\OrderRepositoryInterface;
+
 
 class DashboardCtrl extends Controller
 {
+
+    protected $orderRepository;
+
+    public function __construct(OrderRepositoryInterface $orderRepository)
+    {
+        $this->orderRepository = $orderRepository;
+    }
+
     public function index()
     {
         $data['totalProducts'] = 1000;
@@ -23,7 +32,9 @@ class DashboardCtrl extends Controller
 
         $data['startDate'] = $startDate->toDateString();
         $data['endDate'] = $endDate->toDateString();
-         
+
+        $data = $this->orderRepository->countOrder($startDate, $endDate);
+        
         return view('admin.dashboard.index', $data);
     }
 
@@ -58,6 +69,15 @@ class DashboardCtrl extends Controller
             'success' => false,
             'message' => 'Invalid request'
         ], 400);
+    }
+
+    public function getRevenueData(Request $request)
+    {        
+        $startDate = now()->format('Y-m-d');
+
+        $type = $request->type ?? 'weekly';
+        $data = $this->orderRepository->getRevenueData($startDate, $type);      
+        return response()->json($data);
     }
 
     /************************* END OF CLASS *************************/
