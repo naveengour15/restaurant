@@ -107,6 +107,10 @@
                                         <span class="icon ni ni-user"></span> {{ $enquiry->name ?? 'N/A' }}
                                     </span>
 
+                                    <span class="tb-lead">
+                                        <span class="icon ni ni-bag"></span> {{ $enquiry->restaurant_name ?? 'N/A' }}
+                                    </span>
+
                                     <span class="sub-text">
                                         <span class="icon ni ni-mobile"></span> +91{{ $enquiry->phone ?? 'N/A' }}
                                     </span>

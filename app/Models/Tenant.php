@@ -36,6 +36,7 @@ class Tenant extends Model
         'website',
         'qr_code',
         'status',
+        'system_type',
         'online_status',
         'css_theme',
         'theme',

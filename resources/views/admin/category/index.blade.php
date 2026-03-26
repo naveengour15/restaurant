@@ -116,6 +116,7 @@
                                 <thead>
                                     <tr>
                                         <th>Category</th>
+                                        <th>Main Category</th>
                                         <th>No of Items</th>
                                         <th>Created On</th>
                                         <th>Status</th>
@@ -135,17 +136,17 @@
                                                     <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
                                                 @endif --}}
                                                
-                                              
-                                                    @if($row->image)
-                                                        {{-- <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid"> --}}
-                                                          <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
-                                                    @else
-                                                        <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
-                                                    @endif  
+                                                @if($row->image)
+                                                    {{-- <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid"> --}}
+                                                        <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
+                                                @else
+                                                    <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
+                                                @endif  
                                                 </div>
                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
                                             </div>
                                         </td>
+                                         <td>{{ $row->main_category->name ?? '' }}</td>
                                         <td>{{ $row->total_items }}</td>
                                         <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
@@ -214,9 +215,20 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
+                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
+                                <select name="main_category_id" class="select" required>
+                                    <option value="">Select</option>
+                                    @foreach ($data['main_category'] as $mcategory)
+                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
                                 <input type="text" name="category_name" class="form-control" required>
                             </div>
+                         
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                 <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -256,6 +268,16 @@
                                         <button type="button" id="edit-category-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
                                     </div>
                                 </div>                                        
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
+                                <select name="main_category_id" id="edit-main-category" class="select" required>
+                                    <option value="">Select</option>
+                                    @foreach ($data['main_category'] as $mcategory)
+                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
@@ -377,7 +399,7 @@
         var addStoreUrl = "{{ url('admin/category/store') }}";
         var editBaseUrl = "{{ url('admin/category/edit') }}";
         var updateBaseUrl = "{{ url('admin/category/update') }}";
-        var categoryImageBaseUrl = "{{ asset('categories') }}";
+        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -481,7 +503,7 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
+                   headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
                     dataType: 'json',
                     success: function (response) {
                         if (response.status == 'error') {
@@ -545,6 +567,7 @@
                         $('#edit-row-id').val(detail.id || '');
                         $('#edit-category-name').val(detail.category_name || '');
                         $('#edit-category-status').val(detail.status || 'Active').trigger('change');
+                        $('#edit-main-category').val(String(detail.main_category_id || '')).trigger('change');
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
 
                         if (detail.image) {

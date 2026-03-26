@@ -50,6 +50,13 @@
 
                                 <div class="profile-ud-item">
                                     <div class="profile-ud wider">
+                                        <span class="profile-ud-label">Restaurant Name</span>
+                                        <span class="profile-ud-value">{{ $enquiry->restaurant_name }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="profile-ud-item">
+                                    <div class="profile-ud wider">
                                         <span class="profile-ud-label">Phone</span>
                                         <span class="profile-ud-value">+91{{ $enquiry->phone }}</span>
                                     </div>
@@ -147,6 +154,13 @@
                                     <div class="profile-ud wider">
                                         <span class="profile-ud-label">Status</span>
                                         <span class="profile-ud-value">{{ $enquiry->inquiry_status }}</span>
+                                    </div>
+                                </div>
+
+                                 <div class="profile-ud-item">
+                                    <div class="profile-ud wider">
+                                        <span class="profile-ud-label">System Type</span>
+                                        <span class="profile-ud-value">{{ $enquiry->system_type }}</span>
                                     </div>
                                 </div>
 

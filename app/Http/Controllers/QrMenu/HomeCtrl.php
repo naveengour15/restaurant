@@ -8,6 +8,7 @@ use App\Models\PosCart;
 use App\Models\CrItem;
 use App\Models\CrItemVariation;
 use App\Models\PosCartItemsDetail;
+use App\Models\PosSubCart;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -56,11 +57,20 @@ class HomeCtrl extends Controller
 
             $tableNo = 'Table '.$tableNo;
 
-            $cart = PosCart::with('items.item')
-                    ->where('tenant_id', $tenantId)
-                    ->where('table_no', $tableNo)
-                    ->where('status', 'Active')
-                    ->first();
+            // $cart = PosCart::with('items.item')
+            //         ->where('tenant_id', $tenantId)
+            //         ->where('table_no', $tableNo)
+            //         ->where('order_from', 'QR')
+            //         ->where('status', 'Active')
+            //         ->first();
+            $cart = PosCart::with(['items' => function($q){
+                                $q->where('status', 'pending');
+                            }, 'items.item'])
+                            ->where('tenant_id', $tenantId)
+                            ->where('table_no', $tableNo)
+                            ->where('order_from', 'QR')
+                            ->where('status', 'Active')
+                            ->first();
 
                     // dd($cart->items);
 
@@ -73,215 +83,399 @@ class HomeCtrl extends Controller
         abort(404);
     }
 
-    public function updateCartQty(Request $request)
-    {
-        $tenantId = $request->tenant_id;
-        $tableId  = $request->table_id;
-        $type     = $request->type;
-
-        $item = PosCartItemsDetail::find($request->item_id);
-
-        if(!$item){
-            return response()->json([
-                'status' => false,
-                'message' => 'Item not found'
-            ]);
-        }
-
-        // Increase / Decrease Qty
-        if($type === 'increase'){
-            $item->item_qty += 1;
-        }
-
-        if($type === 'decrease'){
-
-            if($item->item_qty > 1){
-                $item->item_qty -= 1;
-            }else{
-                $item->delete();
-            }
-        }
-
-        // Update total
-        if($item->exists){
-            $price = $item->item_offer_price && $item->item_offer_price > 0 
-            ? $item->item_offer_price 
-            : $item->item_price;
-
-            $item->total = $price * $item->item_qty;
-            $item->save();
-        }
-
-        // Get cart again
-        $cart = PosCart::with('items')
-            ->where('tenant_id',$tenantId)
-            ->where('table_no','Table '.$tableId)
-            ->first();
-
-        $qty = $item->exists ? $item->item_qty : 0;
-        $itemTotal = $item->exists ? number_format($item->total, 2, '.', '') : '0.00';
-
-        return response()->json([
-
-            'status' => true,
-
-            'qty' => $qty,
-
-            'itemTotal' => $itemTotal,
-
-            'cartTotal' => $cart ? $cart->items->sum('total') : 0,
-
-            'cartQty' => $cart ? $cart->items->sum('item_qty') : 0
-
-        ]);
-    }
+     // ***************delete cart item*********************
     public function deleteCartItem(Request $request)
     {
-
         $tenantId = $request->tenant_id;
         $tableId  = $request->table_id;
 
+        // Fetch the item
         $item = PosCartItemsDetail::find($request->item_id);
 
         if(!$item){
-        return response()->json(['status'=>false]);
+            return response()->json(['status'=>false]);
         }
 
         $cartId = $item->cart_id;
 
+        // Delete the item
         $item->delete();
 
+        // Fetch the cart
         $cart = PosCart::with('items')
-        ->where('tenant_id',$tenantId)
-        ->where('table_no','Table '.$tableId)
-        ->first();
+            ->where('tenant_id',$tenantId)
+            ->where('order_from', 'QR')
+            ->where('table_no','Table '.$tableId)
+            ->first();
+
+        // If cart exists but has no items → delete cart
+        if($cart && $cart->items->count() == 0){
+            $cart->delete();
+            $cart = null; // mark as deleted
+        }
 
         return response()->json([
-
-        'status'=>true,
-
-        'cartTotal'=>$cart ? $cart->items->sum('total') : 0,
-
-        'cartQty'=>$cart ? $cart->items->sum('item_qty') : 0
-
+            'status' => true,
+            'cartTotal' => $cart ? $cart->items->sum('total') : 0,
+            'cartQty'   => $cart ? $cart->items->sum('item_qty') : 0
         ]);
-
     }
 
-    // ***************add cart*********************
+    // ***************get variants*********************
 
-    public function addCartItem(Request $request)
+    
+    public function getVariants(Request $request, $itemId)
     {
-        $tenantId = $request->tenant_id;
-        $tableId  = $request->table_id;
-        $itemId   = $request->item_id;
-        $variation_id = $request->variation_id;
+        $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
+        $tableNo  = $request->table_no ?? session('table_no');
 
-       
+        if(!$tenantId || !$tableNo){
+            return response()->json(['error'=>'Tenant or Table not found'], 404);
+        }
 
-       
+        $tableNo = 'Table '.$tableNo;
 
-        // Item fetch
+        // ✅ 1. Get main item
         $item = CrItem::find($itemId);
 
         if(!$item){
             return response()->json([
-                'status' => false,
-                'message' => 'Item not found'
+                'variants' => [],
+                'variantQty' => []
             ]);
         }
 
-        // Find or create cart
+        // ✅ 2. Add ITEM as first option (variation_id = 0)
+        $data = [];
+
+        $data[] = [
+            'id' => 0,
+            'name' => $item->item_name,
+            'price' => $item->price,
+            'offer_price' => $item->offer_price
+        ];
+
+        // ✅ 3. Get actual variants
+        $variants = CrItemVariation::where('item_id', $itemId)
+            ->where('status','Active')
+            ->whereNull('deleted_at')
+            ->get();
+
+        foreach($variants as $v){
+            $data[] = [
+                'id' => $v->id,
+                'name' => $v->size,
+                'price' => $v->price,
+                'offer_price' => $v->offer_price ?? null
+            ];
+        }
+
+        // ✅ 4. Load cart
+       $cart = PosCart::where('tenant_id', $tenantId)
+                    ->where('order_from', 'QR')
+                    ->where('table_no', $tableNo)
+                    ->where('status', 'Active')
+
+                    // 🔥 Cart tabhi mile jab pending items ho
+                    ->whereHas('items', function($q){
+                        $q->where('status', 'pending');
+                    })
+
+                    // 🔥 Sirf pending items load karo
+                    ->with(['items' => function($q){
+                        $q->where('status', 'pending');
+                    }])
+
+                    ->first();
+
+        // ✅ 5. Correct qty mapping
+        $variantQty = [];
+
+        if($cart){
+            foreach($cart->items as $cartItem){
+
+                if($cartItem->item_id == $itemId){
+
+                    $vId = $cartItem->variation_id ?? 0;
+
+                    // 🔥 MAIN FIX HERE
+                    if(!empty($cartItem->variation_id)){
+                        // Variant case
+                        $variantQty[$vId] = $cartItem->variation_qty ?? 0;
+                    } else {
+                        // Normal item case
+                        $variantQty[$vId] = $cartItem->item_qty ?? 0;
+                    }
+                }
+            }
+        }
+
+        return response()->json([
+            'variants' => $data,
+            'variantQty' => $variantQty,
+            'tenant_id' => $tenantId,
+            'table_no'  => $tableNo
+        ]);
+    }
+
+    // **********new function all in one**********
+
+
+    public function updateCartQty(Request $request)
+    {
+        $tenantId  = $request->tenant_id;
+        $tableId   = $request->table_id;
+        $type      = $request->type; // increase / decrease
+        $itemId    = $request->item_id;
+        $variantId = $request->variant_id ?? null;
+
+        $variationId = ($variantId == 0) ? null : $variantId;
+
+        // ✅ Get/Create Cart
         $cart = PosCart::firstOrCreate([
             'tenant_id' => $tenantId,
             'table_no'  => 'Table '.$tableId,
-            'order_from' => "QR",
+            'order_from'=> 'QR',
             'status'    => 'Active'
         ]);
 
-        // Check item already exists in cart
-        $cartItem = PosCartItemsDetail::where('cart_id',$cart->id)
-            ->where('item_id',$itemId)
+        // ✅ Find existing item
+        $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('item_id', $itemId)
+            ->where('status', 'pending')
+            ->where('variation_id', $variationId)
             ->first();
 
-        // Price logic (offer price if exists)
-        $price = (!empty($item->offer_price) && $item->offer_price > 0)
-            ? $item->offer_price
-            : $item->price;
-
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE EXISTING ITEM
+        |--------------------------------------------------------------------------
+        */
         if($cartItem){
 
-            // increase qty
-            $cartItem->item_qty += 1;
-            $cartItem->total = $price * $cartItem->item_qty;
-            $cartItem->save();
+            // 🔥 Decide qty field
+            $isVariant = !empty($cartItem->variation_id);
+            $qtyField  = $isVariant ? 'variation_qty' : 'item_qty';
 
-        }else{
+            // Default safety
+            if(empty($cartItem->$qtyField)){
+                $cartItem->$qtyField = 1;
+            }
 
-            // insert new cart item
-            // Check if this item+variation already exists in cart
-                $existing = PosCartItemsDetail::where('cart_id', $cart->id)
-                    ->where('item_id', $item->id)
-                    ->where('variation_id', $variation_id)
-                    ->first();
+            // ✅ Increase / Decrease
+            if($type === 'increase'){
+                $cartItem->$qtyField += 1;
+            }
 
-                if ($existing) {
-                    // Update the existing record: increment quantity and total
-                    $existing->item_qty += 1;
-                    $existing->total = ($existing->item_price ?? $item->price) * $existing->item_qty;
-                    $existing->save();
-                } else {
-                    // Insert new record
-                    PosCartItemsDetail::create([
-                        'cart_id' => $cart->id,
-                        'item_id' => $item->id,
-                        'variation_id' => $variation_id,
-                        'item_name' => $item->item_name,
-                        'item_image' => $item->image,
-                        'item_price' => $item->price,
-                        'item_offer_price' => $item->offer_price,
-                        'item_qty' => 1,
-                        'total' => $price
-                    ]);
+            if($type === 'decrease'){
+                if($cartItem->$qtyField > 1){
+                    $cartItem->$qtyField -= 1;
                 }
+            }
+
+            // 🔥 Price logic
+            if($isVariant){
+                $price = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
+                    ? $cartItem->variation_offer_price
+                    : $cartItem->variation_price;
+            } else {
+                $price = ($cartItem->item_offer_price && $cartItem->item_offer_price > 0)
+                    ? $cartItem->item_offer_price
+                    : $cartItem->item_price;
+            }
+
+            // ✅ Total update (correct qty)
+            $cartItem->total = $price * $cartItem->$qtyField;
+
+            $cartItem->save();
         }
 
-        // Reload cart
+        /*
+        |--------------------------------------------------------------------------
+        | INSERT NEW ITEM
+        |--------------------------------------------------------------------------
+        */
+        else {
+
+            if($type === 'increase'){
+
+                $itemData = CrItem::find($itemId);
+
+                if(!$itemData){
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Item not found'
+                    ]);
+                }
+
+                // Default item values
+                $price = $itemData->price;
+                $offerPrice = $itemData->offer_price;
+
+                $variationName = null;
+                $variationPrice = null;
+                $variationOfferPrice = null;
+
+                // 🔥 Variant case
+                if($variationId){
+
+                    $variation = CrItemVariation::find($variationId);
+
+                    if($variation){
+                        $price = $variation->price;
+                        $offerPrice = $variation->offer_price ?? null;
+
+                        $variationName = $variation->size;
+                        $variationPrice = $variation->price;
+                        $variationOfferPrice = $variation->offer_price ?? null;
+                    }
+                }
+
+                // ✅ Final price
+                $finalPrice = (!empty($offerPrice) && $offerPrice > 0)
+                    ? $offerPrice
+                    : $price;
+
+                // 🔥 Qty setup
+                $itemQty = $variationId ? 0 : 1;
+                $variationQty = $variationId ? 1 : 0;
+
+                // ✅ Insert
+                $cartItem = PosCartItemsDetail::create([
+
+                    'cart_id' => $cart->id,
+                    'item_id' => $itemId,
+                    'variation_id' => $variationId,
+
+                    'item_name' => $itemData->item_name,
+                    'item_image' => $itemData->image,
+                    'item_price' => $itemData->price,
+                    'item_offer_price' => $itemData->offer_price,
+
+                    'variation_name' => $variationName,
+                    'variation_price' => $variationPrice,
+                    'variation_offer_price' => $variationOfferPrice,
+
+                    // 🔥 IMPORTANT
+                    'item_qty' => $itemQty,
+                    'variation_qty' => $variationQty,
+
+                    'total' => $finalPrice
+                ]);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE
+        |--------------------------------------------------------------------------
+        */
+
         $cart = PosCart::with('items')->find($cart->id);
 
-        return response()->json([
+        // ✅ Correct qty return
+        $qty = 0;
+        if($cartItem){
+            $qty = !empty($cartItem->variation_id)
+                ? $cartItem->variation_qty
+                : $cartItem->item_qty;
+        }
 
+        return response()->json([
             'status' => true,
-
-            'cartTotal' => number_format($cart->items->sum('total'),2,'.',''),
-
-            'cartQty' => $cart->items->sum('item_qty')
-
+            'qty' => $qty,
+            'itemTotal' => $cartItem ? number_format($cartItem->total, 2, '.', '') : '0.00',
+            'cartTotal' => $cart ? number_format($cart->items->sum('total'), 2, '.', '') : '0.00',
+            'cartQty' => $cart ? $cart->items->where('status', 'pending')->sum(function($item){
+                return !empty($item->variation_id)
+                    ? $item->variation_qty
+                    : $item->item_qty;
+            }) : 0
         ]);
     }
 
+    // **********send to kichen**************
 
-
-    public function getVariants(Request $request, $itemId)
+    public function sendToKitchen(Request $request)
     {
-        $tenantId = $request->tenant_id; // from AJAX
-        $tableId  = $request->table_id;  // from AJAX
+        $tenantId = $request->tenant_id;
+        $tableId  = $request->table_id;
+        $tableNo  = 'Table '.$tableId;
 
-        // Fetch only active variants for this item & tenant
-        $variants = CrItemVariation::where('item_id', $itemId)
-                    ->where('status', 'Active')
-                    ->whereNull('deleted_at')
-                    ->get(['size as name','price','id']);
+        // ✅ Get cart
+        $cart = PosCart::with('items')
+            ->where('tenant_id', $tenantId)
+            ->where('table_no', $tableNo)
+            ->where('order_from', 'QR')
+            ->where('status', 'Active')
+            ->first();
+
+        if(!$cart || !$cart->items->count()){
+            return response()->json([
+                'status' => false,
+                'message' => 'Cart empty'
+            ]);
+        }
+
+        // ✅ Create Sub Cart (Kitchen Order)
+        $subCart = PosSubCart::create([
+            'cart_id' => $cart->id,
+            'status' => 'inprogress',
+            'updated_by_id' => null,
+            'updated_by_name' => 'QR User',
+            'updated_by_role_id' => null
+        ]);
+
+        // ✅ Update all cart items
+        foreach($cart->items as $item){
+
+            $item->update([
+                'sub_cart_id' => $subCart->id,
+                'status' => 'inprogress'
+            ]);
+        }
+
+        // ✅ Optional: update main cart
+        
 
         return response()->json([
-            'variants' => $variants,
-            'tenant_id' => $tenantId,
-            'table_id' => $tableId
+            'status' => true,
+            'message' => 'Order sent to kitchen'
         ]);
     }
+    public function loadBill(Request $request)
+{
+    if($request->ajax()){
 
+        $tenantId = $request->tenant_id ?? null;
+        $tableNo  = $request->table_no ?? null;
 
+        if (!$tenantId || !$tableNo) {
+            return response()->json(['error' => 'Missing data'], 404);
+        }
 
+        $tableNo = 'Table '.$tableNo;
+
+        $cartKichen = PosCart::with([
+            'items' => function($q){
+                $q->where('status','!=','pending'); // ✅ only completed items
+            },
+            'items.item'
+        ])
+        ->where('tenant_id', $tenantId)
+        ->where('table_no', $tableNo)
+        ->where('order_from', 'QR')
+        ->where('status', 'Active')
+        ->first();
+
+        return view(
+            'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
+            compact('cartKichen')
+        );
+    }
+
+    abort(404);
+}
     
     
 

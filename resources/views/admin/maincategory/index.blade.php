@@ -334,7 +334,7 @@
         var addStoreUrl = "{{ url('admin/main-category/store') }}";
         var editBaseUrl = "{{ url('admin/main-category/edit') }}";
         var updateBaseUrl = "{{ url('admin/main-category/update') }}";
-        var categoryImageBaseUrl = "{{ asset('main_category') }}";
+        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -505,8 +505,8 @@
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
 
                     if (detail.image) {
-                            // setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
-                               setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', detail.image);
+                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                            //    setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', detail.image);
                         } else {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', '');
                         }
