@@ -32,7 +32,7 @@ Route::middleware(['web'])->group(function () {
 
  Route::middleware(TenantVerify::class)->group(function () {
 
-    Route::middleware(['auth:web'])->group(function () {
+   Route::middleware(['auth:web', \App\Http\Middleware\CheckSystemAccess::class])->group(function () {
    
       Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
        Route::get('/revenue-data', [DashboardCtrl::class, 'getRevenueData'])

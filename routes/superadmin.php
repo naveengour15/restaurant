@@ -25,10 +25,10 @@ Route::middleware(['web'])->group(function () {
 
       Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteEnquiry'])->name('app-enquiries.delete');
 
-      Route::get('users', [UserController::class, 'index'])->name('users.index');
-      
+      //Route::get('users', [UserController::class, 'index'])->name('users.index');
 
+      Route::resource('users', UserController::class);
       
-      Route::resource('users', UserCtrl::class);
+      //Route::resource('users', UserCtrl::class);
     });
 });

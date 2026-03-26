@@ -20,17 +20,16 @@ class UserRepository implements UserRepositoryInterface
 {
     protected $actionLogRepository;
 
-    public function __construct(ActionLogRepository $actionLogRepository)
-    {
-        $this->actionLogRepository = $actionLogRepository;
-    }
+    // public function __construct(ActionLogRepository $actionLogRepository)
+    // {
+    //     $this->actionLogRepository = $actionLogRepository;
+    // }
 
     public function index(Request $request)
     {
 
         $limit = $request->input('limit', '15');
-        $query = User::with('tenant.latestBilling')
-            ->orderBy('id', 'DESC');
+        $query = User::orderBy('id', 'DESC');
 
         if ($request->filled('search')) {
             $search = $request->search;

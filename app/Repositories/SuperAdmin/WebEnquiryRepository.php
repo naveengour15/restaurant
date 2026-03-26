@@ -87,8 +87,8 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             // Create tenant
             $tenant =Tenant::create([
                 'user_id' => $user->id,
-                'name' => $enquiry->name,
-                'slug' => uniqid().'-'.Str::slug($enquiry->name),
+                'name' => $enquiry->restaurant_name,
+                'slug' => uniqid().'-'.Str::slug($enquiry->restaurant_name),
                 'email' => $enquiry->google_email,
                 'phone' => $enquiry->phone,
                 'pan_number' => $enquiry->pan_number,

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Models\CrCategory;
+use App\Models\CrMainCategory;
+
+use App\Http\Controllers\Controller;
 use App\Repositories\Admin\ActionLogRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +29,7 @@ class CategoryController extends Controller
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $query = CrCategory::with('tenant')->withCount(['items as total_items'])->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        $query = CrCategory::with('tenant','main_category')->withCount(['items as total_items'])->where('tenant_id', $tenantId)->whereNull('deleted_at');
 
         if ($request->filled('category_id')) {
             $query->where('id', $request->category_id);
@@ -63,6 +65,10 @@ class CategoryController extends Controller
         $data['filter_categories'] = CrCategory::orderBy('category_name', 'asc')
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
             ->get(['id', 'category_name']);
+
+         $data['main_category'] = CrMainCategory::orderBy('name', 'asc')
+            ->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->get(['id', 'name']);
 
         // Removed pagination here
         $data['list'] = $query->get();
@@ -217,6 +223,7 @@ class CategoryController extends Controller
 
         $validator = Validator::make($request->all(), [
             'category_name' => 'required',
+            'main_category_id' => 'required',        
         ]);
 
         $response = [];
@@ -250,6 +257,7 @@ class CategoryController extends Controller
         // Prepare data array
         $data = [];
         $data['category_name'] = $request->input('category_name');
+        $data['main_category_id'] = $request->input('main_category_id');
         $data['tenant_id'] = $tenantId;
         $data['updated_by_id'] = $authUser->id;
         $data['updated_by_name'] = $authUser->name;
@@ -340,6 +348,10 @@ class CategoryController extends Controller
 
     public function edit($id)
     {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
         $detail = CrCategory::find($id);
         if (empty($detail)) {
             return response()->json([
@@ -348,6 +360,10 @@ class CategoryController extends Controller
             ]);
         }
 
+        $main_category = CrMainCategory::orderBy('name', 'asc')
+            ->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->get(['id', 'name']);
+
         return response()->json([
             'status' => 'success',
             'data' => [
@@ -355,7 +371,8 @@ class CategoryController extends Controller
                 'category_name' => $detail->category_name,
                 'image' => $detail->image,
                 'status' => $detail->status,
-            ],
+                'main_category_id' => $detail->main_category_id
+            ]
         ]);
     }
 
@@ -522,7 +539,8 @@ class CategoryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'category_name' => 'required',
-            'status' => 'required|in:Active,InActive',
+            'main_category_id' => 'required',
+            'status' => 'required|in:Active,InActive'
         ]);
 
         $response = [];
@@ -560,6 +578,15 @@ class CategoryController extends Controller
 
             return $response;
         }
+
+        $data = [];
+        $data['category_name'] = $request->input('category_name');
+        $data['main_category_id'] = $request->input('main_category_id');
+        $data['status'] = $request->input('status');
+        $data['updated_by_id'] = $authUser->id;
+        $data['updated_by_name'] = $authUser->name;
+        $data['updated_by_role_id'] = $authUser->updated_by_role_id;
+        $data['tenant_id'] = $tenantId;
 
         // $data = [];
         // $data['category_name'] = $request->input('category_name');

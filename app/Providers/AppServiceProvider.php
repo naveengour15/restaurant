@@ -45,6 +45,11 @@ use App\Repositories\SuperAdmin\WebEnquiryRepositoryInterface;
 use App\Repositories\QrTheme\QrRepositoryInterface;
 use App\Repositories\QrTheme\QrRepository;
 
+use App\Repositories\SuperAdmin\UserRepository;
+use App\Repositories\SuperAdmin\UserRepositoryInterface;
+
+
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -141,6 +146,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             WebEnquiryRepositoryInterface::class,
             WebEnquiryRepository::class
+        );
+
+        $this->app->bind(
+            UserRepositoryInterface::class,
+            UserRepository::class
         );
 
     }
