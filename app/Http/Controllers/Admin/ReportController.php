@@ -33,7 +33,44 @@ class ReportController extends Controller
 
             return view('admin.reports.index', compact('data', 'customers', 'paymentMethods'));
         }
+
+        public function orderReport(Request $request)
+        {
+            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+            if ($hasFilters && $request->get('reset')) {
+                return redirect()->route('admin.reports.order-report');
+            }
+
+            $data = $this->reportRepository->orderReport($request);
+            $customers = $this->reportRepository->getCustomers(); 
+            $paymentMethods = $this->reportRepository->getPaymentMethods();
+
+
+            return view('admin.reports.order-report', compact('data', 'customers', 'paymentMethods'));
+        
     
+        }
+    
+         public function salesReport(Request $request)
+        {
+            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+            if ($hasFilters && $request->get('reset')) {
+                return redirect()->route('admin.reports.sales-report');
+            }
+
+            $data = $this->reportRepository->salesReport($request);
+            $customers = $this->reportRepository->getCustomers(); 
+            
+
+
+            return view('admin.reports.sales-report', compact('data', 'customers'));
+        
+    
+        }
+    
+
    
    
 }

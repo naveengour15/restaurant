@@ -177,7 +177,11 @@ Route::middleware(['web'])->group(function () {
 
       Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
       
-
+      Route::get('/earning-report', [ReportController::class, 'index'])->name('earning.report');
+      Route::get('/order-report', [ReportController::class, 'orderReport'])->name('order.report');
+      Route::get('/sales-report', [ReportController::class, 'salesReport'])->name('sales.report');
+      Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
+      Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
      //
     });
