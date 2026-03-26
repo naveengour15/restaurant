@@ -124,8 +124,7 @@
                             <div class="row row-gap-3">
                                 <div class="col-lg-6 col-sm-12">
                                     <div class="bg-light p-3 rounded">
-                                        <img id="itemDetailsImage" src="{{ $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/img/items/food-01.jpg') }}"
-                                            alt="item" class="img-fluid w-100">
+                                        <img id="itemDetailsImage" src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="item" class="img-fluid w-100">
                                     </div>
                                 </div>
                                 <div class="col-lg-6 col-sm-12">
@@ -490,9 +489,7 @@
                                     <div class="col-lg-12">
                                         <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
                                             <div class="avatar avatar-3xl border bg-light mb-3">
-                                                <img id="itemEditImagePreview"
-                                                    src="{{ $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/img/items/food-01.jpg') }}"
-                                                    alt="item" class="img-fluid rounded">
+                                                 <img id="itemEditImagePreview" src="assets/img/items/food-10.jpg" alt="item" class="img-fluid rounded">
                                             </div>
                                             <div>
                                                 <label class="form-label">Item Image<span class="text-danger">

@@ -150,6 +150,13 @@
                                     </div>
                                 </div>
 
+                                 <div class="profile-ud-item">
+                                    <div class="profile-ud wider">
+                                        <span class="profile-ud-label">System Type</span>
+                                        <span class="profile-ud-value">{{ $enquiry->system_type }}</span>
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
                         
