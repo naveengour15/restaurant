@@ -1,14 +1,12 @@
 @php
-// echo "<pre>";
-// print_r($item);
-// die;
-$imageSrc = $item->image 
-    ? asset('items/' . $item->image) 
-    : asset('adminAssests/imgfood/food-1.png');
+    // echo "<pre>";
+    // print_r($item);
+    // die;
+    $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
 @endphp
 
-<div class="swiper-slide">
-    
+<div>
+
     <div class="food-card">
 
         <div class="food-img">
@@ -54,13 +52,10 @@ $imageSrc = $item->image
 
                 </div> --}}
 
-                <button class="openItemVariant" 
-                        data-id="{{ $item->id }}"
-                        data-name="{{ $item->item_name }}"
-                        data-itemimg="{{ $item->image }}"
-                        data-tenant="{{ request('tenant_id') }}"
-                        data-table="{{ request('table_id') }}"
-                        style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                <button class="openItemVariant" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
+                    data-itemimg="{{ $item->image }}" data-tenant="{{ request('tenant_id') }}"
+                    data-table="{{ request('table_id') }}"
+                    style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
                     +
                 </button>
 
@@ -80,7 +75,7 @@ $imageSrc = $item->image
 
                 </div> --}}
 
-               
+
 
             </div>
 
@@ -89,7 +84,7 @@ $imageSrc = $item->image
     </div>
 
 </div>
- 
+
 
 
 

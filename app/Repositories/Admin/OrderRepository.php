@@ -10,6 +10,7 @@ use App\Models\CrTable;
 use App\Models\PosCart;
 use App\Models\PosCartItemsDetail;
 use App\Models\PosSubCart;
+use App\Models\CrItem;
 
 use App\Models\CrTableReservation;
 use Illuminate\Database\Eloquent\Builder;
@@ -1317,6 +1318,12 @@ class OrderRepository implements OrderRepositoryInterface
         $fromDate = $request->from_date ?? now();
         $toDate = $request->to_date ?? now();
 
+        $items = CrItem::where('tenant_id', $tenantId)
+        ->where('status', 'Active')
+        ->orderBy('item_name', 'asc')
+        ->select('id', 'item_name')
+        ->get();
+
         $order = PosOrder::where('tenant_id', $tenantId)
         ->where('status', 'Delivered')
         ->whereBetween('order_date', [
@@ -1325,6 +1332,7 @@ class OrderRepository implements OrderRepositoryInterface
         ])
         ->count();
 
+        
         $sales = PosOrder::where('tenant_id', $tenantId)
         ->where('status', 'Delivered')
         ->whereBetween('order_date', [
@@ -1342,8 +1350,6 @@ class OrderRepository implements OrderRepositoryInterface
             ]);
         })->sum('item_qty');
 
-
-        
         $totalReservation = CrTableReservation::where('tenant_id', $tenantId)
         ->where('status', 'Booked')
         ->whereBetween('reserve_datetime', [
@@ -1353,11 +1359,34 @@ class OrderRepository implements OrderRepositoryInterface
         ->count();
 
         $averageValues = $totalItemQty ? round($sales / $totalItemQty, 2) : 0;
+
+
+        $maxOrderItems = PosOrderItemDetail::select(
+            'item_id',
+            DB::raw('SUM(item_qty) as total_qty'),
+            DB::raw('SUM(item_price) as total_price')
+        )
+        ->whereHas('order', function ($q) use ($tenantId, $fromDate, $toDate) {
+            $q->where('tenant_id', $tenantId)
+            ->where('status', 'Delivered')
+            ->whereBetween('order_date', [
+                Carbon::parse($fromDate)->startOfDay(),
+                Carbon::parse($toDate)->endOfDay()
+            ]);
+        })
+        ->with('item') // relation
+        ->groupBy('item_id')
+        ->orderByDesc('total_qty') // max qty first
+        ->limit(5)
+        ->get();
+        
         return [
             'total_orders' => $order,
             'total_sales' => $sales,
             'average_value' => $averageValues,
             'total_reservation' => $totalReservation,
+            'items' => $items,
+            'max_order_items' => $maxOrderItems,
         ];
     }
 

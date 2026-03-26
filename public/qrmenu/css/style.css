@@ -315,7 +315,8 @@ padding: 15px 18px 30px 18px;
     display: flex;
     align-items: center;
     gap: 15px;
-    min-width: 120px;
+    /* min-width: 120px; */
+    color: #000;
         background: #ffffff3b;
 }
 
@@ -960,7 +961,7 @@ padding: 15px 18px 30px 18px;
 /* ++++++++++++ offer popoup css start +++++++++++ */
 .offer-popoup-box {
     width: 100%;
-    height: 100%;
+    /* height: 100%; */
 }
 
 .offer-popoup-box .open-offer {
@@ -1344,4 +1345,17 @@ hr{
 }
 .boxpaddingbottm{
     padding-bottom: 60px;
+}
+.itembx{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+        flex-wrap: wrap;
+        gap: 10px;
+}
+.itembx_box{
+    width: calc(50% - 5px);
+  box-sizing: border-box; 
+      margin-bottom:2px;
 }
