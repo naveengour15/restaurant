@@ -14,6 +14,7 @@ class WebEnquiry extends Model
 
     protected $fillable = [
         'name',
+       'restaurant_name',
         'phone',
         'otp',
         'otp_verify',
