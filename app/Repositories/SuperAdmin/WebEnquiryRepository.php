@@ -43,11 +43,13 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                     ->orWhere('state', 'like', '%'.$search.'%')
                     ->orWhere('instagram_id', 'like', '%'.$search.'%')
                     ->orWhere('facebook_id', 'like', '%'.$search.'%')
+                    ->orWhere('system_type', 'like', '%'.$search.'%')
                     ->orWhere('domain', 'like', '%'.$search.'%');
             });
         }
 
-        $data['webEnquiries'] = $webEnquiries->orderBy('created_at', 'desc')->paginate(10);
+        $data['webEnquiries'] = $webEnquiries->orderBy('id', 'desc')->paginate(10);
+
         $data['search'] = $search;
 
         return $data;
@@ -97,6 +99,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'city' => $enquiry->city,
                 'state' => $enquiry->state,
                 'status' => 1,
+                'system_type' => $enquiry->system_type,
                 'store_status' => 'active',
             ]);
  

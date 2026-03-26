@@ -21,8 +21,7 @@ class UserCtrl extends Controller
     {
         $limit = $request->input('limit', '15');
       
-        $query = User::with('tenant.latestBilling')
-            ->orderBy('id', 'DESC');
+        $query = User::orderBy('id', 'DESC');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -43,7 +42,7 @@ class UserCtrl extends Controller
 
         $data['users'] = $query->paginate($limit)->withQueryString();
 
-        return view('superadmin.user.index', $data);
+        return view('superadmin.users.index', $data);
 
     }
 
