@@ -111,8 +111,15 @@ $(document).on('click','.remove-item',function(){
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
 
             if(res.cartQty == 0){
+                // ✅ Cart empty text
                 $('#cartItems').html('<p style="text-align:center;">Cart Empty</p>');
-            }
+
+                // 🔥 HIDE PRICE BOX
+                $('.home01-price-box').hide();
+
+                // 🔥 HIDE ORDER BUTTON
+                $('.home01-checkout-btn').hide();
+            S}
 
         }
 
