@@ -152,7 +152,7 @@
                             </div>
                             <div>
                                 <p class="mb-1">Total Revenue</p>
-                                <h4 class="mb-0 total_revenue" >₹ 3989</h4>
+                                <h4 class="mb-0 total_revenue" >₹ 0</h4>
                             </div>
                         </div>
                         <p class="d-inline-flex align-items-center mb-0"><i class="icon-square text-primary me-1"></i>Revenue</p>
@@ -178,41 +178,49 @@
                                 <li>
                                     <a href="javascript:void(0);" class="dropdown-item">All</a>
                                 </li>
+                                @foreach ($items as $item)
+                                    
+                              
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Sea Food</a>
+                                    <a href="javascript:void(0);" class="dropdown-item" data-id="{{ $item->id }}">{{ $item->item_name}}</a>
                                 </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Pizza</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Salads</a>
-                                </li>
+
+                                  @endforeach
                             </ul>
                         </div>		
                     </div>
+                    
+                    @foreach($max_order_items as $item)
+                    @if($loop->first)
                     <div class="badge badge-soft-success text-start d-flex align-items-center text-wrap px-3 py-2 mb-3">
-                        <img src="assets/img/icons/spark.png" alt="icon" class="img-fluid me-2">
-                        Most Ordered : Veggie Supreme Pizza 
+                        <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="icon" class="img-fluid me-2" style="width:50px">
+                        Most Ordered : {{$item->item->item_name }}
                     </div>
+
                     <div class="d-flex align-items-center border rounded p-2 mb-3">
                         <a href="#" class="avatar avatar-lg avatar-rounded me-2">
-                            <img src="assets/img/category/category-02.png" alt="food" class="img-fluid">
+                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}"  alt="food" class="img-fluid">
                         </a>
                         <div>
-                            <h6 class="fs-14 fw-semibold mb-1"><a href="#">Veggie Supreme Pizza</a></h6>
-                            <p class="fs-13 mb-0">No of Orders : 520</p>
+                            <h6 class="fs-14 fw-semibold mb-1"><a href="#">{{$item->item->item_name }}</a></h6>
+                            <p class="fs-13 mb-0">No of Orders : {{$item->total_qty }}</p>
                         </div>
                     </div>
+                    @else
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> Chicken Taco</h6>
+                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> {{$item->item->item_name }}</h6>
                         <div class="d-flex align-items-center gap-4 w-50">
                             <div class="progress-stacked progress-sm w-100">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: 85%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{$item->total_qty }}%" aria-valuenow="{{$item->total_qty }}" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
-                            <p class="fs-14 text-dark fw-medium mb-0">250</p>
+                            <p class="fs-14 text-dark fw-medium mb-0">{{$item->total_qty }}</p>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
+                    @endif
+
+                    
+                    @endforeach
+                    {{-- <div class="d-flex align-items-center justify-content-between mb-3">
                         <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#3</span> Grilled Chicken</h6>
                         <div class="d-flex align-items-center gap-4 w-50">
                             <div class="progress-stacked progress-sm w-100">
@@ -238,7 +246,7 @@
                             </div>
                             <p class="fs-14 text-dark fw-medium mb-0">120</p>
                         </div>
-                    </div>
+                    </div> --}}
                 </div> 
             </div> 
         </div> 

@@ -588,27 +588,6 @@ class CategoryController extends Controller
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
         $data['tenant_id'] = $tenantId;
 
-        // $data = [];
-        // $data['category_name'] = $request->input('category_name');
-        // $data['status'] = $request->input('status');
-        // $data['updated_by_id'] = $authUser->id;
-        // $data['updated_by_name'] = $authUser->name;
-        // $data['updated_by_role_id'] = $authUser->updated_by_role_id;
-        // $data['tenant_id'] = $tenantId;
-
-         //  Update basic data
-        $data = [
-            'category_name' => $request->category_name,
-            'status' => $request->status,
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-            'tenant_id' => $tenantId,
-        ];
-
-
-      
-
         if ($request->hasFile('image')) {
 
             $validator = Validator::make($request->all(), [
@@ -667,6 +646,7 @@ class CategoryController extends Controller
         }
 
         $update_data = CrCategory::updateData($id, $data);
+        
 
         if ($update_data) {
             $request->merge([
