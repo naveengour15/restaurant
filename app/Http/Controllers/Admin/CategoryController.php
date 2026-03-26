@@ -1,13 +1,15 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
-use App\Models\CrCategory;
 use App\Http\Controllers\Controller;
+use App\Models\CrCategory;
+use App\Repositories\Admin\ActionLogRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
-use Illuminate\Support\Facades\Auth;
-use App\Repositories\Admin\ActionLogRepository;
 
 class CategoryController extends Controller
 {
@@ -36,7 +38,7 @@ class CategoryController extends Controller
         }
 
         $sort = $request->get('sort', 'newest');
-        if (!in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {
+        if (! in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {
             $sort = 'newest';
         }
 
@@ -68,39 +70,181 @@ class CategoryController extends Controller
         return view('admin.category.index', compact('data'));
     }
 
-   
+    // public function store(Request $request)
+    // {
+
+    //     $validator = Validator::make($request->all(), [
+    //         'category_name' => 'required'
+    //     ]);
+
+    //     $response = array();
+    //     if ($validator->fails()) {
+    //         $valErrors = '';
+    //         foreach ($validator->messages()->getMessages() as $field_name => $messages)
+    //         {
+    //             foreach($messages AS $message) {
+    //                 $valErrors .= $message.', ';
+    //             }
+    //         }
+
+    //         $response['status']='error';
+    //         $response['msg']=rtrim($valErrors,', ');
+    //         return $response;
+    //     }
+
+    //     $authUser = Auth::user();
+    //     $tenant = $authUser->tenant;
+    //     $tenantId = $tenant ? $tenant->id : null;
+
+    //     $checkUnique = CrCategory::where(['category_name'=>$request['category_name'],'status'=>'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
+
+    //     if(!empty($checkUnique)){
+    //         $response['status']='error';
+    //         $response['msg']='Category already exist';
+    //         return $response;
+    //     }
+
+    //     // Prepare data array
+    //     $data = [];
+    //     $data['category_name'] = $request->input('category_name');
+    //     $data['tenant_id'] = $tenantId;
+    //     $data['updated_by_id'] = $authUser->id;
+    //     $data['updated_by_name'] = $authUser->name;
+    //     $data['updated_by_role_id'] = $authUser->updated_by_role_id;
+
+    //     if($request->hasFile('image'))
+    //     {
+    //         $validator = Validator::make($request->all(), [
+    //             'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+    //         ],[
+    //             'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+    //             'image.max' => 'Image size not greater than 5 MB'
+    //         ]);
+
+    //         if($validator->fails()){
+    //             $response['status'] = 'error';
+    //             $response['msg'] = $validator->errors()->first();
+    //             return $response;
+    //         }
+
+    //         $file = $request->file('image');
+    //         $destinationPath = public_path('categories');
+    //         if(!file_exists($destinationPath)){
+    //             mkdir($destinationPath, 0755, true);
+    //         }
+    //         $extension = $file->getClientOriginalExtension();
+    //         $fileName = time().'.'.$extension;
+    //         $image_resize = Image::read($file->getRealPath());
+    //         $image_resize->save($destinationPath . '/' . $fileName);
+    //         $data['image'] = $fileName;
+    //     }
+
+    //     $category_id = CrCategory::saveData($data);
+
+    //     if (!$category_id) {
+    //         return [
+    //             'status' => 'error',
+    //             'msg' => 'Please try again'
+    //         ];
+    //     }
+
+    //    //S3 Server upload image code
+
+    //  /*  if ($request->hasFile('image')) {
+
+    //         $validator = Validator::make(
+    //             $request->all(),
+    //             [
+    //                 'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+    //             ],
+    //             [
+    //                 'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+    //                 'image.max' => 'Image size must not be greater than 5 MB'
+    //             ]
+    //         );
+
+    //         if ($validator->fails()) {
+    //             return [
+    //                 'status' => 'error',
+    //                 'msg' => $validator->errors()->first()
+    //             ];
+    //         }
+
+    //         // if ($request->hasFile('image')) {
+    //         //     $imagePath = $request->file('image')
+    //         //         ->store('categories', 's3', ['visibility' => 'public']);
+    //         // }
+
+    //         // Upload image to S3
+    //         $imagePath = Storage::disk('s3')->url(
+    //             $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+    //         );
+
+    //         Log::info('Category Image Uploaded', [
+    //             'image' => $imagePath,
+    //             'category_id' => $category_id,
+    //         ]);
+
+    //         // Update category image
+    //         CrCategory::updateData($category_id, $imagePath);
+    //     }  */
+
+    //     $request->merge([
+    //         'table_name' => 'cr_categories',
+    //         'table_id'   => $category_id,
+    //         'action'     => 'Create',
+    //         'updated_by_id' => $authUser->id,
+    //         'updated_by_name' => $authUser->name,
+    //         'updated_by_role_id' => $authUser->updated_by_role_id,
+    //         'tenant_id'=> $tenantId
+    //     ]);
+
+    //     $this->actionLogRepository->storeActionLog($request);
+
+    //     if($category_id)
+    //     {
+    //         $response['status']='success';
+    //         $response['msg']='Category saved successfully';
+    //     }else{
+    //         $response['status']='error';
+    //         $response['msg']='Please try again';
+    //     }
+    //     return $response;
+    // }
+
     public function store(Request $request)
     {
 
         $validator = Validator::make($request->all(), [
-            'category_name' => 'required'         
+            'category_name' => 'required',
         ]);
-        
-        $response = array();
+
+        $response = [];
         if ($validator->fails()) {
             $valErrors = '';
-            foreach ($validator->messages()->getMessages() as $field_name => $messages)
-            {
-                foreach($messages AS $message) {
+            foreach ($validator->messages()->getMessages() as $field_name => $messages) {
+                foreach ($messages as $message) {
                     $valErrors .= $message.', ';
                 }
             }
 
-            $response['status']='error';
-            $response['msg']=rtrim($valErrors,', ');
-            return $response; 
+            $response['status'] = 'error';
+            $response['msg'] = rtrim($valErrors, ', ');
+
+            return $response;
         }
 
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $checkUnique = CrCategory::where(['category_name'=>$request['category_name'],'status'=>'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
+        $checkUnique = CrCategory::where(['category_name' => $request['category_name'], 'status' => 'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
 
-        if(!empty($checkUnique)){
-            $response['status']='error';
-            $response['msg']='Category already exist';
-            return $response; 
+        if (! empty($checkUnique)) {
+            $response['status'] = 'error';
+            $response['msg'] = 'Category already exist';
+
+            return $response;
         }
 
         // Prepare data array
@@ -111,123 +255,96 @@ class CategoryController extends Controller
         $data['updated_by_name'] = $authUser->name;
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
 
-         
-        if($request->hasFile('image'))
-        {
+        if ($request->hasFile('image')) {
+
             $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-            ],[
+                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120',
+            ], [
                 'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB'
+                'image.max' => 'Image size not greater than 5 MB',
             ]);
 
-            if($validator->fails()){
+            if ($validator->fails()) {
                 $response['status'] = 'error';
                 $response['msg'] = $validator->errors()->first();
+
                 return $response;
             }
 
             $file = $request->file('image');
-            $destinationPath = public_path('categories');
-            if(!file_exists($destinationPath)){
-                mkdir($destinationPath, 0755, true);
-            }
-            $extension = $file->getClientOriginalExtension();
-            $fileName = time().'.'.$extension;
-            $image_resize = Image::read($file->getRealPath());
-            $image_resize->save($destinationPath . '/' . $fileName);
-            $data['image'] = $fileName;
-        }  
 
-      
-        $category_id = CrCategory::saveData($data);
-
-        if (!$category_id) {
-            return [
-                'status' => 'error',
-                'msg' => 'Please try again'
-            ];
-        }
-
-       
-       //S3 Server upload image code
-       
-    /*  if ($request->hasFile('image')) {
-
-            $validator = Validator::make(
-                $request->all(),
-                [
-                    'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-                ],
-                [
-                    'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                    'image.max' => 'Image size must not be greater than 5 MB'
-                ]
-            );
-
-            if ($validator->fails()) {
+            if (! $file || ! $file->isValid()) {
                 return [
                     'status' => 'error',
-                    'msg' => $validator->errors()->first()
+                    'msg' => 'Uploaded image is invalid',
                 ];
             }
 
-            // if ($request->hasFile('image')) {
-            //     $imagePath = $request->file('image')
-            //         ->store('categories', 's3', ['visibility' => 'public']);
-            // }
+            // Unique name
+            $imageName = uniqid(time(), true).'.webp';
 
-            // Upload image to S3
-            $imagePath = Storage::disk('s3')->url(
-                $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
-            );
+            // Resize + convert
+            $img = Image::read($file);
+            $img->resize(200, 200, function ($constraint) {
+                $constraint->aspectRatio();
+            });
 
+            // $img->toWebp(90);
 
-            Log::info('Category Image Uploaded', [
-                'image' => $imagePath,
-                'category_id' => $category_id,
+            $imgPath = "chalorestaurant/categories/{$imageName}";
+
+            $img->toWebp(quality: 90);
+            // Upload to S3
+            Storage::disk('s3')->put($imgPath, (string) $img->encode(), [
+                'visibility' => 'public',
+                'ContentType' => 'image/webp',
             ]);
 
-            // Update category image
-            CrCategory::updateData($category_id, $imagePath);
-        }  */
+            // Save path in DB
+            $data['image'] = $imgPath;
+        }
+
+        $category_id = CrCategory::saveData($data);
+
+        if (! $category_id) {
+            return [
+                'status' => 'error',
+                'msg' => 'Please try again',
+            ];
+        }
 
         $request->merge([
             'table_name' => 'cr_categories',
-            'table_id'   => $category_id,
-            'action'     => 'Create',
+            'table_id' => $category_id,
+            'action' => 'Create',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
-            'tenant_id'=> $tenantId
+            'tenant_id' => $tenantId,
         ]);
 
         $this->actionLogRepository->storeActionLog($request);
 
-        if($category_id)
-        {
-            $response['status']='success';
-            $response['msg']='Category saved successfully';
-        }else{
-            $response['status']='error';
-            $response['msg']='Please try again';
+        if ($category_id) {
+            $response['status'] = 'success';
+            $response['msg'] = 'Category saved successfully';
+        } else {
+            $response['status'] = 'error';
+            $response['msg'] = 'Please try again';
         }
+
         return $response;
     }
 
-    
-    public function show()
-    {        
-    }
+    public function show() {}
 
-    
     public function edit($id)
     {
         $detail = CrCategory::find($id);
         if (empty($detail)) {
             return response()->json([
                 'status' => 'error',
-                'msg' => 'Category not found'
+                'msg' => 'Category not found',
             ]);
         }
 
@@ -238,31 +355,189 @@ class CategoryController extends Controller
                 'category_name' => $detail->category_name,
                 'image' => $detail->image,
                 'status' => $detail->status,
-            ]
+            ],
         ]);
     }
 
-  
+    // public function update(Request $request, $id)
+    // {
+    //     $validator = Validator::make($request->all(), [
+    //         'category_name' => 'required',
+    //         'status' => 'required|in:Active,InActive'
+    //     ]);
+
+    //     $response = array();
+    //     if ($validator->fails()) {
+    //         $valErrors = '';
+    //         foreach ($validator->messages()->getMessages() as $field_name => $messages)
+    //         {
+    //             foreach($messages AS $message) {
+    //                 $valErrors .= $message.', ';
+    //             }
+    //         }
+
+    //         $response['status']='error';
+    //         $response['msg']=rtrim($valErrors,', ');
+    //         return $response;
+    //     }
+
+    //     $authUser = Auth::user();
+    //     $tenant = $authUser->tenant;
+    //     $tenantId = $tenant ? $tenant->id : null;
+
+    //     $category = CrCategory::find($id);
+    //     if (empty($category)) {
+    //         $response['status'] = 'error';
+    //         $response['msg'] = 'Category not found';
+    //         return $response;
+    //     }
+
+    //     $checkUnique = CrCategory::where(['category_name'=>$request['category_name'],'status'=>'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
+
+    //     if(!empty($checkUnique) && $id!=$checkUnique->id){
+    //         $response['status']='error';
+    //         $response['msg']='Category already exist';
+    //         return $response;
+    //     }
+
+    //     $data = [];
+    //     $data['category_name'] = $request->input('category_name');
+    //     $data['status'] = $request->input('status');
+    //     $data['updated_by_id'] = $authUser->id;
+    //     $data['updated_by_name'] = $authUser->name;
+    //     $data['updated_by_role_id'] = $authUser->updated_by_role_id;
+    //     $data['tenant_id'] = $tenantId;
+
+    //     if($request->hasFile('image'))
+    //     {
+    //         $validator = Validator::make($request->all(), [
+    //             'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+    //         ],[
+    //             'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+    //             'image.max' => 'Image size not greater than 5 MB'
+    //         ]);
+
+    //         if($validator->fails()){
+    //             $response['status'] = 'error';
+    //             $response['msg'] = $validator->errors()->first();
+    //             return $response;
+    //         }
+
+    //         $file = $request->file('image');
+    //         $destinationPath = public_path('categories');
+    //         if(!file_exists($destinationPath)){
+    //             mkdir($destinationPath, 0755, true);
+    //         }
+    //         $extension = $file->getClientOriginalExtension();
+    //         $fileName = time().'.'.$extension;
+    //         $image_resize = Image::read($file->getRealPath());
+    //         $image_resize->save($destinationPath . '/' . $fileName);
+    //         $data['image'] = $fileName;
+
+    //         if (!empty($category->image)) {
+    //             $oldImage = $destinationPath . '/' . $category->image;
+    //             if (file_exists($oldImage)) {
+    //                 @unlink($oldImage);
+    //             }
+    //         }
+    //     }
+
+    //     // S3 Server upload image code
+
+    //   /*  if ($request->hasFile('image'))
+    //     {
+    //         $validator = Validator::make($request->all(), [
+    //             'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
+    //         ],[
+    //             'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
+    //             'image.max' => 'Image size not greater than 5 MB'
+    //         ]);
+
+    //         if($validator->fails()){
+    //             $response['status'] = 'error';
+    //             $response['msg'] = $validator->errors()->first();
+    //             return $response;
+    //         }
+
+    //         $imagePath = $category->image;
+
+    //         // if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
+    //         //     Storage::disk('s3')->delete($imagePath);
+    //         // }
+
+    //                     dd(Storage::disk('s3')->put('test.txt','hello'));
+
+    //                 $path = Storage::disk('s3')->putFile(
+    //             'categories',
+    //             $request->file('image'),
+    //             'public'
+    //         );
+
+    //         dd($path);
+    //         // $imagePath = Storage::disk('s3')->url(
+    //         //     $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
+    //         // );
+
+    //         print_R($path);die;
+
+    //         Log::info('Category Image Uploaded', [
+    //             'image' => $imagePath,
+    //             'category_id' => $id,
+    //         ]);
+
+    //         $imagePath = $request->file('image')
+    //             ->store('categories', 's3', ['visibility' => 'public']);
+
+    //        $data['image'] = $imagePath;
+
+    //     } */
+
+    //     $update_data = CrCategory::updateData($id, $data);
+
+    //     if($update_data)
+    //     {
+    //         $request->merge([
+    //             'table_name' => 'cr_categories',
+    //             'table_id'   => $id,
+    //             'action'     => 'Update',
+    //             'updated_by_id' => $authUser->id,
+    //             'updated_by_name' => $authUser->name,
+    //             'updated_by_role_id' => $authUser->updated_by_role_id,
+    //             'tenant_id'=> $tenantId
+    //         ]);
+
+    //         //action log update
+    //         $this->actionLogRepository->storeActionLog($request);
+
+    //         $response['status']='success';
+    //         $response['msg']='Category updated successfully';
+    //     }else{
+    //         $response['status']='error';
+    //         $response['msg']='Please try again';
+    //     }
+    //     return $response;
+    // }
+
     public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
             'category_name' => 'required',
-            'status' => 'required|in:Active,InActive'
+            'status' => 'required|in:Active,InActive',
         ]);
 
-        $response = array();
+        $response = [];
         if ($validator->fails()) {
             $valErrors = '';
-            foreach ($validator->messages()->getMessages() as $field_name => $messages)
-            {
-                foreach($messages AS $message) {
+            foreach ($validator->messages()->getMessages() as $field_name => $messages) {
+                foreach ($messages as $message) {
                     $valErrors .= $message.', ';
                 }
             }
 
-            $response['status']='error';
-            $response['msg']=rtrim($valErrors,', ');
-            return $response; 
+            $response['status'] = 'error';
+            $response['msg'] = rtrim($valErrors, ', ');
+
+            return $response;
         }
 
         $authUser = Auth::user();
@@ -273,140 +548,123 @@ class CategoryController extends Controller
         if (empty($category)) {
             $response['status'] = 'error';
             $response['msg'] = 'Category not found';
+
             return $response;
         }
 
-        $checkUnique = CrCategory::where(['category_name'=>$request['category_name'],'status'=>'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
-        
-        if(!empty($checkUnique) && $id!=$checkUnique->id){
-            $response['status']='error';
-            $response['msg']='Category already exist';
-            return $response; 
+        $checkUnique = CrCategory::where(['category_name' => $request['category_name'], 'status' => 'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
+
+        if (! empty($checkUnique) && $id != $checkUnique->id) {
+            $response['status'] = 'error';
+            $response['msg'] = 'Category already exist';
+
+            return $response;
         }
 
-        $data = [];
-        $data['category_name'] = $request->input('category_name');
-        $data['status'] = $request->input('status');
-        $data['updated_by_id'] = $authUser->id;
-        $data['updated_by_name'] = $authUser->name;
-        $data['updated_by_role_id'] = $authUser->updated_by_role_id;
-        $data['tenant_id'] = $tenantId;
+        // $data = [];
+        // $data['category_name'] = $request->input('category_name');
+        // $data['status'] = $request->input('status');
+        // $data['updated_by_id'] = $authUser->id;
+        // $data['updated_by_name'] = $authUser->name;
+        // $data['updated_by_role_id'] = $authUser->updated_by_role_id;
+        // $data['tenant_id'] = $tenantId;
 
-        if($request->hasFile('image'))
-        {
-            $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-            ],[
-                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB'
-            ]);
+         //  Update basic data
+        $data = [
+            'category_name' => $request->category_name,
+            'status' => $request->status,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId,
+        ];
 
-            if($validator->fails()){
-                $response['status'] = 'error';
-                $response['msg'] = $validator->errors()->first();
-                return $response;
-            }
-
-            $file = $request->file('image');
-            $destinationPath = public_path('categories');
-            if(!file_exists($destinationPath)){
-                mkdir($destinationPath, 0755, true);
-            }
-            $extension = $file->getClientOriginalExtension();
-            $fileName = time().'.'.$extension;
-            $image_resize = Image::read($file->getRealPath());
-            $image_resize->save($destinationPath . '/' . $fileName);
-            $data['image'] = $fileName;
-
-            if (!empty($category->image)) {
-                $oldImage = $destinationPath . '/' . $category->image;
-                if (file_exists($oldImage)) {
-                    @unlink($oldImage);
-                }
-            }
-        }  
 
       
-        // S3 Server upload image code
 
-      /*  if ($request->hasFile('image')) 
-        {
+        if ($request->hasFile('image')) {
+
             $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-            ],[
+                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120',
+            ], [
                 'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB'
+                'image.max' => 'Image size not greater than 5 MB',
             ]);
 
-            if($validator->fails()){
+               if ($validator->fails()) {
                 $response['status'] = 'error';
                 $response['msg'] = $validator->errors()->first();
+
                 return $response;
             }
 
-            $imagePath = $category->image;
-            
 
-            // if ($imagePath && Storage::disk('s3')->exists($imagePath)) {
-            //     Storage::disk('s3')->delete($imagePath);
+            $file = $request->file('image');
+
+            if (! $file || ! $file->isValid()) {
+                return [
+                    'status' => 'error',
+                    'msg' => 'Uploaded image is invalid',
+                ];
+            }
+
+            // Delete old image from S3
+            // if (! empty($category->image) && Storage::disk('s3')->exists($category->image)) {
+            //     Storage::disk('s3')->delete($category->image);
             // }
-            
-                        dd(Storage::disk('s3')->put('test.txt','hello'));
 
-                    $path = Storage::disk('s3')->putFile(
-                'categories',
-                $request->file('image'),
-                'public'
-            );
+            // New image
+            $imageName = uniqid(time(), true).'.webp';
 
-            dd($path);
-            // $imagePath = Storage::disk('s3')->url(
-            //     $request->file('image')->store('categories', 's3', ['visibility' => 'public'])
-            // );
+            $img = Image::read($file);
+            $img->resize(200, 200, function ($constraint) {
+                $constraint->aspectRatio();
+            });
 
-            print_R($path);die;
+            $img->toWebp(90);
 
-            Log::info('Category Image Uploaded', [
-                'image' => $imagePath,
-                'category_id' => $id,
+            $imgPath = "chalorestaurant/categories/{$imageName}";
+
+            Storage::disk('s3')->put($imgPath, (string) $img->encode(), [
+                'visibility' => 'public',
+                'ContentType' => 'image/webp',
             ]);
 
+             //  OLD IMAGE DELETE (important)
+            if (! empty($category->image)) {
+                $oldPath = str_replace(env('AWS_URL').'/', '', $category->image);
+                Storage::disk('s3')->delete($oldPath);
+            }
 
-            $imagePath = $request->file('image')
-                ->store('categories', 's3', ['visibility' => 'public']);
-        
-
-           $data['image'] = $imagePath;
-
-        } */
+            $data['image'] = $imgPath;
+        }
 
         $update_data = CrCategory::updateData($id, $data);
-        
-        if($update_data)
-        {
+
+        if ($update_data) {
             $request->merge([
                 'table_name' => 'cr_categories',
-                'table_id'   => $id,
-                'action'     => 'Update',
+                'table_id' => $id,
+                'action' => 'Update',
                 'updated_by_id' => $authUser->id,
                 'updated_by_name' => $authUser->name,
                 'updated_by_role_id' => $authUser->updated_by_role_id,
-                'tenant_id'=> $tenantId
+                'tenant_id' => $tenantId,
             ]);
 
-            //action log update
+            // action log update
             $this->actionLogRepository->storeActionLog($request);
 
-            $response['status']='success';
-            $response['msg']='Category updated successfully';
-        }else{
-            $response['status']='error';
-            $response['msg']='Please try again';
+            $response['status'] = 'success';
+            $response['msg'] = 'Category updated successfully';
+        } else {
+            $response['status'] = 'error';
+            $response['msg'] = 'Please try again';
         }
+
         return $response;
     }
 
-   
     public function destroy(Request $request, $id)
     {
         $delete_data = CrCategory::deleteData($id);
@@ -417,15 +675,14 @@ class CategoryController extends Controller
         if ($delete_data) {
 
             $request->merge([
-                'table_name'        => 'cr_categories',
-                'table_id'          => $id,
-                'action'            => 'Delete',
-                'updated_by_id'     => $authUser->id,
-                'updated_by_name'   => $authUser->name,
-                'updated_by_role_id'=> $authUser->updated_by_role_id ?? null,
-                'tenant_id'         => $tenantId
+                'table_name' => 'cr_categories',
+                'table_id' => $id,
+                'action' => 'Delete',
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+                'tenant_id' => $tenantId,
             ]);
-
 
             // action log update
             $this->actionLogRepository->storeActionLog($request);
@@ -436,7 +693,5 @@ class CategoryController extends Controller
         }
     }
 
-    
-
-    //class end
+    // class end
 }

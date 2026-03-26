@@ -377,7 +377,7 @@
         var addStoreUrl = "{{ url('admin/category/store') }}";
         var editBaseUrl = "{{ url('admin/category/edit') }}";
         var updateBaseUrl = "{{ url('admin/category/update') }}";
-        var categoryImageBaseUrl = "{{ asset('categories') }}";
+        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -481,7 +481,7 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
+                   headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
                     dataType: 'json',
                     success: function (response) {
                         if (response.status == 'error') {
