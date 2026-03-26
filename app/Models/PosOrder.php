@@ -61,4 +61,15 @@ class PosOrder extends Model
         return $this->hasMany(OrderTransaction::class, 'order_id');
     }
 
+    public function itemsDetails()
+    {
+        return $this->hasMany(CrItem::class, 'id');
+    }
+
+     public function category()
+    {
+        return $this->hasMany(CrCategory::class, 'id');
+    }
+
+
 }
