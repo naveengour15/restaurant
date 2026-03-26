@@ -197,6 +197,22 @@ $(document).on('click','.add-btn-varient',function(){
             variantItemName.text(itemName);
             variantList.html('<p style="text-align:center;">Loading variants...</p>');
 
+            // 🔴 CLOSE CART (same as cartClose logic)
+            const cartSidebar = document.getElementById('cartSidebar');
+            
+            if(cartSidebar){
+                cartSidebar.classList.remove('active');
+            }
+
+             // ✅ CLOSE BILL SECTION
+        const billSection = document.getElementById('billSection');
+        if(billSection){
+            billSection.classList.remove('active');
+        }
+
+        // ✅ OPEN VARIANT POPUP
+        variantOverlay.addClass("filter-overlay-active");
+
             $.ajax({
                 url: `/item-variants/${itemId}`,
                 type: 'GET',
