@@ -163,8 +163,7 @@
                     @include('qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',[
                         'items' => $data['items']])
                      
-                    @include('qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',[
-                        'items' => $data['items']])
+                    <div id="billContainer"></div>
                     
 
                     {{-- ************all order end*********** --}}

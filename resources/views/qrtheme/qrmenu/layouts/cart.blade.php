@@ -318,3 +318,53 @@ $(document).on('click', '.sendToKitchen', function(){
 
 </script>
 
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const viewBillBtn = document.querySelector('.orderviewbtn');
+    const billContainer = document.getElementById('billContainer');
+
+    if(viewBillBtn){
+
+        viewBillBtn.addEventListener('click', function () {
+
+            const tableId = this.dataset.table;
+            const tenantId = this.dataset.tenant;
+            const qrmenu = this.dataset.qrmenu;
+
+            fetch(`/bill/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.text())
+            .then(html => {
+
+                // 🔥 inject HTML
+                billContainer.innerHTML = html;
+
+                // 🔥 open bill
+                const billSection = document.getElementById('billSection');
+                if(billSection){
+                    setTimeout(() => {
+                        billSection.classList.add('active');
+                    }, 50);
+                }
+
+            })
+            .catch(err => console.error('Bill load error:', err));
+        });
+    }
+
+});
+
+// ✅ CLOSE BILL (event delegation)
+document.addEventListener('click', function(e){
+    if(e.target.closest('.billCloseBtn')){
+        const billSection = document.getElementById('billSection');
+        if(billSection){
+            billSection.classList.remove('active');
+        }
+    }
+});
+
+</script>

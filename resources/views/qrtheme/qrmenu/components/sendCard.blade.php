@@ -18,6 +18,14 @@
                             </div>
                         </div>
                         <div class="orderqr_bottom">
-                            <a href="#" class="orderviewbtn">View Order & Bill</a>
+                            {{-- <a href="#" class="orderviewbtn">View Order & Bill</a> --}}
+                            <a href="javascript:void(0)" 
+   class="orderviewbtn"
+   data-table="{{ request('table_id') }}"
+   data-tenant="{{ request('tenant_id') }}"
+   data-qrmenu="{{ request('qrmenu') }}">
+   View Order & Bill
+</a>
                         </div>
                     </div>
+ <div id="cartContainer"></div>
