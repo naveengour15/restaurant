@@ -41,12 +41,17 @@ class Tenant extends Model
         'css_theme',
         'theme',
         'qr_theme',
+        'menu_theme',
+        'website_color_theme',
         'favicon',
         'dark_logo',
         'seo_title',
         'seo_description',
         'seo_keywords',
         'store_status',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id',
     ];
 
     protected $casts = [

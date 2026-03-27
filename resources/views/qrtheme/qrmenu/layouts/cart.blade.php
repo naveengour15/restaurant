@@ -4,6 +4,9 @@ const cartDeleteUrl = "{{ route('cart.item.delete') }}";
 const cartAddUrl = "{{ route('cart.item.add') }}";
 let sendToKitchenUrl = "{{ route('send.to.kitchen') }}";
 
+let selectedAddons = {};
+const addonUpdateUrl = "{{ route('cart.addon.update') }}";
+
 
 
 
@@ -119,7 +122,7 @@ $(document).on('click','.remove-item',function(){
 
                 // 🔥 HIDE ORDER BUTTON
                 $('.home01-checkout-btn').hide();
-            S}
+            }
 
         }
 
@@ -227,6 +230,7 @@ $(document).on('click','.add-btn-varient',function(){
                     }
 
                     let html = '';
+                    const addons = res.addons || [];
                     variants.forEach(v => {
                         const qty = variantQty[v.id] || 0;
                         html += `
@@ -239,11 +243,14 @@ $(document).on('click','.add-btn-varient',function(){
                                 </div>
                             </div>
                             <div class="variant-right">
-                                <button class="decrease" data-id="${itemId}" data-variant-id="${v.id}" ${qty <= 0 ? 'disabled' : ''}>-</button>
+                                <button class="decrease" data-id="${itemId}" data-variant-id="${v.id}" >-</button>
                                 <span class="qty" id="qty-${v.id}">${qty}</span>
                                 <button class="increase" data-id="${itemId}" data-variant-id="${v.id}">+</button>
                             </div>
                         </div>
+                        
+                         ${getAddonHtml(addons, v.id, itemId)}
+                        
                         `;
                     });
 
@@ -262,17 +269,46 @@ $(document).on('click','.add-btn-varient',function(){
         });
 
         // Quantity buttons
-        $(document).on('click', '.increase', function() {
+       $(document).on('click', '.increase', function() {
+
             const id = $(this).data('variant-id');
             let qtyEl = $(`#qty-${id}`);
-            qtyEl.text(parseInt(qtyEl.text()) + 1);
+            let qty = parseInt(qtyEl.text()) + 1;
+
+            qtyEl.text(qty);
+
+            // ✅ show addons
+            if(qty > 0){
+                $(`#addon-box-${id}`).show();
+            }
         });
 
+
         $(document).on('click', '.decrease', function() {
+
             const id = $(this).data('variant-id');
             let qtyEl = $(`#qty-${id}`);
             let qty = parseInt(qtyEl.text());
-            if (qty > 0) qtyEl.text(qty - 1);
+
+            if (qty > 0) qty--;
+
+            qtyEl.text(qty);
+
+            if (qty === 0) {
+
+                // ✅ hide addons
+                $(`#addon-box-${id}`).hide();
+
+                // ✅ reset UI qty (sab addons 0)
+                $(`#addon-box-${id}`).find('[id^="addon-qty-"]').text(0);
+
+                // ✅ reset JS data
+                if(selectedAddons[id]){
+                    delete selectedAddons[id];
+                }
+
+                console.log('Addon reset for variant:', id);
+            }
         });
 
     });
@@ -419,3 +455,134 @@ document.addEventListener('click', function(e){
     });
 </script>
 
+<script>
+    function getAddonHtml(addons, variantId, itemId) {
+
+        if (!addons || addons.length === 0) return '';
+
+        let html = `<div class="addon-box" id="addon-box-${variantId}" style="display:none;">`;
+
+        html += `<h5 style="margin:5px 0;">Addons</h5>`;
+
+        addons.forEach(a => {
+            html += `
+            <div class="variant-item">
+                <div class="variant-left">
+                    <img src="${a.image ? '/addons/'+a.image : '/adminAssests/imgfood/food-1.png'}">
+                    <div class="item-text">
+                        <h4>${a.name}</h4>
+                        <span>₹ ${a.offer_price > 0 ? a.offer_price : a.price}</span>
+                    </div>
+                </div>
+                <div class="variant-right">
+                    <button class="addon-decrease" 
+                        data-id="${a.id}" 
+                        data-item="${itemId}"
+                        data-variant="${variantId}">
+                        -
+                    </button>
+
+                    <span id="addon-qty-${variantId}-${a.id}">0</span>
+
+                    <button class="addon-increase" 
+                        data-id="${a.id}" 
+                        data-item="${itemId}"
+                        data-variant="${variantId}"
+                        data-name="${a.name}"
+                        data-price="${a.price}"
+                        data-offer="${a.offer_price}">
+                        +
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        html += `</div>`;
+
+        return html;
+    }
+    </script>
+    <script>
+        $(document).on('click', '.addon-increase, .addon-decrease', function(){
+
+        let btn = $(this);
+        let type = btn.hasClass('addon-increase') ? 'increase' : 'decrease';
+
+        const id       = btn.data('id');
+        const variant  = btn.data('variant');
+        const itemId   = btn.data('item');
+
+        const name  = btn.data('name') || '';
+        const price = parseFloat(btn.data('price')) || 0;   // ✅ FIX
+        const offer = parseFloat(btn.data('offer')) || 0;   // ✅ FIX
+
+        let qtyEl = $(`#addon-qty-${variant}-${id}`);
+        let qty   = parseInt(qtyEl.text()) || 0;
+
+        if(type === 'increase'){
+            qty++;
+        } else {
+            if(qty > 0) qty--;
+        }
+
+        qtyEl.text(qty);
+
+        if(!selectedAddons[variant]){
+            selectedAddons[variant] = [];
+        }
+
+        let existing = selectedAddons[variant].find(a => a.id === id);
+
+        if(existing){
+            if(qty === 0){
+                selectedAddons[variant] = selectedAddons[variant].filter(a => a.id !== id);
+            } else {
+                existing.qty = qty;
+            }
+        } else {
+            if(qty > 0){
+                selectedAddons[variant].push({
+                    id: id,
+                    qty: qty,
+                    name: name,
+                    price: price,
+                    offer_price: offer
+                });
+            }
+        }
+
+        if(selectedAddons[variant].length === 0){
+            delete selectedAddons[variant];
+        }
+
+        console.log(selectedAddons);
+
+        // ✅ BACKEND CALL
+        const meta = getCartMeta();
+
+        fetch(addonUpdateUrl,{
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json',
+                'X-Requested-With':'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                item_id: itemId,
+                variant_id: variant,
+                addons: selectedAddons[variant] ? selectedAddons[variant] : [], // ✅ FIX
+                tenant_id: meta.tenantId,
+                table_id: meta.tableId,
+                qrmenu: 1
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if(res.status){
+                console.log('✅ Addon updated in DB');
+            }
+        })
+        .catch(err => console.error(err));
+
+    });
+    </script>

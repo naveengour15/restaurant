@@ -71,9 +71,16 @@
                             @foreach($data['list'] as $row)
                                 @php
                                     $staffImage = asset('adminAssests/img/placeholder-img.jpg');
-                                    if (is_array($row->image) && !empty($row->image[0])) {
-                                        $staffImage = asset('staffs/' . $row->image[0]);
-                                    }
+                                    // if (is_array($row->image) && !empty($row->image[0])) {
+                                    //     $staffImage = asset('staffs/' . $row->image[0]);
+                                    // }
+
+                                    
+                                     if (is_array($row->image) && !empty($row->image[0])) {
+                                         $staffImage = Storage::disk('s3')->url($row->image[0]);
+                                     } elseif (is_string($row->image) && !empty($row->image)) {
+                                         $staffImage = Storage::disk('s3')->url($row->image);
+                                     }
                                 @endphp
                                 <tr>
                                     <td>
@@ -364,7 +371,9 @@
                 <div class="modal-body text-center p-4">
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                            
+                            {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
+                                 <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto">
                         </span>
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
@@ -394,6 +403,7 @@
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
                                 <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid">
+                                   {{-- <img id="view-staff-image" src="{{ $staffImage }}" alt="staff" class="img-fluid"> --}}
                             </span>
                             <div>
                                 <h6 class="fs-14 fw-semibold mb-0" id="view-staff-name">N/A</h6>
@@ -670,7 +680,9 @@
 
     var staffEditBaseUrl = "{{ url('admin/staffs/edit') }}";
     var staffUpdateBaseUrl = "{{ url('admin/staffs/update') }}";
-    var staffImageBaseUrl = "{{ asset('staffs') }}";
+    // var staffImageBaseUrl = "{{ asset('staffs') }}";
+    var staffImageBaseUrl = " {{ Storage::disk('s3')->url('') }}";
+   
     var staffFallbackImageUrl = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
     var currentViewStaffId = '';
 

@@ -34,7 +34,7 @@
                 <div class="card-inner position-relative card-tools-toggle">
                     <div class="card-title-group">
                         <div class="card-tools">
-                            <form action="" id="" method="post">
+                            <form action="" id="submitForm" method="post">
                                 @csrf
                                 <input type="hidden" name="checked_ids" id="checked_ids" value="">
 
@@ -68,6 +68,7 @@
                                         data-target="search"><em class="icon ni ni-search"></em></a>
                                 </li><!-- li -->
                                 <li class="btn-toolbar-sep"></li><!-- li -->
+                                
                                 <li>
                                     <div class="toggle-wrap">
                                         <a href="#" class="btn btn-icon btn-trigger toggle"
@@ -77,8 +78,9 @@
                                                 <li class="toggle-close">
                                                     <a href="#" class="btn btn-icon btn-trigger toggle"
                                                         data-target="cardTools"><em class="icon ni ni-arrow-left"></em></a>
-                                                </li><!-- li -->
-                                                <li>
+                                                </li>
+                                                
+                                                {{-- <li>
                                                     <div class="dropdown">
                                                         <a href="#" class="btn btn-trigger btn-icon dropdown-toggle"
                                                             data-bs-toggle="dropdown">
@@ -154,8 +156,10 @@
                                                             </div>
                                                         </div><!-- .filter-wg -->
                                                     </div><!-- .dropdown -->
-                                                </li><!-- li -->
-                                                <li>
+                                                </li> --}}
+
+                                                {{-- //pagination --}}
+                                                {{-- <li>
                                                     <div class="dropdown">
                                                         <a href="#" class="btn btn-trigger btn-icon dropdown-toggle"
                                                             data-bs-toggle="dropdown">
@@ -175,11 +179,15 @@
                                                             </ul>
                                                         </div>
                                                     </div><!-- .dropdown -->
-                                                </li><!-- li -->
+                                                </li> --}}
+                                                
+                                                <!-- li -->
                                             </ul><!-- .btn-toolbar -->
                                         </div><!-- .toggle-content -->
                                     </div><!-- .toggle-wrap -->
-                                </li><!-- li -->
+                                </li>
+                                
+                                <!-- li -->
                             </ul><!-- .btn-toolbar -->
                         </div><!-- .card-tools -->
                     </div><!-- .card-title-group -->
@@ -225,7 +233,6 @@
                             <div class="nk-tb-col tb-col-md"><span class="sub-text">App Detail</span></div>
                             <div class="nk-tb-col tb-col-md"><span class="sub-text">Payment Option</span></div>
                             <div class="nk-tb-col tb-col-md"><span class="sub-text">Store Status</span></div>
-                            <div class="nk-tb-col tb-col-md"><span class="sub-text">Synk Product</span></div>
                             <div class="nk-tb-col text-end"><span class="sub-text">Actions</span></div>
                         </div><!-- .nk-tb-item -->
                         @foreach ($users as $row)
@@ -291,15 +298,15 @@
                                 <div class="nk-tb-col tb-col-md">
 
                                     <span>{{ $row->mobile_number }}</span></br>
-                                    {{-- {{ route('superadmin.users.seo.edit', $row->tenant->id) }} --}}
+                                    {{-- {{ route('superadmin.users.seo.edit', $row->tenant->id) }} 
                                     @if ($row->tenant)
                                         <a href=""
                                             class="btn btn-sm btn-outline-primary mt-2">
                                             <em class="icon ni ni-setting"></em> Setup SEO
                                         </a>
 
-                                        {{-- Email Setting Button --}}
-                                        {{-- {{ route('superadmin.users.social.index', $row->tenant->id) }} --}}
+                                        // Email Setting Button 
+                                        {{ route('superadmin.users.social.index', $row->tenant->id) }} 
                                         <a href=""
                                             class="btn btn-sm btn-outline-info mt-2">
                                             <em class="icon ni ni-mail"></em> Setting
@@ -310,6 +317,7 @@
                                     @else
                                         <button class="btn btn-sm btn-secondary" disabled>No Tenant</button>
                                     @endif
+                                    --}}
                                 </div>
 
                                 <div class="nk-tb-col tb-col-md">
@@ -325,9 +333,8 @@
                                 </div>
                                 <div class="nk-tb-col tb-col-md">
                                     @if (optional($row->tenant)->id)
-                                    {{-- {{ route('superadmin.users.payment_option.update', $row->tenant->id) }} --}}
                                         <form
-                                            action=""
+                                            action="{{ route('superadmin.users.payment_option.update', $row->tenant->id) }} "
                                             method="post">
                                             @csrf
                                             @method('PUT')
@@ -357,27 +364,26 @@
 
                                 <div class="nk-tb-col tb-col-md">
                                     @if (optional($row->tenant)->id)
-                                    {{-- {{ route('superadmin.users.store_status.update', $row->tenant->id) }} --}}
                                         <form
-                                            action=""
+                                            action="{{ route('superadmin.users.store_status.update', $row->tenant->id) }}"
                                             method="post">
                                             @csrf
                                             @method('PUT')
                                             @if ($row->tenant->store_status == 'active')
                                                 <div class="form-check form-switch">
-                                                    {{-- <input class="form-check-input"
+                                                    <input class="form-check-input"
                                                         id="storeStatusSwitch{{ $row->tenant->id }}" type="checkbox"
                                                         name="store_status" value="inactive" checked
-                                                        onchange="this.form.submit();" /> --}}
+                                                        onchange="this.form.submit();" />
                                                     <label class="form-check-label text-success"
                                                         for="storeStatusSwitch{{ $row->tenant->id }}">{{ ucfirst($row->tenant->store_status) }}</label>
                                                 </div>
                                             @else
                                                 <div class="form-check form-switch">
-                                                    {{-- <input class="form-check-input"
+                                                    <input class="form-check-input"
                                                         id="storeStatusSwitch{{ $row->tenant->id }}" type="checkbox"
                                                         name="store_status" value="active"
-                                                        onchange="this.form.submit();" /> --}}
+                                                        onchange="this.form.submit();" />
                                                     <label class="form-check-label text-danger"
                                                         for="storeStatusSwitch{{ $row->tenant->id }}">{{ ucfirst($row->tenant->store_status) }}</label>
                                                 </div>
@@ -387,13 +393,7 @@
                                 </div>
 
                                 <div class="nk-tb-col tb-col-md">
-                                    {{-- {{ route('superadmin.tenant-list', optional($row->tenant)->id) }} --}}
-                                    @if (optional($row->tenant)->id)
-                                        <a href=""
-                                            class="btn btn-primary">
-                                            Sync From
-                                        </a>
-                                    @endif
+                                 
 
 
                                 </div>
@@ -490,6 +490,9 @@
 @endsection
 
 @push('scripts')
+
+<script src="{{ asset('adminAssests/js/jquery-3.7.1.min.js') }}"></script>
+
     <script>
         document.getElementById('checkAll').addEventListener('click', function(event) {
             var checkboxes = document.querySelectorAll('.checkitem');

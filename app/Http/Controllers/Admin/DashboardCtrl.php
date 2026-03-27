@@ -37,6 +37,7 @@ class DashboardCtrl extends Controller
 
         $data['startDate'] = $startDate->toDateString();
         $data['endDate'] = $endDate->toDateString();
+        
         $data = $this->orderRepository->countOrder($startDate, $endDate);
         $data['online_status'] = Tenant::where('id', $tenantId)->pluck('online_status')->first() ;
     

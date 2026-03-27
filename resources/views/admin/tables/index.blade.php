@@ -42,7 +42,7 @@
                             @if($row->qrcode)
                                 <div class="border rounded p-2 text-center mb-3">
                                     <p class="mb-1 fw-semibold">Scan QR</p>
-                                    <a href="{{ url('admin/tables/qrcode/'.$row->id) }}" target="_blank">
+                                    <a  href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
                                         <img src="{{ asset($row->qrcode) }}" 
                                             alt="QR Code" 
                                             class="qr-img"
@@ -72,7 +72,10 @@
                                         <li><a href="javascript:void(0);" class="dropdown-item" onclick="confirmTableDelete('You want to delete this table?', '{{ url('admin/tables/delete/'.$row->id) }}')" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2 me-2"></i>Delete</a></li>
 
                                         @if($row->qrcode)
-                                        <li><a href="{{ url('admin/tables/qrcode/'.$row->id) }}" style="margin-left: 10px;"><i class="icon-download me-2"></i>QrCode</a></li>
+                                       <li>
+                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;">
+                                                <i class="icon-download me-2"></i>QrCode
+                                            </a>
                                         </li>
                                          @endif
                                     </ul>

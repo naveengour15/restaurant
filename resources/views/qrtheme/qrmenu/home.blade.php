@@ -257,6 +257,8 @@
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
 
+
+
 <!-- ++++++++++++ home cart section start +++++++++++++ -->
 
 {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.cartHome',[
