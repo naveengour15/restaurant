@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Intervention\Image\Laravel\Facades\Image;
 
+use Illuminate\Support\Facades\Storage;
+
 class StaffRepository implements StaffRepositoryInterface
 {
     protected $actionLogRepository;
@@ -95,7 +97,7 @@ class StaffRepository implements StaffRepositoryInterface
         return $data;
     }
 
-    public function store(Request $request)
+    /*public function store(Request $request)
     {
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
@@ -174,6 +176,107 @@ class StaffRepository implements StaffRepositoryInterface
             'status' => 'success',
             'msg' => 'Staff saved successfully. Login created successfully.'
         ];
+    }*/
+
+     public function store(Request $request)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'role_id' => 'required|exists:cr_roles,id',
+            'mobile_number' => 'required|digits:10|unique:cr_staffs,mobile_number,NULL,id,deleted_at,NULL|unique:users,mobile_number',
+            'email' => 'required|email|max:255|unique:cr_staffs,email,NULL,id,deleted_at,NULL|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'dob'   => 'nullable|date',
+            'gender' => 'nullable|in:Male,Female',
+            'address' => 'nullable|string|max:1000',
+            'status' => 'required|in:Active,InActive',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $imagePath = null;
+
+    if ($request->hasFile('image')) {
+
+        $file = $request->file('image');
+
+        if (!$file->isValid()) {
+            return [
+                'status' => 'error',
+                'msg' => 'Invalid image file'
+            ];
+        }
+
+        // Unique name
+        $imageName = uniqid(time(), true) . '.webp';
+
+        // Resize + convert
+        $img = Image::read($file);
+        $img->resize(200, 200, function ($constraint) {
+            $constraint->aspectRatio();
+        });
+
+        $img->toWebp(90);
+
+        // S3 path
+        $imagePath = "chalorestaurant/staffs/{$imageName}";
+
+        Storage::disk('s3')->put($imagePath, (string) $img->encode(), [
+            'visibility' => 'public',
+            'ContentType' => 'image/webp',
+        ]);
+    }
+
+        $staff = DB::transaction(function () use ($request, $tenantId, $authUser,$imagePath) {
+            $staff = CrStaff::create([
+                'tenant_id' => $tenantId,
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'mobile_number' => $request->mobile_number,
+                'role_id' => $request->role_id,
+                'email' => $request->email,
+                'image' => $imagePath ? [$imagePath] : null,
+                'dob' => $request->dob,
+                'gender' => $request->gender,
+                'address' => $request->address,
+                'status' => $request->status,
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
+            ]);
+
+            $this->syncStaffLoginUser($staff, $request, $tenantId, $authUser);
+
+            return $staff;
+        });
+
+        $request->merge([
+            'table_name' => 'cr_staffs',
+            'table_id' => $staff->id,
+            'action' => 'Create',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Staff saved successfully. Login created successfully.'
+        ];
     }
 
     public function edit($id)
@@ -216,7 +319,7 @@ class StaffRepository implements StaffRepositoryInterface
         ];
     }
 
-    public function update(Request $request, $id)
+    /*public function update(Request $request, $id)
     {
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
@@ -286,6 +389,131 @@ class StaffRepository implements StaffRepositoryInterface
                 }
             }
         }
+
+        DB::transaction(function () use ($staff, $updateData, $request, $tenantId, $authUser, $loginUser) {
+            $staff->update($updateData);
+            $this->syncStaffLoginUser($staff->fresh(), $request, $tenantId, $authUser, $loginUser);
+        });
+
+        $request->merge([
+            'table_name' => 'cr_staffs',
+            'table_id' => $id,
+            'action' => 'Update',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Staff updated successfully'
+        ];
+    }*/
+
+    public function update(Request $request, $id)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $staff = CrStaff::where('tenant_id', $tenantId)->find($id);
+        if (!$staff) {
+            return [
+                'status' => 'error',
+                'msg' => 'Staff not found'
+            ];
+        }
+
+        $loginUser = $this->resolveStaffLoginUser($staff, $tenantId);
+
+        $validator = Validator::make($request->all(), [
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'mobile_number' => 'required|string|digits:10|unique:cr_staffs,mobile_number,' . $id . ',id,deleted_at,NULL|unique:users,mobile_number,' . ($loginUser->id ?? 'NULL') . ',id',
+            'email' => 'required|email|max:255|unique:cr_staffs,email,' . $id . ',id,deleted_at,NULL|unique:users,email,' . ($loginUser->id ?? 'NULL') . ',id',
+            'password' => 'nullable|string|min:6|confirmed',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'role_id' => 'required|exists:cr_roles,id',
+            'address' => 'nullable|string|max:1000',
+            'status' => 'required|in:Active,InActive',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $updateData = [
+            'tenant_id' => $tenantId,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'mobile_number' => $request->mobile_number,
+            'email' => $request->email,
+            'role_id' => $request->role_id,
+            'address' => $request->address,
+            'status' => $request->status,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ];
+
+            //  IMAGE UPDATE (S3)
+    if ($request->hasFile('image')) {
+
+        $file = $request->file('image');
+
+        if (!$file->isValid()) {
+            return [
+                'status' => 'error',
+                'msg' => 'Invalid image file'
+            ];
+        }
+
+
+        // OLD IMAGE DELETE
+        // $oldImage = is_array($staff->image) ? ($staff->image[0] ?? null) : null;
+
+        // if ($oldImage && Storage::disk('s3')->exists($oldImage)) {
+        //     Storage::disk('s3')->delete($oldImage);
+        // }
+
+        // NEW IMAGE UPLOAD
+        $imageName = uniqid(time(), true) . '.webp';
+
+        $img = Image::read($file);
+        $img->resize(200, 200, function ($constraint) {
+            $constraint->aspectRatio();
+        });
+
+        $img->toWebp(90);
+
+        $imagePath = "chalorestaurant/staffs/{$imageName}";
+
+        Storage::disk('s3')->put($imagePath, (string) $img->encode(), [
+            'visibility' => 'public',
+            'ContentType' => 'image/webp',
+        ]);
+
+         $oldImage = is_array($staff->image)
+            ? ($staff->image[0] ?? null)
+            : $staff->image;
+
+        if ($oldImage) {
+            try {
+                Storage::disk('s3')->delete($oldImage);
+            } catch (\Exception $e) {
+                // ignore error
+            }
+        }
+
+        $updateData['image'] = [$imagePath];
+    }
+
 
         DB::transaction(function () use ($staff, $updateData, $request, $tenantId, $authUser, $loginUser) {
             $staff->update($updateData);

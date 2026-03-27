@@ -57,12 +57,7 @@ class HomeCtrl extends Controller
 
             $tableNo = 'Table '.$tableNo;
 
-            // $cart = PosCart::with('items.item')
-            //         ->where('tenant_id', $tenantId)
-            //         ->where('table_no', $tableNo)
-            //         ->where('order_from', 'QR')
-            //         ->where('status', 'Active')
-            //         ->first();
+            
             $cart = PosCart::with(['items' => function($q){
                                 $q->where('status', 'pending');
                             }, 'items.item'])
@@ -136,24 +131,24 @@ class HomeCtrl extends Controller
         $tableNo = 'Table '.$tableNo;
 
         // ✅ 1. Get main item
-        $item = CrItem::find($itemId);
+        // $item = CrItem::find($itemId);
 
-        if(!$item){
-            return response()->json([
-                'variants' => [],
-                'variantQty' => []
-            ]);
-        }
+        // if(!$item){
+        //     return response()->json([
+        //         'variants' => [],
+        //         'variantQty' => []
+        //     ]);
+        // }
 
-        // ✅ 2. Add ITEM as first option (variation_id = 0)
+        // // ✅ 2. Add ITEM as first option (variation_id = 0)
         $data = [];
 
-        $data[] = [
-            'id' => 0,
-            'name' => $item->item_name,
-            'price' => $item->price,
-            'offer_price' => $item->offer_price
-        ];
+        // $data[] = [
+        //     'id' => 0,
+        //     'name' => $item->item_name,
+        //     'price' => $item->price,
+        //     'offer_price' => $item->offer_price
+        // ];
 
         // ✅ 3. Get actual variants
         $variants = CrItemVariation::where('item_id', $itemId)
@@ -236,6 +231,7 @@ class HomeCtrl extends Controller
             'tenant_id' => $tenantId,
             'table_no'  => 'Table '.$tableId,
             'order_from'=> 'QR',
+            'order_type'=> 'Table',
             'status'    => 'Active'
         ]);
 
@@ -498,6 +494,10 @@ class HomeCtrl extends Controller
                 ->where('order_from', 'QR')
                 ->where('status', 'Active')
                 ->first();
+
+                // echo "<pre>";
+                // print_r($cart);
+                // die;
 
             return view(
                 'qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',
