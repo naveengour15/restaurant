@@ -16,7 +16,11 @@
             <div class="time-box">
                 <p>{{ now()->format('d M Y | h:i A') }}</p>
                 <p style="color:#fff;font-size:13px;">
-                    <b>Status:</b> Pending
+                    <b>Status:</b> 
+                        {{ ($cart && $cart->items && $cart->items->count()) 
+                            ? optional($cart->items->last())->status 
+                            : '----' 
+                        }}
                 </p>
             </div>
         </div>

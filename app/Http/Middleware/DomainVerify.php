@@ -18,7 +18,7 @@ class DomainVerify
         $tenant = Tenant::where('sub_domain', $subdomain_name)
             ->orWhere('domain', $subdomain_name)
             ->first();
-    
+         
         
         // If tenant not found
         if (!$tenant) {
@@ -50,7 +50,7 @@ class DomainVerify
 
         // Store tenant globally
         $request->attributes->set('tenant', $tenant);
-
+         
         // If store is inactive → Redirect to expire_plan page
         if ($tenant->store_status === 'inactive') {
             return response()->view('expire_plan'); // <-- show Blade view

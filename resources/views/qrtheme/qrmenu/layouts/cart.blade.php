@@ -119,7 +119,7 @@ $(document).on('click','.remove-item',function(){
 
                 // 🔥 HIDE ORDER BUTTON
                 $('.home01-checkout-btn').hide();
-            S}
+            }
 
         }
 
