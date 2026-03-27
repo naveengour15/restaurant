@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Support\Facades\Storage;
+
 
 class CustomerRepository implements CustomerRepositoryInterface
 {
@@ -69,7 +71,7 @@ class CustomerRepository implements CustomerRepositoryInterface
         return $data;
     }
 
-    public function store(Request $request)
+    /*public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -127,6 +129,111 @@ class CustomerRepository implements CustomerRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
+        $request->merge([
+            'table_name' => 'cr_customers',
+            'table_id' => $customer->id,
+            'action' => 'Create',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Customer saved successfully',
+            'data' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'mobile_number' => $customer->mobile_number,
+                'email' => $customer->email,
+                'status' => $customer->status,
+            ]
+        ];
+    }*/
+
+
+     public function store(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'mobile_number' => 'required|string|digits:10|unique:cr_customers,mobile_number,NULL,id,deleted_at,NULL',
+            'email' => 'nullable|email|max:255|unique:cr_customers,email,NULL,id,deleted_at,NULL',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'dob'   => 'nullable|date',
+            'gender' => 'nullable|in:Male,Female',
+            'country_id' => 'nullable|exists:countries,id',
+            'state_id' => 'nullable|exists:states,id',
+            'city_id' => 'nullable|exists:cities,id',
+            'address' => 'nullable|string|max:1000',
+            'status' => 'required|in:Active,InActive',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $imagePath = null;
+
+        if ($request->hasFile('image')) {
+
+            $file = $request->file('image');
+
+            if (!$file->isValid()) {
+                return [
+                    'status' => 'error',
+                    'msg' => 'Invalid image file'
+                ];
+            }
+
+            // Unique name
+            $imageName = uniqid(time(), true) . '.webp';
+
+            // Resize + convert
+            $img = Image::read($file);
+            $img->resize(200, 200, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+
+            $img->toWebp(90);
+
+            // S3 path
+            $imagePath = "chalorestaurant/customers/{$imageName}";
+
+            Storage::disk('s3')->put($imagePath, (string) $img->encode(), [
+                'visibility' => 'public',
+                'ContentType' => 'image/webp',
+            ]);
+        }
+
+        $customer = CrCustomer::create([
+            'tenant_id' => $tenantId,
+            'name' => $request->name,
+            'mobile_number' => $request->mobile_number,
+            'email' => $request->email,
+            'image' => $imagePath ? [$imagePath] : null,
+            'dob' => $request->dob,
+            'gender' => $request->gender,
+            'country_id' => $request->country_id,
+            'state_id' => $request->state_id,
+            'city_id' => $request->city_id,
+            'address' => $request->address,
+            'status' => $request->status,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ]);
+
+      
         $request->merge([
             'table_name' => 'cr_customers',
             'table_id' => $customer->id,
@@ -242,7 +349,7 @@ class CustomerRepository implements CustomerRepositoryInterface
         ];
     }
 
-    public function update(Request $request, $id)
+   /* public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -314,6 +421,135 @@ class CustomerRepository implements CustomerRepositoryInterface
                 }
             }
         }
+
+        $customer->update($updateData);
+
+        $request->merge([
+            'table_name' => 'cr_customers',
+            'table_id' => $id,
+            'action' => 'Update',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+
+        return [
+            'status' => 'success',
+            'msg' => 'Customer updated successfully',
+            'data' => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'mobile_number' => $customer->mobile_number,
+                'email' => $customer->email,
+                'status' => $customer->status,
+            ]
+        ];
+    }*/
+
+
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'mobile_number' => 'required|string|digits:10|unique:cr_customers,mobile_number,' . $id . ',id,deleted_at,NULL',
+            'email' => 'nullable|email|max:255|unique:cr_customers,email,' . $id . ',id,deleted_at,NULL',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'dob' => 'nullable|date',
+            'gender' => 'nullable|in:Male,Female',
+            'country_id' => 'nullable|exists:countries,id',
+            'state_id' => 'nullable|exists:states,id',
+            'city_id' => 'nullable|exists:cities,id',
+            'address' => 'nullable|string|max:1000',
+            'status' => 'required|in:Active,InActive',
+        ]);
+
+        if ($validator->fails()) {
+            return [
+                'status' => 'error',
+                'msg' => implode(', ', $validator->errors()->all())
+            ];
+        }
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $customer = CrCustomer::where('tenant_id', $tenantId)->find($id);
+        if (!$customer) {
+            return [
+                'status' => 'error',
+                'msg' => 'Customer not found'
+            ];
+        }
+
+        $updateData = [
+            'tenant_id' => $tenantId,
+            'name' => $request->name,
+            'mobile_number' => $request->mobile_number,
+            'email' => $request->email,
+            'dob' => $request->dob,
+            'gender' => $request->gender,
+            'country_id' => $request->country_id,
+            'state_id' => $request->state_id,
+            'city_id' => $request->city_id,
+            'address' => $request->address,
+            'status' => $request->status,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ];
+
+             // IMAGE UPDATE LOGIC
+      if ($request->hasFile('image')) {
+
+        $file = $request->file('image');
+
+        if (!$file->isValid()) {
+            return [
+                'status' => 'error',
+                'msg' => 'Invalid image file'
+            ];
+        }
+
+        // Unique file name
+        $imageName = uniqid(time(), true) . '.webp';
+
+        // Resize & convert
+        $img = Image::read($file);
+        $img->resize(200, 200, function ($constraint) {
+            $constraint->aspectRatio();
+        });
+
+        $img->toWebp(90);
+
+        // Path
+        $imagePath = "chalorestaurant/customers/{$imageName}";
+
+        // Upload to S3
+        Storage::disk('s3')->put($imagePath, (string) $img->encode(), [
+            'visibility' => 'public',
+            'ContentType' => 'image/webp',
+        ]);
+
+        //  DELETE OLD IMAGE (IMPORTANT)
+        $oldImage = is_array($customer->image)
+            ? ($customer->image[0] ?? null)
+            : $customer->image;
+
+        if ($oldImage) {
+            try {
+                Storage::disk('s3')->delete($oldImage);
+            } catch (\Exception $e) {
+                // ignore error
+            }
+        }
+
+        // Save new image
+        $updateData['image'] = [$imagePath];
+     }
 
         $customer->update($updateData);
 
