@@ -70,10 +70,15 @@
                             @foreach($data['list'] as $row)
                                 @php
                                     $customerImage = asset('adminAssests/img/placeholder-img.jpg');
-                                    if (is_array($row->image) && !empty($row->image[0])) {
-                                        $customerImage = asset('customers/' . $row->image[0]);
-                                    }
+                                    // if (is_array($row->image) && !empty($row->image[0])) {
+                                    //     $customerImage = asset('customers/' . $row->image[0]);
+                                    // }
 
+                                     if (is_array($row->image) && !empty($row->image[0])) {
+                                         $customerImage = Storage::disk('s3')->url($row->image[0]);
+                                     } elseif (is_string($row->image) && !empty($row->image)) {
+                                         $customerImage = Storage::disk('s3')->url($row->image);
+                                     }
                                     $storeSortName = substr($row->tenant->name ?? '', 0, 4);
                                     $customerCode = '#' . strtoupper($storeSortName) . str_pad($row->id, 4, '0', STR_PAD_LEFT);
 
@@ -86,6 +91,7 @@
                                         <div class="d-flex align-items-center">
                                             <a href="#" class="avatar avatar-rounded flex-shrink-0 me-2 js-view-customer" data-customer-id="{{ $row->id }}" data-customer-code="{{ $customerCode }}" data-bs-toggle="offcanvas" data-bs-target="#view_details">
                                                 <img src="{{ $customerImage }}" alt="category" class="img-fluid">
+                                                 
                                             </a>
                                             <span>
                                                 <h6 class="fs-14 fw-semibold mb-0"><a href="#" class="js-view-customer" data-customer-id="{{ $row->id }}" data-customer-code="{{ $customerCode }}" data-bs-toggle="offcanvas" data-bs-target="#view_details">{{ $row->name ?: 'N/A' }}</a></h6>
@@ -354,8 +360,8 @@
                 <div class="modal-body text-center p-4">
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
-                        </span>
+                            {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
+                           <img src="{{ $customerImage }}" alt="trash" class="img-fluid w-auto h-auto">
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
                     <p class="mb-4 delete-message">Are you sure you want to delete?</p>
@@ -383,7 +389,9 @@
                     <div class="mb-4 d-flex align-items-center justify-content-between gap-3">
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
-                                <img id="view-customer-image" src="{{ asset('adminAssests/img/user.jpg') }}" alt="customer" class="img-fluid">
+                                {{-- <img id="view-customer-image" src="{{ asset('adminAssests/img/user.jpg') }}" alt="customer" class="img-fluid"> --}}
+                                 <img id="view-customer-image" src="{{ $customerImage }}" alt="customer" class="img-fluid">
+                           
                             </span>
                             <div>
                                 <h6 class="fs-14 fw-semibold mb-0" id="view-customer-name">N/A</h6>
@@ -589,7 +597,8 @@
 
     var customerEditBaseUrl = "{{ url('admin/customers/edit') }}";
     var customerUpdateBaseUrl = "{{ url('admin/customers/update') }}";
-    var customerImageBaseUrl = "{{ asset('customers') }}";
+    // var customerImageBaseUrl = "{{ asset('customers') }}";
+     var customerImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
     var customerFallbackImageUrl = "{{ asset('adminAssests/img/user.jpg') }}";
     var statesBaseUrl = "{{ url('admin/get-states') }}";
     var citiesBaseUrl = "{{ url('admin/get-cities') }}";

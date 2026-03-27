@@ -13,5 +13,7 @@ interface OrderRepositoryInterface
     public function updateStatus(Request $request, int $orderId);
     public function countOrder($startDate, $endDate);
     public function getRevenueData($startDate, $type);
+    public function syncTableCartOrders($cartId);
+    
     
 }
