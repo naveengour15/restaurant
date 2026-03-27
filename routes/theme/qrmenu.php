@@ -28,5 +28,4 @@ Route::get('/bill/ajax', [HomeCtrl::class, 'loadBill'])->name('bill.ajax');
 Route::get('/send-card/ajax', [HomeCtrl::class, 'loadSendCard'])->name('send.card.ajax');
 
 
-Route::get('/only-qrmenu', [OnlyQrMenuCtrl::class, 'index'])->name('only.qrmenu');
  

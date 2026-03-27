@@ -120,34 +120,50 @@ body{
 <div class="container">
  
   <div class="header">
+    <h1>{{ $tenant->name }}</h1>
     <h1>Our Food Menu</h1>
     <p>Fresh • Tasty • Delicious</p>
   </div>
  
   <div class="grid">
  
+    @foreach($categories as $category)
+
+      @if($category->items->count())
+
     <!-- STARTERS -->
     <div class="card">
-      <h2>Starters</h2>
+      {{-- <h2>Starters</h2> --}}
+       <h2>{{ $category->category_name }}</h2>
+
+          {{-- Items --}}
+        @foreach($category->items as $item)
  
       <div class="item">
         <div class="item-left">
-          <div class="item-name">Paneer Tikka <span class="badge">Popular</span></div>
-          <div class="item-desc">Grilled paneer with spices</div>
+          {{-- <div class="item-name">Paneer Tikka <span class="badge">Popular</span></div> --}}
+            <div class="item-name">{{ $item->item_name }}<span class="badge">Popular</span></div>
+          {{-- <div class="item-desc">Grilled paneer with spices</div> --}} 
+             <div class="item-desc">{{ $item->description ?? '-' }}</div> 
+            @if($item->variations->count())
+    @foreach($item->variations as $variation)
+        <div class="item-desc">
+            👉 {{ $variation->size }} - ₹{{ $variation->offer_price > 0 ? $variation->offer_price : $variation->price }}
         </div>
-        <div class="price">₹220</div>
+    @endforeach
+@endif
+        </div>
+        <div class="price">₹{{ $item->offer_price > 0 ? $item->offer_price : $item->price }}</div>
       </div>
  
-      <div class="item">
-        <div class="item-left">
-          <div class="item-name">Veg Spring Roll</div>
-          <div class="item-desc">Crispy rolls with veggies</div>
-        </div>
-        <div class="price">₹180</div>
-      </div>
- 
+      
+     @endforeach
+
     </div>
  
+       @endif
+
+    @endforeach
     {{-- <!-- MAIN COURSE -->
     <div class="card">
       <h2>Main Course</h2>
@@ -215,6 +231,20 @@ body{
     </div> --}}
  
   </div>
+
+  <div class="footer-info">
+    <h2>{{ $tenant->name }}</h2>
+
+    <p><strong>Email:</strong> {{ $tenant->email ?? 'Not Available' }}</p>
+
+    <p><strong>Phone:</strong> {{ $tenant->phone ?? 'Not Available' }}</p>
+
+    <p><strong>Address:</strong> 
+        {{ $tenant->address ?? '' }} 
+        {{ $tenant->city ?? '' }} 
+        {{ $tenant->state ?? '' }}
+    </p>
+</div>
  
 </div>
  
