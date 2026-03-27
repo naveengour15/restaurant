@@ -61,15 +61,47 @@ class ReportController extends Controller
             }
 
             $data = $this->reportRepository->salesReport($request);
+            // echo "<pre>";
+            // print_r($data);
+            // die;
+            $categories = $this->reportRepository->getCategories();
+
+            return view('admin.reports.sales-report', compact('data', 'categories'));
+        
+    
+        }
+
+         public function customerReport(Request $request)
+        {
+            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+            if ($hasFilters && $request->get('reset')) {
+                return redirect()->route('admin.reports.customer-report');
+            }
+
+            $data = $this->reportRepository->customerReport($request);
             $customers = $this->reportRepository->getCustomers(); 
             
 
-
-            return view('admin.reports.sales-report', compact('data', 'customers'));
+            return view('admin.reports.customer-report', compact('data', 'customers'));
         
     
         }
     
+          public function auditReport(Request $request)
+        {
+            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+            if ($hasFilters && $request->get('reset')) {
+                return redirect()->route('admin.reports.audit-report');
+            }
+
+            $data = $this->reportRepository->auditReport($request);
+           
+            return view('admin.reports.audit-report', compact('data'));
+        
+    
+        }
 
    
    

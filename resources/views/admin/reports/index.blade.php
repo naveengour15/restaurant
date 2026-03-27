@@ -176,7 +176,7 @@
                         <td>{{ $item->customer_name ?? '-' }}</td>
                         <td>{{ $item->order_type ?? '-' }}</td>
                         <td>{{ $item->transactions->first()->payment_method ?? '-' }}</td>
-                        <td class="fw-medium text-dark">{{ $item->total }}</td>
+                        <td class="fw-medium text-dark">{{ $item->subtotal }}</td>
                         <td>
                             <span class="badge badge-soft-success">
                                 {{ $item->transactions->first()->payment_status ?? '-' }}

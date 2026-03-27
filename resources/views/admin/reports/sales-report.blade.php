@@ -57,51 +57,52 @@
         <div class="card-body">
             
            <form id="filterForm" method="GET" action="{{ route('admin.sales.report') }}">
-            <div class="border-bottom earning-report-filter-wrap">
-                <div class="mb-3">
-                    <label class="form-label">Start Date<span class="text-danger ms-1"></span></label>
+                <div class="border-bottom earning-report-filter-wrap">
+                    <div class="mb-3">
+                        <label class="form-label">Start Date<span class="text-danger ms-1"></span></label>
+                            <input type="date" 
+                                name="start_date"
+                                id="start_date"
+                                class="form-control"
+                                data-provider="flatpickr"
+                                data-date-format="d/m/Y"
+                                placeholder="dd/mm/yyyy"
+                                value="{{ request('start_date') ?? '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">End Date<span class="text-danger ms-1"></span></label>
                         <input type="date" 
-                            name="start_date"
-                            id="start_date"
-                            class="form-control"
+                            class="form-control" 
+                            name="end_date"
+                            id="end_date"
                             data-provider="flatpickr"
                             data-date-format="d/m/Y"
                             placeholder="dd/mm/yyyy"
-                            value="{{ request('start_date') ?? '' }}">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">End Date<span class="text-danger ms-1"></span></label>
-                    <input type="date" 
-                        class="form-control" 
-                        name="end_date"
-                        id="end_date"
-                        data-provider="flatpickr"
-                        data-date-format="d/m/Y"
-                        placeholder="dd/mm/yyyy"
-                        value="{{ request('end_date') ?? '' }}">
-                </div><!-- end col -->
-              
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <label class="form-label">Category<span class="text-danger ms-1"></span></label>
-                        <select name="customer" id="customer" class="form-select">
-                            <option value=""> Select Customer</option>
-                            @foreach($customers as $name)
-                                <option value="{{ $name }}" @if(request('customer') == $name) selected @endif>
-                                    {{ $name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            value="{{ request('end_date') ?? '' }}">
+                    </div><!-- end col -->
+                
+                   <div class="report-filter">
+                            <div class="mb-3">
+                                <label class="form-label">Category</label>
+                                <select name="category" id="category" class="form-select">
+                                    <option value=""> Select Category</option>
+                                    @foreach($categories as $category)
+                                    <option value="{{ $category }}" 
+                                        {{ request('category') == $category ? 'selected' : '' }}>
+                                        {{ $category }}
+                                    </option>
+                                @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    
+                    <div class="report-filter">
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary ">Submit</button>
+                        </div> 
                     </div>
                 </div>
-                
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <button type="submit" class="btn btn-primary ">Submit</button>
-                    </div> 
-                </div>
-            </div>
 
           </form>
             <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
@@ -140,48 +141,43 @@
             </div>
 
             <!-- table start -->
-             <div class="table-responsive table-nowrap">
-                <table class="table mb-0 border datatable">
-                    <thead>
-                         <tr>
-                            <th>S.No</th>
-                            <th>Date</th>
-                            <th>Main Category</th>
-                            <th>Category</th>
-                            <th>Items Sold</th>
-                            <th>Total Orders</th>
-                            <th>Grand Total</th>
-                            <th>Payment Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {{-- @foreach ($data as $item) --}}
-                         @php $i = 1; @endphp
-                         @forelse($data['list'] as $categoryId => $dataItem)
-                    <tr>
-                        <td>{{ $i++ }}</td>
-                    
-                        <td>{{ \Carbon\Carbon::parse($dataItem->order_date)->format('d-m-Y') }}</td>
-                        <td></td>
-                        <td>{{ $dataItem->category->pluck('category_name')->unique()->join(', ') ?? '-' }}</td>
-                        <td>{{ $dataItem->orderItems->sum('item_qty') ?? 0 }}</td>
-                        <td>{{ $dataItem->orderItems->count() ?? 0 }}</td>
-                        <td class="fw-medium text-dark">{{ $dataItem->total ?? '0.00' }}</td>
-                        <td>
-                            <span class="badge badge-soft-{{ $dataItem->status == 'Delivered' ? 'success' : 'danger' }}">
-                                {{ $dataItem->status ?? '-' }}
-                            </span>
-                        </td>
-                    </tr>
-                          @empty
-                        <tr>
-                            <td colspan="5" class="text-center">No records found</td>
-                        </tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-            <!-- table end -->
+
+                <div class="table-responsive table-nowrap">
+                    <table class="table mb-0 border datatable">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Date</th>
+                                <th>Main Category</th>
+                                <th>Category</th>
+                                <th>Items Sold</th>
+                                <th>Total Orders</th>
+                                <th>Grand Total</th>
+                                <th>Payment Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($data['list'] as $item)
+                                <tr> 
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($item['date'])->format('d-m-Y') }}</td>
+                                    <td>{{ $item['main_category'] ?? '-' }}</td>
+                                    <td>{{ $item['category'] ?? '-' }}</td>
+                                    <td>{{ $item['items_sold'] }}</td>
+                                    <td>{{ $item['total_orders'] }}</td>
+                                    <td>{{ number_format($item['grand_total'], 2) }}</td>
+                                    <td>
+                                        <span class="badge {{ str_contains($item['status'], 'Delivered') ? 'bg-success' : 'bg-danger' }}">
+                                            {{ $item['status'] }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+             
           
         </div>
 
@@ -193,6 +189,28 @@
 <!-- End Content -->  
 
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+
+<script>
+$(document).ready(function() {
+    $('#filterForm').on('submit', function(e) {
+        var startDate = $('#start_date').val();
+        var endDate = $('#end_date').val();
+
+        if (startDate && !endDate) {
+            e.preventDefault(); // stop form submission
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Please select End Date!',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+        }
+    });
+});
+</script>
 
 @endsection

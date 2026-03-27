@@ -23,19 +23,24 @@ class DashboardCtrl extends Controller
 
     public function index()
     {
+       $authUser = Auth::user();
+       $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+        
         $data['totalProducts'] = 1000;
         $data['current_date'] = now()->format('Y-m-d');
 
         $startDate = now()->subDays(6)->startOfDay();
         $endDate = now()->endOfDay();
+
    
 
         $data['startDate'] = $startDate->toDateString();
         $data['endDate'] = $endDate->toDateString();
-
         $data = $this->orderRepository->countOrder($startDate, $endDate);
-        
-        return view('admin.dashboard.index', $data);
+        $data['online_status'] = Tenant::where('id', $tenantId)->pluck('online_status')->first() ;
+    
+        return view('admin.dashboard.index', $data );
     }
 
     

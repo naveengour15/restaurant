@@ -15,10 +15,10 @@
 
             <div class="form-check form-switch">
             <input class="form-check-input" id="onoffstatus" 
-                    type="checkbox" name="online_status" value="offline">
-            <label class="form-check-label text-danger" for="onoffstatus">
-                Offline
-            </label>
+                    type="checkbox" name="online_status" value=" {{ $online_status == 'online' ? 'Online' : 'Offline' }}" {{ $online_status == 'online' ? 'checked' : '' }}>
+            <label class="form-check-label {{ $online_status == 'online' ? 'text-success' : 'text-danger' }}" for="onoffstatus">
+                {{ $online_status == 'online' ? 'Online' : 'Offline' }}
+                </label>
             </div>
  
             <a href="#" class="btn btn-white d-inline-flex align-items-center"><i class="icon-folder-sync me-2"></i>Sync Data</a>
