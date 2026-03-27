@@ -28,6 +28,8 @@ class HomeCtrl extends Controller
     {
         $data = $this->qrRepository->index($request);
 
+        
+
         // If it's an AJAX request (for category click), return partial
         if ($request->ajax()) {
             $itemHtml = view(
@@ -146,6 +148,68 @@ class HomeCtrl extends Controller
         }
 
         abort(404);
+    }
+
+    public function getCartQty(Request $request)
+    {
+        $tenantId = $request->tenant_id ?? optional($request->tenant)->id;
+        $tableNo  = $request->table_no ?? session('table_no');
+
+        if (!$tenantId || !$tableNo) {
+            return response()->json([
+                'status' => false,
+                'cartQty' => 0
+            ]);
+        }
+
+        $tableNo = 'Table '.$tableNo;
+
+        $cart = PosCart::with([
+                'items' => function($q){
+                    $q->where('status', 'pending');
+                }
+            ])
+            ->where('tenant_id', $tenantId)
+            ->where('table_no', $tableNo)
+            ->where('order_from', 'QR')
+            ->where('status', 'Active')
+            ->first();
+
+        $cartQty = 0;
+
+        if($cart && $cart->items){
+
+            foreach($cart->items as $item){
+
+                // item qty
+                $itemQty = !empty($item->variation_id)
+                    ? $item->variation_qty
+                    : $item->item_qty;
+
+                // addons qty
+                $addonsQty = 0;
+
+                if(!empty($item->addons)){
+                    $addons = is_string($item->addons)
+                        ? json_decode($item->addons, true)
+                        : $item->addons;
+
+                    foreach($addons as $addon){
+                        $addonsQty += (int)$addon['qty'];
+                    }
+                }
+
+                $cartQty += $itemQty + $addonsQty;
+            }
+        }
+        // echo "<pre>";
+        // print_r($cartQty);
+        // die;
+
+        return response()->json([
+            'status'  => true,
+            'cartQty' => $cartQty
+        ]);
     }
      // ***************delete cart item*********************
     public function deleteCartItem(Request $request)
@@ -627,7 +691,7 @@ public function updateCartQty(Request $request)
             ? $offerPrice
             : $price;
 
-        $cartItem = PosCartItemsDetail::create([
+        $cartItemData = PosCartItemsDetail::create([
             'cart_id' => $cart->id,
             'item_id' => $itemId,
             'variation_id' => $variationId,

@@ -65,6 +65,7 @@ $(document).on('click', '.increase, .decrease', function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
         }
     })
     .catch(err => console.error(err));
@@ -112,6 +113,7 @@ $(document).on('click','.remove-item',function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
 
             if(res.cartQty == 0){
                 // ✅ Cart empty text
@@ -122,6 +124,8 @@ $(document).on('click','.remove-item',function(){
 
                 // 🔥 HIDE ORDER BUTTON
                 $('.home01-checkout-btn').hide();
+
+                
             }
 
         }
@@ -352,6 +356,8 @@ $(document).on('click', '.sendToKitchen', function(){
 
             // Cart count reset
            loadSendCard(); 
+
+           loadCartQtyOnly();
 
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
@@ -599,9 +605,54 @@ document.addEventListener('click', function(e){
                 console.log('✅ Addon updated in DB');
                 $('#cartTotalPrice').text('₹ '+res.cartTotal);
                $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+
+               loadCartQtyOnly();
             }
         })
         .catch(err => console.error(err));
 
     });
     </script>
+
+    <script>
+function loadCartQtyOnly() {
+
+    const cartIcon = document.querySelector('.home01-cart-box');
+
+    if(!cartIcon) return;
+
+    const tableId  = cartIcon.dataset.table;
+    const tenantId = cartIcon.dataset.tenant;
+    const qrmenu = 'true';
+
+    fetch(`/cart/qty?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        const badge = document.getElementById('cartQtyBadge');
+
+        if (!badge) return;
+
+        const qty = data.cartQty ?? 0;
+
+       if (qty > 0) {
+            badge.innerText = qty;
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.justifyContent = 'center';
+        } else {
+            badge.innerText = '';
+            badge.style.display = 'none';
+        }
+
+    })
+    .catch(err => console.error('Cart qty error:', err));
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    loadCartQtyOnly();
+});
+</script>
