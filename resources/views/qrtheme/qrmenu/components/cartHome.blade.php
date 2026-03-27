@@ -30,8 +30,29 @@
                                     ({{ $item->variation_name }})
                                 @endif
                             </h4>
+
+                            @php
+                                if(!empty($item->variation_id)){
+
+                                        $price = (!empty($item->variation_offer_price) && $item->variation_offer_price > 0)
+                                            ? $item->variation_offer_price
+                                            : $item->variation_price;
+
+                                        $qty = $item->variation_qty;
+                                    } else {
+                                    $price = !empty($item->item_offer_price) 
+                                        ? $item->item_offer_price 
+                                        : $item->item_price;
+
+                                    
+                                }
+
+                                $itemtotal = $price ;
+                            @endphp
+
+                           
                             <span class="price">
-                                ₹ <span class="itemTotal">{{ number_format($item->total, 2, '.', '') }}</span>
+                                ₹ <span class="itemTotal">{{ number_format($itemtotal, 2, '.', '') }}</span>
                             </span>
                         </div>
 
@@ -65,6 +86,92 @@
                         </div>
                     </div>
 
+                    {{-- ✅ ADDONS SHOW --}}
+                       
+                        @if(!empty($item->addons))
+
+                            @php
+                                $addonsArr = is_string($item->addons) 
+                                    ? json_decode($item->addons, true) 
+                                    : $item->addons;
+                            @endphp
+
+                            @if(!empty($addonsArr) && is_array($addonsArr))
+
+                                {{-- 🔹 Addons Label --}}
+                                <div style="padding-left:60px; font-size:12px; color:#777; margin-top:5px;">
+                                    Addons
+                                </div>
+
+                                @foreach($addonsArr as $addon)
+
+                                    @if($addon['qty'] > 0)
+
+                                        <div class="cart-item addon-item" style="padding-left:50px;">
+
+                                            {{-- ❌ image removed (space maintained) --}}
+                                            <div style="width:40px;"></div>
+
+                                            <div class="item-text">
+                                                <h4 style="font-size:13px; margin:0;">
+                                                    ➕ {{ $addon['name'] }}
+                                                </h4>
+
+                                                <span class="price">
+                                                    ₹ {{ $addon['offer_price'] > 0 ? $addon['offer_price'] : $addon['price'] }}
+                                                </span>
+                                            </div>
+
+                                            <div class="item-action">
+
+                                                <div class="home01-qty-box">
+
+                                                    {{-- ➖ Decrease --}}
+                                                    <button class="count addon-decrease"
+                                                        data-id="{{ $addon['id'] }}"
+                                                        data-item="{{ $item->item_id }}"
+                                                        data-variant="{{ $item->variation_id }}"
+                                                        @if($addon['qty'] <= 1) disabled @endif
+                                                    >
+                                                        -
+                                                    </button>
+
+                                                    <span class="countNum" id="addon-qty-{{ $item->variation_id }}-{{ $addon['id'] }}">
+                                                        {{ $addon['qty'] }}
+                                                    </span>
+
+                                                    {{-- ➕ Increase --}}
+                                                    <button class="count addon-increase"
+                                                        data-id="{{ $addon['id'] }}"
+                                                        data-item="{{ $item->item_id }}"
+                                                        data-variant="{{ $item->variation_id }}"
+                                                    >
+                                                        +
+                                                    </button>
+
+                                                    {{-- ❌ Delete --}}
+                                                    <span class="remove-addon" style="cursor:pointer; margin-left:8px;"
+                                                        data-id="{{ $addon['id'] }}"
+                                                        data-item="{{ $item->item_id }}"
+                                                        data-variant="{{ $item->variation_id }}">
+                                                        <i class="fa fa-xmark"></i>
+                                                    </span>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    @endif
+
+                                @endforeach
+
+                            @endif
+
+                        @endif
+                          {{-- ✅ ADDONS SHOW end --}}
+
                 @endforeach
 
             @else
@@ -78,10 +185,10 @@
             @if ($cart)
                 <div class="price-row total">
                     <span id="cartTotalQty">
-                        Total ({{ $cart->items->sum('variation_qty') }} items)
+                         Total ({{ $cartQty ?? 0 }} items)
                     </span>
                     <span id="cartTotalPrice">
-                        ₹ {{ number_format($cart->items->sum('total'), 2, '.', '') }}
+                        ₹ {{ number_format($cartTotal ?? 0, 2, '.', '') }}
                     </span>
                 </div>
             @endif

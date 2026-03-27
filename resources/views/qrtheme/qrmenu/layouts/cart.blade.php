@@ -460,15 +460,25 @@ document.addEventListener('click', function(e){
 
         if (!addons || addons.length === 0) return '';
 
+        // 🔥 check: koi bhi addon qty > 0 hai kya
+        let hasActiveAddon = false;
+
         let html = `<div class="addon-box" id="addon-box-${variantId}" style="display:none;">`;
 
         html += `<h5 style="margin:5px 0;">Addons</h5>`;
 
         addons.forEach(a => {
+
+            let qty = a.qty || 0; // ✅ controller se aa raha
+
+            if(qty > 0){
+                hasActiveAddon = true;
+            }
+
             html += `
             <div class="variant-item">
                 <div class="variant-left">
-                    <img src="${a.image ? '/addons/'+a.image : '/adminAssests/imgfood/food-1.png'}">
+                      +
                     <div class="item-text">
                         <h4>${a.name}</h4>
                         <span>₹ ${a.offer_price > 0 ? a.offer_price : a.price}</span>
@@ -482,7 +492,7 @@ document.addEventListener('click', function(e){
                         -
                     </button>
 
-                    <span id="addon-qty-${variantId}-${a.id}">0</span>
+                    <span id="addon-qty-${variantId}-${a.id}">${qty}</span>
 
                     <button class="addon-increase" 
                         data-id="${a.id}" 
@@ -498,6 +508,13 @@ document.addEventListener('click', function(e){
         });
 
         html += `</div>`;
+
+        // 🔥 AUTO SHOW (main logic)
+        setTimeout(() => {
+            if(hasActiveAddon){
+                $(`#addon-box-${variantId}`).show();
+            }
+        }, 50);
 
         return html;
     }
@@ -580,6 +597,8 @@ document.addEventListener('click', function(e){
         .then(res => {
             if(res.status){
                 console.log('✅ Addon updated in DB');
+                $('#cartTotalPrice').text('₹ '+res.cartTotal);
+               $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
             }
         })
         .catch(err => console.error(err));

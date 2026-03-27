@@ -26,9 +26,17 @@
                             ? ($item->variation_qty ?? 0)
                             : ($item->item_qty ?? 0);
 
-                        $item_price = !empty($item->variation_id)
-                            ? ($item->variation_offer_price ?? $item->variation_price)
-                            : ($item->item_offer_price ?? $item->item_price);    
+                       $item_price = !empty($item->variation_id)
+                                    ? (
+                                        (!empty($item->variation_offer_price) && $item->variation_offer_price > 0)
+                                            ? $item->variation_offer_price
+                                            : $item->variation_price
+                                    )
+                                    : (
+                                        (!empty($item->item_offer_price) && $item->item_offer_price > 0)
+                                            ? $item->item_offer_price
+                                            : $item->item_price
+                                    );
                     @endphp
 
                     <div class="billorderpay_item">
@@ -66,14 +74,14 @@
         </div>
 
         <!-- Promo -->
-        <div class="home01-promo-box">
+        {{-- <div class="home01-promo-box">
             <input class="promocode" type="text" placeholder="Promo Code">
             <button id="openOfferBtn">Apply</button>
-        </div>
+        </div> --}}
 
-        <div class="home01-view-promo">
+        {{-- <div class="home01-view-promo">
             <a class="promooffer" id="openFilterBtn">View Promo Code</a>
-        </div>
+        </div> --}}
 
         <!-- Price -->
         <div class="home01-price-box">
@@ -124,7 +132,7 @@
 </div>
 
 <!-- Promo Popup -->
-<div class="filter-popoup-section">
+{{-- <div class="filter-popoup-section">
     <div class="filter-overlay">
         <div class="filter-box">
             <div class="filter-header">
@@ -165,7 +173,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> --}}
 
 <style>
 #billSection {
