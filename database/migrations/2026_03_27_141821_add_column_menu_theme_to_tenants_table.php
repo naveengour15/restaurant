@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('tenants', function (Blueprint $table) {
-             $table->string('menu_theme')->nullable()->after('qr_theme');
+             $table->string('menu_theme')->nullable()->after('qr_theme'); 
              $table->string('website_color_theme')->nullable()->after('qr_theme');
-        });
+        }); 
     }
 
     /**
