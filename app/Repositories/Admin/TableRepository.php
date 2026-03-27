@@ -272,7 +272,7 @@ class TableRepository implements TableRepositoryInterface
 
  
 
-    public function generateQr($tenantId, $tableId)
+    public function generateQr1($tenantId, $tableId)
     {
         
         $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
@@ -306,6 +306,48 @@ class TableRepository implements TableRepositoryInterface
             'qr_image_url' => $fullUrl, 
             'qr_scan_url'  => $url,   
             'path'         => $fileName
+        ];
+    }
+
+    public function generateQr($tenantId, $tableId)
+    {
+        $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
+
+        // QR Renderer
+        $renderer = new ImageRenderer(
+            new RendererStyle(300),
+            new SvgImageBackEnd()
+        );
+
+        $writer = new Writer($renderer);
+
+        // Generate QR SVG
+        $qrCode = $writer->writeString($url);
+
+        // File name & path
+        $fileName = 'qrcodes/tenant_' . $tenantId . '/table_' . $tableId . '.svg';
+        $filePath = public_path($fileName);
+
+        // ✅ Ensure directory exists
+        $directory = dirname($filePath);
+        if (!\File::exists($directory)) {
+            \File::makeDirectory($directory, 0755, true);
+        }
+
+        // Delete old file if exists
+        if (\File::exists($filePath)) {
+            \File::delete($filePath);
+        }
+
+        // Save new file
+        \File::put($filePath, $qrCode);
+
+        $fullUrl = asset($fileName);
+
+        return [
+            'qr_image_url' => $fullUrl,
+            'qr_scan_url'  => $url,
+            'path'         => $filePath
         ];
     }
 
