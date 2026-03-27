@@ -15,13 +15,25 @@
 
         <div class="food-content-box">
 
-            <h3>{{ $item->item_name }}</h3>
+            {{-- <h3>{{ $item->item_name }}</h3> --}}
+            <h3>
+                {{ $item->item_name }} 
+                {{ ($item->variations && $item->variations->count()) 
+                    ? '(' . $item->variations->pluck('size')->implode(' | ') . ')' 
+                    : '' 
+                }}
+            </h3>
 
             {{-- optional description --}}
             {{-- <p>{{ $item->description ?? '' }}</p> --}}
 
             <h4 class="pricebx">
-                ₹ {{ number_format($item->price ?? 0, 2) }}
+                ₹ {{ ($item->variations && $item->variations->count()) 
+                    ? $item->variations->pluck('price')->map(function($p){
+                        return number_format($p,2);
+                    })->implode(' | ') 
+                    : 0 
+                }}
             </h4>
 
             <div class="food-bottom-box">
@@ -33,7 +45,7 @@
                     </span>
 
                     <span class="time">
-                        ⏱ 30min
+                       ⏱ {{ \Carbon\Carbon::parse($item->cooking_time)->format('i') }} min
                     </span>
 
                 </div>
