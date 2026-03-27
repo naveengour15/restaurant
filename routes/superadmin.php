@@ -26,7 +26,10 @@ Route::middleware(['web'])->group(function () {
 
 
       Route::resource('users', UserCtrl::class);
+
+      Route::put('/payment-option/{id}', [UserCtrl::class, 'changeStatus'])->name('users.payment_option.update');
       Route::put('/store-status/{id}', [UserCtrl::class, 'changeStoreStatus'])->name('users.store_status.update');
-       
+
+
     });
 });
