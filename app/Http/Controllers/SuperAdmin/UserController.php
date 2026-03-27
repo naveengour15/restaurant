@@ -35,7 +35,7 @@ class UserController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data   = $this->userRepository->edit($request, $id);    
+        $data   = $this->userRepository->update($request, $id);    
         return redirect()->route('superadmin.users.index')->with($data['status'], $data['msg']);
     }
 

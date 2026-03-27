@@ -100,6 +100,8 @@ class UserRepository implements UserRepositoryInterface
             'status' => 'required|in:active,inactive',
             'css_theme' => 'nullable|array',
             'theme' => 'nullable|string',
+            'qr_theme' => 'nullable|string',
+            'menu_theme' => 'nullable|string',
 
         ]);
 
@@ -132,7 +134,8 @@ class UserRepository implements UserRepositoryInterface
                 'status' => $validated['status'],
                 'css_theme' => $validated['css_theme'],
                 'theme' => $validated['theme'],
-
+                'qr_theme' => $validated['qr_theme'],
+                'menu_theme' => $validated['menu_theme'],
             ];
 
             if ($request->hasFile('qrcodeimage')) {

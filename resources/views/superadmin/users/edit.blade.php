@@ -547,30 +547,67 @@
 
                                 </div>
 
-                                <div class="col-md-4">
-
-
+                                <div class="col-md-3">
+                                    <div class="form-group mb-2">
+                                        <label class="form-label" for="status"> System Type</label>
+                                        <select name="system_type" class="form-control system_type">
+                                                <option value="POS"
+                                                    {{ old('system_type', $tenant->system_type ?? '') == 'POS' ? 'selected' : '' }}>
+                                                    POS</option>
+                                                <option value="Menu"
+                                                    {{ old('system_type', $tenant->system_type ?? '') == 'Menu' ? 'selected' : '' }}>
+                                                    Menu</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3">
                                     <div class="form-group">
-                                        <label class="form-label" for="theme">Theme Selection</label>
+                                        <label class="form-label" for="theme">Theme</label>
                                         <div class="form-control-wrap">
-                                            <select name="theme" class="form-control">
+                                            <select name="theme" class="form-control theme">
+                                                <option value="">Select Theme</option>
                                                 <option value="webapp"
                                                     {{ old('theme', $tenant->theme ?? '') == 'webapp' ? 'selected' : '' }}>
-                                                    Theme 1 (Default)</option>
-                                                <option value="webapp2"
-                                                    {{ old('theme', $tenant->theme ?? '') == 'webapp2' ? 'selected' : '' }}>
-                                                    Theme 2</option>
-                                                <option value="webapp3"
-                                                    {{ old('theme', $tenant->theme ?? '') == 'webapp3' ? 'selected' : '' }}>
-                                                    Theme 3</option>
-                                                <option value="webapp4"
-                                                    {{ old('theme', $tenant->theme ?? '') == 'webapp4' ? 'selected' : '' }}>
-                                                    Theme 4</option>
-                                              <option value="webapp5" {{ old('theme', $tenant->theme ?? '') == 'webapp5' ? 'selected' : '' }}>Theme 5</option> 
-                                              <option value="webapp6" {{ old('theme', $tenant->theme ?? '') == 'webapp6' ? 'selected' : '' }}>Theme 6</option> 
+                                                    webapp (Default)</option>                                  
                                             </select>
                                         </div>
                                         @error('theme')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 qrtheme">
+                                    <div class="form-group">
+                                        <label class="form-label" for="qr_menu">Qr Theme</label>
+                                        <div class="form-control-wrap">
+                                            <select name="qr_menu" class="form-control qr_menu">
+                                                <option value="">Select Qr Theme</option>
+                                                <option value="qrmenu"
+                                                    {{ old('qr_menu', $tenant->qrtheme ?? '') == 'qrmenu' ? 'selected' : '' }}>
+                                                    Qr Menu (Default)</option>                                  
+                                            </select>
+                                        </div>
+                                        @error('qr_menu')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="menu_theme">Menu Theme</label>
+                                        <div class="form-control-wrap">
+                                            <select name="menu_theme" class="form-control menu_theme">
+                                                
+                                                <option value="">Select Menu Theme</option>
+                                                <option value="generalmenu"                                                
+                                                    {{ old('menu_theme', $tenant->menutheme ?? '') == 'generalmenu' ? 'selected' : '' }}>
+                                                    General Menu (Default)</option>                                  
+                                            </select>
+                                        </div>
+                                        @error('menu_theme')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -597,30 +634,10 @@
 
 
 @push('scripts')
+
+<script src="{{ asset('adminAssests/js/jquery-3.7.1.min.js') }}"></script>
     <script>
-        // const chooseFile = document.getElementById("choose-file");
-        // const imgPreview = document.getElementById("img-preview");
-        // const myimage = document.getElementById("myimage");
-        // chooseFile.addEventListener("change", function () {
-        //   getImgData();
-        // });
-
-        // function getImgData() {
-        //   const files = chooseFile.files[0];
-        //   if (files) {
-        //     const fileReader = new FileReader();
-        //     fileReader.readAsDataURL(files);
-        //     fileReader.addEventListener("load", function () {
-        //       myimage.src =  this.result;
-        //     });    
-        //   }
-        // }
-        // imgPreview.addEventListener("click", function () {
-        //     chooseFile.click();
-        // });
-
-
-
+       
         const chooseFile = document.getElementById("choose-file");
         const imgPreview = document.getElementById("img-preview");
         const myimage = document.getElementById("myimage");
@@ -708,6 +725,18 @@
         }
         faviconimgPreview.addEventListener("click", function() {
             faviconchooseFile.click();
+        });
+
+
+        $(document).on('change', '.system_type', function(){
+           let systmeType = $(this).val();
+           
+           if(systmeType == 'POS') {
+                $('.qrtheme').show();
+           } else {
+                $('.qr_menu').val('');
+                $('.qrtheme').hide();
+           }
         });
     </script>
 @endpush
