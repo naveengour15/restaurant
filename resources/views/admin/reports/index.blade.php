@@ -32,21 +32,24 @@
     <!-- Tabs -->
     <ul class="nav nav-tabs nav-bordered nav-bordered-primary mb-4" role="tablist">
         <li class="nav-item">                                             
-            <a href="earning-report.html" class="nav-link d-flex align-items-center active"><i class="icon-badge-dollar-sign me-2"></i>Earning Report</a>
+            <a href="{{ route('admin.reports.index') }}" class="nav-link d-flex align-items-center active {{ request()->routeIs('admin.order.report') ? 'active' : '' }}"><i class="icon-badge-dollar-sign me-2"></i>Earning Report</a>
         </li>
         <li class="nav-item">
-            <a href="order-report.html" class="nav-link d-flex align-items-center"><i class="icon-list-todo me-2"></i>Order Report</a>
+            <a href="{{ route('admin.order.report') }}" class="nav-link d-flex align-items-center"><i class="icon-list-todo me-2"></i>Order Report</a>
         </li>
         <li class="nav-item">
-            <a href="sales-report.html" class="nav-link d-flex align-items-center"><i class="icon-shopping-bag me-2"></i>Sales Report</a>
+            <a href="{{ route('admin.sales.report') }}" class="nav-link d-flex align-items-center"><i class="icon-shopping-bag me-2"></i>Sales Report</a>
         </li>
         <li class="nav-item">
-            <a href="customer-report.html" class="nav-link d-flex align-items-center"><i class="icon-users me-2"></i>Customer Report</a>
+            <a href="{{ route('admin.customer.report') }}" class="nav-link d-flex align-items-center"><i class="icon-users me-2"></i>Customer Report</a>
         </li>
         <li class="nav-item">
-            <a href="audit-report.html" class="nav-link d-flex align-items-center"><i class="icon-hourglass me-2"></i>Audit Logs</a>
+            <a href="{{ route('admin.audit.report') }}" class="nav-link d-flex align-items-center"><i class="icon-hourglass me-2"></i>Audit Logs</a>
         </li>
     </ul>  
+
+
+    
     <!-- Tabs -->
 
     <!-- card start -->

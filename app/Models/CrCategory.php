@@ -40,6 +40,7 @@ class CrCategory extends Model
     {
         $savedata = new CrCategory();
         $savedata->category_name = $data['category_name'];
+        $savedata->main_category_id = $data['main_category_id'];
         $savedata->tenant_id = $data['tenant_id'];
         if (!empty($data['image'])) {
             $savedata->image = $data['image'];
@@ -61,6 +62,10 @@ class CrCategory extends Model
 
         if(isset($data['category_name'])){
             $savedata->category_name = $data['category_name'];
+        }
+
+        if(isset($data['main_category_id'])){
+            $savedata->main_category_id = $data['main_category_id'];
         }
 
         if(isset($data['status'])){
@@ -129,6 +134,11 @@ class CrCategory extends Model
     public function items()
     {
         return $this->hasMany(CrItem::class, 'category_id');
-    }   
+    }  
+    
+    public function main_category()
+    {
+        return $this->belongsTo(CrMainCategory::class, 'main_category_id');
+    }  
    
 }

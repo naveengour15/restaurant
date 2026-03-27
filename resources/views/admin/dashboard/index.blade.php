@@ -51,7 +51,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">6986<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_orders }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Total Orders</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
@@ -68,7 +68,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">₹ 7516<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">₹ {{$total_sales }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Total Sales</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-primary count-icon border-end border-primary border-2">
@@ -85,7 +85,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">₹ 25.36<span class="badge badge-sm bg-danger text-white rounded-pill ms-2">-8.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">₹ {{ $average_value }} <span class="badge badge-sm bg-danger text-white rounded-pill ms-2">-8.5%</span></h4>
                             <p class="mb-0">Average Value</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-orange count-icon border-end border-orange border-2">
@@ -102,7 +102,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <h4 class="d-inline-flex align-items-center mb-2">496<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{ $total_reservation }}<span class="badge badge-sm bg-success text-white rounded-pill ms-2">+12.5%</span></h4>
                             <p class="mb-0">Reservations</p>
                         </div>
                         <div class="avatar avatar-lg avatar-rounded bg-success count-icon border-end border-success border-2">
@@ -152,7 +152,7 @@
                             </div>
                             <div>
                                 <p class="mb-1">Total Revenue</p>
-                                <h4 class="mb-0">₹ 3989</h4>
+                                <h4 class="mb-0 total_revenue" >₹ 0</h4>
                             </div>
                         </div>
                         <p class="d-inline-flex align-items-center mb-0"><i class="icon-square text-primary me-1"></i>Revenue</p>
@@ -178,41 +178,49 @@
                                 <li>
                                     <a href="javascript:void(0);" class="dropdown-item">All</a>
                                 </li>
+                                @foreach ($items as $item)
+                                    
+                              
                                 <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Sea Food</a>
+                                    <a href="javascript:void(0);" class="dropdown-item" data-id="{{ $item->id }}">{{ $item->item_name}}</a>
                                 </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Pizza</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Salads</a>
-                                </li>
+
+                                  @endforeach
                             </ul>
                         </div>		
                     </div>
+                    
+                    @foreach($max_order_items as $item)
+                    @if($loop->first)
                     <div class="badge badge-soft-success text-start d-flex align-items-center text-wrap px-3 py-2 mb-3">
-                        <img src="assets/img/icons/spark.png" alt="icon" class="img-fluid me-2">
-                        Most Ordered : Veggie Supreme Pizza 
+                        <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="icon" class="img-fluid me-2" style="width:50px">
+                        Most Ordered : {{$item->item->item_name }}
                     </div>
+
                     <div class="d-flex align-items-center border rounded p-2 mb-3">
                         <a href="#" class="avatar avatar-lg avatar-rounded me-2">
-                            <img src="assets/img/category/category-02.png" alt="food" class="img-fluid">
+                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}"  alt="food" class="img-fluid">
                         </a>
                         <div>
-                            <h6 class="fs-14 fw-semibold mb-1"><a href="#">Veggie Supreme Pizza</a></h6>
-                            <p class="fs-13 mb-0">No of Orders : 520</p>
+                            <h6 class="fs-14 fw-semibold mb-1"><a href="#">{{$item->item->item_name }}</a></h6>
+                            <p class="fs-13 mb-0">No of Orders : {{$item->total_qty }}</p>
                         </div>
                     </div>
+                    @else
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> Chicken Taco</h6>
+                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> {{$item->item->item_name }}</h6>
                         <div class="d-flex align-items-center gap-4 w-50">
                             <div class="progress-stacked progress-sm w-100">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: 85%" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100"></div>
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{$item->total_qty }}%" aria-valuenow="{{$item->total_qty }}" aria-valuemin="0" aria-valuemax="100"></div>
                             </div>
-                            <p class="fs-14 text-dark fw-medium mb-0">250</p>
+                            <p class="fs-14 text-dark fw-medium mb-0">{{$item->total_qty }}</p>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
+                    @endif
+
+                    
+                    @endforeach
+                    {{-- <div class="d-flex align-items-center justify-content-between mb-3">
                         <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#3</span> Grilled Chicken</h6>
                         <div class="d-flex align-items-center gap-4 w-50">
                             <div class="progress-stacked progress-sm w-100">
@@ -238,7 +246,7 @@
                             </div>
                             <p class="fs-14 text-dark fw-medium mb-0">120</p>
                         </div>
-                    </div>
+                    </div> --}}
                 </div> 
             </div> 
         </div> 
@@ -246,7 +254,7 @@
     </div>
     
 
-    
+{{--     
     <div class="row">
 
         <div class="col-lg-6 col-xxl-4 d-flex">
@@ -743,7 +751,7 @@
             </div> 
         </div> 
 
-    </div>
+    </div> --}}
     
                     
 </div>
@@ -751,41 +759,108 @@
 @endsection
 
 
-
 @push('scripts')
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    
-    <script src="https://www.gstatic.com/charts/loader.js"></script>
-    
-    <script>
-     $('#onoffstatus').on('change', function() {
-        let isChecked = $(this).is(':checked');
-        let status = isChecked ? 'online' : 'offline';
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-        let label = $(this).next('label');
+<script src="https://www.gstatic.com/charts/loader.js"></script>
 
-            if(isChecked) {
-            label.text('Online')
-                .removeClass('text-danger')
-                .addClass('text-success');
-            } else {
-            label.text('Offline')
-                .removeClass('text-success')
-                .addClass('text-danger');
-            }
+<!-- Moment.js (REQUIRED) -->
+<script src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<!-- DateRangePicker CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 
-            $.ajax({
-                 url: "{{ route('admin.update-online-status') }}",
-                type: 'POST',
-                 data: {
-                    online_status: status,
-                    ajax: true,
-                    _token: "{{ csrf_token() }}" 
-                },
-                success: function(res) {
-                console.log(res);
+<!-- DateRangePicker JS -->
+<script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<script>
+console.log('test');
+    console.log(typeof $.fn.daterangepicker);
+function loadRevenueChart(type = 'weekly') {    
+    let url = "{{ route('admin.revenue-data') }}" + "?type=" + type;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(res => {
+
+        var options = {
+            series: [{
+                name: 'Revenue',
+                data: res.data
+            }],
+            chart: {
+                height: 220,
+                type: 'bar',
+                toolbar: { show: false }
+            },
+            plotOptions: {
+                bar: {
+                    borderRadius: 10,
+                    dataLabels: { position: 'top' }
                 }
-            });
-        });
-    </script>
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return "₹ " + val.toLocaleString();
+                },
+                offsetY: -20
+            },
+            xaxis: {
+                categories: res.labels
+            },
+            yaxis: {
+                labels: {
+                    formatter: function (val) {
+                        return "₹ " + val.toLocaleString();;
+                    }
+                }
+            },
+            colors: ['#0D76E1']
+        };
+        console.log(res.total_revenue);
+        $('.total_revenue').html("₹ "+res.total_revenue);
+        document.querySelector("#revenue-chart").innerHTML = "";
+        var chart = new ApexCharts(document.querySelector("#revenue-chart"), options);
+        chart.render();
+    });
+}
+
+loadRevenueChart('weekly');
+
+$('.dropdown-item').click(function () {
+    let type = $(this).text().toLowerCase();
+    loadRevenueChart(type);
+});
+
+$('#onoffstatus').on('change', function() {
+    let isChecked = $(this).is(':checked');
+    let status = isChecked ? 'online' : 'offline';
+
+    let label = $(this).next('label');
+
+    if(isChecked) {
+        label.text('Online')
+        .removeClass('text-danger')
+        .addClass('text-success');
+    } else {
+        label.text('Offline')
+        .removeClass('text-success')
+        .addClass('text-danger');
+    }
+
+    $.ajax({
+            url: "{{ route('admin.update-online-status') }}",
+        type: 'POST',
+            data: {
+            online_status: status,
+            ajax: true,
+            _token: "{{ csrf_token() }}" 
+        },
+        success: function(res) {
+        console.log(res);
+        }
+    });
+});
+
+</script>
 @endpush

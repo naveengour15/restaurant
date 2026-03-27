@@ -21,4 +21,8 @@ use App\Http\Controllers\QrMenu\HomeCtrl;
 Route::get('/item-variants/{item}', [HomeCtrl::class, 'getVariants'])->name('item.variants');
 
 Route::post('/send-to-kitchen', [HomeCtrl::class, 'sendToKitchen'])->name('send.to.kitchen');
+
+Route::get('/bill/ajax', [HomeCtrl::class, 'loadBill'])->name('bill.ajax'); 
+
+Route::get('/send-card/ajax', [HomeCtrl::class, 'loadSendCard'])->name('send.card.ajax');
  

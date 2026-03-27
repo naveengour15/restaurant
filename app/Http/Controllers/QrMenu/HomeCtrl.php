@@ -64,7 +64,7 @@ class HomeCtrl extends Controller
             //         ->where('status', 'Active')
             //         ->first();
             $cart = PosCart::with(['items' => function($q){
-                                $q->where('status', 'Pending');
+                                $q->where('status', 'pending');
                             }, 'items.item'])
                             ->where('tenant_id', $tenantId)
                             ->where('table_no', $tableNo)
@@ -178,12 +178,12 @@ class HomeCtrl extends Controller
 
                     // 🔥 Cart tabhi mile jab pending items ho
                     ->whereHas('items', function($q){
-                        $q->where('status', 'Pending');
+                        $q->where('status', 'pending');
                     })
 
                     // 🔥 Sirf pending items load karo
                     ->with(['items' => function($q){
-                        $q->where('status', 'Pending');
+                        $q->where('status', 'pending');
                     }])
 
                     ->first();
@@ -443,8 +443,70 @@ class HomeCtrl extends Controller
             'message' => 'Order sent to kitchen'
         ]);
     }
+    public function loadBill(Request $request)
+    {
+        if($request->ajax()){
 
+            $tenantId = $request->tenant_id ?? null;
+            $tableNo  = $request->table_no ?? null;
 
+            if (!$tenantId || !$tableNo) {
+                return response()->json(['error' => 'Missing data'], 404);
+            }
+
+            $tableNo = 'Table '.$tableNo;
+
+            $cartKichen = PosCart::with([
+                'items' => function($q){
+                    $q->where('status','!=','pending'); // ✅ only completed items
+                },
+                'items.item'
+            ])
+            ->where('tenant_id', $tenantId)
+            ->where('table_no', $tableNo)
+            ->where('order_from', 'QR')
+            ->where('status', 'Active')
+            ->first();
+
+            return view(
+                'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
+                compact('cartKichen')
+            );
+        }
+
+        abort(404);
+    }
+
+    public function loadSendCard(Request $request)
+    {
+        if($request->ajax()){
+
+            $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
+            $tableNo  = $request->table_no ?? session('table_no');
+
+            if (!$tenantId || !$tableNo) {
+                return '';
+            }
+
+            $tableNo = 'Table '.$tableNo;
+
+            $cart = PosCart::with(['items' => function($q){
+                    $q->where('status','!=','pending');
+                }])
+                ->where('tenant_id', $tenantId)
+                ->where('table_no', $tableNo)
+                ->where('order_from', 'QR')
+                ->where('status', 'Active')
+                ->first();
+
+            return view(
+                'qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',
+                compact('cart')
+            );
+        }
+
+        return '';
+    }
     
     
 

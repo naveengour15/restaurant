@@ -197,6 +197,22 @@ $(document).on('click','.add-btn-varient',function(){
             variantItemName.text(itemName);
             variantList.html('<p style="text-align:center;">Loading variants...</p>');
 
+            // 🔴 CLOSE CART (same as cartClose logic)
+            const cartSidebar = document.getElementById('cartSidebar');
+            
+            if(cartSidebar){
+                cartSidebar.classList.remove('active');
+            }
+
+             // ✅ CLOSE BILL SECTION
+        const billSection = document.getElementById('billSection');
+        if(billSection){
+            billSection.classList.remove('active');
+        }
+
+        // ✅ OPEN VARIANT POPUP
+        variantOverlay.addClass("filter-overlay-active");
+
             $.ajax({
                 url: `/item-variants/${itemId}`,
                 type: 'GET',
@@ -299,7 +315,7 @@ $(document).on('click', '.sendToKitchen', function(){
             $('#cartTotalQty').text('Total (0 items)');
 
             // Cart count reset
-           
+           loadSendCard(); 
 
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
@@ -316,5 +332,90 @@ $(document).on('click', '.sendToKitchen', function(){
 
 });
 
+</script>
+
+
+
+<script>
+$(document).ready(function() {
+
+    // 🔥 delegated click handler for dynamically added elements
+    $(document).on('click', '.orderviewbtn', function(e) {
+        e.preventDefault(); // prevent default link behavior
+
+        const tableId = $(this).data('table');
+        const tenantId = $(this).data('tenant');
+        const qrmenu = $(this).data('qrmenu');
+
+        const billContainer = $('#billContainer');
+
+        $.ajax({
+            url: `/bill/ajax`,
+            method: 'GET',
+            data: {
+                tenant_id: tenantId,
+                table_no: tableId,
+                qrmenu: qrmenu
+            },
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            success: function(html) {
+                billContainer.html(html);
+
+                const billSection = $('#billSection');
+                if(billSection.length){
+                    setTimeout(() => {
+                        billSection.addClass('active');
+                    }, 50);
+                }
+            },
+            error: function(err){
+                console.error('Bill load error:', err);
+            }
+        });
+    });
+
+});
+
+
+// ✅ CLOSE BILL (event delegation)
+document.addEventListener('click', function(e){
+    if(e.target.closest('.billCloseBtn')){
+        const billSection = document.getElementById('billSection');
+        if(billSection){
+            billSection.classList.remove('active');
+        }
+    }
+});
+
+</script>
+<script>
+    function loadSendCard() {
+        const tenantId = "{{ request('tenant_id') }}";
+        const tableId  = "{{ request('table_id') }}";
+        const qrmenu   = "{{ request('qrmenu') }}";
+
+        fetch(`/send-card/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(res => res.text())
+        .then(html => {
+            const container = document.getElementById('sendCardWrapper');
+
+            // Agar server se html empty aaye ya 0 items ka response ho
+            if (html.trim() === '' || html.includes('0 items')) {
+                container.style.display = 'none'; // div hide kar do
+                container.innerHTML = '';
+            } else {
+                container.innerHTML = html;
+                container.style.display = 'block'; // div show kar do
+            }
+
+        })
+        .catch(err => console.error('SendCard load error:', err));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadSendCard(); // auto load
+    });
 </script>
 
