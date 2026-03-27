@@ -150,9 +150,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'qr_theme' => 'active',
                 'menu_theme' => 'active',
                 'theme'      => 'webapp',
-                'menu_theme' => 'generalmenu',
-                'website_color_theme' =>$enquiry->website_color_theme,
-                'website_color_name'  =>$enquiry->website_color_name,
+                'menu_theme' => 'generalmenu'
             ];
 
             if ($system_type == "pos") {
