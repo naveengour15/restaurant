@@ -34,7 +34,7 @@
                 <div class="card-inner position-relative card-tools-toggle">
                     <div class="card-title-group">
                         <div class="card-tools">
-                            <form action="" id="" method="post">
+                            <form action="" id="submitForm" method="post">
                                 @csrf
                                 <input type="hidden" name="checked_ids" id="checked_ids" value="">
 
@@ -490,6 +490,9 @@
 @endsection
 
 @push('scripts')
+
+<script src="{{ asset('adminAssests/js/jquery-3.7.1.min.js') }}"></script>
+
     <script>
         document.getElementById('checkAll').addEventListener('click', function(event) {
             var checkboxes = document.querySelectorAll('.checkitem');
