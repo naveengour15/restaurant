@@ -231,9 +231,9 @@
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
-                                                Cooking Time <span class="text-danger">*</span>
+                                                Cooking Time (In Min)<span class="text-danger">*</span>
                                             </label>
-                                            <input type="time" id="cooking_time" name="cooking_time"
+                                            <input type="number" id="cooking_time" name="cooking_time"
                                                 class="form-control" required>
                                         </div>
                                     </div>
@@ -545,9 +545,9 @@
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
-                                                Cooking Time <span class="text-danger">*</span>
+                                                Cooking Time (in Min)<span class="text-danger">*</span>
                                             </label>
-                                            <input type="time" id="itemEditCookingTime" name="cooking_time"
+                                            <input type="number" id="itemEditCookingTime" name="cooking_time"
                                                 class="form-control" required>
                                         </div>
                                     </div>
@@ -818,12 +818,12 @@
 
 
             <script>
-                flatpickr("#cooking_time", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                    time_24hr: true
-                });
+                // flatpickr("#cooking_time", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                //     time_24hr: true
+                // });
                 window.previewItemImage = function(input) {
                     var error = document.getElementById('itemCreateError');
                     var previewImg = document.getElementById('itemImagePreview');
@@ -1676,16 +1676,16 @@
                         });
                     });
                 });
-                flatpickr("#cooking_time", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                });
+                // flatpickr("#cooking_time", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                // });
 
-                flatpickr("#itemEditCookingTime", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                });
+                // flatpickr("#itemEditCookingTime", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                // });
             </script>
         @endpush

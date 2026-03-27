@@ -48,6 +48,11 @@ use App\Repositories\QrTheme\QrRepository;
 use App\Repositories\SuperAdmin\UserRepository;
 use App\Repositories\SuperAdmin\UserRepositoryInterface;
 
+use App\Repositories\Admin\SubCategoryRepository;
+use App\Repositories\Admin\SubCategoryRepositoryInterface;
+
+
+
 
 
 
@@ -152,6 +157,13 @@ class AppServiceProvider extends ServiceProvider
             UserRepositoryInterface::class,
             UserRepository::class
         );
+
+        $this->app->bind(
+            SubCategoryRepositoryInterface::class,
+            SubCategoryRepository::class
+        );
+
+        
 
     }
 

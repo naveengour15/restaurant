@@ -45,48 +45,6 @@
                                 <a href="javascript:void(0);" class="btn btn-white d-inline-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas" aria-controls="filter-offcanvas">
                                     <i class="icon-funnel me-2"></i>Filter
                                 </a>
-
-                                <!-- column -->
-                                <!-- <div class="dropdown">
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-white" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                                        <i class="icon-columns-3"></i>
-                                    </a>
-
-                                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end p-3 pb-0">
-                                        <h5 class="mb-3">Column</h5>
-                                        <div id="drag-container">
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Category
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    No of Items
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Created On
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Status
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> -->
-
                                 <!-- sort by -->
                                 <div class="dropdown">
                                     <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -116,7 +74,8 @@
                                 <thead>
                                     <tr>
                                         <th>Category</th>
-                                        <th>Main Category</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
                                         <th>No of Items</th>
                                         <th>Created On</th>
                                         <th>Status</th>
@@ -146,7 +105,8 @@
                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
                                             </div>
                                         </td>
-                                         <td>{{ $row->main_category->name ?? '' }}</td>
+                                        <td>{{ $row->start_time ? date('h:i A', strtotime($row->start_time)) : '-' }}</td>
+                                        <td>{{ $row->end_time ? date('h:i A', strtotime($row->end_time)) : '-' }}</td>
                                         <td>{{ $row->total_items }}</td>
                                         <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
@@ -215,18 +175,17 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
-                                <select name="main_category_id" class="select" required>
-                                    <option value="">Select</option>
-                                    @foreach ($data['main_category'] as $mcategory)
-                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
                                 <input type="text" name="category_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="time" name="start_time" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="time" name="end_time" class="form-control">
                             </div>
                          
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -270,14 +229,13 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
-                                <select name="main_category_id" id="edit-main-category" class="select" required>
-                                    <option value="">Select</option>
-                                    @foreach ($data['main_category'] as $mcategory)
-                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <label class="form-label">Start Time</label>
+                                <input type="time" id="edit-start-time" name="start_time" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="time" id="edit-end-time" name="end_time" class="form-control">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
@@ -569,6 +527,11 @@
                         $('#edit-category-status').val(detail.status || 'Active').trigger('change');
                         $('#edit-main-category').val(String(detail.main_category_id || '')).trigger('change');
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
+                        $('#edit-start-time').val(formatTime(detail.start_time));
+                        $('#edit-end-time').val(formatTime(detail.end_time));
+
+
+                        
 
                         if (detail.image) {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
@@ -590,7 +553,46 @@
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
             $('#delete-category-form').attr('action', deleteUrl || '');
         }
+
+
+    function formatTime(time) {
+        if (!time) return '';
+
+        var value = String(time).trim();
+        if (!value || value === 'null' || value === '00:00:00' || value === '00:00') {
+            return '';
+        }
+
+        // 24h formats: HH:MM or HH:MM:SS
+        var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if (match) {
+            return String(match[1]).padStart(2, '0') + ':' + match[2];
+        }
+
+        // 12h formats: H:MM AM/PM or HH:MM AM/PM
+        var ampmMatch = value.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+        if (ampmMatch) {
+            var hours12 = parseInt(ampmMatch[1], 10);
+            var minutes12 = ampmMatch[2];
+            var meridiem = ampmMatch[3].toUpperCase();
+
+            if (hours12 === 12) {
+                hours12 = meridiem === 'AM' ? 0 : 12;
+            } else if (meridiem === 'PM') {
+                hours12 += 12;
+            }
+
+            return String(hours12).padStart(2, '0') + ':' + minutes12;
+        }
+
+        var date = new Date(value.indexOf('T') !== -1 ? value : ('1970-01-01 ' + value));
+        if (isNaN(date)) return '';
+
+        var hours = String(date.getHours()).padStart(2, '0');
+        var minutes = String(date.getMinutes()).padStart(2, '0');
+
+        return hours + ':' + minutes;
+    }
     </script>
     <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush
-

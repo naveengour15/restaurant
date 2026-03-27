@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SubCategoryController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -184,6 +185,14 @@ Route::middleware(['web'])->group(function () {
       Route::get('/sales-report', [ReportController::class, 'salesReport'])->name('sales.report');
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
+
+      //Sub Category
+      Route::get('sub-category', [SubCategoryController::class, 'index'])->name('sub-category.index');
+      Route::get('sub-category/by-item', [SubCategoryController::class, 'getByItem'])->name('sub-category.byItem');
+      Route::get('sub-category/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-category.edit');
+      Route::post('sub-category/store', [SubCategoryController::class, 'store'])->name('sub-category.store');
+      Route::post('sub-category/update/{id}', [SubCategoryController::class, 'update'])->name('sub-category.update');
+      Route::post('sub-category/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-category.destroy');
 
      //
     });

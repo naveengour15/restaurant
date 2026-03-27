@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\CrCategory;
-use App\Models\CrMainCategory;
+// use App\Models\CrMainCategory;
 
 use App\Http\Controllers\Controller;
 use App\Repositories\Admin\ActionLogRepository;
@@ -29,7 +29,7 @@ class CategoryController extends Controller
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $query = CrCategory::with('tenant','main_category')->withCount(['items as total_items'])->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        $query = CrCategory::with('tenant')->withCount(['items as total_items'])->where('tenant_id', $tenantId)->whereNull('deleted_at');
 
         if ($request->filled('category_id')) {
             $query->where('id', $request->category_id);
@@ -66,9 +66,9 @@ class CategoryController extends Controller
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
             ->get(['id', 'category_name']);
 
-         $data['main_category'] = CrMainCategory::orderBy('name', 'asc')
+       /*  $data['main_category'] = CrMainCategory::orderBy('name', 'asc')
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
-            ->get(['id', 'name']);
+            ->get(['id', 'name']); */
 
         // Removed pagination here
         $data['list'] = $query->get();
@@ -222,8 +222,7 @@ class CategoryController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'category_name' => 'required',
-            'main_category_id' => 'required',        
+            'category_name' => 'required'    
         ]);
 
         $response = [];
@@ -257,7 +256,8 @@ class CategoryController extends Controller
         // Prepare data array
         $data = [];
         $data['category_name'] = $request->input('category_name');
-        $data['main_category_id'] = $request->input('main_category_id');
+        $data['start_time'] = $request->input('start_time');
+        $data['end_time'] = $request->input('end_time');
         $data['tenant_id'] = $tenantId;
         $data['updated_by_id'] = $authUser->id;
         $data['updated_by_name'] = $authUser->name;
@@ -360,9 +360,9 @@ class CategoryController extends Controller
             ]);
         }
 
-        $main_category = CrMainCategory::orderBy('name', 'asc')
+       /* $main_category = CrMainCategory::orderBy('name', 'asc')
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
-            ->get(['id', 'name']);
+            ->get(['id', 'name']); */
 
         return response()->json([
             'status' => 'success',
@@ -539,7 +539,6 @@ class CategoryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'category_name' => 'required',
-            'main_category_id' => 'required',
             'status' => 'required|in:Active,InActive'
         ]);
 
@@ -581,7 +580,8 @@ class CategoryController extends Controller
 
         $data = [];
         $data['category_name'] = $request->input('category_name');
-        $data['main_category_id'] = $request->input('main_category_id');
+        $data['start_time'] = $request->input('start_time');
+        $data['end_time'] = $request->input('end_time');
         $data['status'] = $request->input('status');
         $data['updated_by_id'] = $authUser->id;
         $data['updated_by_name'] = $authUser->name;
