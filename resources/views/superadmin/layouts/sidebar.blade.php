@@ -46,12 +46,12 @@
                                     <span class="nk-menu-text"> 7-Days Free</span>
                                 </a>
                             </li>
-                            <li class="nk-menu-item">
+                            {{-- <li class="nk-menu-item">
                                 <a href=""
                                     class="nk-menu-link">
                                     <span class="nk-menu-text"> Join Us</span>
                                 </a>
-                            </li>
+                            </li> --}}
                         </ul>
                     </li>
 
