@@ -32,7 +32,7 @@ class DashboardCtrl extends Controller
 
         $data['startDate'] = $startDate->toDateString();
         $data['endDate'] = $endDate->toDateString();
-
+        
         $data = $this->orderRepository->countOrder($startDate, $endDate);
         
         return view('admin.dashboard.index', $data);
