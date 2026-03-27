@@ -230,11 +230,13 @@ class HomeCtrl extends Controller
         $item->delete();
 
         // Fetch the cart
-        $cart = PosCart::with('items')
-            ->where('tenant_id',$tenantId)
-            ->where('order_from', 'QR')
-            ->where('table_no','Table '.$tableId)
-            ->first();
+        $cart = PosCart::with(['items' => function ($query) {
+                            $query->where('status', 'pending');
+                        }])
+                        ->where('tenant_id', $tenantId)
+                        ->where('order_from', 'QR')
+                        ->where('table_no', 'Table ' . $tableId)
+                        ->first();
 
         // If cart exists but has no items → delete cart
         if($cart && $cart->items->count() == 0){
@@ -832,7 +834,9 @@ public function updateCartQty(Request $request)
     |--------------------------------------------------------------------------
     */
 
-    $cart = PosCart::with('items')->find($cart->id);
+    $cart = PosCart::with(['items' => function ($query) {
+                $query->where('status', 'pending');
+            }])->find($cart->id);
 
     $qty = 0;
     $itemTotal = 0;

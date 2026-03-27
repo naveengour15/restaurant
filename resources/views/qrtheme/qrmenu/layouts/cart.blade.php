@@ -656,3 +656,80 @@ document.addEventListener('DOMContentLoaded', function () {
     loadCartQtyOnly();
 });
 </script>
+
+{{-- **************bill show script *********** --}}
+<script>
+    $(document).ready(function(){
+
+    // OPEN SIDEBAR
+    $(document).on('click', '.orderviewbtn', function(){
+        $('#billSection').addClass('active');
+        $('body').append('<div class="sidebar-overlay active"></div>');
+    });
+
+    // CLOSE SIDEBAR
+    $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
+        $('#billSection').removeClass('active');
+        $('.sidebar-overlay').remove();
+    });
+
+    // OPEN MODAL
+    $(document).on('click', '#generateBillBtn', function(){
+
+        let itemsHtml = '';
+
+        $('#billSection .billorderpay_item').each(function(){
+
+            let name = $(this).find('.billorderpay_item_text h4').text();
+            let qtyPrice = $(this).find('.pricebill').text();
+            let amount = $(this).find('.amountbx').text();
+
+            itemsHtml += `
+                <div class="invoice-item">
+                    <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+                    <div>${amount}</div>
+                </div>
+            `;
+        });
+
+        let subtotal = $('#billSection .price-row').first().find('span:last').text();
+        let total = $('#billSection .price-row.total span:last').text();
+
+        let invoiceHtml = `
+            <div class="invoice-header">
+                <h2>Your Restaurant</h2>
+                <p>Table Bill Receipt</p>
+            </div>
+
+            ${itemsHtml}
+
+            <div class="invoice-summary">
+                <div class="invoice-row">
+                    <span>Subtotal</span>
+                    <span>${subtotal}</span>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total</span>
+                    <span>${total}</span>
+                </div>
+            </div>
+        `;
+
+        $('#billModalContent').html(invoiceHtml);
+        $('#billModal').addClass('active');
+    });
+
+    // CLOSE MODAL
+    $(document).on('click', '#closeBillModal', function(){
+        $('#billModal').removeClass('active');
+    });
+
+    $(document).on('click', '#billModal', function(e){
+        if($(e.target).is('#billModal')){
+            $('#billModal').removeClass('active');
+        }
+    });
+
+});
+    </script>
