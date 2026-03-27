@@ -50,5 +50,7 @@ class OnlyQrMenuCtrl extends Controller
         $viewPath = 'qrtheme.' . $theme . '.generalmenu.index';
 
         return view($viewPath, compact('categories', 'tenant'));
+
+           return view(request()->tenant->theme.'.allbrand', compact('brands'));  
     }
 }
