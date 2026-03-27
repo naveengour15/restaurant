@@ -3,6 +3,7 @@ namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 use App\Repositories\SuperAdmin\UserRepositoryInterface;
 
@@ -22,7 +23,22 @@ class UserController extends Controller
 
         return view('superadmin.users.index', compact('data','users'));
     }
+    
 
+    public function create()
+    {
+       // $data['organizations'] = Organization::orderBy('id', 'DESC')->get();
+        $data['allusers'] = User::all();
+
+        return view('superadmin.users.create', $data);
+
+    }
+
+    public function store(Request $request)
+    {
+        $data   = $this->userRepository->store($request);    
+        return redirect()->route('superadmin.users.index')->with($data['status'], $data['msg']);
+    }
 
     public function edit($id)
     {
@@ -48,6 +64,16 @@ class UserController extends Controller
         return redirect()->route('superadmin.users.index')->with($data['status'], $data['msg']);
     }
    
+
+    
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $data   = $this->userRepository->show($id);  
+        return view('superadmin.users.show', $data);
+    }
 
    
 }

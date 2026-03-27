@@ -44,14 +44,15 @@ if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
             abort(404, 'Tenant not found');
         }
 
-        
-
         if (request()->has('qrmenu'))
         {
-            
-            require base_path('routes/qrtheme/qrmenu.php');
-        }else{
-            require base_path('routes/webtheme/webapp.php');
+            require base_path('routes/theme/qrmenu.php');
+        }elseif (request()->has('generalmenu'))
+        {
+            require base_path('routes/theme/generalmenu.php');
+        }
+        else{
+            require base_path('routes/theme/webapp.php');
         }
     });
 

@@ -28,4 +28,9 @@ class ActionLog extends Model
     {
         return $this->belongsTo(User::class, 'updated_by_id');
     }
+
+    public function role()
+    {
+        return $this->belongsTo(CrRole::class, 'updated_by_role_id'); 
+    }
 }

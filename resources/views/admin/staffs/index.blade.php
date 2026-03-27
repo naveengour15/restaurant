@@ -402,8 +402,8 @@
                     <div class="mb-4 d-flex align-items-center justify-content-between gap-3">
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
-                                {{-- <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid"> --}}
-                                   <img id="view-staff-image" src="{{ $staffImage }}" alt="staff" class="img-fluid">
+                                <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid">
+                                   {{-- <img id="view-staff-image" src="{{ $staffImage }}" alt="staff" class="img-fluid"> --}}
                             </span>
                             <div>
                                 <h6 class="fs-14 fw-semibold mb-0" id="view-staff-name">N/A</h6>

@@ -260,45 +260,7 @@
                         </div>
 
                         <!-- ================= CATEGORY & BRANDS ================= -->
-                        <div class="nk-block">
-                            <div class="nk-block-head">
-                                <h5 class="title">Categories & Brands</h5>
-                            </div>
-
-                            <div class="profile-ud-list">
-
-                                @forelse($categories as $category)
-                                    @php
-                                        $brands = $category->products->pluck('brand.name')->filter()->unique();
-                                    @endphp
-
-                                    @if ($brands->count())
-                                        <div class="profile-ud-item">
-                                            <div class="profile-ud wider">
-
-                                                <!-- Category -->
-                                                <span class="profile-ud-label fw-bold">
-                                                    {{ $category->name }}
-                                                </span>
-
-                                                <!-- Brands -->
-                                                <span class="profile-ud-value d-block mt-1">
-                                                    @foreach ($brands as $brand)
-                                                        <div>• {{ $brand }}</div>
-                                                    @endforeach
-                                                </span>
-
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                @empty
-                                    <span class="profile-ud-value">No Data Found</span>
-                                @endforelse
-
-                            </div>
-                        </div>
-
+                       
 
 
                         <!-- ================= DOCUMENTS ================= -->

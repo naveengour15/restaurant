@@ -24,10 +24,13 @@ class DomainVerify
         if (!$tenant) {
             abort(404, 'Subdomain not found');
         }
+
      // Get from URL
         $tableId = $request->input('table_id');
         $qrmenu  = $request->input('qrmenu');
+        $generalmenu  = $request->input('generalmenu');
 
+       
         // Store in session if exists
         if ($tableId) {
             session(['table_id' => $tableId]);
@@ -35,17 +38,21 @@ class DomainVerify
 
         if ($qrmenu) {
             session(['qrmenu' => $qrmenu]);
-        }
+        } else if($generalmenu) {
+            session(['generalmenu' => $generalmenu]);
+        } 
 
         // If not in URL then take from session
         $tableId = $tableId ?? session('table_id');
         $qrmenu  = $qrmenu ?? session('qrmenu');
+        $generalmenu  = $generalmenu ?? session('generalmenu');
 
         // Merge in request
         $request->merge([
             'tenant'   => $tenant,
             'table_id' => $tableId,
-            'qrmenu'   => $qrmenu
+            'qrmenu'   => $qrmenu,
+            'generalmenu' => $generalmenu,
         ]);
 
         // Store tenant globally
