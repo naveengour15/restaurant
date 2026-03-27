@@ -112,7 +112,7 @@ class HomeCtrl extends Controller
         return response()->json([
             'status' => true,
             'cartTotal' => $cart ? $cart->items->sum('total') : 0,
-            'cartQty'   => $cart ? $cart->items->sum('item_qty') : 0
+            'cartQty'   => $cart ? $cart->items->sum('variation_qty') : 0
         ]);
     }
 
