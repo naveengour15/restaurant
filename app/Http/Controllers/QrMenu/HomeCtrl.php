@@ -8,6 +8,7 @@ use App\Models\PosCart;
 use App\Models\CrItem;
 use App\Models\CrItemVariation;
 use App\Models\PosCartItemsDetail;
+use App\Models\CrItemAddon;
 use App\Models\PosSubCart;
 use Illuminate\Http\Request;
 
@@ -165,6 +166,9 @@ class HomeCtrl extends Controller
             ];
         }
 
+
+               
+
         // ✅ 4. Load cart
        $cart = PosCart::where('tenant_id', $tenantId)
                     ->where('order_from', 'QR')
@@ -205,9 +209,33 @@ class HomeCtrl extends Controller
             }
         }
 
+
+        $addons = CrItemAddon::where('item_id', $itemId)
+                ->where('status', 'Active')
+                ->whereNull('deleted_at')
+                ->get();
+
+        $addonData = [];
+
+        foreach($addons as $a){
+            $addonData[] = [
+                'id' => $a->id,
+                'name' => $a->name,
+                'price' => $a->price,
+                'offer_price' => $a->offer_price,
+                'image' => $a->image,
+                'description' => $a->description
+            ];
+        } 
+
+        // echo "<pre>";
+        // print_r($addonData);
+        // die;
+
         return response()->json([
             'variants' => $data,
             'variantQty' => $variantQty,
+             'addons'     => $addonData, // ✅ NEW
             'tenant_id' => $tenantId,
             'table_no'  => $tableNo
         ]);
@@ -264,8 +292,51 @@ class HomeCtrl extends Controller
             }
 
             if($type === 'decrease'){
+
                 if($cartItem->$qtyField > 1){
+
+                    // 🔄 Normal decrease
                     $cartItem->$qtyField -= 1;
+
+                } else {
+
+
+                    // 🔥 qty = 1 → DELETE ITEM
+                    $cartItem->delete();
+
+                    // 🔄 Fresh cart items load karo
+                    $remainingItems = PosCartItemsDetail::where('cart_id', $cart->id)
+                        ->where('status', 'pending')
+                        ->get();
+
+                    // 🔥 Agar cart empty ho gaya → CART bhi delete
+                    if($remainingItems->count() == 0){
+                        $cart->delete();
+
+                        return response()->json([
+                            'status' => true,
+                            'deleted' => true,
+                            'cart_deleted' => true, // 🔥 important flag
+                            'qty' => 0,
+                            'itemTotal' => '0.00',
+                            'cartTotal' => '0.00',
+                            'cartQty' => 0
+                        ]);
+                    }
+
+                    // 🔄 Agar cart me aur items hai
+                    return response()->json([
+                        'status' => true,
+                        'deleted' => true,
+                        'qty' => 0,
+                        'itemTotal' => '0.00',
+                        'cartTotal' => number_format($remainingItems->sum('total'), 2, '.', ''),
+                        'cartQty' => $remainingItems->sum(function($item){
+                            return !empty($item->variation_id)
+                                ? $item->variation_qty
+                                : $item->item_qty;
+                        })
+                    ]);
                 }
             }
 
@@ -508,7 +579,110 @@ class HomeCtrl extends Controller
         return '';
     }
     
-    
+  public function updateAddon(Request $request)
+    {
+        // ✅ 1. GET CART
+        $cart = PosCart::where('tenant_id', $request->tenant_id)
+            ->where('table_no', 'Table '.$request->table_id)
+            ->where('status', 'Active')
+            ->first();
+
+        if(!$cart){
+            return response()->json([
+                'status' => false,
+                'msg' => 'Cart not found'
+            ]);
+        }
+
+        // ✅ 2. GET CART ITEM
+        $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('item_id', $request->item_id)
+            ->where('variation_id', $request->variant_id)
+            ->first();
+
+        if(!$cartItem){
+            return response()->json([
+                'status' => false,
+                'msg' => 'Cart item not found'
+            ]);
+        }
+
+        // ✅ 3. EXISTING ADDONS (SAFE HANDLE)
+        $existingAddons = [];
+
+        if(!empty($cartItem->addons)){
+            if(is_string($cartItem->addons)){
+                $existingAddons = json_decode($cartItem->addons, true);
+            } else if(is_array($cartItem->addons)){
+                $existingAddons = $cartItem->addons;
+            }
+        }
+
+        // ✅ 4. NEW ADDONS (REQUEST)
+        $newAddons = $request->addons ?? [];
+
+        if(is_string($newAddons)){
+            $newAddons = json_decode($newAddons, true);
+        }
+
+        // Agar single object aaye to array bana do
+        if(isset($newAddons['id'])){
+            $newAddons = [$newAddons];
+        }
+
+        // ✅ 5. CONVERT EXISTING → MAP
+        $merged = [];
+
+        foreach($existingAddons as $a){
+            $merged[$a['id']] = $a;
+        }
+
+        // ✅ 6. MERGE LOGIC
+        foreach($newAddons as $a){
+
+            $id  = $a['id'];
+            $qty = (int)$a['qty'];
+
+            if(isset($merged[$id])){
+
+                // 🔴 REMOVE
+                if($qty <= 1){
+                    unset($merged[$id]);
+                    continue;
+                } else {
+                    // 🔄 UPDATE
+                    $merged[$id]['qty'] = $qty;
+                }
+
+            } else {
+
+                // ➕ ADD NEW
+                if($qty > 0){
+                    $merged[$id] = [
+                        "id" => (string)$a['id'],
+                        "qty" => $qty,
+                        "name" => $a['name'],
+                        "price" => (int)$a['price'],
+                        "offer_price" => (int)$a['offer_price']
+                    ];
+                }
+            }
+        }
+
+        // ✅ 7. FINAL ARRAY
+        $finalAddons = array_values($merged);
+
+        // ✅ 8. SAVE (IMPORTANT → NO json_encode)
+        $cartItem->addons = $finalAddons;
+        $cartItem->save();
+
+        // ✅ 9. RESPONSE
+        return response()->json([
+            'status' => true,
+            'data' => $finalAddons
+        ]);
+    }
+            
 
   
 }
