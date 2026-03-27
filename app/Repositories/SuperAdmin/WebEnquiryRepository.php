@@ -75,18 +75,6 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         ];
 
 
-        $systemTypePosData = [
-            'theme'      => 'webapp',
-            'qr_theme'   => 'qrmenu',
-            'menu_theme' => 'generalmenu'
-        ];
-
-        $systemTypeMenuData = [
-            'theme'      => 'webapp',
-            'qr_theme'   => null,
-            'menu_theme' => 'generalmenu'
-        ];
-
         $systemTypeAllow = ['pos','menu'];
 
         $system_type = strtolower($enquiry->system_type);
@@ -133,7 +121,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             $tenantData = [
                 'user_id' => $user->id,
                 'name' => $enquiry->restaurant_name,
-                'slug' => uniqid().'-'.Str::slug($enquiry->restaurant_name),
+                'slug' => $this->generateUniqueSlug(trim($enquiry->restaurant_name)),
                 'email' => $enquiry->google_email,
                 'phone' => $enquiry->phone,
                 'pan_number' => $enquiry->pan_number,
@@ -146,17 +134,27 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
                 'system_type' => $enquiry->system_type,
                 'status' => 1,
                 'store_status' => 'active',
-                'theme' => 'active',
-                'qr_theme' => 'active',
-                'menu_theme' => 'active',
                 'theme'      => 'webapp',
-                'menu_theme' => 'generalmenu'
+                'menu_theme' => 'generalmenu',
+                'website_color_theme'  =>$enquiry->website_color_theme,
             ];
 
-            if ($system_type == "pos") {
-                $tenantData['qr_theme'] = 'qrmenu';
-            } else {
-                $tenantData['qr_theme'] = null;
+            if($system_type=="pos")
+            {
+                if(!empty($enquiry->website_theme_name))
+                {
+                    $tenantData['qr_theme'] = $enquiry->website_theme_name;
+                }else{
+                    $tenantData['qr_theme'] = 'qrmenu';
+                }
+
+            }else{
+                if(!empty($enquiry->website_theme_name))
+                {
+                    $tenantData['qr_theme'] = $enquiry->website_theme_name;
+                }else{
+                    $tenantData['qr_theme'] = null;
+                }
             }
 
             // Create tenant
@@ -318,6 +316,21 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         $enquiry->save();
 
         return back()->with('success', 'Enquiry status updated successfully.');
+    }
+
+    public function generateUniqueSlug($name) 
+    {
+        $slug = Str::slug($name);
+        $originalSlug = $slug;
+        $count = 1;
+
+        // Check if the slug already exists in the database
+        while (Tenant::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $count;
+            $count++;
+        }
+
+        return $slug;
     }
 
 
