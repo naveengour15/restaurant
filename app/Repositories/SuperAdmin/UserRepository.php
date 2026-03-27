@@ -85,9 +85,9 @@ class UserRepository implements UserRepositoryInterface
             'mobile_number' => 'nullable|unique:users,mobile_number,'.$id,
 
             'business_name' => 'required|string|max:255',
-            'domain' => 'nullable|string|unique:ecom_tenants,domain,'.$tenant->id,
-            'sub_domain' => 'nullable|string|unique:ecom_tenants,sub_domain,'.$tenant->id,
-            'business_email' => 'required|email|unique:ecom_tenants,email,'.$tenant->id,
+            'domain' => 'nullable|string|unique:tenants,domain,'.$tenant->id,
+            'sub_domain' => 'nullable|string|unique:tenants,sub_domain,'.$tenant->id,
+            'business_email' => 'required|email|unique:tenants,email,'.$tenant->id,
             'business_phone' => 'nullable|string|max:15',
             'pan_number' => 'nullable|string|max:100',
             'gstin' => 'nullable|string|max:15',

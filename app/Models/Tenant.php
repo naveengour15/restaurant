@@ -41,6 +41,7 @@ class Tenant extends Model
         'css_theme',
         'theme',
         'qr_theme',
+        'menu_theme',
         'favicon',
         'dark_logo',
         'seo_title',
