@@ -78,7 +78,7 @@
             @if ($cart)
                 <div class="price-row total">
                     <span id="cartTotalQty">
-                        Total ({{ $cart->items->sum('item_qty') }} items)
+                        Total ({{ $cart->items->sum('variation_qty') }} items)
                     </span>
                     <span id="cartTotalPrice">
                         ₹ {{ number_format($cart->items->sum('total'), 2, '.', '') }}
