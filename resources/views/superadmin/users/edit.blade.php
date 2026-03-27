@@ -580,16 +580,16 @@
 
                                 <div class="col-md-3 qrtheme">
                                     <div class="form-group">
-                                        <label class="form-label" for="qr_menu">Qr Theme</label>
+                                        <label class="form-label" for="qr_theme">Qr Theme</label>
                                         <div class="form-control-wrap">
-                                            <select name="qr_menu" class="form-control qr_menu">
+                                            <select name="qr_theme" class="form-control qr_theme">
                                                 <option value="">Select Qr Theme</option>
                                                 <option value="qrmenu"
-                                                    {{ old('qr_menu', $tenant->qrtheme ?? '') == 'qrmenu' ? 'selected' : '' }}>
+                                                    {{ old('qr_theme', $tenant->qr_theme ?? '') == 'qrmenu' ? 'selected' : '' }}>
                                                     Qr Menu (Default)</option>                                  
                                             </select>
                                         </div>
-                                        @error('qr_menu')
+                                        @error('qr_theme')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -603,7 +603,7 @@
                                                 
                                                 <option value="">Select Menu Theme</option>
                                                 <option value="generalmenu"                                                
-                                                    {{ old('menu_theme', $tenant->menutheme ?? '') == 'generalmenu' ? 'selected' : '' }}>
+                                                    {{ old('menu_theme', $tenant->menu_theme ?? '') == 'generalmenu' ? 'selected' : '' }}>
                                                     General Menu (Default)</option>                                  
                                             </select>
                                         </div>

@@ -52,6 +52,130 @@ class UserRepository implements UserRepositoryInterface
         return $data;
     }
 
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|min:2|max:255',
+            'email' => 'required|email|unique:users,email',
+            'mobile_number' => 'required|unique:users,mobile_number',
+
+            'business_name' => 'required|string|max:255',
+            'business_email' => 'required|email|unique:tenants,email',
+            'business_phone' => 'required|string|max:15',
+            'domain' => 'required|string|unique:tenants,domain',
+            'sub_domain' => 'required|string|unique:tenants,sub_domain',
+            'pan_number' => 'nullable|string|max:100',
+            'gstin' => 'nullable|string|max:15',
+            'is_gst' => 'boolean',
+            'address' => 'nullable|string',
+            'landmark' => 'nullable|string',
+            'pincode' => 'nullable|string|max:10',
+            'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
+            'status' => 'required|in:active,inactive',
+            'css_theme' => 'nullable|array',
+            
+            'theme' => 'nullable|string',
+            'qr_theme' => 'string',
+            'menu_theme' => 'nullable|string',
+            'website_color_theme' => 'nullable|string',
+
+        ]);
+
+        $data = $request->all();
+
+        if (! empty($request->user_password)) {
+            $data['password'] = Hash::make($request->user_password);
+        }
+
+        $user = User::create($data);
+        if ($user) {
+
+            $data = [
+                'user_id' => $user->id,
+                'name' => $validated['business_name'],
+                'slug' => $validated['sub_domain'],
+                'domain' => $validated['domain'],
+                'sub_domain' => $validated['sub_domain'],
+                'email' => $validated['business_email'],
+                'phone' => $validated['business_phone'],
+                'pan_number' => $validated['pan_number'],
+                'gstin' => $validated['gstin'],
+                'is_gst' => $validated['is_gst'],
+                'address' => $validated['address'],
+                'landmark' => $validated['landmark'],
+                'pincode' => $validated['pincode'],
+                'city' => $validated['city'],
+                'state' => $validated['state'],
+                'status' => $validated['status'],
+                'css_theme' => $validated['css_theme'] ?? null,
+                'theme' => $validated['theme'] ?? 'webapp',
+                'qr_theme' => $request->input('qr_theme') ?? 'qrmenu',
+                'menu_theme' => $validated['menu_theme'] ?? '',
+                'website_color_theme' =>  $request->input('website_color_theme'),
+            ];
+
+            $tenant = Tenant::create($data);
+
+            if ($request->hasFile('qrcodeimage')) {
+                // $file = $request->file('images');
+
+                // Retrieve the file
+                $file = $request->file('qrcodeimage');
+
+                // Check if file is valid
+                if (! $file || ! $file->isValid()) {
+
+                } else {
+                    $imageName = uniqid(time(), true).'.webp';
+                    $img = Image::read($file);
+                    $img->resize(512, 512, function ($constraint) {
+                        $constraint->aspectRatio();
+                    });
+
+                    // Create a date-wise folder structure for storing images
+
+                    $imgPath = $tenant->id."/qrcode/{$imageName}";
+                    // Store the file on S3
+                    $img->toWebp(quality: 90);
+                    Storage::disk('s3')->put($imgPath, (string) $img->encode(), 'public');
+
+                    $data['qr_code'] = $imgPath;
+                    $tenant->update($data);
+                }
+
+            }
+            // EcomTenant::create($data);
+
+             return [
+                'status' => 'success',
+                'msg' =>  'Member successfully saved'
+                ];
+        } else {
+            return [
+                'status' => 'error',
+                'msg' =>  'Error occurred, Please try again!'
+                ];
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        $data['projects'] = [];
+
+        $data['user'] = User::with(['tenant.latestBilling', 'organization'])->findOrFail($id);
+             $tenantId = $data['user']->tenant->id ?? null;
+           $data['categories'] = Category::with(['products.brand'])
+        ->where('tenant_id', $tenantId)
+        ->get();
+
+
+        return view('superadmin.user.show', $data);
+    }
+
     public function edit($id)
     {
         $user = User::findOrFail($id);
@@ -134,10 +258,10 @@ class UserRepository implements UserRepositoryInterface
                 'state' => $validated['state'],
                 'status' => $validated['status'],
                 'css_theme' => $validated['css_theme'],
-                'theme' => $validated['theme'],
-                'qr_theme' => $request->input('qr_theme'),
+                'theme' => $validated['theme'] ?? 'webapp',
+                'qr_theme' => $request->input('qr_theme') ?? 'qrmenu',
                 'menu_theme' => $validated['menu_theme'],
-                'website_color_theme' =>  $request->input('website_color_theme'],
+                'website_color_theme' =>  $request->input('website_color_theme'),
             ];
 
             if ($request->hasFile('qrcodeimage')) {
@@ -255,7 +379,9 @@ class UserRepository implements UserRepositoryInterface
     public function destroy($id)
     {
         $row = User::findOrFail($id);
+        
         $status = $row->delete();
+
         if ($status) {
             $tenant = Tenant::where('user_id', $id)->firstOrFail();
             $tenant->delete();

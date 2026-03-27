@@ -282,6 +282,72 @@
                                 </div>
                             </div>
 
+                             <div class="col-md-4">
+                                    <div class="form-group mb-2">
+                                        <label class="form-label" for="status"> System Type</label>
+                                        <select name="system_type" class="form-control system_type">
+                                                <option value="POS"
+                                                    {{ old('system_type') == 'POS' ? 'selected' : '' }}>
+                                                    POS</option>
+                                                <option value="Menu"
+                                                    {{ old('system_type') == 'Menu' ? 'selected' : '' }}>
+                                                    Menu</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label" for="theme">Theme</label>
+                                        <div class="form-control-wrap">
+                                            <select name="theme" class="form-control theme">
+                                                <option value="">Select Theme</option>
+                                                <option value="webapp"
+                                                    {{ old('theme') == 'webapp' ? 'selected' : '' }}>
+                                                    webapp (Default)</option>                                  
+                                            </select>
+                                        </div>
+                                        @error('theme')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 qrtheme">
+                                    <div class="form-group">
+                                        <label class="form-label" for="qr_theme">Qr Theme</label>
+                                        <div class="form-control-wrap">
+                                            <select name="qr_theme" class="form-control qr_theme">
+                                                <option value="">Select Qr Theme</option>
+                                                <option value="qrmenu"
+                                                    {{ old('qr_theme') == 'qrmenu' ? 'selected' : '' }}>
+                                                    Qr Menu (Default)</option>                                  
+                                            </select>
+                                        </div>
+                                        @error('qr_theme')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label" for="menu_theme">Menu Theme</label>
+                                        <div class="form-control-wrap">
+                                            <select name="menu_theme" class="form-control menu_theme">
+                                                
+                                                <option value="">Select Menu Theme</option>
+                                                <option value="generalmenu"                                                
+                                                    {{ old('menu_theme') == 'generalmenu' ? 'selected' : '' }}>
+                                                    General Menu (Default)</option>                                  
+                                            </select>
+                                        </div>
+                                        @error('menu_theme')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
 
                         </div>
                         <hr />
