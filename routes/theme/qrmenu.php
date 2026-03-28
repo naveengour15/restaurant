@@ -11,6 +11,8 @@ use App\Http\Controllers\QrMenu\OnlyQrMenuCtrl;
 
   Route::get('/cart/ajax', [HomeCtrl::class, 'loadCart'])->name('cart.ajax');
 
+  Route::get('/cart/qty', [HomeCtrl::class, 'getCartQty'])->name('cart.qty');
+
   
   Route::post('/cart/add-cart-item', [HomeCtrl::class,'addCartItem'])->name('cart.item.add');
   Route::post('/cart/qty-update', [HomeCtrl::class,'updateCartQty'])->name('cart.qty-update');

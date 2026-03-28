@@ -11,5 +11,7 @@ interface UserRepositoryInterface
     public function edit($id);
     public function update(Request $request, $id);
     public function destroy($id);
+    public function show($id);
+    
 
 }

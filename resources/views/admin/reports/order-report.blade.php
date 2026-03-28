@@ -101,8 +101,8 @@
                         <label class="form-label small">Status</label>
                         <select name="status" class="form-select form-select-sm">
                             <option value="">Status</option>
-                            <option value="Delivered" {{ request('status') == 'Delivered' ? 'selected' : '' }}>Completed</option>
-                            <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Cancelled</option>
+                            <option value="Delivered" {{ request('status') == 'Delivered' ? 'selected' : '' }}>Delivered</option>
+                            <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
                         </select>
                     </div>
 
@@ -175,7 +175,7 @@
                         <td>{{ $item->order_type ?? '-' }}</td>
                         <td>{{ $item->orderItems->count() ?? 0 }}</td>
                         
-                        <td class="fw-medium text-dark">{{ $item->total }}</td>
+                         <td>{{ number_format($item->display_amount, 2) }}</td>
                         <td>
                             <span class="badge badge-soft-success">
                                 {{ $item->transactions->first()->payment_status ?? '-' }}

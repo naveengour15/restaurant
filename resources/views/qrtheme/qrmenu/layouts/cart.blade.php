@@ -65,6 +65,7 @@ $(document).on('click', '.increase, .decrease', function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
         }
     })
     .catch(err => console.error(err));
@@ -112,6 +113,7 @@ $(document).on('click','.remove-item',function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
 
             if(res.cartQty == 0){
                 // ✅ Cart empty text
@@ -122,6 +124,8 @@ $(document).on('click','.remove-item',function(){
 
                 // 🔥 HIDE ORDER BUTTON
                 $('.home01-checkout-btn').hide();
+
+                
             }
 
         }
@@ -353,6 +357,8 @@ $(document).on('click', '.sendToKitchen', function(){
             // Cart count reset
            loadSendCard(); 
 
+           loadCartQtyOnly();
+
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
 
@@ -460,15 +466,25 @@ document.addEventListener('click', function(e){
 
         if (!addons || addons.length === 0) return '';
 
+        // 🔥 check: koi bhi addon qty > 0 hai kya
+        let hasActiveAddon = false;
+
         let html = `<div class="addon-box" id="addon-box-${variantId}" style="display:none;">`;
 
         html += `<h5 style="margin:5px 0;">Addons</h5>`;
 
         addons.forEach(a => {
+
+            let qty = a.qty || 0; // ✅ controller se aa raha
+
+            if(qty > 0){
+                hasActiveAddon = true;
+            }
+
             html += `
             <div class="variant-item">
                 <div class="variant-left">
-                    <img src="${a.image ? '/addons/'+a.image : '/adminAssests/imgfood/food-1.png'}">
+                      +
                     <div class="item-text">
                         <h4>${a.name}</h4>
                         <span>₹ ${a.offer_price > 0 ? a.offer_price : a.price}</span>
@@ -482,7 +498,7 @@ document.addEventListener('click', function(e){
                         -
                     </button>
 
-                    <span id="addon-qty-${variantId}-${a.id}">0</span>
+                    <span id="addon-qty-${variantId}-${a.id}">${qty}</span>
 
                     <button class="addon-increase" 
                         data-id="${a.id}" 
@@ -498,6 +514,13 @@ document.addEventListener('click', function(e){
         });
 
         html += `</div>`;
+
+        // 🔥 AUTO SHOW (main logic)
+        setTimeout(() => {
+            if(hasActiveAddon){
+                $(`#addon-box-${variantId}`).show();
+            }
+        }, 50);
 
         return html;
     }
@@ -580,9 +603,133 @@ document.addEventListener('click', function(e){
         .then(res => {
             if(res.status){
                 console.log('✅ Addon updated in DB');
+                $('#cartTotalPrice').text('₹ '+res.cartTotal);
+               $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+
+               loadCartQtyOnly();
             }
         })
         .catch(err => console.error(err));
 
     });
+    </script>
+
+    <script>
+function loadCartQtyOnly() {
+
+    const cartIcon = document.querySelector('.home01-cart-box');
+
+    if(!cartIcon) return;
+
+    const tableId  = cartIcon.dataset.table;
+    const tenantId = cartIcon.dataset.tenant;
+    const qrmenu = 'true';
+
+    fetch(`/cart/qty?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        const badge = document.getElementById('cartQtyBadge');
+
+        if (!badge) return;
+
+        const qty = data.cartQty ?? 0;
+
+       if (qty > 0) {
+            badge.innerText = qty;
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.justifyContent = 'center';
+        } else {
+            badge.innerText = '';
+            badge.style.display = 'none';
+        }
+
+    })
+    .catch(err => console.error('Cart qty error:', err));
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    loadCartQtyOnly();
+});
+</script>
+
+{{-- **************bill show script *********** --}}
+<script>
+    $(document).ready(function(){
+
+    // OPEN SIDEBAR
+    $(document).on('click', '.orderviewbtn', function(){
+        $('#billSection').addClass('active');
+        $('body').append('<div class="sidebar-overlay active"></div>');
+    });
+
+    // CLOSE SIDEBAR
+    $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
+        $('#billSection').removeClass('active');
+        $('.sidebar-overlay').remove();
+    });
+
+    // OPEN MODAL
+    $(document).on('click', '#generateBillBtn', function(){
+
+        let itemsHtml = '';
+
+        $('#billSection .billorderpay_item').each(function(){
+
+            let name = $(this).find('.billorderpay_item_text h4').text();
+            let qtyPrice = $(this).find('.pricebill').text();
+            let amount = $(this).find('.amountbx').text();
+
+            itemsHtml += `
+                <div class="invoice-item">
+                    <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+                    <div>${amount}</div>
+                </div>
+            `;
+        });
+
+        let subtotal = $('#billSection .price-row').first().find('span:last').text();
+        let total = $('#billSection .price-row.total span:last').text();
+
+        let invoiceHtml = `
+            <div class="invoice-header">
+                <h2>Your Restaurant</h2>
+                <p>Table Bill Receipt</p>
+            </div>
+
+            ${itemsHtml}
+
+            <div class="invoice-summary">
+                <div class="invoice-row">
+                    <span>Subtotal</span>
+                    <span>${subtotal}</span>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total</span>
+                    <span>${total}</span>
+                </div>
+            </div>
+        `;
+
+        $('#billModalContent').html(invoiceHtml);
+        $('#billModal').addClass('active');
+    });
+
+    // CLOSE MODAL
+    $(document).on('click', '#closeBillModal', function(){
+        $('#billModal').removeClass('active');
+    });
+
+    $(document).on('click', '#billModal', function(e){
+        if($(e.target).is('#billModal')){
+            $('#billModal').removeClass('active');
+        }
+    });
+
+});
     </script>

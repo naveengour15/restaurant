@@ -7,6 +7,7 @@ use App\Models\Billing;
 use App\Models\CrRole;
 use App\Models\User;
 use App\Models\Tenant;
+use App\Models\CrCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +29,9 @@ class UserRepository implements UserRepositoryInterface
     {
 
         $limit = $request->input('limit', '15');
-        $query = User::orderBy('id', 'DESC');
+
+        $query = User::with('tenants')
+            ->orderBy('id', 'DESC');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -165,15 +168,15 @@ class UserRepository implements UserRepositoryInterface
     public function show($id)
     {
         $data['projects'] = [];
-
-        $data['user'] = User::with(['tenant.latestBilling', 'organization'])->findOrFail($id);
-             $tenantId = $data['user']->tenant->id ?? null;
-           $data['categories'] = Category::with(['products.brand'])
+        // $data['user'] = User::with(['tenant.latestBilling', 'organization'])->findOrFail($id);
+       
+        $data['user'] = User::findOrFail($id);
+        $tenantId = $data['user']->tenant->id ?? null;
+        
+        $data['categories'] = CrCategory::with(['items'])
         ->where('tenant_id', $tenantId)
         ->get();
-
-
-        return view('superadmin.user.show', $data);
+        return  $data;
     }
 
     public function edit($id)
