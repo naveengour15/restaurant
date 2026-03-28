@@ -220,10 +220,10 @@
                                             {{-- <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item" class="img-fluid w-100 rounded"> --}}
                                             
                                             @php
-                                                $imagePath = str_replace('chalorestaurant/', '', $row->image);
+                                                $imagePath = str_replace('chalorestaurant/', '', $item->image);
                                             @endphp
 
-                                            <img src="{{ $row->image ? Storage::disk('s3')->url($imagePath) : asset('adminAssests/imgfood/food-1.png') }}" 
+                                            <img src="{{ $item->image ? Storage::disk('s3')->url($imagePath) : asset('adminAssests/imgfood/food-1.png') }}" 
                                                 alt="category" 
                                                 class="img-fluid">
 
