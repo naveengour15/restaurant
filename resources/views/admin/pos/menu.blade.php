@@ -71,7 +71,9 @@
             <li class="nav-item">
                 <a href="#category-{{ $category->id }}" class="nav-link shadow-sm" data-bs-toggle="tab">
                     <div class="avatar avatar-lg rounded-circle flex-shrink-0">
-                        <img src="{{ $category->image ? asset('categories/' . $category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid">
+                        
+                        {{-- <img src="{{ $category->image ? asset('categories/' . $category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid"> --}}
+              <img src="{{ $category->image ? Storage::disk('s3')->url($category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid">
                     </div>
                     <div>
                         <h6 class="fs-14 fw-semibold mb-1">{{ $category->category_name }}</h6>
