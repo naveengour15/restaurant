@@ -30,7 +30,7 @@ class UserRepository implements UserRepositoryInterface
 
         $limit = $request->input('limit', '15');
 
-        $query = User::with('tenants')
+        $query = User::with('tenant')
             ->orderBy('id', 'DESC');
 
         if ($request->filled('search')) {

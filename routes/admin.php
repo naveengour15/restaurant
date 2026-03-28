@@ -20,6 +20,8 @@ use App\Http\Controllers\Admin\TableReservationController;
 use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SubCategoryController;
+use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -46,9 +48,13 @@ Route::middleware(['web'])->group(function () {
       Route::post('category/store', [CategoryController::class, 'store'])->name('categories.store');
       Route::post('category/update/{id}', [CategoryController::class, 'update'])->name('categories.update');
       Route::post('category/delete/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+      Route::post('category/status/{id}', [CategoryController::class, 'statusUpdate'])->name('categories.status.update');
+     
+ 
 
        // Item Routes
       Route::get('items', [ItemController::class, 'index'])->name('items.index');
+      Route::get('items/sub-categories', [ItemController::class, 'subCategories'])->name('items.subCategories');
       Route::get('items/{item}', [ItemController::class, 'show'])->name('items.show');
       Route::post('items', [ItemController::class, 'store'])->name('items.store');
       Route::post('items/{item}', [ItemController::class, 'update'])->name('items.update');
@@ -63,6 +69,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('addons/store', [ItemAddonController::class, 'store'])->name('addons.store');
       Route::post('addons/update/{id}', [ItemAddonController::class, 'update'])->name('addons.update');
       Route::post('addons/delete/{id}', [ItemAddonController::class, 'destroy'])->name('addons.destroy');
+      Route::post('addons/status/{id}', [ItemAddonController::class, 'statusUpdate'])->name('addons.status.update');
 
       //Coupons
       Route::get('coupons', [CouponController::class, 'index'])->name('coupons.index');
@@ -70,6 +77,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('coupons/store', [CouponController::class, 'store'])->name('coupons.store');
       Route::post('coupons/update/{id}', [CouponController::class, 'update'])->name('coupons.update');
       Route::post('coupons/delete/{id}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+      Route::post('coupons/status/{id}', [CouponController::class, 'statusUpdate'])->name('coupons.status');
 
       //Tables
       Route::get('tables', [TableController::class, 'index'])->name('tables.index');
@@ -89,7 +97,7 @@ Route::middleware(['web'])->group(function () {
 
       Route::get('get-states/{country_id}', [CustomerController::class, 'getStates']);
       Route::get('get-cities/{state_id}', [CustomerController::class, 'getCities']);
-
+      Route::post('customers/status/{id}', [CustomerController::class, 'statusUpdate'])->name('customers.status');
 
       //Staffs
       Route::get('staffs', [StaffController::class, 'index'])->name('staffs.index');
@@ -97,6 +105,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('staffs/store', [StaffController::class, 'store'])->name('staffs.store');
       Route::post('staffs/update/{id}', [StaffController::class, 'update'])->name('staffs.update');
       Route::post('staffs/delete/{id}', [StaffController::class, 'destroy'])->name('staffs.destroy');
+      Route::post('staffs/status/{id}', [StaffController::class, 'statusUpdate'])->name('staffs.status.update');
 
       // Role Permissions
       Route::get('role-permissions', [RolePermissionController::class, 'index'])->name('role-permissions.index');
@@ -185,6 +194,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
+<<<<<<< HEAD
     //Exports Reports routes
       Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
@@ -193,6 +203,19 @@ Route::middleware(['web'])->group(function () {
       // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
 
       
+=======
+      //Sub Category
+      Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
+      Route::get('sub-categories/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');
+      Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
+      Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
+      Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+     
+
+      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      
+     //
+>>>>>>> 5e17a301a4efe717c80dda76e9f0e0f975325137
     });
   });
   

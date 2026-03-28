@@ -35,6 +35,7 @@ class CheckSystemAccess
                 'DashboardCtrl',
                 'CategoryController',
                 'MainCategoryController',
+                'SubCategoryController',
                 'ItemController',
                 'ItemAddonController',
                 'StoreSettingController'

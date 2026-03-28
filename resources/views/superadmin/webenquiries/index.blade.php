@@ -107,10 +107,6 @@
                                         <span class="icon ni ni-user"></span> {{ $enquiry->name ?? 'N/A' }}
                                     </span>
 
-                                    <span class="tb-lead">
-                                        <span class="icon ni ni-bag"></span> {{ $enquiry->restaurant_name ?? 'N/A' }}
-                                    </span>
-
                                     <span class="sub-text">
                                         <span class="icon ni ni-mobile"></span> +91{{ $enquiry->phone ?? 'N/A' }}
                                     </span>
@@ -120,7 +116,7 @@
                                     </span>
 
                                     <span class="sub-text">
-                                        <span class="icon ni ni-lock"></span> Business - {{ $enquiry->shop ?? 'N/A' }}
+                                        <span class="icon ni ni-lock"></span> Business - {{ $enquiry->restaurant_name ?? 'N/A' }}
                                     </span>
 
                                     <span class="sub-text">
@@ -163,6 +159,9 @@
                                     <span class="sub-text">
                                         <span class="icon ni ni-home"></span> Address - {{ $enquiry->address ?? 'N/A' }}
                                     </span>
+                                    <span class="sub-text">
+                                        <span class="icon ni ni-home"></span> System type - {{ $enquiry->system_type ?? 'N/A' }}
+                                    </span>
 
                                 </div>
 
@@ -171,7 +170,7 @@
 
                                 <div class="nk-tb-col"><a
                                         href="{{ route('superadmin.app-create-web-store', $enquiry->id) }}"> Create
-                                        Store</a> </div>
+                                        Restaurant</a> </div>
 
                                 <div class="nk-tb-col">
                                     <form action="{{ route('superadmin.app-enquiries.delete', $enquiry->id) }}"

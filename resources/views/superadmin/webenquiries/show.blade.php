@@ -71,13 +71,6 @@
 
                                 <div class="profile-ud-item">
                                     <div class="profile-ud wider">
-                                        <span class="profile-ud-label">Business Name</span>
-                                        <span class="profile-ud-value">{{ $enquiry->shop }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="profile-ud-item">
-                                    <div class="profile-ud wider">
                                         <span class="profile-ud-label">GST Number</span>
                                         <span class="profile-ud-value">{{ $enquiry->gstin }}</span>
                                     </div>
@@ -157,7 +150,7 @@
                                     </div>
                                 </div>
 
-                                 <div class="profile-ud-item">
+                                <div class="profile-ud-item">
                                     <div class="profile-ud wider">
                                         <span class="profile-ud-label">System Type</span>
                                         <span class="profile-ud-value">{{ $enquiry->system_type }}</span>

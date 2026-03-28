@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CrCategory;
+use App\Models\CrSubCategory;
 use App\Models\CrGstTax;
 use App\Models\CrItem;
 use App\Repositories\Admin\ActionLogRepository;
@@ -32,9 +33,32 @@ class ItemController extends Controller
         $items = CrItem::getCrItemData('', $tenantId);
 
         $data['categories'] = CrCategory::getData('', $tenantId);
+        $data['subcategories'] = CrSubCategory::where('status', 'Active')->whereNull('deleted_at')->get();
         $data['gstTaxes'] = CrGstTax::getCrGstTaxData('', $tenantId);
 
         return view('admin.items.index', compact('items', 'data'));
+    }
+
+    public function subCategories(Request $request)
+    {
+        $request->validate([
+            'category_id' => ['required', 'exists:cr_categories,id'],
+        ]);
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $subcategories = CrSubCategory::where('status', 'Active')
+            ->whereNull('deleted_at')
+            ->when($tenantId, function ($query) use ($tenantId) {
+                $query->where('tenant_id', $tenantId);
+            })
+            ->where('category_id', $request->category_id)
+            ->orderBy('sub_category_name', 'asc')
+            ->get(['id', 'sub_category_name']);
+
+        return response()->json($subcategories);
     }
 
     /*public function store(Request $request)
@@ -211,10 +235,11 @@ class ItemController extends Controller
             ],
             'image' => ['nullable', 'image', 'max:5120'],
             'description' => ['nullable', 'string', 'max:200'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'offer_price' => ['required', 'numeric', 'min:0'],
+            // 'price' => ['required', 'numeric', 'min:0'],
+            // 'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg,Jain'],
             'category_id' => ['required', 'exists:cr_categories,id'],
+            'sub_category_id' => ['nullable'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
             'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
@@ -279,11 +304,12 @@ class ItemController extends Controller
             'item_name' => $validated['item_name'],
             'image' => $image ?? null,
             'description' => $validated['description'] ?? null,
-            'price' => $validated['price'],
-            'offer_price' => $validated['offer_price'],
+            // 'price' => $validated['price'],
+            // 'offer_price' => $validated['offer_price'],
             'food_type' => $validated['food_type'],
             'tax_id' => $validated['tax_id'] ?? null,
             'category_id' => $validated['category_id'],
+            'sub_category_id' => $validated['sub_category_id'],
             'status' => $validated['status'] ?? 'Active',
             'tenant_id' => $tenant ? $tenant->id : null,
             'cooking_time' => $validated['cooking_time'] ?? null,
@@ -357,13 +383,14 @@ class ItemController extends Controller
             return response()->json([
                 'id' => $item->id,
                 'item_name' => $item->item_name,
-                'price' => $item->price,
-                'offer_price' => $item->offer_price,
+                // 'price' => $item->price,
+                // 'offer_price' => $item->offer_price,
                 'description' => $item->description,
                 'food_type' => $item->food_type,
                 'status' => $item->status,
                 // 'image_url' => $item->image ? asset('items/'.$item->image) : asset('adminAssests/img/items/food-01.jpg'),
-                'image_url' => $item->image ,
+                 'image_url' => $item->image ,
+                
                
             ]);
         }
@@ -380,14 +407,15 @@ class ItemController extends Controller
                 'id' => $item->id,
                 'item_name' => $item->item_name,
                 'description' => $item->description,
-                'price' => $item->price,
-                'offer_price' => $item->offer_price,
+                // 'price' => $item->price,
+                // 'offer_price' => $item->offer_price,
                 'category_id' => $item->category_id,
+                'sub_category_id' => $item->sub_category_id,
                 'status' => $item->status,
                 'food_type' => $item->food_type,
                 'cooking_time' => $item->cooking_time,
                 // 'image_url' => $item->image ? asset('items/'.$item->image) : asset('adminAssests/img/items/food-01.jpg'),
-              'image_url' => $item->image 
+                'image_url' => $item->image 
                 ? env('AWS_URL') . '/' . $item->image 
                 : asset('adminAssests/img/items/food-01.jpg'),
                  
@@ -598,10 +626,11 @@ class ItemController extends Controller
             'item_name' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'max:5120'],
             'description' => ['nullable', 'string', 'max:200'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'offer_price' => ['required', 'numeric', 'min:0'],
+            // 'price' => ['required', 'numeric', 'min:0'],
+            // 'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg'],
             'category_id' => ['required', 'exists:cr_categories,id'],
+            'sub_category_id' => ['nullable'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
             'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
@@ -656,13 +685,15 @@ class ItemController extends Controller
             $image = $imgPath;
         }
 
+
         $updateData = [
             'item_name' => $validated['item_name'],
             'description' => $validated['description'] ?? null,
-            'price' => $validated['price'],
-            'offer_price' => $validated['offer_price'],
+            // 'price' => $validated['price'],
+            // 'offer_price' => $validated['offer_price'],
             'food_type' => $validated['food_type'],
             'category_id' => $validated['category_id'],
+            'sub_category_id' => $validated['sub_category_id'],
             'tax_id' => $validated['tax_id'] ?? null,
             'cooking_time' => $validated['cooking_time'] ?? null,
             'status' => $validated['status'] ?? $item->status,

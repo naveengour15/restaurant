@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use Illuminate\Support\Facades\Storage;
 use BaconQrCode\Writer;
 use Illuminate\Support\Facades\File;
 
@@ -118,7 +119,7 @@ class TableRepository implements TableRepositoryInterface
         ]);
 
         //Generate qr code
-        $qrData = $this->generateQr($tenantId, $table->id);
+        $qrData = $this->generateQr($tenant, $table->id);
 
         CrTable::where('id',$table->id)->update(['qrcode' => $qrData['qr_image_url']]);
 
@@ -202,7 +203,7 @@ class TableRepository implements TableRepositoryInterface
         }
 
         // Generate QR Code (SVG)
-        $qrData = $this->generateQr($tenantId, $id);
+        $qrData = $this->generateQr($tenant, $id);
 
         $table->update([
             'table_name' => $request->table_name,
@@ -270,48 +271,12 @@ class TableRepository implements TableRepositoryInterface
         ];
     }
 
- 
 
-    public function generateQr1($tenantId, $tableId)
+    public function generateQr1($tenant, $tableId)
     {
-        
-        $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
-
-        // QR Renderer
-        $renderer = new ImageRenderer(
-            new RendererStyle(300),
-            new SvgImageBackEnd()
-        );
-
-        $writer = new Writer($renderer);
-
-        // Generate QR SVG
-        $qrCode = $writer->writeString($url);
-
-        // File name & path
-        $fileName = 'qrcodes/table_' . $tableId . '.svg';
-        $filePath = public_path($fileName);
-
-        // Create folder if not exists
-        if (!\File::exists(public_path('qrcodes'))) {
-            \File::makeDirectory(public_path('qrcodes'), 0755, true);
-        }
-
-        // Save file
-        file_put_contents($filePath, $qrCode);
-
-        $fullUrl = asset($fileName);
-
-        return [
-            'qr_image_url' => $fullUrl, 
-            'qr_scan_url'  => $url,   
-            'path'         => $fileName
-        ];
-    }
-
-    public function generateQr($tenantId, $tableId)
-    {
-        $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
+        $tenantId = $tenant ? $tenant->id : null;
+        // $url = config('app.url') . '?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=Home';
+        $url = url('/?tenant_id=' . $tenantId . '&table_id=' . $tableId . '&qrmenu=true');
 
         // QR Renderer
         $renderer = new ImageRenderer(
@@ -328,7 +293,7 @@ class TableRepository implements TableRepositoryInterface
         $fileName = 'qrcodes/tenant_' . $tenantId . '/table_' . $tableId . '.svg';
         $filePath = public_path($fileName);
 
-        // ✅ Ensure directory exists
+        // Ensure directory exists
         $directory = dirname($filePath);
         if (!\File::exists($directory)) {
             \File::makeDirectory($directory, 0755, true);
@@ -348,6 +313,47 @@ class TableRepository implements TableRepositoryInterface
             'qr_image_url' => $fullUrl,
             'qr_scan_url'  => $url,
             'path'         => $filePath
+        ];
+    }
+
+
+    public function generateQr($tenant, $tableId)
+    {
+        $tenantId = $tenant?->id ?? 'guest';
+
+        // Build URL safely
+        $url = url('/?' . http_build_query([
+            'tenant_id' => $tenantId,
+            'table_id'  => $tableId,
+            'qrmenu'    => 'true',
+        ]));
+
+        // QR Renderer (SVG)
+        $renderer = new ImageRenderer(
+            new RendererStyle(300),
+            new SvgImageBackEnd()
+        );
+
+        $writer = new Writer($renderer);
+
+        // Generate QR SVG string
+        $qrCode = $writer->writeString($url);
+
+        // S3 file path
+        $filePath = "chalorestaurant/qrcodes/tenant_{$tenantId}/table_{$tableId}.svg";
+
+        $disk = Storage::disk('s3');
+
+        // Optional: overwrite without deleting first (S3 handles overwrite)
+        $disk->put($filePath, $qrCode, [
+            'visibility'  => 'public',
+            'ContentType' => 'image/svg+xml',
+        ]);
+
+        return [
+            'qr_image_url' => $disk->url($filePath),
+            'qr_scan_url'  => $url,
+            'path'         => $filePath,
         ];
     }
 

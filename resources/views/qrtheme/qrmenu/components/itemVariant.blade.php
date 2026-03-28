@@ -11,6 +11,17 @@
             <div class="variant-list" id="variantList">
                 <p style="text-align:center;">Loading variants...</p>
             </div>
+
+             <a   href="javascript:void(0);" class="popclosb" style="    margin-right: 0;
+    margin-top: 15px;
+    text-align: center;
+    padding: 12px 35px;
+    background: #000;
+    color: #fff;
+    border-radius: 35px;
+    display: block;">
+                   Add Now
+                </a>
         </div>
     </div>
 </div>

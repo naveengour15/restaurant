@@ -40,7 +40,8 @@ class CrCategory extends Model
     {
         $savedata = new CrCategory();
         $savedata->category_name = $data['category_name'];
-        $savedata->main_category_id = $data['main_category_id'];
+        $savedata->start_time = $data['start_time'];
+        $savedata->end_time = $data['end_time'];
         $savedata->tenant_id = $data['tenant_id'];
         if (!empty($data['image'])) {
             $savedata->image = $data['image'];
@@ -64,8 +65,12 @@ class CrCategory extends Model
             $savedata->category_name = $data['category_name'];
         }
 
-        if(isset($data['main_category_id'])){
-            $savedata->main_category_id = $data['main_category_id'];
+        if(isset($data['start_time'])){
+            $savedata->start_time = $data['start_time'];
+        }
+
+        if(isset($data['end_time'])){
+            $savedata->end_time = $data['end_time'];
         }
 
         if(isset($data['status'])){

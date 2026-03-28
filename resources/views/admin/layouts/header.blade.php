@@ -99,10 +99,8 @@
                                     <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
                                     <span class="align-middle">Roles & Permisisons</span>
                                 </a>
-                                @endif
                                 
                                 <!-- Item-->
-                                @if(strtolower($tenant->system_type) == "pos")
                                 <a href="{{ route('admin.staffs.index') }}" class="dropdown-item">
                                     <i class="icon-user-pen me-2 fs-16 align-middle"></i>
                                     <span class="align-middle">Manage Staffs</span>

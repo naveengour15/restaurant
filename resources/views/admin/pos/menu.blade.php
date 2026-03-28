@@ -71,7 +71,9 @@
             <li class="nav-item">
                 <a href="#category-{{ $category->id }}" class="nav-link shadow-sm" data-bs-toggle="tab">
                     <div class="avatar avatar-lg rounded-circle flex-shrink-0">
-                        <img src="{{ $category->image ? asset('categories/' . $category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid">
+                        
+                        {{-- <img src="{{ $category->image ? asset('categories/' . $category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid"> --}}
+              <img src="{{ $category->image ? Storage::disk('s3')->url($category->image) : asset('adminAssests/imgfood/food-1.png') }}" alt="food" class="img-fluid">
                     </div>
                     <div>
                         <h6 class="fs-14 fw-semibold mb-1">{{ $category->category_name }}</h6>
@@ -95,12 +97,18 @@
                         @php
 
                             $categoryName = $item->category->category_name ?? 'Uncategorized';
-                            $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+                           // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+                             $imageSrc = $item->image ? Storage::disk('s3')->url($item->image): asset('adminAssests/imgfood/food-1.png');
                             $isVeg = $item->food_type === 'Veg';
                             $isNonVeg = $item->food_type === 'Non-Veg';
                             $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
-                            $price = $item->price ?? $item->offer_price ?? 0;
-                            $netPrice = $item->offer_price ?? $item->price ?? 0;
+                            // $price = $item->price ?? $item->offer_price ?? 0;
+                            // $netPrice = $item->offer_price ?? $item->price ?? 0;
+
+                            $price = $item->variations->first()->price ?? $item->variations->first()->offer_price ?? 0;
+                            $netPrice = $item->variations->first()->offer_price ?? $item->variations->first()->price ?? 0;
+
+                            
 
 
                             //  <div class="quantity-control">
@@ -182,9 +190,19 @@
                             </div>
                         </div>
                     @else
-                        @foreach ($categoryItems as $item)
+
+                                    <div class="col-12 mb-3">
+                                        <img 
+                                            src="{{ $category->image 
+                                                ? Storage::disk('s3')->url($category->image) 
+                                                : asset('adminAssests/img/category/category-01.png') }}" 
+                                            alt="category" 
+                                            class="img-fluid">
+                                    </div>
+
+                           @foreach ($categoryItems as $item)
                             @php
-                                $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+                              
                                 $isVeg = $item->food_type === 'Veg';
                                 $isNonVeg = $item->food_type === 'Non-Veg';
                                 $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
@@ -196,12 +214,13 @@
                                 $addonEffectivePrice = $addonOfferPrice > 0 ? $addonOfferPrice : $addonPrice;
                                 $addonHasOffer = $addonOfferPrice > 0 && $addonPrice > 0 && $addonOfferPrice < $addonPrice;
                           
+                                  $itemImage = $item->image ? Storage::disk('s3')->url($item->image):asset('adminAssests/imgfood/food-1.png');
                             @endphp
                             <div class="col-xl-3 col-md-4 col-sm-6">
                                 <div class="bg-white rounded border p-2">
                                     <div class="food-items position-relative mb-2">
                                         <a href="#" class="js-item-details" data-item-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#items_details">
-                                            <img src="{{ $imageSrc }}" alt="item" class="img-fluid w-100 rounded">
+                                              <img src="{{ $itemImage }}"  alt="item" class="img-fluid w-100 rounded">
                                         </a>
                                     </div>
                                     <div>

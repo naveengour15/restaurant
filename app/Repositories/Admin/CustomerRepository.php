@@ -463,7 +463,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             'state_id' => 'nullable|exists:states,id',
             'city_id' => 'nullable|exists:cities,id',
             'address' => 'nullable|string|max:1000',
-            'status' => 'required|in:Active,InActive',
+            // 'status' => 'required|in:Active,InActive',
         ]);
 
         if ($validator->fails()) {
@@ -496,7 +496,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             'state_id' => $request->state_id,
             'city_id' => $request->city_id,
             'address' => $request->address,
-            'status' => $request->status,
+            // 'status' => $request->status,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
@@ -573,7 +573,7 @@ class CustomerRepository implements CustomerRepositoryInterface
                 'name' => $customer->name,
                 'mobile_number' => $customer->mobile_number,
                 'email' => $customer->email,
-                'status' => $customer->status,
+                // 'status' => $customer->status,
             ]
         ];
     }
@@ -619,4 +619,28 @@ class CustomerRepository implements CustomerRepositoryInterface
             'msg' => 'Customer deleted successfully'
         ];
     }
+
+    public function statusUpdate(Request $request, $id)
+{
+    $authUser = Auth::user();
+    $tenantId = $authUser->tenant->id ?? null;
+
+    $customer = CrCustomer::where('tenant_id', $tenantId)->find($id);
+
+    if (!$customer) {
+        return [
+            'status' => 'error',
+            'msg' => 'Customer not found'
+        ];
+    }
+
+    // Toggle logic
+    $customer->status = $customer->status === 'Active' ? 'InActive' : 'Active';
+    $customer->save();
+
+    return [
+        'status' => 'success',
+        'msg' => 'Status updated successfully'
+    ];
+}
 }

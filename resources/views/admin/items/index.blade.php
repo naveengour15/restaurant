@@ -63,7 +63,7 @@
                                         <li><a href="#" class="dropdown-item js-edit-item"
                                                 data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
                                                 data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}"
-                                                data-category="{{ $item->category_id }}" data-status="{{ $item->status }}"
+                                                data-category="{{ $item->category_id }}" data-sub-category="{{ $item->sub_category_id }}" data-status="{{ $item->status }}"
                                                 data-food-type="{{ $item->food_type }}"
                                                 data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}"
                                                 data-description="{{ $item->description }}" data-bs-toggle="modal"
@@ -87,7 +87,16 @@
                                 </div>
                                 <h6 class="fs-14 fw-semibold">{{ $item->item_name }}</h6>
                                 <div class="d-flex align-items-center justify-content-between">
-                                    <p class="mb-0">₹ {{ $item->price }}</p>
+                                    @php
+                                        $firstVariation = $item->variations->first() ?? null;
+                                        $displayPrice = $item->price;
+                                        if ($firstVariation) {
+                                            $displayPrice = ($firstVariation->offer_price > 0)
+                                                ? $firstVariation->offer_price
+                                                : $firstVariation->price;
+                                        }
+                                    @endphp
+                                    <p class="mb-0">&#8377; {{ $displayPrice }}</p>
                                     <div>
                                         <span class="d-flex align-items-center">
                                             <i
@@ -213,7 +222,7 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    <div class="col-lg-6">
+                                    {{-- <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Price<span class="text-danger"> *</span></label>
                                             <input type="number" step="0.01" name="price" class="form-control"
@@ -227,20 +236,20 @@
                                             <input type="number" step="0.01" name="offer_price" class="form-control"
                                                 required>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
-                                                Cooking Time <span class="text-danger">*</span>
+                                                Cooking Time (In Min)<span class="text-danger">*</span>
                                             </label>
-                                            <input type="time" id="cooking_time" name="cooking_time"
+                                            <input type="number" id="cooking_time" name="cooking_time"
                                                 class="form-control" required>
                                         </div>
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Category<span class="text-danger"> *</span></label>
-                                            <select name="category_id" class="select" required>
+                                            <select id="itemCreateCategory" name="category_id" class="select" required>
                                                 <option value="">Select</option>
                                                 @foreach ($data['categories'] as $category)
                                                     <option value="{{ $category->id }}">{{ $category->category_name }}
@@ -249,6 +258,15 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="col-lg-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Sub Category</span></label>
+                                            <select id="itemCreateSubCategory" name="sub_category_id" class="select" disabled>
+                                                <option value="">Select Category First</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Food Type<span class="text-danger"> *</span></label>
@@ -527,7 +545,7 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    <div class="col-lg-6">
+                                    {{-- <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Price<span class="text-danger"> *</span></label>
                                             <input type="number" step="0.01" id="itemEditPrice" name="price"
@@ -541,13 +559,13 @@
                                             <input type="number" step="0.01" id="itemEditNetPrice"
                                                 name="offer_price" class="form-control" value="" required>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
-                                                Cooking Time <span class="text-danger">*</span>
+                                                Cooking Time (in Min)<span class="text-danger">*</span>
                                             </label>
-                                            <input type="time" id="itemEditCookingTime" name="cooking_time"
+                                            <input type="number" id="itemEditCookingTime" name="cooking_time"
                                                 class="form-control" required>
                                         </div>
                                     </div>
@@ -560,6 +578,14 @@
                                                     <option value="{{ $category->id }}">{{ $category->category_name }}
                                                     </option>
                                                 @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Sub Category</label>
+                                            <select name="sub_category_id" id="itemEditSubCategory" class="select" disabled>
+                                                <option value="">Select Category First</option>
                                             </select>
                                         </div>
                                     </div>
@@ -818,12 +844,12 @@
 
 
             <script>
-                flatpickr("#cooking_time", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                    time_24hr: true
-                });
+                // flatpickr("#cooking_time", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                //     time_24hr: true
+                // });
                 window.previewItemImage = function(input) {
                     var error = document.getElementById('itemCreateError');
                     var previewImg = document.getElementById('itemImagePreview');
@@ -961,6 +987,72 @@
                     return !hasError;
                 }
 
+                function disableEmptyRowFields($container, rowSelector, fieldSelectors) {
+                    var disabled = [];
+                    if (!$container || !$container.length) return disabled;
+                    $container.find(rowSelector).each(function() {
+                        var $row = $(this);
+                        var allEmpty = true;
+                        fieldSelectors.forEach(function(selector) {
+                            var $field = $row.find(selector).first();
+                            if (!$field.length) return;
+                            var raw = $field.val();
+                            var val = raw === null || raw === undefined ? '' : String(raw).trim();
+                            if (val !== '') {
+                                allEmpty = false;
+                            }
+                        });
+                        if (allEmpty) {
+                            $row.find('input, select, textarea').each(function() {
+                                if (!this.disabled) {
+                                    this.disabled = true;
+                                    disabled.push(this);
+                                }
+                            });
+                        }
+                    });
+                    return disabled;
+                }
+
+                function reenableFields(fields) {
+                    if (!fields || !fields.length) return;
+                    fields.forEach(function(field) {
+                        if (field) field.disabled = false;
+                    });
+                }
+
+                function updateAddItemVariationDeleteButtons() {
+                    var container = document.getElementById('collapseOne');
+                    if (!container) return;
+                    var rows = container.querySelectorAll('.variation-row');
+                    var show = rows.length > 1;
+                    rows.forEach(function(row) {
+                        var btn = row.querySelector('.deleteRowBtn');
+                        if (!btn) return;
+                        if (show) {
+                            btn.classList.remove('d-none');
+                        } else {
+                            btn.classList.add('d-none');
+                        }
+                    });
+                }
+
+                function updateEditItemVariationDeleteButtons() {
+                    var container = document.getElementById('collapse3');
+                    if (!container) return;
+                    var rows = container.querySelectorAll('.variation-row');
+                    var show = rows.length > 1;
+                    rows.forEach(function(row) {
+                        var btn = row.querySelector('.deleteRowBtn');
+                        if (!btn) return;
+                        if (show) {
+                            btn.classList.remove('d-none');
+                        } else {
+                            btn.classList.add('d-none');
+                        }
+                    });
+                }
+
                 document.addEventListener('click', function(e) {
                     var btn = e.target.closest('.addRowBtn[data-target="group1"]');
                     if (!btn) return;
@@ -986,6 +1078,7 @@
 
                     clone.classList.add('variation-row');
                     container.appendChild(clone);
+                    updateAddItemVariationDeleteButtons();
                 }, true);
 
                 document.addEventListener('click', function(e) {
@@ -1015,6 +1108,7 @@
 
                     clone.classList.add('variation-row');
                     container.appendChild(clone);
+                    updateEditItemVariationDeleteButtons();
                 }, true);
 
                 document.addEventListener('click', function(e) {
@@ -1078,17 +1172,47 @@
                     if (!del) return;
                     var row = del.closest('.row');
                     if (row && (row.classList.contains('variation-row') || row.classList.contains('addon-row'))) {
+                        var addVariationContainer = null;
+                        var editVariationContainer = null;
+                        if (row.classList.contains('variation-row') && row.closest('#collapseOne')) {
+                            var container = row.closest('#collapseOne');
+                            addVariationContainer = container;
+                            if (container && container.querySelectorAll('.variation-row').length <= 1) {
+                                e.preventDefault();
+                                return;
+                            }
+                        }
+                        if (row.classList.contains('variation-row') && row.closest('#collapse3')) {
+                            var containerEdit = row.closest('#collapse3');
+                            editVariationContainer = containerEdit;
+                            if (containerEdit && containerEdit.querySelectorAll('.variation-row').length <= 1) {
+                                e.preventDefault();
+                                return;
+                            }
+                        }
                         e.preventDefault();
                         row.remove();
+                        if (addVariationContainer) {
+                            updateAddItemVariationDeleteButtons();
+                        }
+                        if (editVariationContainer) {
+                            updateEditItemVariationDeleteButtons();
+                        }
                     }
                 });
 
                 $(function() {
+                    updateAddItemVariationDeleteButtons();
+                    updateEditItemVariationDeleteButtons();
                     var $form = $('#itemCreateForm');
                     var $error = $('#itemCreateError');
                     var $success = $('#itemCreateSuccess');
                     var $grid = $('#itemsGrid');
                     var $searchInput = $('#itemSearchInput');
+                    var $createCategory = $('#itemCreateCategory');
+                    var $createSubCategory = $('#itemCreateSubCategory');
+                    var $editCategory = $('#itemEditCategory');
+                    var $editSubCategory = $('#itemEditSubCategory');
 
                     autoHideAlert($('.content > .alert.alert-success, .content > .alert.alert-danger'));
 
@@ -1116,6 +1240,109 @@
                         }, 2500);
                     }
 
+                    function loadCreateSubCategories(categoryId) {
+                        if (! $createSubCategory.length) return;
+
+                        if (!categoryId) {
+                            $createSubCategory
+                                .prop('disabled', true)
+                                .html('<option value="">Select Category First</option>');
+                            return;
+                        }
+
+                        $createSubCategory
+                            .prop('disabled', true)
+                            .html('<option value="">Loading...</option>');
+
+                        $.ajax({
+                            url: '{{ route('admin.items.subCategories') }}',
+                            type: 'GET',
+                            data: {
+                                category_id: categoryId
+                            },
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                                'Accept': 'application/json'
+                            },
+                            success: function(subcategories) {
+                                var options = '<option value="">Select</option>';
+                                if (Array.isArray(subcategories) && subcategories.length) {
+                                    subcategories.forEach(function(subcategory) {
+                                        var name = subcategory.sub_category_name || 'Unnamed';
+                                        options += '<option value="' + subcategory.id + '">' +
+                                            $('<div/>').text(name).html() + '</option>';
+                                    });
+                                }
+                                $createSubCategory.html(options).prop('disabled', false);
+                            },
+                            error: function() {
+                                $createSubCategory
+                                    .html('<option value="">Select</option>')
+                                    .prop('disabled', false);
+                                showAjaxMessage('error', 'Unable to load sub categories.');
+                            }
+                        });
+                    }
+
+                    $createCategory.on('change', function() {
+                        loadCreateSubCategories($(this).val());
+                    });
+                    $('#add_item').on('shown.bs.modal', function() {
+                        loadCreateSubCategories($createCategory.val());
+                    });
+                    loadCreateSubCategories($createCategory.val());
+
+                    function loadEditSubCategories(categoryId, selectedId) {
+                        if (! $editSubCategory.length) return;
+
+                        if (!categoryId) {
+                            $editSubCategory
+                                .prop('disabled', true)
+                                .html('<option value="">Select Category First</option>');
+                            return;
+                        }
+
+                        $editSubCategory
+                            .prop('disabled', true)
+                            .html('<option value="">Loading...</option>');
+
+                        $.ajax({
+                            url: '{{ route('admin.items.subCategories') }}',
+                            type: 'GET',
+                            data: {
+                                category_id: categoryId
+                            },
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                                'Accept': 'application/json'
+                            },
+                            success: function(subcategories) {
+                                var options = '<option value="">Select</option>';
+                                if (Array.isArray(subcategories) && subcategories.length) {
+                                    subcategories.forEach(function(subcategory) {
+                                        var name = subcategory.sub_category_name || 'Unnamed';
+                                        options += '<option value="' + subcategory.id + '">' +
+                                            $('<div/>').text(name).html() + '</option>';
+                                    });
+                                }
+                                $editSubCategory.html(options).prop('disabled', false);
+                                if (selectedId) {
+                                    $editSubCategory.val(String(selectedId)).trigger('change');
+                                }
+                            },
+                            error: function() {
+                                $editSubCategory
+                                    .html('<option value="">Select</option>')
+                                    .prop('disabled', false);
+                                showAjaxMessage('error', 'Unable to load sub categories.');
+                            }
+                        });
+                    }
+
+                    $editCategory.on('change', function() {
+                        loadEditSubCategories($(this).val());
+                    });
+
 
                     $searchInput.on('input', function() {
                         var q = $(this).val().toLowerCase().trim();
@@ -1131,6 +1358,29 @@
                         $success.addClass('d-none').empty();
                         $form.find('.is-invalid').removeClass('is-invalid');
                         $form.find('.field-error').remove();
+
+                        function getFirstVariationPriceFromForm() {
+                            var basePrice = 0;
+                            var offerPrice = 0;
+                            var found = false;
+                            $('#collapseOne .variation-row').each(function() {
+                                if (found) return;
+                                var priceRaw = $(this).find('input[name*="[price]"]').first().val();
+                                var offerRaw = $(this).find('input[name*="[offer_price]"]').first().val();
+                                var price = parseFloat(priceRaw);
+                                var offer = parseFloat(offerRaw);
+                                if (!isNaN(price) || !isNaN(offer)) {
+                                    basePrice = !isNaN(price) ? price : 0;
+                                    offerPrice = !isNaN(offer) ? offer : 0;
+                                    found = true;
+                                }
+                            });
+
+                            return {
+                                basePrice: basePrice,
+                                offerPrice: offerPrice
+                            };
+                        }
 
                         $('#collapseOne .variation-row').each(function() {
                             clearRowValidation($(this));
@@ -1156,7 +1406,14 @@
                             return;
                         }
 
+                        var disabledAddonFields = disableEmptyRowFields(
+                            $('#collapse2'),
+                            '.addon-row',
+                            ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
+                        );
+
                         var formData = new FormData(this);
+                        reenableFields(disabledAddonFields);
 
                         $.ajax({
                             url: $form.attr('action'),
@@ -1169,6 +1426,31 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+
+                                   var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
+                                var formPrices = getFirstVariationPriceFromForm();
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                } else {
+                                    if (formPrices.offerPrice > 0) {
+                                        displayPrice = formPrices.offerPrice;
+                                    } else if (formPrices.basePrice > 0) {
+                                        displayPrice = formPrices.basePrice;
+                                    } else if (isNaN(parseFloat(displayPrice))) {
+                                        displayPrice = 0;
+                                    }
+                                }
+
                                 var cardHtml = '' +
                                     '<div class="col-lg-3 col-md-4 col-sm-6">' +
                                     '  <div class="card">' +
@@ -1176,7 +1458,7 @@
                                     '      <div class="food-items">' +
                                     '        <a href="#" class="js-view-item" data-id="' + data.id +
                                     '" data-bs-toggle="modal" data-bs-target="#items_details">' +
-                                    '          <img src="' + data.image_url +
+                                    '          <img src="' + imageUrl +
                                     '" alt="item" class="img-fluid mb-3 w-100 rounded">' +
                                     '        </a>' +
                                     '        <a class="food-items-menu" href="#" data-bs-toggle="dropdown">' +
@@ -1191,7 +1473,7 @@
                                     .price + '" data-net="' + data.offer_price +
                                     '" data-category="" data-status="' + data.status +
                                     '" data-food-type="' + (data.food_type || 'Veg') +
-                                    '" data-image="' + data.image_url + '" data-description="' + (data
+                                    '" data-image="' + imageUrl + '" data-description="' + (data
                                         .description || '') +
                                     '" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>' +
                                     '          <li><a href="#" class="dropdown-item js-delete-item" data-id="' +
@@ -1207,7 +1489,7 @@
                                     '      </div>' +
                                     '      <h6 class="fs-14 fw-semibold">' + data.item_name + '</h6>' +
                                     '      <div class="d-flex align-items-center justify-content-between">' +
-                                    '        <p class="mb-0">₹ ' + data.price + '</p>' +
+                                    '        <p class="mb-0">&#8377; ' + displayPrice + '</p>' +
                                     '        <div><span class="d-flex align-items-center"><i class="icon-square-dot ' +
                                     ((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :
                                         'text-success') + ' me-1"></i>' + (data.food_type || 'Veg') +
@@ -1261,6 +1543,29 @@
                         });
                     });
 
+                    function getFirstVariationPriceFromEditForm() {
+                        var basePrice = 0;
+                        var offerPrice = 0;
+                        var found = false;
+                        $('#collapse3 .variation-row').each(function() {
+                            if (found) return;
+                            var priceRaw = $(this).find('input[name*="[price]"]').first().val();
+                            var offerRaw = $(this).find('input[name*="[offer_price]"]').first().val();
+                            var price = parseFloat(priceRaw);
+                            var offer = parseFloat(offerRaw);
+                            if (!isNaN(price) || !isNaN(offer)) {
+                                basePrice = !isNaN(price) ? price : 0;
+                                offerPrice = !isNaN(offer) ? offer : 0;
+                                found = true;
+                            }
+                        });
+
+                        return {
+                            basePrice: basePrice,
+                            offerPrice: offerPrice
+                        };
+                    }
+
                     $(document).on('click', '.js-edit-item', function(e) {
                         e.preventDefault();
                         var $btn = $(this);
@@ -1277,13 +1582,29 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                  var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 $('#itemEditName').val(data.item_name || '');
                                 $('#itemEditDescription').val(data.description || '');
                                 $('#itemEditPrice').val(data.price || 0);
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
+                                $('#itemEditCookingTime').val(data.cooking_time || 0);
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
+                                loadEditSubCategories(data.category_id, data.sub_category_id);
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
-                                $('#itemEditImagePreview').attr('src', data.image_url || '');
+                                $('#itemEditImagePreview').attr('src', imageUrl || '');
 
                                 var $group = $('#group3');
                                 $group.empty();
@@ -1311,6 +1632,7 @@
                                     $tpl.addClass('variation-row');
                                     $group.append($tpl);
                                 });
+                                updateEditItemVariationDeleteButtons();
 
                                 var $addonGroup = $('#group4');
                                 $addonGroup.empty();
@@ -1355,7 +1677,21 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
-                                $('#itemDetailsImage').attr('src', data.image_url ||
+                                   var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
+                                $('#itemDetailsImage').attr('src', imageUrl ||
                                     '{{ asset('adminAssests/img/items/food-01.jpg') }}');
                                 $('#itemDetailsName').text(data.item_name || '-');
                                 $('#itemDetailsDescription').text(data.description || '-');
@@ -1449,7 +1785,6 @@
                     $('#itemEditForm').on('submit', function(e) {
                         e.preventDefault();
                         var $editForm = $(this);
-                        var formData = new FormData(this);
                         $('#itemEditError').addClass('d-none').empty();
                         $('#itemEditSuccess').addClass('d-none').empty();
                         $editForm.find('.is-invalid').removeClass('is-invalid');
@@ -1479,6 +1814,15 @@
                             return;
                         }
 
+                        var disabledEditAddonFields = disableEmptyRowFields(
+                            $('#collapse4'),
+                            '.addon-row',
+                            ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
+                        );
+
+                        var formData = new FormData(this);
+                        reenableFields(disabledEditAddonFields);
+
                         $.ajax({
                             url: $editForm.attr('action'),
                             type: 'POST',
@@ -1490,18 +1834,41 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                    var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
+                                var formPrices = getFirstVariationPriceFromEditForm();
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                } else {
+                                    if (formPrices.offerPrice > 0) {
+                                        displayPrice = formPrices.offerPrice;
+                                    } else if (formPrices.basePrice > 0) {
+                                        displayPrice = formPrices.basePrice;
+                                    } else if (isNaN(parseFloat(displayPrice))) {
+                                        displayPrice = 0;
+                                    }
+                                }
                                 var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
-                                $card.find('img.img-fluid').first().attr('src', data.image_url);
+                                $card.find('img.img-fluid').first().attr('src', imageUrl);
                                 $card.find('h6.fs-14').text(data.item_name);
-                                $card.find('p.mb-0').text('₹ ' + data.price);
+                                $card.find('p.mb-0').text('₹ ' + displayPrice);
                                 $card.find('.js-edit-item')
                                     .data('name', data.item_name)
                                     .data('price', data.price)
                                     .data('net', data.offer_price)
                                     .data('description', data.description)
                                     .data('food-type', data.food_type)
-                                    .data('image', data.image_url);
+                                    .data('image', imageUrl);
                                 $card.find('.icon-square-dot')
                                     .removeClass('text-success text-danger')
                                     .addClass((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :
@@ -1574,6 +1941,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-delete-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.remove();
@@ -1613,6 +1991,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-hide-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.addClass('opacity-50');
@@ -1654,6 +2043,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-show-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.removeClass('opacity-50');
@@ -1676,16 +2076,16 @@
                         });
                     });
                 });
-                flatpickr("#cooking_time", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                });
+                // flatpickr("#cooking_time", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                // });
 
-                flatpickr("#itemEditCookingTime", {
-                    enableTime: true,
-                    noCalendar: true,
-                    dateFormat: "H:i",
-                });
+                // flatpickr("#itemEditCookingTime", {
+                //     enableTime: true,
+                //     noCalendar: true,
+                //     dateFormat: "H:i",
+                // });
             </script>
         @endpush

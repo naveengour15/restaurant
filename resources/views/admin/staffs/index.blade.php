@@ -70,16 +70,17 @@
                         <tbody>
                             @foreach($data['list'] as $row)
                                 @php
-                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
-                                    // if (is_array($row->image) && !empty($row->image[0])) {
-                                    //     $staffImage = asset('staffs/' . $row->image[0]);
-                                    // }
 
-                                    
+                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
+                                                                     
                                      if (is_array($row->image) && !empty($row->image[0])) {
-                                         $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                        $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                         //$staffImage = Storage::disk('s3')->url($row->image[0]);
                                      } elseif (is_string($row->image) && !empty($row->image)) {
                                          $staffImage = Storage::disk('s3')->url($row->image);
+
                                      }
                                 @endphp
                                 <tr>
@@ -97,12 +98,32 @@
                                     <td>{{ $row->mobile_number ?: 'N/A' }}</td>
                                     <td>{{ $row->email ?: 'N/A' }}</td>
                                     <td>{{ $row->created_at ? date('d M Y', strtotime($row->created_at)) : 'N/A' }}</td>
-                                    <td>
+                                    {{-- <td>
                                         @if($row->status === 'Active')
                                             <span class="badge badge-soft-success">Active</span>
                                         @else
                                             <span class="badge badge-soft-danger">Disabled</span>
                                         @endif
+                                    </td> --}}
+
+                                    <td>
+                                    <form action="{{ route('admin.staffs.status.update', $row->id) }}" method="POST">
+                                        @csrf
+
+                                        <div class="form-check form-switch">
+                                            <input 
+                                                class="form-check-input" 
+                                                type="checkbox"
+                                                {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                onchange="this.form.submit()"
+                                            >
+
+                                            <label class="form-check-label 
+                                                {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                {{ $row->status }}
+                                            </label>
+                                        </div>
+                                    </form>
                                     </td>
                                     <td>
                                         <a href="javascript:void(0);" onclick="editStaffPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -338,7 +359,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            {{-- <div class="col-lg-6">
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-staff-status" name="status" required>
@@ -346,7 +367,7 @@
                                         <option value="InActive">InActive</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Address</label>
@@ -372,8 +393,8 @@
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
                             
-                            {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
-                                 <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto">
+                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                                 {{-- <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
                         </span>
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
@@ -681,7 +702,7 @@
     var staffEditBaseUrl = "{{ url('admin/staffs/edit') }}";
     var staffUpdateBaseUrl = "{{ url('admin/staffs/update') }}";
     // var staffImageBaseUrl = "{{ asset('staffs') }}";
-    var staffImageBaseUrl = " {{ Storage::disk('s3')->url('') }}";
+    var staffImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
    
     var staffFallbackImageUrl = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
     var currentViewStaffId = '';
@@ -777,7 +798,8 @@
 
                 // var locationParts = [];
                
-                $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
+                //$('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
+                $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + imageName) : staffFallbackImageUrl);
                 $('#view-staff-name').text(`${detail.first_name ?? ''} ${detail.last_name ?? ''}`.trim());
                 $('#view-staff-role').text(detail.role_name || 'N/A');
                 // $('#view-staff-first-name').text(detail.first_name || 'N/A');
@@ -842,7 +864,7 @@
                     // $('#edit-staff-dob').val(dobValue);
                     $('#edit-staff-role').val(detail.role_id || '').trigger('change');
                     // $('#edit-staff-gender').val(detail.gender || '').trigger('change');
-                    $('#edit-staff-status').val(detail.status || 'Active').trigger('change');
+                    // $('#edit-staff-status').val(detail.status || 'Active').trigger('change');
             
                     $('#edit-address').val(detail.address || '');
                     $('#update-staff-form').attr('action', staffUpdateBaseUrl + '/' + id);
@@ -852,7 +874,8 @@
                         imageName = detail.image[0];
                     }
                     if (imageName) {
-                        setEditStaffImagePreview(staffImageBaseUrl + '/' + imageName);
+                        // setEditStaffImagePreview(staffImageBaseUrl + '/' + imageName);
+                        setEditStaffImagePreview(staffImageBaseUrl + imageName);
                     } else {
                         setEditStaffImagePreview('');
                     }

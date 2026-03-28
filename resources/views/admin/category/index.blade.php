@@ -45,48 +45,6 @@
                                 <a href="javascript:void(0);" class="btn btn-white d-inline-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas" aria-controls="filter-offcanvas">
                                     <i class="icon-funnel me-2"></i>Filter
                                 </a>
-
-                                <!-- column -->
-                                <!-- <div class="dropdown">
-                                    <a href="javascript:void(0);" class="btn btn-icon btn-white" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                                        <i class="icon-columns-3"></i>
-                                    </a>
-
-                                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end p-3 pb-0">
-                                        <h5 class="mb-3">Column</h5>
-                                        <div id="drag-container">
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Category
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    No of Items
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Created On
-                                                </label>
-                                            </div>
-                                            <div class="mb-3 drag-item" draggable="true">
-                                                <label class="d-flex align-items-center">
-                                                    <i class="icon-grip-vertical me-2"></i>
-                                                    <input class="form-check-input m-0 me-2" type="checkbox">
-                                                    Status
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> -->
-
                                 <!-- sort by -->
                                 <div class="dropdown">
                                     <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -116,7 +74,8 @@
                                 <thead>
                                     <tr>
                                         <th>Category</th>
-                                        <th>Main Category</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
                                         <th>No of Items</th>
                                         <th>Created On</th>
                                         <th>Status</th>
@@ -146,22 +105,48 @@
                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
                                             </div>
                                         </td>
-                                         <td>{{ $row->main_category->name ?? '' }}</td>
+                                        <td>{{ $row->start_time ? date('h:i A', strtotime($row->start_time)) : '-' }}</td>
+                                        <td>{{ $row->end_time ? date('h:i A', strtotime($row->end_time)) : '-' }}</td>
                                         <td>{{ $row->total_items }}</td>
                                         <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
                                         
-                                        <td>
+                                        {{-- <td>
                                             @if($row->status == 'Active')
                                             <span class="badge badge-soft-success">{{$row->status}}</span>
                                             @else
                                             <span class="badge badge-soft-danger">{{$row->status}}</span>
                                             @endif
+                                        </td> --}}
+
+                                        
+
+                                        <td>
+                                            <form action="{{ route('admin.categories.status.update', $row->id) }}" method="POST">
+                                                @csrf
+                                        
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        onchange="this.form.submit()"
+                                                    >
+                                        
+                                                    <label class="form-check-label 
+                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                        
+                                                        {{ $row->status }}
+                                                    </label>
+                                                </div>
+                                            </form>
                                         </td>
+ 
+
                                         
                                         <td>
                                             <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
                                         </td>
                                         </tr>
                                     @endforeach
@@ -215,18 +200,17 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
-                                <select name="main_category_id" class="select" required>
-                                    <option value="">Select</option>
-                                    @foreach ($data['main_category'] as $mcategory)
-                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
                                 <input type="text" name="category_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="time" name="start_time" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="time" name="end_time" class="form-control">
                             </div>
                          
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -270,26 +254,25 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Main Category<span class="text-danger"> *</span></label>
-                                <select name="main_category_id" id="edit-main-category" class="select" required>
-                                    <option value="">Select</option>
-                                    @foreach ($data['main_category'] as $mcategory)
-                                        <option value="{{ $mcategory->id }}">{{ $mcategory->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="mb-3">
                                 <label class="form-label">Category Name<span class="text-danger"> *</span></label>
                                 <input type="text" id="edit-category-name" name="category_name" class="form-control" required>
                             </div>
                             <div class="mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="time" id="edit-start-time" name="start_time" class="form-control">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="time" id="edit-end-time" name="end_time" class="form-control">
+                            </div>
+                            {{-- <div class="mb-3">
                                 <label class="form-label">Status</label>
                                 <select class="select" id="edit-category-status" name="status" required>
                                     <option value="Active">Active</option>
                                     <option value="InActive">InActive</option>
                                 </select>
-                            </div>
+                            </div> --}}
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                 <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -308,7 +291,7 @@
                     <div class="modal-body text-center p-4">
                         <div class="mb-4">
                             <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                                <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                                <img id="delete-category-image" src="" alt="trash" class="img-fluid w-auto h-auto">
                             </span>
                         </div>
                         <h4 class="mb-1">Delete Confirmation</h4>
@@ -399,7 +382,8 @@
         var addStoreUrl = "{{ url('admin/category/store') }}";
         var editBaseUrl = "{{ url('admin/category/edit') }}";
         var updateBaseUrl = "{{ url('admin/category/update') }}";
-        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
+        // var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
+        var categoryImageBaseUrl = "{{ rtrim(Storage::disk('s3')->url(''), '/') }}/";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -569,9 +553,12 @@
                         $('#edit-category-status').val(detail.status || 'Active').trigger('change');
                         $('#edit-main-category').val(String(detail.main_category_id || '')).trigger('change');
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
-
+                        $('#edit-start-time').val(formatTime(detail.start_time));
+                        $('#edit-end-time').val(formatTime(detail.end_time));
                         if (detail.image) {
-                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                            let imageUrl = detail.image ? (detail.image.startsWith('http') ? detail.image : categoryImageBaseUrl + detail.image) : '';
+                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', imageUrl);
+                         //   setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
                         } else {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', '');
                         }
@@ -585,12 +572,65 @@
             }
         }
 
-        function confirmPopup(message, deleteUrl)
+        var defaultImage = "{{ asset('adminAssests/img/category/category-01.png') }}";
+        function confirmPopup(message, deleteUrl,image = '')
         {
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
             $('#delete-category-form').attr('action', deleteUrl || '');
+               let imageUrl = image 
+              ? (image.startsWith('http') ? image : categoryImageBaseUrl + image) 
+               : defaultImage;
+
+            
+              $('#delete-category-image').attr('src', imageUrl);
         }
+
+
+    function formatTime(time) {
+        if (!time) return '';
+
+        var value = String(time).trim();
+        if (!value || value === 'null' || value === '00:00:00' || value === '00:00') {
+            return '';
+        }
+
+        // If it's a full datetime, extract the time portion.
+        // Handles: YYYY-MM-DD HH:MM:SS(.ffffff) or YYYY-MM-DDTHH:MM:SS(.ffffff)Z
+        var datetimeMatch = value.match(/\b(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\b/);
+        if (datetimeMatch && datetimeMatch[1]) {
+            value = datetimeMatch[1];
+        }
+
+        // 24h formats: HH:MM or HH:MM:SS
+        var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+        if (match) {
+            return String(match[1]).padStart(2, '0') + ':' + match[2];
+        }
+
+        // 12h formats: H:MM AM/PM or HH:MM AM/PM
+        var ampmMatch = value.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+        if (ampmMatch) {
+            var hours12 = parseInt(ampmMatch[1], 10);
+            var minutes12 = ampmMatch[2];
+            var meridiem = ampmMatch[3].toUpperCase();
+
+            if (hours12 === 12) {
+                hours12 = meridiem === 'AM' ? 0 : 12;
+            } else if (meridiem === 'PM') {
+                hours12 += 12;
+            }
+
+            return String(hours12).padStart(2, '0') + ':' + minutes12;
+        }
+
+        var date = new Date(value.indexOf('T') !== -1 ? value : ('1970-01-01 ' + value));
+        if (isNaN(date)) return '';
+
+        var hours = String(date.getHours()).padStart(2, '0');
+        var minutes = String(date.getMinutes()).padStart(2, '0');
+
+        return hours + ':' + minutes;
+    }
     </script>
     <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush
-

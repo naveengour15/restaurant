@@ -240,7 +240,8 @@ $(document).on('click','.add-btn-varient',function(){
                         html += `
                         <div class="variant-item">
                             <div class="variant-left">
-                                <img src="${itemimg ? '/items/'+itemimg : '/adminAssests/imgfood/food-1.png'}" alt="${v.name}">
+                                
+                                <img src="${itemimg ? itemimg : '/adminAssests/imgfood/food-1.png'}" alt="${v.name}">
                                 <div class="item-text">
                                     <h4>${v.name}</h4>
                                     <span>₹ ${v.price}</span>
@@ -271,6 +272,11 @@ $(document).on('click','.add-btn-varient',function(){
         $(document).on('click', '#closeItemVariant', function() {
             variantOverlay.removeClass("filter-overlay-active");
         });
+        
+        $(document).on('click', '.popclosb', function() {
+            variantOverlay.removeClass("filter-overlay-active");
+        });
+        
 
         // Quantity buttons
        $(document).on('click', '.increase', function() {
@@ -316,6 +322,11 @@ $(document).on('click','.add-btn-varient',function(){
         });
 
     });
+
+
+
+
+    
 </script>
   {{-- /* =========================
    SEND TO KITCHEN
@@ -358,7 +369,7 @@ $(document).on('click', '.sendToKitchen', function(){
            loadSendCard(); 
 
            loadCartQtyOnly();
-
+ $('.home01-cart-sidebar').removeClass('active');
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
 
@@ -434,7 +445,7 @@ document.addEventListener('click', function(e){
     function loadSendCard() {
         const tenantId = "{{ request('tenant_id') }}";
         const tableId  = "{{ request('table_id') }}";
-        const qrmenu   = "{{ request('qrmenu') }}";
+        const qrmenu   = true;
 
         fetch(`/send-card/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }

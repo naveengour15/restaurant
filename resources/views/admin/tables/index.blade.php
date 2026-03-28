@@ -40,15 +40,13 @@
                             </div>
                             {{-- QR Code Display --}}
                             @if($row->qrcode)
-                                <div class="border rounded p-2 text-center mb-3">
-                                    <p class="mb-1 fw-semibold">Scan QR</p>
-                                    <a  href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
-                                        <img src="{{ asset($row->qrcode) }}" 
-                                            alt="QR Code" 
-                                            class="qr-img"
-                                            style="width:90px; height:90px;">
-                                    </a>
-                                </div>
+                            <div class="border rounded p-2 text-center mb-3">
+                                <p class="mb-1 fw-semibold">Scan QR</p>
+                                <a  href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
+                                    <img src="{{ $row->qrcode }}" alt="QR Code" class="qr-img" style="width:90px; height:90px;">
+                                </a>
+                                
+                            </div>
                             @endif
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
@@ -73,7 +71,7 @@
 
                                         @if($row->qrcode)
                                        <li>
-                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;">
+                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
                                                 <i class="icon-download me-2"></i>QrCode
                                             </a>
                                         </li>
@@ -109,10 +107,19 @@
                         <div class="mb-3">
                             <label class="form-label">Floor<span class="text-danger"> *</span></label>
                             <select class="select" name="floor_id" required>
-                                <option value="">Select</option>
-                                @foreach($data['floors'] as $floor)
-                                    <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
-                                @endforeach
+                                 <option value="">Select</option>
+                                @if(!empty($data['floors']) && count($data['floors']) > 0)
+                                    
+                                    @foreach($data['floors'] as $floor)
+                                        <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
+                                    @endforeach
+                                @else 
+                               
+
+                                    {{-- 👇 fallback when no data --}}
+                                    <option value="1" >1st</option>
+
+                                @endif
                             </select>
                         </div>
                         <div class="mb-3">
