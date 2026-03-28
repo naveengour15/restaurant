@@ -9,9 +9,9 @@ $items = $data['items'] ?? collect();
     @if($items->count() >= 1)
 
         {{-- Slider when more than 1 item --}}
-        <div class="row">
+        <div class="itembx">
             @foreach($items as $item)
-                <div class="col-md-6">
+                <div class="itembx_box">
                     @include('qrtheme.'.request()->tenant->qr_theme.'.components.itemCart',[
                         'item' => $item
                     ])

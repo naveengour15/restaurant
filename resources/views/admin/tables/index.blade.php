@@ -71,7 +71,7 @@
 
                                         @if($row->qrcode)
                                        <li>
-                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;">
+                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
                                                 <i class="icon-download me-2"></i>QrCode
                                             </a>
                                         </li>
