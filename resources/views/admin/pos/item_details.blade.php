@@ -3,7 +3,10 @@
     <!-- Item Image -->
     <div class="col-lg-6">
         <div class="items-img p-3 border rounded bg-light text-center">
-            <img src="{{ $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png') }}"
+            {{-- <img src="{{ $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png') }}"
+                 alt="food"
+                 class="img-fluid img-1"> --}}
+                  <img src="{{ $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png') }}"
                  alt="food"
                  class="img-fluid img-1">
         </div>
