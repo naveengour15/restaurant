@@ -21,7 +21,7 @@
                         <a href="#" class="dropdown-item rounded">Export as PDF</a>
                     </li>
                     <li>
-                        <a href="#" class="dropdown-item rounded">Export as Excel</a>
+                        <a href="#" class="dropdown-item rounded" id="orderExport">Export as Excel</a>
                     </li>
                 </ul>
             </div>
@@ -55,7 +55,6 @@
     <!-- card start -->
     <div class="card mb-0">
         <div class="card-body">
-            
             <form id="filterForm" method="GET" action="{{ route('admin.order.report') }}">
                 <div class="row g-2 align-items-end border-bottom pb-3 mb-3">
 
@@ -106,12 +105,15 @@
                         </select>
                     </div>
 
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary ">Submit</button>
+                    <!-- Wrap buttons in one col -->
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit</button>
                     </div>
 
                 </div>
             </form>
+            
+            
             <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
 
                 <div class="search-input">
@@ -208,24 +210,64 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
+
 <script>
 $(document).ready(function() {
-    $('#filterForm').on('submit', function(e) {
-        var startDate = $('#start_date').val();
-        var endDate = $('#end_date').val();
+
+    function validateDates() {
+        let startDate = $('#start_date').val();
+        let endDate = $('#end_date').val();
 
         if (startDate && !endDate) {
-            e.preventDefault(); // stop form submission
             Swal.fire({
                 icon: 'warning',
                 title: 'Oops...',
                 text: 'Please select End Date!',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK'
             });
+            return false;
+        }
+
+        if (!startDate && endDate) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Please select Start Date!',
+            });
+            return false;
+        }
+
+        return true;
+    }
+
+    $('#filterForm').on('submit', function(e) {
+        if (!validateDates()) {
+            e.preventDefault();
         }
     });
+    
+    $('#orderExport').on('click', function(e) {
+        e.preventDefault(); 
+
+      
+        if (!validateDates()) {
+            return;
+        }
+
+        
+        let baseUrl = "{{ route('admin.orders.export') }}";
+
+        let params = $('#filterForm').serialize();
+      
+        let finalUrl = baseUrl + '?' + params;
+
+        console.log(finalUrl);
+
+        window.location.href = finalUrl;
+    });
+
 });
 </script>
+
+
 
 @endsection
