@@ -389,7 +389,8 @@ class ItemController extends Controller
                 'food_type' => $item->food_type,
                 'status' => $item->status,
                 // 'image_url' => $item->image ? asset('items/'.$item->image) : asset('adminAssests/img/items/food-01.jpg'),
-                'image_url' => $item->image ,
+                 'image_url' => $item->image ,
+                
                
             ]);
         }
