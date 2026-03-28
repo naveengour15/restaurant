@@ -1,5 +1,6 @@
 
 @include('qrtheme.qrmenu.layouts.header')
+@include('qrtheme.qrmenu.layouts.loadinPage')
 
 @yield('content')
 
