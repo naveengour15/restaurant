@@ -249,7 +249,7 @@
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Category<span class="text-danger"> *</span></label>
-                                            <select name="category_id" class="select" required>
+                                            <select id="itemCreateCategory" name="category_id" class="select" required>
                                                 <option value="">Select</option>
                                                 @foreach ($data['categories'] as $category)
                                                     <option value="{{ $category->id }}">{{ $category->category_name }}
@@ -260,13 +260,9 @@
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Sub Category<span class="text-danger"> *</span></label>
-                                            <select name="sub_category_id" class="select" required>
-                                                <option value="">Select</option>
-                                                @foreach ($data['subcategories'] as $subcategory)
-                                                    <option value="{{ $subcategory->id }}">{{ $subcategory->sub_category_name }}
-                                                    </option>
-                                                @endforeach
+                                            <label class="form-label">Sub Category</span></label>
+                                            <select id="itemCreateSubCategory" name="sub_category_id" class="select" disabled>
+                                                <option value="">Select Category First</option>
                                             </select>
                                         </div>
                                     </div>
@@ -587,13 +583,9 @@
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Sub Category<span class="text-danger"> *</span></label>
-                                            <select name="sub_category_id" id="itemEditSubCategory" class="select" required>
-                                                <option value="">Select</option>
-                                                @foreach ($data['subcategories'] as $subcategory)
-                                                    <option value="{{ $subcategory->id }}">{{ $subcategory->sub_category_name }}
-                                                    </option>
-                                                @endforeach
+                                            <label class="form-label">Sub Category</label>
+                                            <select name="sub_category_id" id="itemEditSubCategory" class="select" disabled>
+                                                <option value="">Select Category First</option>
                                             </select>
                                         </div>
                                     </div>
@@ -1217,6 +1209,10 @@
                     var $success = $('#itemCreateSuccess');
                     var $grid = $('#itemsGrid');
                     var $searchInput = $('#itemSearchInput');
+                    var $createCategory = $('#itemCreateCategory');
+                    var $createSubCategory = $('#itemCreateSubCategory');
+                    var $editCategory = $('#itemEditCategory');
+                    var $editSubCategory = $('#itemEditSubCategory');
 
                     autoHideAlert($('.content > .alert.alert-success, .content > .alert.alert-danger'));
 
@@ -1244,6 +1240,109 @@
                         }, 2500);
                     }
 
+                    function loadCreateSubCategories(categoryId) {
+                        if (! $createSubCategory.length) return;
+
+                        if (!categoryId) {
+                            $createSubCategory
+                                .prop('disabled', true)
+                                .html('<option value="">Select Category First</option>');
+                            return;
+                        }
+
+                        $createSubCategory
+                            .prop('disabled', true)
+                            .html('<option value="">Loading...</option>');
+
+                        $.ajax({
+                            url: '{{ route('admin.items.subCategories') }}',
+                            type: 'GET',
+                            data: {
+                                category_id: categoryId
+                            },
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                                'Accept': 'application/json'
+                            },
+                            success: function(subcategories) {
+                                var options = '<option value="">Select</option>';
+                                if (Array.isArray(subcategories) && subcategories.length) {
+                                    subcategories.forEach(function(subcategory) {
+                                        var name = subcategory.sub_category_name || 'Unnamed';
+                                        options += '<option value="' + subcategory.id + '">' +
+                                            $('<div/>').text(name).html() + '</option>';
+                                    });
+                                }
+                                $createSubCategory.html(options).prop('disabled', false);
+                            },
+                            error: function() {
+                                $createSubCategory
+                                    .html('<option value="">Select</option>')
+                                    .prop('disabled', false);
+                                showAjaxMessage('error', 'Unable to load sub categories.');
+                            }
+                        });
+                    }
+
+                    $createCategory.on('change', function() {
+                        loadCreateSubCategories($(this).val());
+                    });
+                    $('#add_item').on('shown.bs.modal', function() {
+                        loadCreateSubCategories($createCategory.val());
+                    });
+                    loadCreateSubCategories($createCategory.val());
+
+                    function loadEditSubCategories(categoryId, selectedId) {
+                        if (! $editSubCategory.length) return;
+
+                        if (!categoryId) {
+                            $editSubCategory
+                                .prop('disabled', true)
+                                .html('<option value="">Select Category First</option>');
+                            return;
+                        }
+
+                        $editSubCategory
+                            .prop('disabled', true)
+                            .html('<option value="">Loading...</option>');
+
+                        $.ajax({
+                            url: '{{ route('admin.items.subCategories') }}',
+                            type: 'GET',
+                            data: {
+                                category_id: categoryId
+                            },
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                                'Accept': 'application/json'
+                            },
+                            success: function(subcategories) {
+                                var options = '<option value="">Select</option>';
+                                if (Array.isArray(subcategories) && subcategories.length) {
+                                    subcategories.forEach(function(subcategory) {
+                                        var name = subcategory.sub_category_name || 'Unnamed';
+                                        options += '<option value="' + subcategory.id + '">' +
+                                            $('<div/>').text(name).html() + '</option>';
+                                    });
+                                }
+                                $editSubCategory.html(options).prop('disabled', false);
+                                if (selectedId) {
+                                    $editSubCategory.val(String(selectedId)).trigger('change');
+                                }
+                            },
+                            error: function() {
+                                $editSubCategory
+                                    .html('<option value="">Select</option>')
+                                    .prop('disabled', false);
+                                showAjaxMessage('error', 'Unable to load sub categories.');
+                            }
+                        });
+                    }
+
+                    $editCategory.on('change', function() {
+                        loadEditSubCategories($(this).val());
+                    });
+
 
                     $searchInput.on('input', function() {
                         var q = $(this).val().toLowerCase().trim();
@@ -1259,6 +1358,29 @@
                         $success.addClass('d-none').empty();
                         $form.find('.is-invalid').removeClass('is-invalid');
                         $form.find('.field-error').remove();
+
+                        function getFirstVariationPriceFromForm() {
+                            var basePrice = 0;
+                            var offerPrice = 0;
+                            var found = false;
+                            $('#collapseOne .variation-row').each(function() {
+                                if (found) return;
+                                var priceRaw = $(this).find('input[name*="[price]"]').first().val();
+                                var offerRaw = $(this).find('input[name*="[offer_price]"]').first().val();
+                                var price = parseFloat(priceRaw);
+                                var offer = parseFloat(offerRaw);
+                                if (!isNaN(price) || !isNaN(offer)) {
+                                    basePrice = !isNaN(price) ? price : 0;
+                                    offerPrice = !isNaN(offer) ? offer : 0;
+                                    found = true;
+                                }
+                            });
+
+                            return {
+                                basePrice: basePrice,
+                                offerPrice: offerPrice
+                            };
+                        }
 
                         $('#collapseOne .variation-row').each(function() {
                             clearRowValidation($(this));
@@ -1304,6 +1426,7 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var formPrices = getFirstVariationPriceFromForm();
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1313,6 +1436,14 @@
                                         displayPrice = offerPrice;
                                     } else if (!isNaN(basePrice)) {
                                         displayPrice = basePrice;
+                                    }
+                                } else {
+                                    if (formPrices.offerPrice > 0) {
+                                        displayPrice = formPrices.offerPrice;
+                                    } else if (formPrices.basePrice > 0) {
+                                        displayPrice = formPrices.basePrice;
+                                    } else if (isNaN(parseFloat(displayPrice))) {
+                                        displayPrice = 0;
                                     }
                                 }
                                 var cardHtml = '' +
@@ -1407,6 +1538,29 @@
                         });
                     });
 
+                    function getFirstVariationPriceFromEditForm() {
+                        var basePrice = 0;
+                        var offerPrice = 0;
+                        var found = false;
+                        $('#collapse3 .variation-row').each(function() {
+                            if (found) return;
+                            var priceRaw = $(this).find('input[name*="[price]"]').first().val();
+                            var offerRaw = $(this).find('input[name*="[offer_price]"]').first().val();
+                            var price = parseFloat(priceRaw);
+                            var offer = parseFloat(offerRaw);
+                            if (!isNaN(price) || !isNaN(offer)) {
+                                basePrice = !isNaN(price) ? price : 0;
+                                offerPrice = !isNaN(offer) ? offer : 0;
+                                found = true;
+                            }
+                        });
+
+                        return {
+                            basePrice: basePrice,
+                            offerPrice: offerPrice
+                        };
+                    }
+
                     $(document).on('click', '.js-edit-item', function(e) {
                         e.preventDefault();
                         var $btn = $(this);
@@ -1440,7 +1594,7 @@
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
                                 $('#itemEditCookingTime').val(data.cooking_time || 0);
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
-                                $('#itemEditSubCategory').val(data.sub_category_id).trigger('change');
+                                loadEditSubCategories(data.category_id, data.sub_category_id);
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
                                 $('#itemEditImagePreview').attr('src', data.image_url || '');
 
@@ -1669,6 +1823,7 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var formPrices = getFirstVariationPriceFromEditForm();
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1678,6 +1833,14 @@
                                         displayPrice = offerPrice;
                                     } else if (!isNaN(basePrice)) {
                                         displayPrice = basePrice;
+                                    }
+                                } else {
+                                    if (formPrices.offerPrice > 0) {
+                                        displayPrice = formPrices.offerPrice;
+                                    } else if (formPrices.basePrice > 0) {
+                                        displayPrice = formPrices.basePrice;
+                                    } else if (isNaN(parseFloat(displayPrice))) {
+                                        displayPrice = 0;
                                     }
                                 }
                                 var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
@@ -1912,5 +2075,3 @@
                 // });
             </script>
         @endpush
-
-

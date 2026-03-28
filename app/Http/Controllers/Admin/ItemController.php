@@ -39,6 +39,28 @@ class ItemController extends Controller
         return view('admin.items.index', compact('items', 'data'));
     }
 
+    public function subCategories(Request $request)
+    {
+        $request->validate([
+            'category_id' => ['required', 'exists:cr_categories,id'],
+        ]);
+
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $subcategories = CrSubCategory::where('status', 'Active')
+            ->whereNull('deleted_at')
+            ->when($tenantId, function ($query) use ($tenantId) {
+                $query->where('tenant_id', $tenantId);
+            })
+            ->where('category_id', $request->category_id)
+            ->orderBy('sub_category_name', 'asc')
+            ->get(['id', 'sub_category_name']);
+
+        return response()->json($subcategories);
+    }
+
     /*public function store(Request $request)
     {
         $authUser = Auth::user();
@@ -217,7 +239,7 @@ class ItemController extends Controller
             // 'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg,Jain'],
             'category_id' => ['required', 'exists:cr_categories,id'],
-            'sub_category_id' => ['required'],
+            'sub_category_id' => ['nullable'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
             'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
@@ -607,7 +629,7 @@ class ItemController extends Controller
             // 'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg'],
             'category_id' => ['required', 'exists:cr_categories,id'],
-            'sub_category_id' => ['required'],
+            'sub_category_id' => ['nullable'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
             'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
@@ -670,7 +692,7 @@ class ItemController extends Controller
             // 'offer_price' => $validated['offer_price'],
             'food_type' => $validated['food_type'],
             'category_id' => $validated['category_id'],
-            'sub_category_id' => $validated['sub_category_id'] ?? null,
+            'sub_category_id' => $validated['sub_category_id'],
             'tax_id' => $validated['tax_id'] ?? null,
             'cooking_time' => $validated['cooking_time'] ?? null,
             'status' => $validated['status'] ?? $item->status,
