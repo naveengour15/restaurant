@@ -1,9 +1,9 @@
-<h3>Loading Menu...</h3>
+{{-- <h3>Loading Menu...</h3>
     <div id="timer" style="font-size:40px;font-weight:bold;">5</div>
-</div>
+</div> --}}
 
 <div id="mainContent" style="display:none;">
-    {{-- 👉 your existing page content --}}
+ 
 </div>
 <script>
     let timeLeft = 5;
