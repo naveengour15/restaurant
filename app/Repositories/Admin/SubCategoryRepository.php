@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Admin;
 
+use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,6 +62,8 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         $data['filter_sub_categories'] = CrSubCategory::orderBy('sub_category_name', 'asc')
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
             ->get(['id', 'sub_category_name']);
+
+        $data['category'] = CrCategory::with('tenant')->where('tenant_id', $tenantId)->get();
 
         // Removed pagination here
         $data['list'] = $query->get();
