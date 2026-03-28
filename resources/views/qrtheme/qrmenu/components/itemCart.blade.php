@@ -29,10 +29,10 @@
             {{-- optional description --}}
             {{-- <p>{{ $item->description ?? '' }}</p> --}}
 
-            <h4 class="pricebx">
+           <h4 class="pricebx">
                 ₹ {{ ($item->variations && $item->variations->count()) 
                     ? $item->variations->pluck('price')->map(function($p){
-                        return number_format($p,2);
+                        return (int)$p; // 👈 decimal remove
                     })->implode(' | ') 
                     : 0 
                 }}
