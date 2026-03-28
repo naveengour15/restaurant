@@ -47,7 +47,8 @@
                     </span>
 
                     <span class="time">
-                       ⏱ {{ \Carbon\Carbon::parse($item->cooking_time)->format('i') }} min
+                       {{-- ⏱ {{ \Carbon\Carbon::parse($item->cooking_time)->format('i') }} min --}}
+                       ⏱ {{ $item->cooking_time }} min
                     </span>
 
                 </div>
