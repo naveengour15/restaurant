@@ -88,7 +88,8 @@
                         <table class="table mb-0 border datatable">
                             <thead>
                                 <tr>
-                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Sub Category Name</th>
                                     <th>Created On</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -99,6 +100,11 @@
                                 @if (count($data['list']) > 0)
                                     @foreach ($data['list'] as $row)
                                         <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <h6 class="fs-14 fw-normal mb-0">{{ $row->category->category_name }}</h6>
+                                                </div>
+                                            </td>
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <h6 class="fs-14 fw-normal mb-0">{{ $row->sub_category_name }}</h6>
@@ -183,6 +189,17 @@
                             </div>
                         </div> --}}
                         <div class="mb-3">
+                            <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                            
+                            <select name="category_id" class="form-control" required>
+                                @foreach ($data['category'] as $row)
+                                    
+                                <option value="{{ $row->id }}">{{ $row->category_name }}</option>
+                                
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
                             <input type="text" name="sub_category_name" class="form-control" required>
                         </div>
@@ -233,6 +250,18 @@
                                 </div>
                             </div>
                         </div> --}}
+
+                        <div class="mb-3">
+                            <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                            
+                            <select  id="edit-category-id"  name="category_id" class="form-control" required>
+                                @foreach ($data['category'] as $row)
+                                    
+                                <option value="{{ $row->id }}">{{ $row->category_name }}</option>
+                                
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="mb-3">
                             <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
                             <input type="text" id="edit-category-name" name="sub_category_name" class="form-control" required>
@@ -536,6 +565,7 @@
 
                         var detail = response.data || {};
                         $('#edit-row-id').val(detail.id || '');
+                        $('#edit-category-id').val(detail.category_id || '');
                         $('#edit-category-name').val(detail.sub_category_name || '');
                         $('#edit-category-status').val(detail.status || 'active').trigger('change');
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
