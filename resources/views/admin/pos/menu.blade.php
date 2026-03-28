@@ -198,7 +198,7 @@
                         @foreach ($categoryItems as $item)
                             @php
                                // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
-                                $imageSrc = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/imgfood/food-1.png');
+                             //   $imageSrc = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/imgfood/food-1.png');
                                 
                                 $isVeg = $item->food_type === 'Veg';
                                 $isNonVeg = $item->food_type === 'Non-Veg';
@@ -219,6 +219,13 @@
                                             <img src="{{ $imageSrc }}" alt="item" class="img-fluid w-100 rounded">
                                             {{-- <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item" class="img-fluid w-100 rounded"> --}}
                                             
+                                            @php
+                                                $imagePath = str_replace('chalorestaurant/', '', $row->image);
+                                            @endphp
+
+                                            <img src="{{ $row->image ? Storage::disk('s3')->url($imagePath) : asset('adminAssests/imgfood/food-1.png') }}" 
+                                                alt="category" 
+                                                class="img-fluid">
 
                                             
                                         </a>
