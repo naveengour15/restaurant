@@ -4,6 +4,9 @@ const cartDeleteUrl = "{{ route('cart.item.delete') }}";
 const cartAddUrl = "{{ route('cart.item.add') }}";
 let sendToKitchenUrl = "{{ route('send.to.kitchen') }}";
 
+let selectedAddons = {};
+const addonUpdateUrl = "{{ route('cart.addon.update') }}";
+
 
 
 
@@ -62,6 +65,7 @@ $(document).on('click', '.increase, .decrease', function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
         }
     })
     .catch(err => console.error(err));
@@ -109,6 +113,7 @@ $(document).on('click','.remove-item',function(){
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+            loadCartQtyOnly();
 
             if(res.cartQty == 0){
                 // ✅ Cart empty text
@@ -119,6 +124,8 @@ $(document).on('click','.remove-item',function(){
 
                 // 🔥 HIDE ORDER BUTTON
                 $('.home01-checkout-btn').hide();
+
+                
             }
 
         }
@@ -227,6 +234,7 @@ $(document).on('click','.add-btn-varient',function(){
                     }
 
                     let html = '';
+                    const addons = res.addons || [];
                     variants.forEach(v => {
                         const qty = variantQty[v.id] || 0;
                         html += `
@@ -239,11 +247,14 @@ $(document).on('click','.add-btn-varient',function(){
                                 </div>
                             </div>
                             <div class="variant-right">
-                                <button class="decrease" data-id="${itemId}" data-variant-id="${v.id}" ${qty <= 0 ? 'disabled' : ''}>-</button>
+                                <button class="decrease" data-id="${itemId}" data-variant-id="${v.id}" >-</button>
                                 <span class="qty" id="qty-${v.id}">${qty}</span>
                                 <button class="increase" data-id="${itemId}" data-variant-id="${v.id}">+</button>
                             </div>
                         </div>
+                        
+                         ${getAddonHtml(addons, v.id, itemId)}
+                        
                         `;
                     });
 
@@ -262,17 +273,46 @@ $(document).on('click','.add-btn-varient',function(){
         });
 
         // Quantity buttons
-        $(document).on('click', '.increase', function() {
+       $(document).on('click', '.increase', function() {
+
             const id = $(this).data('variant-id');
             let qtyEl = $(`#qty-${id}`);
-            qtyEl.text(parseInt(qtyEl.text()) + 1);
+            let qty = parseInt(qtyEl.text()) + 1;
+
+            qtyEl.text(qty);
+
+            // ✅ show addons
+            if(qty > 0){
+                $(`#addon-box-${id}`).show();
+            }
         });
 
+
         $(document).on('click', '.decrease', function() {
+
             const id = $(this).data('variant-id');
             let qtyEl = $(`#qty-${id}`);
             let qty = parseInt(qtyEl.text());
-            if (qty > 0) qtyEl.text(qty - 1);
+
+            if (qty > 0) qty--;
+
+            qtyEl.text(qty);
+
+            if (qty === 0) {
+
+                // ✅ hide addons
+                $(`#addon-box-${id}`).hide();
+
+                // ✅ reset UI qty (sab addons 0)
+                $(`#addon-box-${id}`).find('[id^="addon-qty-"]').text(0);
+
+                // ✅ reset JS data
+                if(selectedAddons[id]){
+                    delete selectedAddons[id];
+                }
+
+                console.log('Addon reset for variant:', id);
+            }
         });
 
     });
@@ -316,6 +356,8 @@ $(document).on('click', '.sendToKitchen', function(){
 
             // Cart count reset
            loadSendCard(); 
+
+           loadCartQtyOnly();
 
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
@@ -419,3 +461,275 @@ document.addEventListener('click', function(e){
     });
 </script>
 
+<script>
+    function getAddonHtml(addons, variantId, itemId) {
+
+        if (!addons || addons.length === 0) return '';
+
+        // 🔥 check: koi bhi addon qty > 0 hai kya
+        let hasActiveAddon = false;
+
+        let html = `<div class="addon-box" id="addon-box-${variantId}" style="display:none;">`;
+
+        html += `<h5 style="margin:5px 0;">Addons</h5>`;
+
+        addons.forEach(a => {
+
+            let qty = a.qty || 0; // ✅ controller se aa raha
+
+            if(qty > 0){
+                hasActiveAddon = true;
+            }
+
+            html += `
+            <div class="variant-item">
+                <div class="variant-left">
+                      +
+                    <div class="item-text">
+                        <h4>${a.name}</h4>
+                        <span>₹ ${a.offer_price > 0 ? a.offer_price : a.price}</span>
+                    </div>
+                </div>
+                <div class="variant-right">
+                    <button class="addon-decrease" 
+                        data-id="${a.id}" 
+                        data-item="${itemId}"
+                        data-variant="${variantId}">
+                        -
+                    </button>
+
+                    <span id="addon-qty-${variantId}-${a.id}">${qty}</span>
+
+                    <button class="addon-increase" 
+                        data-id="${a.id}" 
+                        data-item="${itemId}"
+                        data-variant="${variantId}"
+                        data-name="${a.name}"
+                        data-price="${a.price}"
+                        data-offer="${a.offer_price}">
+                        +
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        html += `</div>`;
+
+        // 🔥 AUTO SHOW (main logic)
+        setTimeout(() => {
+            if(hasActiveAddon){
+                $(`#addon-box-${variantId}`).show();
+            }
+        }, 50);
+
+        return html;
+    }
+    </script>
+    <script>
+        $(document).on('click', '.addon-increase, .addon-decrease', function(){
+
+        let btn = $(this);
+        let type = btn.hasClass('addon-increase') ? 'increase' : 'decrease';
+
+        const id       = btn.data('id');
+        const variant  = btn.data('variant');
+        const itemId   = btn.data('item');
+
+        const name  = btn.data('name') || '';
+        const price = parseFloat(btn.data('price')) || 0;   // ✅ FIX
+        const offer = parseFloat(btn.data('offer')) || 0;   // ✅ FIX
+
+        let qtyEl = $(`#addon-qty-${variant}-${id}`);
+        let qty   = parseInt(qtyEl.text()) || 0;
+
+        if(type === 'increase'){
+            qty++;
+        } else {
+            if(qty > 0) qty--;
+        }
+
+        qtyEl.text(qty);
+
+        if(!selectedAddons[variant]){
+            selectedAddons[variant] = [];
+        }
+
+        let existing = selectedAddons[variant].find(a => a.id === id);
+
+        if(existing){
+            if(qty === 0){
+                selectedAddons[variant] = selectedAddons[variant].filter(a => a.id !== id);
+            } else {
+                existing.qty = qty;
+            }
+        } else {
+            if(qty > 0){
+                selectedAddons[variant].push({
+                    id: id,
+                    qty: qty,
+                    name: name,
+                    price: price,
+                    offer_price: offer
+                });
+            }
+        }
+
+        if(selectedAddons[variant].length === 0){
+            delete selectedAddons[variant];
+        }
+
+        console.log(selectedAddons);
+
+        // ✅ BACKEND CALL
+        const meta = getCartMeta();
+
+        fetch(addonUpdateUrl,{
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json',
+                'X-Requested-With':'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                item_id: itemId,
+                variant_id: variant,
+                addons: selectedAddons[variant] ? selectedAddons[variant] : [], // ✅ FIX
+                tenant_id: meta.tenantId,
+                table_id: meta.tableId,
+                qrmenu: 1
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if(res.status){
+                console.log('✅ Addon updated in DB');
+                $('#cartTotalPrice').text('₹ '+res.cartTotal);
+               $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
+
+               loadCartQtyOnly();
+            }
+        })
+        .catch(err => console.error(err));
+
+    });
+    </script>
+
+    <script>
+function loadCartQtyOnly() {
+
+    const cartIcon = document.querySelector('.home01-cart-box');
+
+    if(!cartIcon) return;
+
+    const tableId  = cartIcon.dataset.table;
+    const tenantId = cartIcon.dataset.tenant;
+    const qrmenu = 'true';
+
+    fetch(`/cart/qty?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        const badge = document.getElementById('cartQtyBadge');
+
+        if (!badge) return;
+
+        const qty = data.cartQty ?? 0;
+
+       if (qty > 0) {
+            badge.innerText = qty;
+            badge.style.display = 'inline-flex';
+            badge.style.alignItems = 'center';
+            badge.style.justifyContent = 'center';
+        } else {
+            badge.innerText = '';
+            badge.style.display = 'none';
+        }
+
+    })
+    .catch(err => console.error('Cart qty error:', err));
+}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    loadCartQtyOnly();
+});
+</script>
+
+{{-- **************bill show script *********** --}}
+<script>
+    $(document).ready(function(){
+
+    // OPEN SIDEBAR
+    $(document).on('click', '.orderviewbtn', function(){
+        $('#billSection').addClass('active');
+        $('body').append('<div class="sidebar-overlay active"></div>');
+    });
+
+    // CLOSE SIDEBAR
+    $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
+        $('#billSection').removeClass('active');
+        $('.sidebar-overlay').remove();
+    });
+
+    // OPEN MODAL
+    $(document).on('click', '#generateBillBtn', function(){
+
+        let itemsHtml = '';
+
+        $('#billSection .billorderpay_item').each(function(){
+
+            let name = $(this).find('.billorderpay_item_text h4').text();
+            let qtyPrice = $(this).find('.pricebill').text();
+            let amount = $(this).find('.amountbx').text();
+
+            itemsHtml += `
+                <div class="invoice-item">
+                    <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+                    <div>${amount}</div>
+                </div>
+            `;
+        });
+
+        let subtotal = $('#billSection .price-row').first().find('span:last').text();
+        let total = $('#billSection .price-row.total span:last').text();
+
+        let invoiceHtml = `
+            <div class="invoice-header">
+                <h2>Your Restaurant</h2>
+                <p>Table Bill Receipt</p>
+            </div>
+
+            ${itemsHtml}
+
+            <div class="invoice-summary">
+                <div class="invoice-row">
+                    <span>Subtotal</span>
+                    <span>${subtotal}</span>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total</span>
+                    <span>${total}</span>
+                </div>
+            </div>
+        `;
+
+        $('#billModalContent').html(invoiceHtml);
+        $('#billModal').addClass('active');
+    });
+
+    // CLOSE MODAL
+    $(document).on('click', '#closeBillModal', function(){
+        $('#billModal').removeClass('active');
+    });
+
+    $(document).on('click', '#billModal', function(e){
+        if($(e.target).is('#billModal')){
+            $('#billModal').removeClass('active');
+        }
+    });
+
+});
+    </script>

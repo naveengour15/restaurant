@@ -5,7 +5,6 @@ use App\Http\Controllers\SuperAdmin\DashboardCtrl;
 use App\Http\Controllers\SuperAdmin\AuthController;
 use App\Http\Controllers\SuperAdmin\WebEnquiryController;
 use App\Http\Controllers\SuperAdmin\UserCtrl;
-use App\Http\Controllers\SuperAdmin\UserController;
 
 
 Route::middleware(['web'])->group(function () {
@@ -25,10 +24,12 @@ Route::middleware(['web'])->group(function () {
 
       Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteEnquiry'])->name('app-enquiries.delete');
 
-      //Route::get('users', [UserController::class, 'index'])->name('users.index');
 
-      Route::resource('users', UserController::class);
-      
-      //Route::resource('users', UserCtrl::class);
+      Route::resource('users', UserCtrl::class);
+
+      Route::put('/payment-option/{id}', [UserCtrl::class, 'changeStatus'])->name('users.payment_option.update');
+      Route::put('/store-status/{id}', [UserCtrl::class, 'changeStoreStatus'])->name('users.store_status.update');
+
+
     });
 });

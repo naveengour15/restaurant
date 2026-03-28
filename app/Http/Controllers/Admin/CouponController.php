@@ -40,4 +40,9 @@ class CouponController extends Controller
     {
         return $this->couponRepository->destroy($request,$id);
     }
+
+        public function statusUpdate(Request $request, $id)
+    {
+        return $this->couponRepository->statusUpdate($request, $id);
+    }
 }

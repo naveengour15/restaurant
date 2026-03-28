@@ -4,11 +4,14 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Tenant;
 
 use App\Http\Controllers\QrMenu\HomeCtrl;
+use App\Http\Controllers\QrMenu\OnlyQrMenuCtrl;
 
   
   Route::get('/', [HomeCtrl::class, 'index']);
 
   Route::get('/cart/ajax', [HomeCtrl::class, 'loadCart'])->name('cart.ajax');
+
+  Route::get('/cart/qty', [HomeCtrl::class, 'getCartQty'])->name('cart.qty');
 
   
   Route::post('/cart/add-cart-item', [HomeCtrl::class,'addCartItem'])->name('cart.item.add');
@@ -25,4 +28,7 @@ Route::post('/send-to-kitchen', [HomeCtrl::class, 'sendToKitchen'])->name('send.
 Route::get('/bill/ajax', [HomeCtrl::class, 'loadBill'])->name('bill.ajax'); 
 
 Route::get('/send-card/ajax', [HomeCtrl::class, 'loadSendCard'])->name('send.card.ajax');
+
+
+Route::post('/cart/addon-update', [HomeCtrl::class, 'updateAddon'])->name('cart.addon.update');
  

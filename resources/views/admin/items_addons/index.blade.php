@@ -142,12 +142,32 @@
                                             <td data-column="addon">{{ $row->name }}</td>
                                             <td data-column="price">Rs {{ rtrim(rtrim(number_format((float)$row->price, 2, '.', ''), '0'), '.') }}</td>
                                             <td data-column="offer_price">Rs {{ rtrim(rtrim(number_format((float)$row->offer_price, 2, '.', ''), '0'), '.') }}</td>
-                                            <td data-column="status">
+                                            {{-- <td data-column="status">
                                                 @if($row->status == 'Active')
                                                 <span class="badge badge-soft-success">{{ $row->status }}</span>
                                                 @else
                                                 <span class="badge badge-soft-danger">{{ $row->status }}</span>
                                                 @endif
+                                            </td> --}}
+
+                                            <td>
+                                                <form action="{{ route('admin.addons.status.update', $row->id) }}" method="POST">
+                                                    @csrf
+
+                                                    <div class="form-check form-switch">
+                                                        <input 
+                                                            type="checkbox"
+                                                            class="form-check-input"
+                                                            {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                            onchange="this.form.submit()"
+                                                        >
+
+                                                        <label class="form-check-label 
+                                                            {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                            {{ $row->status }}
+                                                        </label>
+                                                    </div>
+                                                </form>
                                             </td>
                                             <td data-column="actions">
                                                 <a href="javascript:void(0);" onclick="editAddonPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -293,13 +313,13 @@
                                     <label class="form-label">Description</label>
                                     <textarea rows="4" class="form-control" id="edit-addon-description" name="description"></textarea>
                                 </div>
-                                <div class="mb-3">
+                                {{-- <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-addon-status" name="status" required>
                                         <option value="Active">Active</option>
                                         <option value="InActive">InActive</option>
                                     </select>
-                                </div>
+                                </div> --}}
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                     <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -707,7 +727,7 @@
                         $('#edit-addon-price').val(detail.price || '');
                         $('#edit-addon-offer-price').val(detail.offer_price || '');
                         $('#edit-addon-description').val(detail.description || '');
-                        $('#edit-addon-status').val(detail.status || 'Active').trigger('change');
+                        // $('#edit-addon-status').val(detail.status || 'Active').trigger('change');
                         $('#update-addon-form').attr('action', updateBaseUrl + '/' + id);
 
                         if (detail.image) {

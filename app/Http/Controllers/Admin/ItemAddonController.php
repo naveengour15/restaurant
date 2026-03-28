@@ -49,4 +49,15 @@ class ItemAddonController extends Controller
         return response()->json($response);
     }
 
+    public function statusUpdate(Request $request, $id)
+{
+    $response = $this->itemAddonRepository->statusUpdate($id);
+
+    if ($response['status'] == 'error') {
+        return back()->with('error', $response['msg']);
+    }
+
+    return back()->with('success', $response['msg']);
+}
+
 }

@@ -541,7 +541,7 @@ class CategoryController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'category_name' => 'required',
-            'status' => 'required|in:Active,InActive'
+            //'status' => 'required|in:Active,InActive'
         ]);
 
         $response = [];
@@ -584,7 +584,7 @@ class CategoryController extends Controller
         $data['category_name'] = $request->input('category_name');
         $data['start_time'] = $request->input('start_time');
         $data['end_time'] = $request->input('end_time');
-        $data['status'] = $request->input('status');
+       // $data['status'] = $request->input('status');
         $data['updated_by_id'] = $authUser->id;
         $data['updated_by_name'] = $authUser->name;
         $data['updated_by_role_id'] = $authUser->updated_by_role_id;
@@ -700,6 +700,21 @@ class CategoryController extends Controller
         } else {
             return back()->with('error', 'Please try again');
         }
+    }
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $category = CrCategory::find($id);
+
+        if (!$category) {
+            return back()->with('error', 'Category not found');
+        }
+
+        // toggle logic
+        $category->status = $category->status === 'Active' ? 'InActive' : 'Active';
+        $category->save();
+
+        return back()->with('success', 'Status updated successfully');
     }
 
     // class end

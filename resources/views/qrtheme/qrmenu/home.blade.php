@@ -59,7 +59,8 @@
                                 d="M14 9C14 10.0609 13.5786 11.0783 12.8284 11.8284C12.0783 12.5786 11.0609 13 10 13C8.93913 13 7.92172 12.5786 7.17157 11.8284C6.42143 11.0783 6 10.0609 6 9"
                                 stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
-                        <span>2</span>
+                        {{-- <span>2</span> --}}
+                        <span id="cartQtyBadge" style="display:none;"></span>
                     </a>
 
 
@@ -256,6 +257,8 @@
 <!-- ++++++++++++ home01 section end +++++++++++++ -->
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
+
+
 
 <!-- ++++++++++++ home cart section start +++++++++++++ -->
 

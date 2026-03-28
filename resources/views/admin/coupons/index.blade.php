@@ -160,14 +160,52 @@
                                             <td data-column="duration">
                                                 {{ $row->start_date ? date('d M Y', strtotime($row->start_date)) : '' }} - {{ $row->expiry_date ? date('d M Y', strtotime($row->expiry_date)) : '' }}
                                             </td>
-                                            <td data-column="status">
+                                            {{-- <td data-column="status">
                                                 @if($row->status == 'Active')
                                                 <span class="badge badge-soft-success">{{ $row->status }}</span>
                                                 @else
                                                 <span class="badge badge-soft-danger">{{ $row->status }}</span>
                                                 @endif
-                                            </td>
-                                            <td data-column="actions">
+                                            </td> --}}
+
+                                            {{-- <td data-column="status">
+                                                @if($row->status == 'Active')
+                                                    <span class="badge badge-soft-success">{{ $row->status }}</span>
+                                                @elseif($row->status == 'InActive')
+                                                    <span class="badge badge-soft-danger">{{ $row->status }}</span>
+                                                @else
+                                                    <span class="badge badge-soft-secondary">{{ $row->status }}</span>
+                                                @endif
+
+                                                @if($row->status != 'Expired')
+                                                    <button onclick="updateCouponStatus('{{ $row->id }}')" 
+                                                            class="btn btn-sm btn-outline-primary ms-2">
+                                                        Toggle
+                                                    </button>
+                                                @endif
+                                            </td> --}}
+
+                                            <td data-column="status">
+
+                                            <div class="form-check form-switch">
+                                                <input 
+                                                    type="checkbox"
+                                                    class="form-check-input"
+                                                    {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                    {{ $row->status == 'Expired' ? 'disabled' : '' }}
+                                                    onchange="updateCouponStatus('{{ $row->id }}')"
+                                                >
+
+                                                <label class="form-check-label 
+                                                    {{ $row->status == 'Active' ? 'text-success' : ($row->status == 'InActive' ? 'text-danger' : 'text-secondary') }}">
+                                                    
+                                                    {{ $row->status }}
+
+                                                </label>
+                                            </div>
+
+                                        </td>
+                                               <td data-column="actions">
                                                 <a href="javascript:void(0);" onclick="viewCouponPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-eye"></i></a>
                                                 
                                                 @if($row->status != 'Expired')
@@ -375,14 +413,14 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="mb-3">
+                                {{-- <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-coupon-status" name="status" required>
                                         <option value="Active">Active</option>
                                         <option value="InActive">InActive</option>
                                         <option value="Expired">Expired</option>
                                     </select>
-                                </div>
+                                </div> --}}
 
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
@@ -675,7 +713,7 @@
                         $('#edit-coupon-discount-amount').val(detail.discount_amount || '');
                         $('#edit-coupon-start-date').val(detail.start_date || '');
                         $('#edit-coupon-expiry-date').val(detail.expiry_date || '');
-                        $('#edit-coupon-status').val(detail.status || 'Active').trigger('change');
+                        // $('#edit-coupon-status').val(detail.status || 'Active').trigger('change');
                         $('#update-coupon-form').attr('action', updateBaseUrl + '/' + id);
                         $('#edit_coupon').modal('show');
                     },
@@ -826,4 +864,32 @@
             alert("You cannot edit this");
         }
 </script>
+
+<script>
+
+    // existing code...
+function updateCouponStatus(id)
+{
+    $.ajax({
+        url: "{{ url('admin/coupons/status') }}/" + id,
+        method: "POST",
+        data: {
+            _token: "{{ csrf_token() }}"
+        },
+        success: function(response) {
+            if (response.status === 'success') {
+                showAjaxMessage('success', response.msg);
+                setTimeout(function () { location.reload(); }, 100);
+            } else {
+                showAjaxMessage('error', response.msg);
+            }
+        },
+        error: function() {
+            showAjaxMessage('error', 'Something went wrong');
+        }
+    });
+}
+</script>
 @endpush
+
+

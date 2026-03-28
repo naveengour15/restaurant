@@ -97,12 +97,32 @@
                                     <td>{{ $row->mobile_number ?: 'N/A' }}</td>
                                     <td>{{ $row->email ?: 'N/A' }}</td>
                                     <td>{{ $row->created_at ? date('d M Y', strtotime($row->created_at)) : 'N/A' }}</td>
-                                    <td>
+                                    {{-- <td>
                                         @if($row->status === 'Active')
                                             <span class="badge badge-soft-success">Active</span>
                                         @else
                                             <span class="badge badge-soft-danger">Disabled</span>
                                         @endif
+                                    </td> --}}
+
+                                    <td>
+                                    <form action="{{ route('admin.staffs.status.update', $row->id) }}" method="POST">
+                                        @csrf
+
+                                        <div class="form-check form-switch">
+                                            <input 
+                                                class="form-check-input" 
+                                                type="checkbox"
+                                                {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                onchange="this.form.submit()"
+                                            >
+
+                                            <label class="form-check-label 
+                                                {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                {{ $row->status }}
+                                            </label>
+                                        </div>
+                                    </form>
                                     </td>
                                     <td>
                                         <a href="javascript:void(0);" onclick="editStaffPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -338,7 +358,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            {{-- <div class="col-lg-6">
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-staff-status" name="status" required>
@@ -346,7 +366,7 @@
                                         <option value="InActive">InActive</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Address</label>
@@ -402,8 +422,8 @@
                     <div class="mb-4 d-flex align-items-center justify-content-between gap-3">
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
-                                {{-- <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid"> --}}
-                                   <img id="view-staff-image" src="{{ $staffImage }}" alt="staff" class="img-fluid">
+                                <img id="view-staff-image" src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="staff" class="img-fluid">
+                                   {{-- <img id="view-staff-image" src="{{ $staffImage }}" alt="staff" class="img-fluid"> --}}
                             </span>
                             <div>
                                 <h6 class="fs-14 fw-semibold mb-0" id="view-staff-name">N/A</h6>
@@ -842,7 +862,7 @@
                     // $('#edit-staff-dob').val(dobValue);
                     $('#edit-staff-role').val(detail.role_id || '').trigger('change');
                     // $('#edit-staff-gender').val(detail.gender || '').trigger('change');
-                    $('#edit-staff-status').val(detail.status || 'Active').trigger('change');
+                    // $('#edit-staff-status').val(detail.status || 'Active').trigger('change');
             
                     $('#edit-address').val(detail.address || '');
                     $('#update-staff-form').attr('action', staffUpdateBaseUrl + '/' + id);
