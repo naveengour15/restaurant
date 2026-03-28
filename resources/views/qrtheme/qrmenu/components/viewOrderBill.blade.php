@@ -42,7 +42,9 @@
                     <div class="billorderpay_item">
                         <div class="billorderpay_item_img">
 
-                            <img  style=" max-width: 70px;" src="{{ $imageSrc }}">
+                            {{-- <img  style=" max-width: 70px;" src="{{ $imageSrc }}"> --}}
+                            <img  style=" max-width: 70px;" src="{{ Storage::disk('s3')->url($item->item->image) }}" alt="{{ $item->item_name }}">
+                            
 
                             <div class="billorderpay_item_text">
                                 <h4>

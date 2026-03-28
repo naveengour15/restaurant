@@ -13,14 +13,18 @@
             @if ($cart && $cart->items->count())
 
                 @foreach ($cart->items as $item)
+                
                     @php
+                    
                         $imageSrc = $item->item && $item->item->image
                             ? asset('items/'.$item->item->image)
                             : asset('adminAssests/imgfood/food-1.png');
                     @endphp
 
                     <div class="cart-item" data-id="{{ $item->id }}">
-                        <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}">
+                        {{-- <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}"> --}}
+
+                        <img src="{{ Storage::disk('s3')->url($item->item->image) }}" alt="{{ $item->item_name }}">
 
                         <div class="item-text">
                             <h4>
