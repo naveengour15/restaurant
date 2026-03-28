@@ -27,9 +27,7 @@ class HomeCtrl extends Controller
     public function index(Request $request)
     {
         $data = $this->qrRepository->index($request);
-
-        
-
+    
         // If it's an AJAX request (for category click), return partial
         if ($request->ajax()) {
             $itemHtml = view(
@@ -41,6 +39,7 @@ class HomeCtrl extends Controller
         }
 
         // Normal page load with filters
+
         return view(
             'qrtheme.' . $request->tenant->qr_theme . '.home',
             compact('data')

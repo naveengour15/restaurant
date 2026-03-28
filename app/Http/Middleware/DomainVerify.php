@@ -11,20 +11,26 @@ class DomainVerify
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $host = request()->getHost();
-        $subdomain_name = explode(".", $host)[0];
+        $tenantId = $request->input('tenant_id');
+       
+        if(!empty($tenantId)){
+           $tenant = Tenant::find($tenantId); 
 
-        // Find tenant
-        $tenant = Tenant::where('sub_domain', $subdomain_name)
-            ->orWhere('domain', $subdomain_name)
-            ->first();
-         
-        
+        } else{
+
+            $host = request()->getHost();
+            $subdomain_name = explode(".", $host)[0];
+
+            // Find tenant
+            $tenant = Tenant::where('sub_domain', $subdomain_name)
+                ->orWhere('domain', $subdomain_name)
+                ->first();
+        } 
         // If tenant not found
         if (!$tenant) {
             abort(404, 'Subdomain not found');
         }
-
+        
      // Get from URL
         $tableId = $request->input('table_id');
         $qrmenu  = $request->input('qrmenu');
@@ -32,17 +38,23 @@ class DomainVerify
 
        
         // Store in session if exists
+        if ($tenantId) {
+            session(['tenant_id' => $tenantId]);
+        }
         if ($tableId) {
             session(['table_id' => $tableId]);
         }
 
         if ($qrmenu) {
+           
             session(['qrmenu' => $qrmenu]);
         } else if($generalmenu) {
             session(['generalmenu' => $generalmenu]);
         } 
 
         // If not in URL then take from session
+        
+        $tenantId = $tenantId ?? session('tenant_id');
         $tableId = $tableId ?? session('table_id');
         $qrmenu  = $qrmenu ?? session('qrmenu');
         $generalmenu  = $generalmenu ?? session('generalmenu');
@@ -50,6 +62,7 @@ class DomainVerify
         // Merge in request
         $request->merge([
             'tenant'   => $tenant,
+            'tenant_id' => $tenantId,
             'table_id' => $tableId,
             'qrmenu'   => $qrmenu,
             'generalmenu' => $generalmenu,
