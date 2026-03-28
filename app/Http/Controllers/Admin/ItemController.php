@@ -217,6 +217,7 @@ class ItemController extends Controller
             // 'offer_price' => ['required', 'numeric', 'min:0'],
             'food_type' => ['required', 'in:Veg,Non-Veg,Jain'],
             'category_id' => ['required', 'exists:cr_categories,id'],
+            'sub_category_id' => ['required'],
             'tax_id' => ['nullable', 'exists:cr_gst_taxes,id'],
             'cooking_time' => ['nullable'],
             'status' => ['nullable', 'in:Active,InActive'],
@@ -286,6 +287,7 @@ class ItemController extends Controller
             'food_type' => $validated['food_type'],
             'tax_id' => $validated['tax_id'] ?? null,
             'category_id' => $validated['category_id'],
+            'sub_category_id' => $validated['sub_category_id'],
             'status' => $validated['status'] ?? 'Active',
             'tenant_id' => $tenant ? $tenant->id : null,
             'cooking_time' => $validated['cooking_time'] ?? null,
@@ -659,6 +661,7 @@ class ItemController extends Controller
 
             $image = $imgPath;
         }
+
 
         $updateData = [
             'item_name' => $validated['item_name'],

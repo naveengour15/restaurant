@@ -63,7 +63,7 @@
                                         <li><a href="#" class="dropdown-item js-edit-item"
                                                 data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
                                                 data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}"
-                                                data-category="{{ $item->category_id }}" data-status="{{ $item->status }}"
+                                                data-category="{{ $item->category_id }}" data-sub-category="{{ $item->sub_category_id }}" data-status="{{ $item->status }}"
                                                 data-food-type="{{ $item->food_type }}"
                                                 data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}"
                                                 data-description="{{ $item->description }}" data-bs-toggle="modal"
