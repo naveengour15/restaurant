@@ -444,7 +444,7 @@ document.addEventListener('click', function(e){
     function loadSendCard() {
         const tenantId = "{{ request('tenant_id') }}";
         const tableId  = "{{ request('table_id') }}";
-        const qrmenu   = "{{ request('qrmenu') }}";
+        const qrmenu   = true;
 
         fetch(`/send-card/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
