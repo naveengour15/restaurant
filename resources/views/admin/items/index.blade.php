@@ -87,7 +87,16 @@
                                 </div>
                                 <h6 class="fs-14 fw-semibold">{{ $item->item_name }}</h6>
                                 <div class="d-flex align-items-center justify-content-between">
-                                    <p class="mb-0">₹ {{ $item->price }}</p>
+                                    @php
+                                        $firstVariation = $item->variations->first() ?? null;
+                                        $displayPrice = $item->price;
+                                        if ($firstVariation) {
+                                            $displayPrice = ($firstVariation->offer_price > 0)
+                                                ? $firstVariation->offer_price
+                                                : $firstVariation->price;
+                                        }
+                                    @endphp
+                                    <p class="mb-0">&#8377; {{ $displayPrice }}</p>
                                     <div>
                                         <span class="d-flex align-items-center">
                                             <i
@@ -213,7 +222,7 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    <div class="col-lg-6">
+                                    {{-- <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Price<span class="text-danger"> *</span></label>
                                             <input type="number" step="0.01" name="price" class="form-control"
@@ -227,7 +236,7 @@
                                             <input type="number" step="0.01" name="offer_price" class="form-control"
                                                 required>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
@@ -527,7 +536,7 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    <div class="col-lg-6">
+                                    {{-- <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">Price<span class="text-danger"> *</span></label>
                                             <input type="number" step="0.01" id="itemEditPrice" name="price"
@@ -541,7 +550,7 @@
                                             <input type="number" step="0.01" id="itemEditNetPrice"
                                                 name="offer_price" class="form-control" value="" required>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
@@ -961,6 +970,72 @@
                     return !hasError;
                 }
 
+                function disableEmptyRowFields($container, rowSelector, fieldSelectors) {
+                    var disabled = [];
+                    if (!$container || !$container.length) return disabled;
+                    $container.find(rowSelector).each(function() {
+                        var $row = $(this);
+                        var allEmpty = true;
+                        fieldSelectors.forEach(function(selector) {
+                            var $field = $row.find(selector).first();
+                            if (!$field.length) return;
+                            var raw = $field.val();
+                            var val = raw === null || raw === undefined ? '' : String(raw).trim();
+                            if (val !== '') {
+                                allEmpty = false;
+                            }
+                        });
+                        if (allEmpty) {
+                            $row.find('input, select, textarea').each(function() {
+                                if (!this.disabled) {
+                                    this.disabled = true;
+                                    disabled.push(this);
+                                }
+                            });
+                        }
+                    });
+                    return disabled;
+                }
+
+                function reenableFields(fields) {
+                    if (!fields || !fields.length) return;
+                    fields.forEach(function(field) {
+                        if (field) field.disabled = false;
+                    });
+                }
+
+                function updateAddItemVariationDeleteButtons() {
+                    var container = document.getElementById('collapseOne');
+                    if (!container) return;
+                    var rows = container.querySelectorAll('.variation-row');
+                    var show = rows.length > 1;
+                    rows.forEach(function(row) {
+                        var btn = row.querySelector('.deleteRowBtn');
+                        if (!btn) return;
+                        if (show) {
+                            btn.classList.remove('d-none');
+                        } else {
+                            btn.classList.add('d-none');
+                        }
+                    });
+                }
+
+                function updateEditItemVariationDeleteButtons() {
+                    var container = document.getElementById('collapse3');
+                    if (!container) return;
+                    var rows = container.querySelectorAll('.variation-row');
+                    var show = rows.length > 1;
+                    rows.forEach(function(row) {
+                        var btn = row.querySelector('.deleteRowBtn');
+                        if (!btn) return;
+                        if (show) {
+                            btn.classList.remove('d-none');
+                        } else {
+                            btn.classList.add('d-none');
+                        }
+                    });
+                }
+
                 document.addEventListener('click', function(e) {
                     var btn = e.target.closest('.addRowBtn[data-target="group1"]');
                     if (!btn) return;
@@ -986,6 +1061,7 @@
 
                     clone.classList.add('variation-row');
                     container.appendChild(clone);
+                    updateAddItemVariationDeleteButtons();
                 }, true);
 
                 document.addEventListener('click', function(e) {
@@ -1015,6 +1091,7 @@
 
                     clone.classList.add('variation-row');
                     container.appendChild(clone);
+                    updateEditItemVariationDeleteButtons();
                 }, true);
 
                 document.addEventListener('click', function(e) {
@@ -1078,12 +1155,38 @@
                     if (!del) return;
                     var row = del.closest('.row');
                     if (row && (row.classList.contains('variation-row') || row.classList.contains('addon-row'))) {
+                        var addVariationContainer = null;
+                        var editVariationContainer = null;
+                        if (row.classList.contains('variation-row') && row.closest('#collapseOne')) {
+                            var container = row.closest('#collapseOne');
+                            addVariationContainer = container;
+                            if (container && container.querySelectorAll('.variation-row').length <= 1) {
+                                e.preventDefault();
+                                return;
+                            }
+                        }
+                        if (row.classList.contains('variation-row') && row.closest('#collapse3')) {
+                            var containerEdit = row.closest('#collapse3');
+                            editVariationContainer = containerEdit;
+                            if (containerEdit && containerEdit.querySelectorAll('.variation-row').length <= 1) {
+                                e.preventDefault();
+                                return;
+                            }
+                        }
                         e.preventDefault();
                         row.remove();
+                        if (addVariationContainer) {
+                            updateAddItemVariationDeleteButtons();
+                        }
+                        if (editVariationContainer) {
+                            updateEditItemVariationDeleteButtons();
+                        }
                     }
                 });
 
                 $(function() {
+                    updateAddItemVariationDeleteButtons();
+                    updateEditItemVariationDeleteButtons();
                     var $form = $('#itemCreateForm');
                     var $error = $('#itemCreateError');
                     var $success = $('#itemCreateSuccess');
@@ -1156,7 +1259,14 @@
                             return;
                         }
 
+                        var disabledAddonFields = disableEmptyRowFields(
+                            $('#collapse2'),
+                            '.addon-row',
+                            ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
+                        );
+
                         var formData = new FormData(this);
+                        reenableFields(disabledAddonFields);
 
                         $.ajax({
                             url: $form.attr('action'),
@@ -1169,6 +1279,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var cardHtml = '' +
                                     '<div class="col-lg-3 col-md-4 col-sm-6">' +
                                     '  <div class="card">' +
@@ -1207,7 +1328,7 @@
                                     '      </div>' +
                                     '      <h6 class="fs-14 fw-semibold">' + data.item_name + '</h6>' +
                                     '      <div class="d-flex align-items-center justify-content-between">' +
-                                    '        <p class="mb-0">₹ ' + data.price + '</p>' +
+                                    '        <p class="mb-0">&#8377; ' + displayPrice + '</p>' +
                                     '        <div><span class="d-flex align-items-center"><i class="icon-square-dot ' +
                                     ((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :
                                         'text-success') + ' me-1"></i>' + (data.food_type || 'Veg') +
@@ -1277,10 +1398,22 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 $('#itemEditName').val(data.item_name || '');
                                 $('#itemEditDescription').val(data.description || '');
                                 $('#itemEditPrice').val(data.price || 0);
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
+                                $('#itemEditCookingTime').val(data.cooking_time || 0);
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
                                 $('#itemEditImagePreview').attr('src', data.image_url || '');
@@ -1311,6 +1444,7 @@
                                     $tpl.addClass('variation-row');
                                     $group.append($tpl);
                                 });
+                                updateEditItemVariationDeleteButtons();
 
                                 var $addonGroup = $('#group4');
                                 $addonGroup.empty();
@@ -1355,6 +1489,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 $('#itemDetailsImage').attr('src', data.image_url ||
                                     '{{ asset('adminAssests/img/items/food-01.jpg') }}');
                                 $('#itemDetailsName').text(data.item_name || '-');
@@ -1449,7 +1594,6 @@
                     $('#itemEditForm').on('submit', function(e) {
                         e.preventDefault();
                         var $editForm = $(this);
-                        var formData = new FormData(this);
                         $('#itemEditError').addClass('d-none').empty();
                         $('#itemEditSuccess').addClass('d-none').empty();
                         $editForm.find('.is-invalid').removeClass('is-invalid');
@@ -1479,6 +1623,15 @@
                             return;
                         }
 
+                        var disabledEditAddonFields = disableEmptyRowFields(
+                            $('#collapse4'),
+                            '.addon-row',
+                            ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
+                        );
+
+                        var formData = new FormData(this);
+                        reenableFields(disabledEditAddonFields);
+
                         $.ajax({
                             url: $editForm.attr('action'),
                             type: 'POST',
@@ -1490,11 +1643,22 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.find('img.img-fluid').first().attr('src', data.image_url);
                                 $card.find('h6.fs-14').text(data.item_name);
-                                $card.find('p.mb-0').text('₹ ' + data.price);
+                                $card.find('p.mb-0').text('₹ ' + displayPrice);
                                 $card.find('.js-edit-item')
                                     .data('name', data.item_name)
                                     .data('price', data.price)
@@ -1574,6 +1738,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-delete-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.remove();
@@ -1613,6 +1788,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-hide-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.addClass('opacity-50');
@@ -1654,6 +1840,17 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                var displayPrice = data.price;
+                                if (data.variations && data.variations.length) {
+                                    var firstVariation = data.variations[0] || {};
+                                    var offerPrice = parseFloat(firstVariation.offer_price);
+                                    var basePrice = parseFloat(firstVariation.price);
+                                    if (!isNaN(offerPrice) && offerPrice > 0) {
+                                        displayPrice = offerPrice;
+                                    } else if (!isNaN(basePrice)) {
+                                        displayPrice = basePrice;
+                                    }
+                                }
                                 var $card = $grid.find('.js-show-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
                                 $card.removeClass('opacity-50');
@@ -1689,3 +1886,5 @@
                 // });
             </script>
         @endpush
+
+

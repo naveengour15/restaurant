@@ -65,9 +65,10 @@
 									<li><a href="{{ route('admin.table-reservations.index') }}" class="{{ request()->routeIs('admin.table-reservations') ? 'active' : '' }}"><i class="icon-file-clock"></i><span>Reservation</span></a></li>
 									<li class="menu-title"><span>Food Catalog </span></li>
 
-									<li><a href="{{ route('admin.maincategories.index') }}" class="{{ request()->routeIs('admin.maincategories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Main Categories</span></a></li>
+									{{-- <li><a href="{{ route('admin.maincategories.index') }}" class="{{ request()->routeIs('admin.maincategories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Main Categories</span></a></li> --}}
 
 									<li><a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Categories</span></a></li>
+									<li><a href="{{ route('admin.sub-categories.index') }}" class="{{ request()->routeIs('admin.sub-categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Sub Categories</span></a></li>
 									<li><a href="{{ route('admin.items.index') }}" class="{{ request()->routeIs('admin.items.index') ? 'active' : '' }}"><i class="icon-layout-list"></i><span>Items</span></a></li>
 									<li><a href="{{ route('admin.addons.index') }}" class="{{ request()->routeIs('admin.addons.index') ? 'active' : '' }}"><i class="icon-text-select"></i><span>Addons</span></a></li>
 									<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>

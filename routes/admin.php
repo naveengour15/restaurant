@@ -187,12 +187,11 @@ Route::middleware(['web'])->group(function () {
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
       //Sub Category
-      Route::get('sub-category', [SubCategoryController::class, 'index'])->name('sub-category.index');
-      Route::get('sub-category/by-item', [SubCategoryController::class, 'getByItem'])->name('sub-category.byItem');
-      Route::get('sub-category/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-category.edit');
-      Route::post('sub-category/store', [SubCategoryController::class, 'store'])->name('sub-category.store');
-      Route::post('sub-category/update/{id}', [SubCategoryController::class, 'update'])->name('sub-category.update');
-      Route::post('sub-category/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-category.destroy');
+      Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
+      Route::get('sub-categories/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');
+      Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
+      Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
+      Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
 
      //
     });

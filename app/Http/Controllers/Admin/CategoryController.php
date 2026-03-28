@@ -371,7 +371,9 @@ class CategoryController extends Controller
                 'category_name' => $detail->category_name,
                 'image' => $detail->image,
                 'status' => $detail->status,
-                'main_category_id' => $detail->main_category_id
+                'main_category_id' => $detail->main_category_id,
+                'start_time' => $detail->start_time,
+                'end_time' => $detail->end_time,
             ]
         ]);
     }

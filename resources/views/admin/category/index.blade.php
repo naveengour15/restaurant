@@ -529,10 +529,6 @@
                         $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
                         $('#edit-start-time').val(formatTime(detail.start_time));
                         $('#edit-end-time').val(formatTime(detail.end_time));
-
-
-                        
-
                         if (detail.image) {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
                         } else {
@@ -563,8 +559,15 @@
             return '';
         }
 
+        // If it's a full datetime, extract the time portion.
+        // Handles: YYYY-MM-DD HH:MM:SS(.ffffff) or YYYY-MM-DDTHH:MM:SS(.ffffff)Z
+        var datetimeMatch = value.match(/\b(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\b/);
+        if (datetimeMatch && datetimeMatch[1]) {
+            value = datetimeMatch[1];
+        }
+
         // 24h formats: HH:MM or HH:MM:SS
-        var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
         if (match) {
             return String(match[1]).padStart(2, '0') + ':' + match[2];
         }

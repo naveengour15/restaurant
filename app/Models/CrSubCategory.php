@@ -6,18 +6,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class SubCategory extends Model
+class CrSubCategory extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'cr_sub_categories';
 
     protected $fillable = [
+        'tenant_id',
         'sub_category_name',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id',
         'status',
     ];
 
-  
-    //
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
 }

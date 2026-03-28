@@ -2,11 +2,12 @@
 
 namespace App\Repositories\Admin;
 
-use App\Models\CrItem;
-use App\Models\SubCategory;
+use App\Models\CrSubCategory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
-use Illuminate\Support\Facades\Auth;
 
 class SubCategoryRepository implements SubCategoryRepositoryInterface
 {
@@ -17,239 +18,254 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         $this->actionLogRepository = $actionLogRepository;
     }
 
-    public function index($request)
+    public function index(Request $request)
     {
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
-        $query = SubCategory::where('tenant_id', $tenantId)->whereNull('deleted_at');
 
-        if ($request->filled('sub_category_name')) {
-            $query->where('sub_category_name', $request->sub_category_name);
+        $query = CrSubCategory::with('tenant')->where('tenant_id', $tenantId)->whereNull('deleted_at');
+
+        if ($request->filled('category_id')) {
+            $query->where('id', $request->category_id);
         }
 
-        if ($request->filled('status') && in_array($request->status, ['Active','InActive'])) {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         $sort = $request->get('sort', 'newest');
+        if (! in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {
+            $sort = 'newest';
+        }
 
-        if ($sort == 'newest') {
+        if ($sort === 'newest') {
             $query->orderBy('created_at', 'desc');
-        } elseif ($sort == 'oldest') {
+        } elseif ($sort === 'oldest') {
             $query->orderBy('created_at', 'asc');
-        } elseif ($sort == 'ascending') {
+        } elseif ($sort === 'ascending') {
             $query->orderBy('sub_category_name', 'asc');
-        } elseif ($sort == 'descending') {
+        } elseif ($sort === 'descending') {
             $query->orderBy('sub_category_name', 'desc');
         }
 
         $data['filters'] = [
-            'sub_category_name' => $request->sub_category_name,
+            'category_id' => $request->category_id,
+            'tenant_id' => $tenantId,
             'status' => $request->status,
             'sort' => $sort,
         ];
 
         $data['sort_label'] = ucfirst($sort);
+
+        $data['filter_sub_categories'] = CrSubCategory::orderBy('sub_category_name', 'asc')
+            ->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->get(['id', 'sub_category_name']);
+
+        // Removed pagination here
         $data['list'] = $query->get();
 
         return $data;
     }
 
-    public function store($request)
+    public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'sub_category_name' => 'required'
+            'sub_category_name' => 'required',
         ]);
 
+        $response = [];
         if ($validator->fails()) {
-
             $valErrors = '';
-
-            foreach ($validator->messages()->getMessages() as $messages) {
+            foreach ($validator->messages()->getMessages() as $field_name => $messages) {
                 foreach ($messages as $message) {
-                    $valErrors .= $message . ', ';
+                    $valErrors .= $message.', ';
                 }
             }
 
-            return [
-                'status' => 'error',
-                'msg' => rtrim($valErrors, ', ')
-            ];
+            $response['status'] = 'error';
+            $response['msg'] = rtrim($valErrors, ', ');
+
+            return $response;
         }
 
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $data = [
+        $checkUnique = CrSubCategory::where(['sub_category_name' => $request['sub_category_name'], 'status' => 'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
+
+        if (! empty($checkUnique)) {
+            $response['status'] = 'error';
+            $response['msg'] = 'Category already exist';
+
+            return $response;
+        }
+
+        $category = CrSubCategory::create([
             'sub_category_name' => $request->sub_category_name,
-            'status' => 'Active'
-        ];
+            'tenant_id' => $tenantId,
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
+        ]);
 
-        $checkUnique = SubCategory::where(['sub_category_name' => $request->sub_category_name,'status' => 'Active'])
-            ->whereNull('deleted_at')
-            ->where('tenant_id', $tenantId)
-            ->first();
-
-        if ($checkUnique) {
+        if (! $category) {
             return [
                 'status' => 'error',
-                'msg' => 'sub category already exist'
+                'msg' => 'Please try again',
             ];
         }
 
-        $sub_category = SubCategory::create($data);
-
-        // Action Log store
         $request->merge([
-            'tenant_id' => $tenantId,
             'table_name' => 'cr_sub_categories',
-            'table_id' => $sub_category->id,
+            'table_id' => $category->id,
             'action' => 'Create',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
+            'tenant_id' => $tenantId,
         ]);
 
         $this->actionLogRepository->storeActionLog($request);
-        // End Action Log store
 
-        return [
-            'status' => 'success',
-            'msg' => 'Addon saved successfully',
-            'data' => [
-                'id' => $sub_category->id,
-                'sub_category_name' => $sub_category->sub_category_name,
-                'status' => $sub_category->status
-            ]
-        ];
+        if ($category) {
+            $response['status'] = 'success';
+            $response['msg'] = 'Category saved successfully';
+        } else {
+            $response['status'] = 'error';
+            $response['msg'] = 'Please try again';
+        }
+
+        return $response;
     }
-
 
     public function edit($id)
     {
-        $subCategory = SubCategory::find($id);
+        $detail = CrSubCategory::find($id);
 
-        if(!$subCategory){
+        if (empty($detail)) {
             return [
-                'status'=>'error',
-                'msg'=>'Sub category not found '
+                'status' => 'error',
+                'msg' => 'Sub Category not found',
             ];
         }
 
         return [
-            'status'=>'success',
-            'data'=>$subCategory
+            'status' => 'success',
+            'data' => [
+                'id' => $detail->id,
+                'sub_category_name' => $detail->sub_category_name,
+                'status' => $detail->status,
+            ],
         ];
     }
 
-
-    public function update($request, $id)
+    public function update(Request $request, $id)
     {
         $validator = Validator::make($request->all(), [
-            'sub_category_name' => 'required|string|max:255',
-            'status' => 'required|in:Active,InActive'
+            'sub_category_name' => 'required',
+            'status' => 'required|in:Active,InActive',
         ]);
 
+        $response = [];
         if ($validator->fails()) {
-            return [
-                'status' => 'error',
-                'msg' => implode(', ', $validator->errors()->all())
-            ];
+            $valErrors = '';
+            foreach ($validator->messages()->getMessages() as $field_name => $messages) {
+                foreach ($messages as $message) {
+                    $valErrors .= $message.', ';
+                }
+            }
+
+            $response['status'] = 'error';
+            $response['msg'] = rtrim($valErrors, ', ');
+
+            return $response;
         }
 
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $subcategory = SubCategory::whereNull('deleted_at')->find($id);
+        $category = CrSubCategory::find($id);
+        if (empty($category)) {
+            $response['status'] = 'error';
+            $response['msg'] = 'Sub Category not found';
 
-        if (!$subcategory) {
-            return [
-                'status' => 'error',
-                'msg' => 'Sub category not found'
-            ];
+            return $response;
         }
 
-        $checkUnique = SubCategory::where('status', 'Active')
-            ->whereNull('deleted_at')
-            ->where('tenant_id', $tenantId)
-            ->where('id', '!=', $id)
-            ->exists();
+        $checkUnique = CrSubCategory::where(['sub_category_name' => $request['sub_category_name'], 'status' => 'Active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
 
-        if ($checkUnique) {
-            return [
-                'status' => 'error',
-                'msg' => 'sub category already exist'
-            ];
+        if (! empty($checkUnique) && $id != $checkUnique->id) {
+            $response['status'] = 'error';
+            $response['msg'] = 'Sub Category already exist';
+
+            return $response;
         }
 
+        //  Update basic data
         $data = [
             'sub_category_name' => $request->sub_category_name,
-            'status' => $request->status
-        ];
-
-        $sub_category->update($data);
-
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-
-        // Action Log store
-        $request->merge([
-            'tenant_id' => $tenant?->id,
-            'table_name' => 'cr_item_addons',
-            'table_id' => $id,
-            'action' => 'Update',
+            'status' => $request->status,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
-
-        $this->actionLogRepository->storeActionLog($request);
-        // End Action Log store
-
-        return [
-            'status' => 'success',
-            'msg' => 'Sub category updated successfully'
+            'tenant_id' => $tenantId
         ];
-    }
 
-    public function destroy($request, $id)
-    {
-        $subcategory = SubCategory::find($id);
+        $update_data = $category->update($data);
 
-        if (!$addon) {
-            return [
-                'status' => 'error',
-                'msg' => 'subcategory not found'
-            ];
+        if ($update_data) {
+            $request->merge([
+                'table_name' => 'cr_sub_categories',
+                'table_id' => $id,
+                'action' => 'Update',
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id,
+                'tenant_id' => $tenantId,
+            ]);
+
+            // action log update
+            $this->actionLogRepository->storeActionLog($request);
+
+            $response['status'] = 'success';
+            $response['msg'] = 'Sub Category updated successfully';
+        } else {
+            $response['status'] = 'error';
+            $response['msg'] = 'Please try again';
         }
 
-        $subcategory->delete();
+        return $response;
+    }
 
+    public function destroy(Request $request, $id)
+    {
+
+        $delete_data = CrSubCategory::destroy($id);
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        // Action Log store
-        $request->merge([
-            'tenant_id' => $tenantId,
-            'table_name' => 'cr_item_addons',
-            'table_id' => $id,
-            'action' => 'Delete',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id ?? null
-        ]);
+        if ($delete_data) {
 
-        $this->actionLogRepository->storeActionLog($request);
-        // End Action Log store
+            $request->merge([
+                'table_name' => 'cr_sub_categories',
+                'table_id' => $id,
+                'action' => 'Delete',
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+                'tenant_id' => $tenantId,
+            ]);
 
-        return [
-            'status' => 'success',
-            'msg' => 'Sub category deleted successfully'
-        ];
+            // action log update
+            $this->actionLogRepository->storeActionLog($request);
+
+            return back()->with('success', ' Sub Category deleted successfully');
+        } else {
+            return back()->with('error', 'Please try again');
+        }
     }
-
 }

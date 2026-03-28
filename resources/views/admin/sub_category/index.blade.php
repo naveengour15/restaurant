@@ -1,202 +1,332 @@
 @extends('admin.layouts.app')
 @section('content')
-<div class="page-wrapper">
-            <!-- Start Content -->
-            <div class="content">
 
-                <!-- Page Header -->
-                <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
-                    <div class="flex-grow-1">
-                        <h3 class="mb-0">Sub Category<a href="{{ route('admin.sub-category.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+    <div class="page-wrapper">
+
+        <!-- Start Content -->
+        <div class="content">
+
+            <!-- Page Header -->
+            <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
+                <div class="flex-grow-1">
+                    <h3 class="mb-0">Sub Categories <a href="{{ route('admin.sub-categories.index') }}"
+                            class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a>
+                    </h3>
+                </div>
+                <div class="gap-2 d-flex align-items-center flex-wrap">
+                    <div class="dropdown">
+                        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
+                            data-bs-toggle="dropdown">
+                            <i class="icon-upload me-1"></i>Export
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end p-3">
+                            <li>
+                                <a href="javascript:void(0);" class="dropdown-item rounded">Export as PDF</a>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);" class="dropdown-item rounded">Export as Excel</a>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="gap-2 d-flex align-items-center flex-wrap">
-                        <div class="dropdown">
-                            <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
-                                <i class="icon-upload me-1"></i>Export
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end p-3">
-                                <li>
-                                    <a href="#" class="dropdown-item rounded">Export as PDF</a>
-                                </li>
-                                <li>
-                                    <a href="#" class="dropdown-item rounded">Export as Excel</a>
-                                </li>
-                            </ul>
+                    <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal"
+                        data-bs-target="#add_category"><i class="icon-circle-plus me-1"></i>Add New</a>
+                </div>
+            </div>
+            <!-- End Page Header -->
+
+            <!-- card start -->
+            <div class="card mb-0">
+                <div class="card-body">
+                    <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
+
+                        <div class="search-input">
+                            <span class="btn-searchset"><i class="icon-search fs-14"></i></span>
                         </div>
-                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_addon"><i class="icon-circle-plus me-1"></i>Add New</a>
-                    </div>
-				</div>
-				<!-- End Page Header -->
 
-                <!-- card start -->
-                <div class="card mb-0">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between mb-4">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
 
-                            <div class="search-input">
-								<span class="btn-searchset"><i class="icon-search fs-14"></i></span>
-							</div>
+                            <!-- filter -->
+                            <a href="javascript:void(0);" class="btn btn-white d-inline-flex align-items-center"
+                                data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas"
+                                aria-controls="filter-offcanvas">
+                                <i class="icon-funnel me-2"></i>Filter
+                            </a>
 
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
 
-                                <!-- filter -->
-                                <a href="#" class="btn btn-white d-inline-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas" aria-controls="filter-offcanvas">
-                                    <i class="icon-funnel me-2"></i>Filter
+
+                            <!-- sort by -->
+                            <div class="dropdown">
+                                <a href="javascript:void(0);"
+                                    class="dropdown-toggle btn btn-white d-inline-flex align-items-center"
+                                    data-bs-toggle="dropdown">
+                                    Sort by : {{ $data['sort_label'] ?? 'Newest' }}
                                 </a>
-
-                                <!-- sort by -->
-                                <div class="dropdown">
-                                    <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
-                                        Sort by : {{ $data['sort_label'] ?? 'Newest' }}
-                                    </a>
-                                    <ul class="dropdown-menu dropdown-menu-end p-3">
-                                        <li>
-                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'newest', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? 'newest') === 'newest' ? 'active' : '' }}">Newest</a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'oldest', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'oldest' ? 'active' : '' }}">Oldest</a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'ascending', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'ascending' ? 'active' : '' }}">Ascending</a>
-                                        </li>
-                                        <li>
-                                            <a href="{{ request()->fullUrlWithQuery(['sort' => 'descending', 'page' => null]) }}" class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'descending' ? 'active' : '' }}">Descending</a>
-                                        </li>
-                                    </ul>
-                                </div>
+                                <ul class="dropdown-menu dropdown-menu-end p-3">
+                                    <li>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'newest', 'page' => null]) }}"
+                                            class="dropdown-item {{ ($data['filters']['sort'] ?? 'newest') === 'newest' ? 'active' : '' }}">Newest</a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'oldest', 'page' => null]) }}"
+                                            class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'oldest' ? 'active' : '' }}">Oldest</a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'ascending', 'page' => null]) }}"
+                                            class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'ascending' ? 'active' : '' }}">Ascending</a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'descending', 'page' => null]) }}"
+                                            class="dropdown-item {{ ($data['filters']['sort'] ?? '') === 'descending' ? 'active' : '' }}">Descending</a>
+                                    </li>
+                                </ul>
                             </div>
                         </div>
+                    </div>
 
-                       <!-- table start -->
-                        <div class="table-responsive table-nowrap">
-                            <table class="table mb-0 border datatable">
-                                <thead>
-                                    <tr>
-                                        <th data-column="item">Sub Category Name</th>
-                                        <th data-column="actions">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                @if(count($data['list'])>0)
-                                    @foreach($data['list'] as $row)
+                    <!-- table start -->
+                    <div class="table-responsive table-nowrap">
+                        <table class="table mb-0 border datatable">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Created On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @if (count($data['list']) > 0)
+                                    @foreach ($data['list'] as $row)
                                         <tr>
-                                            <td data-column="item">{{ $row->sub_category_name }}</td>
-                                            <td data-column="status">
-                                                @if($row->status == 'Active')
-                                                <span class="badge badge-soft-success">{{ $row->status }}</span>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <h6 class="fs-14 fw-normal mb-0">{{ $row->sub_category_name }}</h6>
+                                                </div>
+                                            </td>
+                                            <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
+
+
+                                            <td>
+                                                @if ($row->status == 'Active')
+                                                    <span class="badge badge-soft-success">{{ $row->status }}</span>
                                                 @else
-                                                <span class="badge badge-soft-danger">{{ $row->status }}</span>
+                                                    <span class="badge badge-soft-danger">{{ $row->status }}</span>
                                                 @endif
                                             </td>
-                                            <td data-column="actions">
-                                                <a href="javascript:void(0);" onclick="editAddonPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                                <a href="javascript:void(0);" onclick="confirmAddonDelete('You want to delete this addon?', '{{ url('admin/addons/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+
+                                            <td>
+                                                <a href="javascript:void(0);" onclick="editPop('{{ $row->id }}')"
+                                                    class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i
+                                                        class="icon-pencil-line"></i></a>
+                                                <a href="javascript:void(0);"
+                                                    onclick="confirmPopup('You want to delete this sub category?', '{{ url('admin/sub-categories/delete/' . $row->id) }}')"
+                                                    class="btn btn-icon btn-sm btn-white rounded-circle"
+                                                    data-bs-toggle="modal" data-bs-target="#delete_modal"><i
+                                                        class="icon-trash-2"></i></a>
                                             </td>
                                         </tr>
                                     @endforeach
                                 @endif
-                                </tbody>
-                            </table>
-                        </div>
-                        <!-- table end -->
-                    </div>
 
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- table end -->
                 </div>
-                <!-- card start -->
 
             </div>
-            <!-- End Content -->
+            <!-- card start -->
 
         </div>
+        <!-- End Content -->
 
-        <!-- ========================
-			End Page Content
-		========================= -->
+    </div>
 
-         	<!-- Add Addon -->
-             <div class="modal fade" id="add_addon">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header border-0 p-4 pb-3">
-                            <h4 class="modal-title">Add Sub Category</h4>
-                            <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-                        </div>
-                        <form method="post" action="{{ route('admin.sub-category.store') }}" class="save-form" id="save-addon-form" enctype="multipart/form-data">
-                            @csrf
-                            <div class="modal-body p-4 pt-1">
-                                <div class="mb-3">
-                                    <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="sub_category_name" required>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
-                                    <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary w-100">Save</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
+    <!-- ========================
+           End Page Content
+          ========================= -->
+
+    <!-- Add Category -->
+    <div class="modal fade" id="add_category">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 p-4 pb-3">
+                    <h4 class="modal-title">Add Sub Category</h4>
+                    <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i
+                            class="icon-x"></i></button>
                 </div>
-            </div>
-            <!-- Add Addon End -->
-
-         	<!-- Edit Addon -->
-             <div class="modal fade" id="edit_addon">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header border-0 p-4 pb-3">
-                            <h4 class="modal-title">Edit Sub Category</h4>
-                            <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-                        </div>
-                        <form method="post" action="" class="save-form" id="update-addon-form" enctype="multipart/form-data">
-                            @csrf
-                            <div class="modal-body p-4 pt-1">
-                                <input type="hidden" id="edit-addon-id" value="">
-                                <div class="mb-3">
-                                    <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" id="edit-addon-name" name="sub_category_name" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Status</label>
-                                    <select class="select" id="edit-addon-status" name="status" required>
-                                        <option value="Active">Active</option>
-                                        <option value="InActive">InActive</option>
-                                    </select>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
-                                    <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary w-100">Save</button>
+                <form method="post" action="{{ route('admin.sub-categories.store') }}" class="save-form"
+                    id="save-category-form" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body p-4 pt-1">
+                        {{-- <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
+                            <div class="avatar avatar-3xl border bg-light overflow-hidden" id="category-image-preview-box">
+                                <i class="icon-images fs-28 text-dark" id="category-image-placeholder"></i>
+                                <img id="category-image-preview" src="" alt="Category image preview"
+                                    class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
+                            </div>
+                            <div>
+                                <label class="form-label">Sub Category Image<span class="text-danger"> *</span></label>
+                                <p class="fs-13 mb-3">Image should be with in 5 MB</p>
+                                <div class="d-flex align-items-center">
+                                    <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
+                                        <input type="file" id="category-image-input" name="image" accept="image/*"
+                                            class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
+                                        <i class="icon-upload"></i>
+                                    </div>
+                                    <button type="button" id="category-image-remove-button"
+                                        class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i
+                                            class="icon-trash-2"></i></button>
                                 </div>
                             </div>
-                        </form>
+                        </div> --}}
+                        <div class="mb-3">
+                            <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
+                            <input type="text" name="sub_category_name" class="form-control" required>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+                            <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary w-100">Save</button>
+                        </div>
                     </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Add Category End -->
+
+    <!-- Edit Category -->
+    <div class="modal fade" id="edit_category">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 p-4 pb-3">
+                    <h4 class="modal-title">Edit Sub Category</h4>
+                    <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal"
+                        aria-label="Close"><i class="icon-x"></i></button>
                 </div>
-            </div>
-            <!-- Edit Addon End -->
-
-        <!-- Start Modal  -->
-        <div class="modal fade" id="delete_modal">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content">
-                    <div class="modal-body text-center p-4">
-                        <div class="mb-4">
-                            <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                                <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
-                            </span>
-                        </div>
-                        <h4 class="mb-1">Delete Confirmation</h4>
-                        <p class="mb-4 delete-message">Are you sure you want to delete?</p>
-                        <form id="delete-addon-form" method="post" action="">
-                            @csrf
-                            <div class="d-flex justify-content-center gap-2">
-                                <a href="#" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
-                                <button type="submit" class="btn btn-danger w-100">Delete</button>
+                <form method="post" action="" class="save-form" id="update-category-form"
+                    enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body p-4 pt-1">
+                        <input type="hidden" id="edit-row-id" name="rowId" value="">
+                        {{-- <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
+                            <div class="avatar avatar-3xl border bg-light overflow-hidden">
+                                <i class="icon-images fs-28 text-dark" id="edit-category-image-placeholder"></i>
+                                <img id="edit-category-image-preview" src="" alt="Sub Category image preview"
+                                    class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
                             </div>
-                        </form>
+                            <div>
+                                <label class="form-label">Sub Category Image<span class="text-danger"> *</span></label>
+                                <p class="fs-13 mb-3">Image should be with in 5 MB</p>
+                                <div class="d-flex align-items-center">
+                                    <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
+                                        <input type="file" id="edit-category-image-input" name="image"
+                                            accept="image/*"
+                                            class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
+                                        <i class="icon-pencil-line"></i>
+                                    </div>
+                                    <button type="button" id="edit-category-image-remove-button"
+                                        class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i
+                                            class="icon-trash-2"></i></button>
+                                </div>
+                            </div>
+                        </div> --}}
+                        <div class="mb-3">
+                            <label class="form-label">Sub Category Name<span class="text-danger"> *</span></label>
+                            <input type="text" id="edit-category-name" name="sub_category_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="select" id="edit-category-status" name="status" required>
+                                <option value="Active">Active</option>
+                                <option value="InActive">InActive</option>
+                            </select>
+                        </div>
+                       
+                        <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+                            <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary w-100">Save</button>
+                        </div>
                     </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Category End -->
+
+    <!-- Start Modal  -->
+    <div class="modal fade" id="delete_modal">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-4">
+                        <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
+                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash"
+                                class="img-fluid w-auto h-auto">
+                        </span>
+                    </div>
+                    <h4 class="mb-1">Delete Confirmation</h4>
+                    <p class="mb-4 delete-message">Are you sure you want to delete?</p>
+                    <form id="delete-category-form" method="post" action="">
+                        @csrf
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="javascript:void(0);" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
+                            <button type="submit" class="btn btn-danger w-100">Delete</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-        <!-- End Modal  -->
+    </div>
+    <!-- End Modal  -->
+
+    <!-- Start Filter -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="filter-offcanvas">
+        <div class="offcanvas-header pb-0">
+            <div class="border-bottom d-flex align-items-center justify-content-between w-100 pb-3">
+                <h4 class="offcanvas-title mb-0">Filter</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="offcanvas"
+                    aria-label="Close"><i class="icon-x"></i></button>
+            </div>
+        </div>
+        <div class="offcanvas-body d-flex flex-column pt-3">
+            <form method="get" action="{{ url('admin/sub-categories') }}" class="d-flex flex-column h-100">
+                <div>
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select class="select" name="category_id">
+                            <option value="">All Categories</option>
+                            @foreach ($data['filter_sub_categories'] as $filterCategory)
+                                <option value="{{ $filterCategory->id }}"
+                                    {{ (string) ($data['filters']['category_id'] ?? '') === (string) $filterCategory->id ? 'selected' : '' }}>
+                                    {{ $filterCategory->sub_category_name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="select" name="status">
+                            <option value="">All Status</option>
+                            <option value="active"
+                                {{ ($data['filters']['status'] ?? '') === 'Active' ? 'selected' : '' }}>Active</option>
+                            <option value="inactive"
+                                {{ ($data['filters']['status'] ?? '') === 'InActive' ? 'selected' : '' }}>InActive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-auto">
+                    <a href="{{ url('admin/sub-categories') }}" class="btn btn-light w-100">Reset</a>
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+    <!-- End Filter -->
+
 
 @endsection
 
@@ -215,69 +345,24 @@
 
             var $alert = $(
                 '<div class="alert ' + cls + ' alert-dismissible fade show shadow-sm mb-2" role="alert">' +
-                    $('<div/>').text(message).html() +
-                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                $('<div/>').text(message).html() +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
                 '</div>'
             );
 
             $box.html($alert);
-            setTimeout(function () {
+            setTimeout(function() {
                 $alert.alert('close');
             }, 2500);
         }
 
-        var addStoreUrl = "{{ url('admin/sub-category/store') }}";
-        var editBaseUrl = "{{ url('admin/sub-category/edit') }}";
-        var updateBaseUrl = "{{ url('admin/sub-category/update') }}";
-        var fetchAddonByItemUrl = "{{ url('admin/sub-category/by-item') }}";
-        var addonImageBaseUrl = "{{ asset('addons') }}";
-        var addonImageSelectedByFile = false;
-        var selectedFilterAddonName = "{{ (string)($data['filters']['addon_name'] ?? '') }}";
 
-        function populateAddonFilterOptions(names, selectedAddonName) {
-            var $addonSelect = $('#filter-addon-id');
-            if (!$addonSelect.length) {
-                return;
-            }
+        var addStoreUrl = "{{ url('admin/sub-categories/store') }}";
+        var editBaseUrl = "{{ url('admin/sub-categories/edit') }}";
+        var updateBaseUrl = "{{ url('admin/sub-categories/update') }}";
+        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
 
-            var html = '<option value="">All Addon</option>';
-            (names || []).forEach(function (name) {
-                if (typeof name === 'undefined' || name === null) {
-                    return;
-                }
-                name = String(name);
-                html += '<option value="' + $('<div/>').text(name).html() + '">' + $('<div/>').text(name).html() + '</option>';
-            });
-
-            $addonSelect.html(html);
-            if (selectedAddonName) {
-                $addonSelect.val(String(selectedAddonName));
-            } else {
-                $addonSelect.val('');
-            }
-            $addonSelect.trigger('change');
-        }
-
-        function fetchAddonFilterOptionsByItem(itemId, selectedAddonName) {
-            $.ajax({
-                url: fetchAddonByItemUrl,
-                method: 'GET',
-                dataType: 'json',
-                data: { item_id: itemId || '' },
-                success: function (response) {
-                    if (response && response.status === 'success') {
-                        populateAddonFilterOptions(response.data || [], selectedAddonName || '');
-                        return;
-                    }
-                    populateAddonFilterOptions([], '');
-                },
-                error: function () {
-                    populateAddonFilterOptions([], '');
-                }
-            });
-        }
-
-        function resetAddonImagePreview(inputSelector, previewSelector, placeholderSelector) {
+        function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
             var $preview = $(previewSelector);
             var $placeholder = $(placeholderSelector);
@@ -293,7 +378,7 @@
             }
         }
 
-        function setAddonImagePreview(previewSelector, placeholderSelector, src) {
+        function setImagePreview(previewSelector, placeholderSelector, src) {
             if (!src) {
                 $(previewSelector).attr('src', '').addClass('d-none');
                 $(placeholderSelector).removeClass('d-none');
@@ -303,141 +388,75 @@
             $(placeholderSelector).addClass('d-none');
         }
 
-        function handleAddonImageFileChange(inputSelector, previewSelector, placeholderSelector) {
+        function handleImageFileChange(inputSelector, previewSelector, placeholderSelector) {
             var input = $(inputSelector)[0];
             var file = input && input.files && input.files[0] ? input.files[0] : null;
             if (!file) {
-                if (inputSelector === '#addon-image-input') {
-                    addonImageSelectedByFile = false;
-                    syncAddAddonImageFromItem();
-                    return;
-                }
-                resetAddonImagePreview(inputSelector, previewSelector, placeholderSelector);
+                resetImagePreview(inputSelector, previewSelector, placeholderSelector);
                 return;
             }
 
             var maxSize = 5 * 1024 * 1024;
             if (file.size > maxSize) {
                 showAjaxMessage('error', 'Image size not greater than 5 MB');
-                resetAddonImagePreview(inputSelector, previewSelector, placeholderSelector);
+                resetImagePreview(inputSelector, previewSelector, placeholderSelector);
                 return;
             }
 
             if (!file.type || file.type.indexOf('image/') !== 0) {
                 showAjaxMessage('error', 'Please select a valid image file');
-                resetAddonImagePreview(inputSelector, previewSelector, placeholderSelector);
+                resetImagePreview(inputSelector, previewSelector, placeholderSelector);
                 return;
             }
 
             var reader = new FileReader();
-            reader.onload = function (e) {
-                if (inputSelector === '#addon-image-input') {
-                    addonImageSelectedByFile = true;
-                }
-                setAddonImagePreview(previewSelector, placeholderSelector, e.target.result);
+            reader.onload = function(e) {
+                setImagePreview(previewSelector, placeholderSelector, e.target.result);
             };
             reader.readAsDataURL(file);
         }
 
-        function syncAddAddonImageFromItem() {
-            if (addonImageSelectedByFile) {
-                return;
-            }
-            var $selectedItem = $('#add-addon-item option:selected');
-            var itemImage = $selectedItem.data('image-url') || '';
-            setAddonImagePreview('#addon-image-preview', '#addon-image-placeholder', itemImage);
-        }
-
-        function formatAddonPrice(price) {
-            var numeric = parseFloat(price);
-            if (isNaN(numeric)) {
-                return price || '0';
-            }
-            return numeric.toFixed(2).replace(/\.?0+$/, '');
-        }
-
-        function appendAddonRow(detail) {
-            if (!detail || !detail.id) {
-                return;
-            }
-
-            var itemName = detail.item_name || 'N/A';
-            var addonName = detail.name || '';
-            var priceText = formatAddonPrice(detail.price);
-            var offerPriceText = formatAddonPrice(detail.offer_price);
-            var statusText = detail.status || 'Active';
-            var statusClass = statusText === 'Active' ? 'badge-soft-success' : 'badge-soft-danger';
-            var deleteUrl = "{{ url('admin/addons/delete') }}/" + detail.id;
-
-            var rowHtml = ''
-                + '<tr>'
-                + '  <td data-column="item">' + $('<div/>').text(itemName).html() + '</td>'
-                + '  <td data-column="addon">' + $('<div/>').text(addonName).html() + '</td>'
-                + '  <td data-column="price">Rs ' + $('<div/>').text(priceText).html() + '</td>'
-                + '  <td data-column="offer_price">Rs ' + $('<div/>').text(offerPriceText).html() + '</td>'
-                + '  <td data-column="status"><span class="badge ' + statusClass + '">' + $('<div/>').text(statusText).html() + '</span></td>'
-                + '  <td data-column="actions">'
-                + '      <a href="javascript:void(0);" onclick="editAddonPop(\'' + detail.id + '\')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>'
-                + '      <a href="javascript:void(0);" onclick="confirmAddonDelete(\'You want to delete this addon?\', \'' + deleteUrl + '\')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>'
-                + '  </td>'
-                + '</tr>';
-
-            $('.table tbody').prepend(rowHtml);
-            applyAddonColumnVisibility(addonColumnPrefs || {});
-            var currentOrder = loadAddonColumnOrder();
-            if (currentOrder.length) {
-                applyAddonColumnOrder(currentOrder);
-            }
-        }
-
-        $(document).on('change', '#addon-image-input', function () {
-            handleAddonImageFileChange('#addon-image-input', '#addon-image-preview', '#addon-image-placeholder');
+        $(document).on('change', '#category-image-input', function() {
+            handleImageFileChange('#category-image-input', '#category-image-preview',
+                '#category-image-placeholder');
         });
 
-        $(document).on('change', '#add-addon-item', function () {
-            syncAddAddonImageFromItem();
+        $(document).on('change', '#edit-category-image-input', function() {
+            handleImageFileChange('#edit-category-image-input', '#edit-category-image-preview',
+                '#edit-category-image-placeholder');
         });
 
-        $(document).on('change', '#filter-item-id', function () {
-            fetchAddonFilterOptionsByItem($(this).val(), '');
-        });
-
-        $(document).on('change', '#edit-addon-image-input', function () {
-            handleAddonImageFileChange('#edit-addon-image-input', '#edit-addon-image-preview', '#edit-addon-image-placeholder');
-        });
-
-        $(document).on('click', '#addon-image-remove-button', function (e) {
+        $(document).on('click', '#category-image-remove-button', function(e) {
             e.preventDefault();
-            addonImageSelectedByFile = false;
-            resetAddonImagePreview('#addon-image-input', '#addon-image-preview', '#addon-image-placeholder');
-            syncAddAddonImageFromItem();
+            resetImagePreview('#category-image-input', '#category-image-preview', '#category-image-placeholder');
         });
 
-        $(document).on('click', '#edit-addon-image-remove-button', function (e) {
+        $(document).on('click', '#edit-category-image-remove-button', function(e) {
             e.preventDefault();
-            resetAddonImagePreview('#edit-addon-image-input', '#edit-addon-image-preview', '#edit-addon-image-placeholder');
+            resetImagePreview('#edit-category-image-input', '#edit-category-image-preview',
+                '#edit-category-image-placeholder');
         });
 
-        $('#add_addon').on('hidden.bs.modal', function () {
-            var form = document.getElementById('save-addon-form');
+        $('#add_category').on('hidden.bs.modal', function() {
+            var form = document.getElementById('save-category-form');
             if (form) {
                 form.reset();
             }
-            addonImageSelectedByFile = false;
-            resetAddonImagePreview('#addon-image-input', '#addon-image-preview', '#addon-image-placeholder');
+            resetImagePreview('#category-image-input', '#category-image-preview', '#category-image-placeholder');
         });
 
-        $('#edit_addon').on('hidden.bs.modal', function () {
-            var form = document.getElementById('update-addon-form');
+        $('#edit_category').on('hidden.bs.modal', function() {
+            var form = document.getElementById('update-category-form');
             if (form) {
                 form.reset();
             }
-            $('#edit-addon-id').val('');
-            $('#update-addon-form').attr('action', '');
-            resetAddonImagePreview('#edit-addon-image-input', '#edit-addon-image-preview', '#edit-addon-image-placeholder');
+            $('#edit-row-id').val('');
+            $('#update-category-form').attr('action', '');
+            resetImagePreview('#edit-category-image-input', '#edit-category-image-preview',
+                '#edit-category-image-placeholder');
         });
 
-        $(document).on('submit', '#save-addon-form', function (e) {
+        $(document).on('submit', '#save-category-form', function(e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action') || addStoreUrl;
@@ -449,25 +468,28 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
+                    headers: {
+                        'X-CSRF-TOKEN': $this.find('input[name=_token]').val()
+                    },
                     dataType: 'json',
-                    success: function (response) {
+                    success: function(response) {
                         if (response.status == 'error') {
                             showAjaxMessage('error', response.msg || 'Something went wrong');
                         } else {
                             showAjaxMessage('success', response.msg || 'Saved successfully');
-                            appendAddonRow(response.data || {});
-                            $('#add_addon').modal('hide');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1000);
                         }
                     },
-                    error: function () {
+                    error: function() {
                         showAjaxMessage('error', 'Something went wrong');
                     }
                 });
             }
         });
 
-        $(document).on('submit', '#update-addon-form', function (e) {
+        $(document).on('submit', '#update-category-form', function(e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action');
@@ -479,254 +501,69 @@
                     data: formData,
                     processData: false,
                     contentType: false,
-                    headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
+                    headers: {
+                        'X-CSRF-TOKEN': $this.find('input[name=_token]').val()
+                    },
                     dataType: 'json',
-                    success: function (response) {
+                    success: function(response) {
                         if (response.status == 'error') {
                             showAjaxMessage('error', response.msg || 'Something went wrong');
                         } else {
                             showAjaxMessage('success', response.msg || 'Updated successfully');
-                            $('#edit_addon').modal('hide');
-                            setTimeout(function () { location.reload(); }, 1000);
+                            $('#edit_category').modal('hide');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1000);
                         }
                     },
-                    error: function () {
+                    error: function() {
                         showAjaxMessage('error', 'Something went wrong');
                     }
                 });
             }
         });
 
-        function editAddonPop(id)
-        {
+        function editPop(id) {
             if (id != '') {
                 $.ajax({
                     url: editBaseUrl + '/' + id,
-                    method:"GET",
-                    success:function(response) {
+                    method: "GET",
+                    success: function(response) {
                         if (response.status === 'error') {
-                            showAjaxMessage('error', response.msg || 'Addon not found');
+                            showAjaxMessage('error', response.msg || 'Category not found');
                             return;
                         }
 
                         var detail = response.data || {};
-                        $('#edit-addon-id').val(detail.id || '');
-                        $('#edit-addon-item').val(detail.item_id || '').trigger('change');
-                        $('#edit-addon-name').val(detail.name || '');
-                        $('#edit-addon-price').val(detail.price || '');
-                        $('#edit-addon-offer-price').val(detail.offer_price || '');
-                        $('#edit-addon-description').val(detail.description || '');
-                        $('#edit-addon-status').val(detail.status || 'Active').trigger('change');
-                        $('#update-addon-form').attr('action', updateBaseUrl + '/' + id);
+                        $('#edit-row-id').val(detail.id || '');
+                        $('#edit-category-name').val(detail.sub_category_name || '');
+                        $('#edit-category-status').val(detail.status || 'active').trigger('change');
+                        $('#update-category-form').attr('action', updateBaseUrl + '/' + id);
+                        $('#edit-start-time').val(detail.start_time || '');
+                        $('#edit-end-time').val(detail.end_time || '');
 
                         if (detail.image) {
-                            setAddonImagePreview('#edit-addon-image-preview', '#edit-addon-image-placeholder', addonImageBaseUrl + '/' + detail.image);
+                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder',
+                                categoryImageBaseUrl + '/' + detail.image);
+                            //    setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', detail.image);
                         } else {
-                            setAddonImagePreview('#edit-addon-image-preview', '#edit-addon-image-placeholder', '');
+                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder',
+                                '');
                         }
-                        $('#edit_addon').modal('show');
+
+                        $('#edit_category').modal('show');
                     },
-                    error:function(){
+                    error: function() {
                         showAjaxMessage('error', 'Something went wrong');
                     }
                 });
             }
         }
 
-        function confirmAddonDelete(message, deleteUrl)
-        {
+        function confirmPopup(message, deleteUrl) {
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
-            $('#delete-addon-form').attr('action', deleteUrl || '');
+            $('#delete-category-form').attr('action', deleteUrl || '');
         }
-
-        $(document).on('submit', '#delete-addon-form', function (e) {
-            e.preventDefault();
-            var $this = $(this);
-            var action = $this.attr('action');
-            if (action != '') {
-                var formData = new FormData(this);
-                $.ajax({
-                    url: action,
-                    method: "POST",
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    headers: { 'X-CSRF-TOKEN': $this.find('input[name=_token]').val() },
-                    dataType: 'json',
-                    success: function (response) {
-                        if (response.status == 'error') {
-                            showAjaxMessage('error', response.msg || 'Something went wrong');
-                        } else {
-                            showAjaxMessage('success', response.msg || 'Deleted successfully');
-                            $('#delete_modal').modal('hide');
-                            setTimeout(function () { location.reload(); }, 500);
-                        }
-                    },
-                    error: function () {
-                        showAjaxMessage('error', 'Something went wrong');
-                    }
-                });
-            }
-        });
-
-        function applyAddonColumnVisibility(columns) {
-            $('[data-column]').each(function () {
-                var key = $(this).data('column');
-                if (!key) {
-                    return;
-                }
-                if (columns[key] === false) {
-                    $(this).addClass('d-none');
-                } else {
-                    $(this).removeClass('d-none');
-                }
-            });
-        }
-
-        function loadAddonColumnPrefs() {
-            try {
-                var stored = localStorage.getItem('addon_table_columns');
-                if (stored) {
-                    return JSON.parse(stored) || {};
-                }
-            } catch (e) {
-            }
-            return {};
-        }
-
-        function saveAddonColumnPrefs(columns) {
-            try {
-                localStorage.setItem('addon_table_columns', JSON.stringify(columns));
-            } catch (e) {
-            }
-        }
-
-        function loadAddonColumnOrder() {
-            try {
-                var stored = localStorage.getItem('addon_table_column_order');
-                if (stored) {
-                    return JSON.parse(stored) || [];
-                }
-            } catch (e) {
-            }
-            return [];
-        }
-
-        function saveAddonColumnOrder(order) {
-            try {
-                localStorage.setItem('addon_table_column_order', JSON.stringify(order));
-            } catch (e) {
-            }
-        }
-
-        function applyAddonColumnOrder(order) {
-            if (!order || !order.length) {
-                return;
-            }
-            var $theadRow = $('.table thead tr');
-            var $tbodyRows = $('.table tbody tr');
-
-            var $newHead = $();
-            order.forEach(function (key) {
-                var $th = $theadRow.find('th[data-column="' + key + '"]');
-                if ($th.length) {
-                    $newHead = $newHead.add($th);
-                }
-            });
-            if ($newHead.length) {
-                $theadRow.append($newHead);
-            }
-
-            $tbodyRows.each(function () {
-                var $row = $(this);
-                var $newCells = $();
-                order.forEach(function (key) {
-                    var $td = $row.find('td[data-column="' + key + '"]');
-                    if ($td.length) {
-                        $newCells = $newCells.add($td);
-                    }
-                });
-                if ($newCells.length) {
-                    $row.append($newCells);
-                }
-            });
-        }
-
-        function syncDragOrderFromDom() {
-            var order = [];
-            $('#drag-container .column-toggle').each(function () {
-                var key = $(this).data('column');
-                if (key) {
-                    order.push(key);
-                }
-            });
-            saveAddonColumnOrder(order);
-            applyAddonColumnOrder(order);
-        }
-
-        var addonColumnPrefs = loadAddonColumnPrefs();
-        $('.column-toggle').each(function () {
-            var key = $(this).data('column');
-            if (typeof addonColumnPrefs[key] !== 'undefined') {
-                $(this).prop('checked', addonColumnPrefs[key]);
-            } else {
-                addonColumnPrefs[key] = $(this).is(':checked');
-            }
-        });
-        applyAddonColumnVisibility(addonColumnPrefs);
-        saveAddonColumnPrefs(addonColumnPrefs);
-
-        var addonColumnOrder = loadAddonColumnOrder();
-        if (addonColumnOrder.length) {
-            var $container = $('#drag-container');
-            var $items = $container.children('.drag-item');
-            addonColumnOrder.forEach(function (key) {
-                var $item = $items.find('.column-toggle[data-column="' + key + '"]').closest('.drag-item');
-                if ($item.length) {
-                    $container.append($item);
-                }
-            });
-            applyAddonColumnOrder(addonColumnOrder);
-        }
-
-        $(document).on('change', '.column-toggle', function () {
-            var key = $(this).data('column');
-            addonColumnPrefs[key] = $(this).is(':checked');
-            applyAddonColumnVisibility(addonColumnPrefs);
-            saveAddonColumnPrefs(addonColumnPrefs);
-        });
-
-        $(document).on('dragstart', '#drag-container .drag-item', function (e) {
-            var key = $(this).find('.column-toggle').data('column');
-            e.originalEvent.dataTransfer.setData('text/plain', key || '');
-            $(this).addClass('dragging');
-        });
-
-        $(document).on('dragend', '#drag-container .drag-item', function () {
-            $(this).removeClass('dragging');
-        });
-
-        $(document).on('dragover', '#drag-container .drag-item', function (e) {
-            e.preventDefault();
-            var $dragging = $('#drag-container .drag-item.dragging');
-            if (!$dragging.length || this === $dragging[0]) {
-                return;
-            }
-            var $target = $(this);
-            var offset = e.originalEvent.clientY - $target.offset().top;
-            var insertAfter = offset > ($target.outerHeight() / 2);
-            if (insertAfter) {
-                $target.after($dragging);
-            } else {
-                $target.before($dragging);
-            }
-        });
-
-        $(document).on('drop', '#drag-container .drag-item', function (e) {
-            e.preventDefault();
-            syncDragOrderFromDom();
-        });
-
-        fetchAddonFilterOptionsByItem($('#filter-item-id').val(), selectedFilterAddonName);
     </script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush
