@@ -438,7 +438,7 @@ class StaffRepository implements StaffRepositoryInterface
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
             'role_id' => 'required|exists:cr_roles,id',
             'address' => 'nullable|string|max:1000',
-            'status' => 'required|in:Active,InActive',
+            // 'status' => 'required|in:Active,InActive',
         ]);
 
         if ($validator->fails()) {
@@ -456,7 +456,7 @@ class StaffRepository implements StaffRepositoryInterface
             'email' => $request->email,
             'role_id' => $request->role_id,
             'address' => $request->address,
-            'status' => $request->status,
+            // 'status' => $request->status,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
@@ -588,6 +588,24 @@ class StaffRepository implements StaffRepositoryInterface
         ];
     }
 
+     public function statusUpdate(Request $request, $id)
+{
+    $authUser = Auth::user();
+    $tenantId = $authUser->tenant->id ?? null;
+
+    $staff = CrStaff::where('tenant_id', $tenantId)->find($id);
+
+    if (!$staff) {
+        return back()->with('error', 'Staff not found');
+    }
+
+    // Toggle logic
+    $staff->status = $staff->status === 'Active' ? 'InActive' : 'Active';
+    $staff->save();
+
+    return back()->with('success', 'Status updated successfully');
+}
+
     private function syncStaffLoginUser(CrStaff $staff, Request $request, ?int $tenantId, $authUser, ?User $user = null): User
     {
         $user = $user ?: $this->resolveStaffLoginUser($staff, $tenantId);
@@ -677,4 +695,6 @@ class StaffRepository implements StaffRepositoryInterface
 
         return $username;
     }
+
+   
 }

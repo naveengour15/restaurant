@@ -103,4 +103,10 @@ class CustomerController extends Controller
 
         return response()->json($cities);
     }
+
+
+    public function statusUpdate(Request $request, $id)
+{
+    return $this->customerRepository->statusUpdate($request, $id);
+}
 }
