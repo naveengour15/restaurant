@@ -1440,7 +1440,7 @@
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
                                 $('#itemEditCookingTime').val(data.cooking_time || 0);
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
-                                $('#itemEditSubCategory').val(data.category_id).trigger('change');
+                                $('#itemEditSubCategory').val(data.sub_category_id).trigger('change');
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
                                 $('#itemEditImagePreview').attr('src', data.image_url || '');
 
