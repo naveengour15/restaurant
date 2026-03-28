@@ -66,7 +66,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         $data['category'] = CrCategory::with('tenant')
                     ->where('tenant_id', $tenantId)
                     ->select('id', 'category_name')
-                    ->get();
+                    ->get()->whereNull('deleted_at');
 
         // Removed pagination here
         $data['list'] = $query->get();
