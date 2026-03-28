@@ -1582,9 +1582,9 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
-                                  var imageUrl = data.image_url 
-                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
-                                    : 'adminAssests/img/items/food-01.jpg';
+                                //   var imageUrl = data.image_url 
+                                //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                //     : 'adminAssests/img/items/food-01.jpg';
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1604,7 +1604,7 @@
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
                                 loadEditSubCategories(data.category_id, data.sub_category_id);
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
-                                $('#itemEditImagePreview').attr('src', imageUrl || '');
+                                $('#itemEditImagePreview').attr('src', data.image_url || '');
 
                                 var $group = $('#group3');
                                 $group.empty();
@@ -1677,9 +1677,9 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
-                                   var imageUrl = data.image_url 
-                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
-                                    : 'adminAssests/img/items/food-01.jpg';
+                                //    var imageUrl = data.image_url 
+                                //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                //     : 'adminAssests/img/items/food-01.jpg';
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1691,7 +1691,7 @@
                                         displayPrice = basePrice;
                                     }
                                 }
-                                $('#itemDetailsImage').attr('src', imageUrl ||
+                                $('#itemDetailsImage').attr('src', data.image_url ||
                                     '{{ asset('adminAssests/img/items/food-01.jpg') }}');
                                 $('#itemDetailsName').text(data.item_name || '-');
                                 $('#itemDetailsDescription').text(data.description || '-');
