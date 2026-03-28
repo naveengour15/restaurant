@@ -4,6 +4,9 @@
 
 <!-- Start Content -->
 <div class="content pb-0">
+    @php
+        $tenant = request()->tenant; 
+    @endphp
 
     <!-- Page Header -->
     <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
@@ -21,6 +24,7 @@
                 </label>
             </div>
  
+            
             <a href="#" class="btn btn-white d-inline-flex align-items-center"><i class="icon-folder-sync me-2"></i>Sync Data</a>
             <div class="dropdown">
                 <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -35,6 +39,7 @@
                     </li>
                 </ul>
             </div>
+
             <div class="daterangepick custom-date form-control w-auto d-flex align-items-center justify-content-between">
                 <i class="icon-calendar-fold text-dark fs-14 me-2"></i>
                 <span class="reportrange-picker"></span> 
@@ -42,10 +47,78 @@
         </div>
     </div>
     <!-- End Page Header -->
+ @if(strtolower($tenant->system_type) == "menu")
+    <div class="row">
+        <div class="col-xl-3 col-md-6 d-flex">
+            <div class="card z-1 w-100 overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_categories }}</h4>
+                            <p class="mb-0">Total Categories</p>
+                        </div>
+                        <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
+                            <i class="icon-layers"></i>
+                        </div>
+                    </div>
+                    
+                </div> 
+            </div> 
+        </div> 
+        <div class="col-xl-3 col-md-6 d-flex">
+            <div class="card z-1 w-100 overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_subcategories }}</h4>
+                            <p class="mb-0">Total Sub Categories</p>
+                        </div>
+                        <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
+                            <i class="icon-layers"></i>
+                        </div>
+                    </div>
+                    
+                </div> 
+            </div> 
+        </div> 
+        <div class="col-xl-3 col-md-6 d-flex">
+            <div class="card z-1 w-100 overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_items }}</h4>
+                            <p class="mb-0">Total Items</p>
+                        </div>
+                        <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
+                            <i class="icon-layers"></i>
+                        </div>
+                    </div>
+                    
+                </div> 
+            </div> 
+        </div> 
+        <div class="col-xl-3 col-md-6 d-flex">
+            <div class="card z-1 w-100 overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h4 class="d-inline-flex align-items-center mb-2">{{$total_addons }}</h4>
+                            <p class="mb-0">Total Addons</p>
+                        </div>
+                        <div class="avatar avatar-lg avatar-rounded bg-purple count-icon border-end border-purple border-2">
+                            <i class="icon-layers"></i>
+                        </div>
+                    </div>
+                    
+                </div> 
+            </div> 
+        </div> 
+    </div> 
+    @endif
 
     
+    @if(strtolower($tenant->system_type) == "pos")
     <div class="row">
-
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
                 <div class="card-body">
@@ -115,9 +188,10 @@
         </div> 
 
     </div>
+    @endif
     
 
-    
+    @if(strtolower($tenant->system_type) == "pos")
     <div class="row">
 
         <div class="col-xxl-8 col-xl-7 col-lg-12 d-flex">
@@ -252,6 +326,7 @@
         </div> 
 
     </div>
+    @endif
     
 
 {{--     
