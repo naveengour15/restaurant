@@ -229,6 +229,19 @@ class HomeCtrl extends Controller
         // Delete the item
         $item->delete();
 
+
+        $cartAll = PosCart::with(['items'])
+                        ->where('tenant_id', $tenantId)
+                        ->where('order_from', 'QR')
+                        ->where('table_no', 'Table ' . $tableId)
+                        ->first();
+
+        // If cart exists but has no items → delete cart
+        if($cartAll && $cartAll->items->count() == 0){
+            $cartAll->delete();
+            $cartAll = null; // mark as deleted
+        }
+
         // Fetch the cart
         $cart = PosCart::with(['items' => function ($query) {
                             $query->where('status', 'pending');
@@ -239,10 +252,10 @@ class HomeCtrl extends Controller
                         ->first();
 
         // If cart exists but has no items → delete cart
-        if($cart && $cart->items->count() == 0){
-            $cart->delete();
-            $cart = null; // mark as deleted
-        }
+        // if($cart && $cart->items->count() == 0){
+        //     $cart->delete();
+        //     $cart = null; // mark as deleted
+        // }
 
         return response()->json([
             'status' => true,
@@ -409,490 +422,275 @@ class HomeCtrl extends Controller
     // **********new function all in one**********
 
 
-    // public function updateCartQty(Request $request)
-    // {
-    //     $tenantId  = $request->tenant_id;
-    //     $tableId   = $request->table_id;
-    //     $type      = $request->type; // increase / decrease
-    //     $itemId    = $request->item_id;
-    //     $variantId = $request->variant_id ?? null;
-
-    //     $variationId = ($variantId == 0) ? null : $variantId;
-
-    //     // ✅ Get/Create Cart
-    //     $cart = PosCart::firstOrCreate([
-    //         'tenant_id' => $tenantId,
-    //         'table_no'  => 'Table '.$tableId,
-    //         'order_from'=> 'QR',
-    //         'order_type'=> 'Table',
-    //         'status'    => 'Active'
-    //     ]);
-
-    //     // ✅ Find existing item
-    //     $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
-    //         ->where('item_id', $itemId)
-    //         ->where('status', 'pending')
-    //         ->where('variation_id', $variationId)
-    //         ->first();
-
-    //     /*
-    //     |--------------------------------------------------------------------------
-    //     | UPDATE EXISTING ITEM
-    //     |--------------------------------------------------------------------------
-    //     */
-    //     if($cartItem){
-
-    //         // 🔥 Decide qty field
-    //         $isVariant = !empty($cartItem->variation_id);
-    //         $qtyField  = $isVariant ? 'variation_qty' : 'item_qty';
-
-    //         // Default safety
-    //         if(empty($cartItem->$qtyField)){
-    //             $cartItem->$qtyField = 1;
-    //         }
-
-    //         // ✅ Increase / Decrease
-    //         if($type === 'increase'){
-    //             $cartItem->$qtyField += 1;
-    //         }
-
-    //         if($type === 'decrease'){
-
-    //             if($cartItem->$qtyField > 1){
-
-    //                 // 🔄 Normal decrease
-    //                 $cartItem->$qtyField -= 1;
-
-    //             } else {
-
-
-    //                 // 🔥 qty = 1 → DELETE ITEM
-    //                 $cartItem->delete();
-
-    //                 // 🔄 Fresh cart items load karo
-    //                 $remainingItems = PosCartItemsDetail::where('cart_id', $cart->id)
-    //                     ->where('status', 'pending')
-    //                     ->get();
-
-    //                 // 🔥 Agar cart empty ho gaya → CART bhi delete
-    //                 if($remainingItems->count() == 0){
-    //                     $cart->delete();
-
-    //                     return response()->json([
-    //                         'status' => true,
-    //                         'deleted' => true,
-    //                         'cart_deleted' => true, // 🔥 important flag
-    //                         'qty' => 0,
-    //                         'itemTotal' => '0.00',
-    //                         'cartTotal' => '0.00',
-    //                         'cartQty' => 0
-    //                     ]);
-    //                 }
-
-    //                 // 🔄 Agar cart me aur items hai
-    //                 return response()->json([
-    //                     'status' => true,
-    //                     'deleted' => true,
-    //                     'qty' => 0,
-    //                     'itemTotal' => '0.00',
-    //                     'cartTotal' => number_format($remainingItems->sum('total'), 2, '.', ''),
-    //                     'cartQty' => $remainingItems->sum(function($item){
-    //                         return !empty($item->variation_id)
-    //                             ? $item->variation_qty
-    //                             : $item->item_qty;
-    //                     })
-    //                 ]);
-    //             }
-    //         }
-
-    //         // 🔥 Price logic
-    //         if($isVariant){
-    //             $price = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
-    //                 ? $cartItem->variation_offer_price
-    //                 : $cartItem->variation_price;
-    //         } else {
-    //             $price = ($cartItem->item_offer_price && $cartItem->item_offer_price > 0)
-    //                 ? $cartItem->item_offer_price
-    //                 : $cartItem->item_price;
-    //         }
-
-    //         // ✅ Total update (correct qty)
-    //         $cartItem->total = $price * $cartItem->$qtyField;
-
-    //         $cartItem->save();
-    //     }
-
-    //     /*
-    //     |--------------------------------------------------------------------------
-    //     | INSERT NEW ITEM
-    //     |--------------------------------------------------------------------------
-    //     */
-    //     else {
-
-    //         if($type === 'increase'){
-
-    //             $itemData = CrItem::find($itemId);
-
-    //             if(!$itemData){
-    //                 return response()->json([
-    //                     'status' => false,
-    //                     'message' => 'Item not found'
-    //                 ]);
-    //             }
-
-    //             // Default item values
-    //             $price = $itemData->price;
-    //             $offerPrice = $itemData->offer_price;
-
-    //             $variationName = null;
-    //             $variationPrice = null;
-    //             $variationOfferPrice = null;
-
-    //             // 🔥 Variant case
-    //             if($variationId){
-
-    //                 $variation = CrItemVariation::find($variationId);
-
-    //                 if($variation){
-    //                     $price = $variation->price;
-    //                     $offerPrice = $variation->offer_price ?? null;
-
-    //                     $variationName = $variation->size;
-    //                     $variationPrice = $variation->price;
-    //                     $variationOfferPrice = $variation->offer_price ?? null;
-    //                 }
-    //             }
-
-    //             // ✅ Final price
-    //             $finalPrice = (!empty($offerPrice) && $offerPrice > 0)
-    //                 ? $offerPrice
-    //                 : $price;
-
-    //             // 🔥 Qty setup
-    //             $itemQty = $variationId ? 0 : 1;
-    //             $variationQty = $variationId ? 1 : 0;
-
-    //             // ✅ Insert
-    //             $cartItem = PosCartItemsDetail::create([
-
-    //                 'cart_id' => $cart->id,
-    //                 'item_id' => $itemId,
-    //                 'variation_id' => $variationId,
-
-    //                 'item_name' => $itemData->item_name,
-    //                 'item_image' => $itemData->image,
-    //                 'item_price' => $itemData->price,
-    //                 'item_offer_price' => $itemData->offer_price,
-
-    //                 'variation_name' => $variationName,
-    //                 'variation_price' => $variationPrice,
-    //                 'variation_offer_price' => $variationOfferPrice,
-
-    //                 // 🔥 IMPORTANT
-    //                 'item_qty' => $itemQty,
-    //                 'variation_qty' => $variationQty,
-
-    //                 'total' => $finalPrice
-    //             ]);
-    //         }
-    //     }
-
-    //     /*
-    //     |--------------------------------------------------------------------------
-    //     | RESPONSE
-    //     |--------------------------------------------------------------------------
-    //     */
-
-    //     $cart = PosCart::with('items')->find($cart->id);
-
-    //     // ✅ Correct qty return
-    //     $qty = 0;
-    //     if($cartItem){
-    //         $qty = !empty($cartItem->variation_id)
-    //             ? $cartItem->variation_qty
-    //             : $cartItem->item_qty;
-    //     }
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'qty' => $qty,
-    //         'itemTotal' => $cartItem ? number_format($cartItem->total, 2, '.', '') : '0.00',
-    //         'cartTotal' => $cart ? number_format($cart->items->sum('total'), 2, '.', '') : '0.00',
-    //         'cartQty' => $cart ? $cart->items->where('status', 'pending')->sum(function($item){
-    //             return !empty($item->variation_id)
-    //                 ? $item->variation_qty
-    //                 : $item->item_qty;
-    //         }) : 0
-    //     ]);
-    // }
+   
 
     // ************************update addons and varient***********
-public function updateCartQty(Request $request)
-{
-    $tenantId  = $request->tenant_id;
-    $tableId   = $request->table_id;
-    $type      = $request->type; // increase / decrease
-    $itemId    = $request->item_id;
-    $variantId = $request->variant_id ?? null;
+    public function updateCartQty(Request $request)
+    {
+        $tenantId  = $request->tenant_id;
+        $tableId   = $request->table_id;
+        $type      = $request->type; // increase / decrease
+        $itemId    = $request->item_id;
+        $variantId = $request->variant_id ?? null;
 
-    $variationId = ($variantId == 0) ? null : $variantId;
+        $variationId = ($variantId == 0) ? null : $variantId;
 
-    // ✅ Get/Create Cart
-    $cart = PosCart::firstOrCreate([
-        'tenant_id' => $tenantId,
-        'table_no'  => 'Table '.$tableId,
-        'order_from'=> 'QR',
-        'order_type'=> 'Table',
-        'status'    => 'Active'
-    ]);
-
-    // ✅ Find item
-    $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
-        ->where('item_id', $itemId)
-        ->where('status', 'pending')
-        ->where('variation_id', $variationId)
-        ->first();
-
-    /*
-    |--------------------------------------------------------------------------
-    | 🔥 CREATE ITEM IF NOT EXISTS
-    |--------------------------------------------------------------------------
-    */
-    if(!$cartItem && $type === 'increase'){
-
-        $itemData = CrItem::find($itemId);
-
-        if(!$itemData){
-            return response()->json([
-                'status' => false,
-                'message' => 'Item not found'
-            ]);
-        }
-
-        $price = $itemData->price;
-        $offerPrice = $itemData->offer_price;
-
-        $variationName = null;
-        $variationPrice = null;
-        $variationOfferPrice = null;
-
-        if($variationId){
-            $variation = CrItemVariation::find($variationId);
-
-            if($variation){
-                $price = $variation->price;
-                $offerPrice = $variation->offer_price;
-
-                $variationName = $variation->size;
-                $variationPrice = $variation->price;
-                $variationOfferPrice = $variation->offer_price;
-            }
-        }
-
-        $finalPrice = (!empty($offerPrice) && $offerPrice > 0)
-            ? $offerPrice
-            : $price;
-
-        $cartItemData = PosCartItemsDetail::create([
-            'cart_id' => $cart->id,
-            'item_id' => $itemId,
-            'variation_id' => $variationId,
-
-            'item_name' => $itemData->item_name,
-            'item_image' => $itemData->image,
-
-            'item_price' => $itemData->price,
-            'item_offer_price' => $itemData->offer_price,
-
-            'variation_name' => $variationName,
-            'variation_price' => $variationPrice,
-            'variation_offer_price' => $variationOfferPrice,
-
-            'item_qty' => $variationId ? 0 : 1,
-            'variation_qty' => $variationId ? 1 : 0,
-
-            'addons' => null,
-
-            'total' => $finalPrice
+        // ✅ Get/Create Cart
+        $cart = PosCart::firstOrCreate([
+            'tenant_id' => $tenantId,
+            'table_no'  => 'Table '.$tableId,
+            'order_from'=> 'QR',
+            'order_type'=> 'Table',
+            'status'    => 'Active'
         ]);
-    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | UPDATE / DELETE
-    |--------------------------------------------------------------------------
-    */
-    if($cartItem){
+        // ✅ Find item
+        $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('item_id', $itemId)
+            ->where('status', 'pending')
+            ->where('variation_id', $variationId)
+            ->first();
 
-        $isVariant = !empty($cartItem->variation_id);
-        $qtyField  = $isVariant ? 'variation_qty' : 'item_qty';
+        /*
+        |--------------------------------------------------------------------------
+        | 🔥 CREATE ITEM IF NOT EXISTS
+        |--------------------------------------------------------------------------
+        */
+        if(!$cartItem && $type === 'increase'){
 
-        if(empty($cartItem->$qtyField)){
-            $cartItem->$qtyField = 1;
-        }
+            $itemData = CrItem::find($itemId);
 
-        if($type === 'increase'){
-            $cartItem->$qtyField += 1;
-        }
-
-        if($type === 'decrease'){
-
-            if($cartItem->$qtyField > 1){
-                $cartItem->$qtyField -= 1;
-            } else {
-
-                $cartItem->delete();
-
-                $remainingItems = PosCartItemsDetail::where('cart_id', $cart->id)
-                    ->where('status', 'pending')
-                    ->get();
-
-                if($remainingItems->count() == 0){
-                    $cart->delete();
-
-                    return response()->json([
-                        'status' => true,
-                        'deleted' => true,
-                        'cart_deleted' => true,
-                        'qty' => 0,
-                        'itemTotal' => '0.00',
-                        'cartTotal' => '0.00',
-                        'cartQty' => 0
-                    ]);
-                }
-
+            if(!$itemData){
                 return response()->json([
-                    'status' => true,
-                    'deleted' => true,
-                    'qty' => 0,
-                    'itemTotal' => '0.00',
-                    'cartTotal' => number_format($remainingItems->sum('total'), 2, '.', ''),
-                    'cartQty' => $remainingItems->sum(function($item){
-                        return !empty($item->variation_id)
-                            ? $item->variation_qty
-                            : $item->item_qty;
-                    })
+                    'status' => false,
+                    'message' => 'Item not found'
                 ]);
             }
+
+            $price = $itemData->price;
+            $offerPrice = $itemData->offer_price;
+
+            $variationName = null;
+            $variationPrice = null;
+            $variationOfferPrice = null;
+
+            if($variationId){
+                $variation = CrItemVariation::find($variationId);
+
+                if($variation){
+                    $price = $variation->price;
+                    $offerPrice = $variation->offer_price;
+
+                    $variationName = $variation->size;
+                    $variationPrice = $variation->price;
+                    $variationOfferPrice = $variation->offer_price;
+                }
+            }
+
+            $finalPrice = (!empty($offerPrice) && $offerPrice > 0)
+                ? $offerPrice
+                : $price;
+
+            $cartItemData = PosCartItemsDetail::create([
+                'cart_id' => $cart->id,
+                'item_id' => $itemId,
+                'variation_id' => $variationId,
+
+                'item_name' => $itemData->item_name,
+                'item_image' => $itemData->image,
+
+                'item_price' => $itemData->price,
+                'item_offer_price' => $itemData->offer_price,
+
+                'variation_name' => $variationName,
+                'variation_price' => $variationPrice,
+                'variation_offer_price' => $variationOfferPrice,
+
+                'item_qty' => $variationId ? 0 : 1,
+                'variation_qty' => $variationId ? 1 : 0,
+
+                'addons' => null,
+
+                'total' => $finalPrice
+            ]);
         }
 
         /*
         |--------------------------------------------------------------------------
-        | 🔥 TOTAL CALCULATION (SAFE + ADDONS)
+        | UPDATE / DELETE
         |--------------------------------------------------------------------------
         */
+        if($cartItem){
 
-        // Base price
-        if(!empty($cartItem->variation_id)){
-            $basePrice = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
-                ? $cartItem->variation_offer_price
-                : $cartItem->variation_price;
-        } else {
-            $basePrice = ($cartItem->item_offer_price && $cartItem->item_offer_price > 0)
-                ? $cartItem->item_offer_price
-                : $cartItem->item_price;
-        }
+            $isVariant = !empty($cartItem->variation_id);
+            $qtyField  = $isVariant ? 'variation_qty' : 'item_qty';
 
-        $qty = !empty($cartItem->variation_id)
-            ? $cartItem->variation_qty
-            : $cartItem->item_qty;
-
-        $baseTotal = $basePrice * $qty;
-
-        // ✅ Normalize addons
-        $addonsTotal = 0;
-        $addons = [];
-
-        if(!empty($cartItem->addons)){
-            $addons = is_string($cartItem->addons)
-                ? json_decode($cartItem->addons, true)
-                : $cartItem->addons;
-
-            if(!is_array($addons)){
-                $addons = [];
+            if(empty($cartItem->$qtyField)){
+                $cartItem->$qtyField = 1;
             }
-        }
 
-        // ✅ Addons loop safe
-        foreach($addons as $addon){
-            if(is_array($addon)){
-                $price = $addon['offer_price'] ?? $addon['price'] ?? 0;
-                $addonQty = $addon['qty'] ?? 0;
-
-                $addonsTotal += ($price * $addonQty);
+            if($type === 'increase'){
+                $cartItem->$qtyField += 1;
             }
-        }
 
-        // ✅ Final total
-        $cartItem->total = $baseTotal + $addonsTotal;
-        $cartItem->save();
-    }
+            if($type === 'decrease'){
 
-    /*
-    |--------------------------------------------------------------------------
-    | REFRESH CART
-    |--------------------------------------------------------------------------
-    */
+                if($cartItem->$qtyField > 1){
+                    $cartItem->$qtyField -= 1;
+                } else {
 
-    $cart = PosCart::with(['items' => function ($query) {
-                $query->where('status', 'pending');
-            }])->find($cart->id);
+                    $cartItem->delete();
 
-    $qty = 0;
-    $itemTotal = 0;
+                    $remainingItems = PosCartItemsDetail::where('cart_id', $cart->id)
+                        // ->where('status', 'pending')
+                        ->get();
 
-    if($cartItem){
+                    if($remainingItems->count() == 0){
+                        $cart->delete();
 
-        $qty = !empty($cartItem->variation_id)
-            ? $cartItem->variation_qty
-            : $cartItem->item_qty;
-
-        if(!empty($cartItem->variation_id)){
-            $basePrice = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
-                ? $cartItem->variation_offer_price
-                : $cartItem->variation_price;
-        } 
-
-        $itemTotal = $basePrice ;
-    }
-
-    $cartTotal = $cart ? $cart->items->sum('total') : 0;
-
-    $cartQty = 0;
-
-    if($cart){
-        foreach($cart->items as $item){
-
-            $itemQty = !empty($item->variation_id)
-                ? $item->variation_qty
-                : $item->item_qty;
-
-            $addonsQty = 0;
-
-            if(!empty($item->addons)){
-                $addons = is_string($item->addons)
-                    ? json_decode($item->addons, true)
-                    : $item->addons;
-
-                if(is_array($addons)){
-                    foreach($addons as $addon){
-                        $addonsQty += (int)($addon['qty'] ?? 0);
+                        return response()->json([
+                            'status' => true,
+                            'deleted' => true,
+                            'cart_deleted' => true,
+                            'qty' => 0,
+                            'itemTotal' => '0.00',
+                            'cartTotal' => '0.00',
+                            'cartQty' => 0
+                        ]);
                     }
+
+                    return response()->json([
+                        'status' => true,
+                        'deleted' => true,
+                        'qty' => 0,
+                        'itemTotal' => '0.00',
+                        'cartTotal' => number_format($remainingItems->sum('total'), 2, '.', ''),
+                        'cartQty' => $remainingItems->sum(function($item){
+                            return !empty($item->variation_id)
+                                ? $item->variation_qty
+                                : $item->item_qty;
+                        })
+                    ]);
                 }
             }
 
-            $cartQty += $itemQty + $addonsQty;
-        }
-    }
+            /*
+            |--------------------------------------------------------------------------
+            | 🔥 TOTAL CALCULATION (SAFE + ADDONS)
+            |--------------------------------------------------------------------------
+            */
 
-    return response()->json([
-        'status' => true,
-        'qty' => $qty,
-        'itemTotal' => number_format($itemTotal, 2, '.', ''),
-        'cartTotal' => number_format($cartTotal, 2, '.', ''),
-        'cartQty' => $cartQty
-    ]);
-}
+            // Base price
+            if(!empty($cartItem->variation_id)){
+                $basePrice = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
+                    ? $cartItem->variation_offer_price
+                    : $cartItem->variation_price;
+            } else {
+                $basePrice = ($cartItem->item_offer_price && $cartItem->item_offer_price > 0)
+                    ? $cartItem->item_offer_price
+                    : $cartItem->item_price;
+            }
+
+            $qty = !empty($cartItem->variation_id)
+                ? $cartItem->variation_qty
+                : $cartItem->item_qty;
+
+            $baseTotal = $basePrice * $qty;
+
+            // ✅ Normalize addons
+            $addonsTotal = 0;
+            $addons = [];
+
+            if(!empty($cartItem->addons)){
+                $addons = is_string($cartItem->addons)
+                    ? json_decode($cartItem->addons, true)
+                    : $cartItem->addons;
+
+                if(!is_array($addons)){
+                    $addons = [];
+                }
+            }
+
+            // ✅ Addons loop safe
+            foreach($addons as $addon){
+                if(is_array($addon)){
+                    $price = $addon['offer_price'] ?? $addon['price'] ?? 0;
+                    $addonQty = $addon['qty'] ?? 0;
+
+                    $addonsTotal += ($price * $addonQty);
+                }
+            }
+
+            // ✅ Final total
+            $cartItem->total = $baseTotal + $addonsTotal;
+            $cartItem->save();
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | REFRESH CART
+        |--------------------------------------------------------------------------
+        */
+
+        $cart = PosCart::with(['items' => function ($query) {
+                    $query->where('status', 'pending');
+                }])->find($cart->id);
+
+        $qty = 0;
+        $itemTotal = 0;
+
+        if($cartItem){
+
+            $qty = !empty($cartItem->variation_id)
+                ? $cartItem->variation_qty
+                : $cartItem->item_qty;
+
+            if(!empty($cartItem->variation_id)){
+                $basePrice = ($cartItem->variation_offer_price && $cartItem->variation_offer_price > 0)
+                    ? $cartItem->variation_offer_price
+                    : $cartItem->variation_price;
+            } 
+
+            $itemTotal = $basePrice ;
+        }
+
+        $cartTotal = $cart ? $cart->items->sum('total') : 0;
+
+        $cartQty = 0;
+
+        if($cart){
+            foreach($cart->items as $item){
+
+                $itemQty = !empty($item->variation_id)
+                    ? $item->variation_qty
+                    : $item->item_qty;
+
+                $addonsQty = 0;
+
+                if(!empty($item->addons)){
+                    $addons = is_string($item->addons)
+                        ? json_decode($item->addons, true)
+                        : $item->addons;
+
+                    if(is_array($addons)){
+                        foreach($addons as $addon){
+                            $addonsQty += (int)($addon['qty'] ?? 0);
+                        }
+                    }
+                }
+
+                $cartQty += $itemQty + $addonsQty;
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'qty' => $qty,
+            'itemTotal' => number_format($itemTotal, 2, '.', ''),
+            'cartTotal' => number_format($cartTotal, 2, '.', ''),
+            'cartQty' => $cartQty
+        ]);
+    }
 
     // **********send to kichen**************
 
