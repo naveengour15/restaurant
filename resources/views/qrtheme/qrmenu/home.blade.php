@@ -28,7 +28,8 @@
                         </div>
                         <div class="welcome-text-box">
                             <p>Welcome</p>
-                            <h3>To, chaloonline</h3>
+                            {{-- <h3>To, chaloonline</h3> --}}
+                            <h3>To, {{ request()->tenant->name }}</h3>
                         </div>
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
