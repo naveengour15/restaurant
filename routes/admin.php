@@ -194,7 +194,6 @@ Route::middleware(['web'])->group(function () {
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
-<<<<<<< HEAD
     //Exports Reports routes
       Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
@@ -203,7 +202,6 @@ Route::middleware(['web'])->group(function () {
       // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
 
       
-=======
       //Sub Category
       Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
       Route::get('sub-categories/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');
@@ -215,7 +213,6 @@ Route::middleware(['web'])->group(function () {
       // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
       
      //
->>>>>>> 5e17a301a4efe717c80dda76e9f0e0f975325137
     });
   });
   
