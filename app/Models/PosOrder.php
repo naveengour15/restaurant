@@ -70,6 +70,9 @@ class PosOrder extends Model
     {
         return $this->hasMany(CrCategory::class, 'id');
     }
-
+    public function main_category()
+    {
+        return $this->belongsTo(MainCategory::class, 'main_category_id');
+    }
 
 }
