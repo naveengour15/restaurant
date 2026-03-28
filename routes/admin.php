@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SubCategoryController;
+use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -196,7 +197,10 @@ Route::middleware(['web'])->group(function () {
       Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
       Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
       Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+     
 
+      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      
      //
     });
   });
