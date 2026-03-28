@@ -200,7 +200,7 @@
         </div>
 
        <div class="home01-checkout-btn">
-            <button class="checkout-btn sendToKitchen">Order Now</button>
+            <button id="cartsendClose" class="checkout-btn sendToKitchen">Order Now</button>
         </div>
     </div>
 </div>
