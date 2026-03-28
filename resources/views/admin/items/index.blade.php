@@ -258,6 +258,18 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="col-lg-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Sub Category<span class="text-danger"> *</span></label>
+                                            <select name="sub_category_id" class="select" required>
+                                                <option value="">Select</option>
+                                                @foreach ($data['subcategories'] as $subcategory)
+                                                    <option value="{{ $subcategory->id }}">{{ $subcategory->sub_category_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
 
                                     <div class="col-lg-6">
                                         <div class="mb-3">
@@ -568,6 +580,18 @@
                                                 <option value="">Select</option>
                                                 @foreach ($data['categories'] as $category)
                                                     <option value="{{ $category->id }}">{{ $category->category_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Sub Category<span class="text-danger"> *</span></label>
+                                            <select name="sub_category_id" id="itemEditSubCategory" class="select" required>
+                                                <option value="">Select</option>
+                                                @foreach ($data['subcategories'] as $subcategory)
+                                                    <option value="{{ $subcategory->id }}">{{ $subcategory->sub_category_name }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -1416,6 +1440,7 @@
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
                                 $('#itemEditCookingTime').val(data.cooking_time || 0);
                                 $('#itemEditCategory').val(data.category_id).trigger('change');
+                                $('#itemEditSubCategory').val(data.category_id).trigger('change');
                                 $('#itemEditFoodType').val(data.food_type || 'Veg').trigger('change');
                                 $('#itemEditImagePreview').attr('src', data.image_url || '');
 
