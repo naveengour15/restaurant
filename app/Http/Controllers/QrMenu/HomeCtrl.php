@@ -10,6 +10,8 @@ use App\Models\CrItemVariation;
 use App\Models\PosCartItemsDetail;
 use App\Models\CrItemAddon;
 use App\Models\PosSubCart;
+use App\Models\CrTable;
+use App\Models\Tenant;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -25,8 +27,36 @@ class HomeCtrl extends Controller
     }
 
     public function index(Request $request)
-    {
+    {     
+
+     $tenantId = $request->tenant->id;   // middleware se aa raha
+        $tenantId  = $request->get('tenant_id');
+        $tableId  = $request->get('table_id');
+
+        // ❌ agar table_id missing hai
+        if (!$tableId) {
+            abort(400, 'Table ID missing');
+        }
+
+        
+
+        // ✅ tenant + table match check
+        $table = CrTable::where('tenant_id', $tenantId)
+                        ->where('id', $tableId)
+                        ->first();
+
+        // ❌ agar table nahi mila
+       if (!$table) {
+            return response()->view('errors.table_not_found', [
+                'message' => 'Table not found'
+            ], 404);
+        }
+
+        
+
         $data = $this->qrRepository->index($request);
+
+        
     
         // If it's an AJAX request (for category click), return partial
         if ($request->ajax()) {

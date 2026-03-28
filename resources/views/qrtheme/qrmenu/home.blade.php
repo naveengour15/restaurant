@@ -28,7 +28,8 @@
                         </div>
                         <div class="welcome-text-box">
                             <p>Welcome</p>
-                            <h3>To, chaloonline</h3>
+                            {{-- <h3>To, chaloonline</h3> --}}
+                            <h3>To, {{ request()->tenant->name }}</h3>
                         </div>
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
@@ -130,7 +131,7 @@
                         </div> --}}
 
                     <div class="food-card-box">
-                        <div class="itembx">
+                        <div class="itembx" id="items-load-section">
 
 
                             @foreach ($data['items'] as $item)

@@ -207,7 +207,7 @@ class StaffRepository implements StaffRepositoryInterface
 
         $imagePath = null;
 
-    if ($request->hasFile('image')) {
+     if ($request->hasFile('image')) {
 
         $file = $request->file('image');
 
@@ -236,7 +236,7 @@ class StaffRepository implements StaffRepositoryInterface
             'visibility' => 'public',
             'ContentType' => 'image/webp',
         ]);
-    }
+     }
 
         $staff = DB::transaction(function () use ($request, $tenantId, $authUser,$imagePath) {
             $staff = CrStaff::create([
@@ -463,7 +463,7 @@ class StaffRepository implements StaffRepositoryInterface
         ];
 
             //  IMAGE UPDATE (S3)
-    if ($request->hasFile('image')) {
+     if ($request->hasFile('image')) {
 
         $file = $request->file('image');
 
@@ -512,7 +512,7 @@ class StaffRepository implements StaffRepositoryInterface
         }
 
         $updateData['image'] = [$imagePath];
-    }
+     }
 
 
         DB::transaction(function () use ($staff, $updateData, $request, $tenantId, $authUser, $loginUser) {

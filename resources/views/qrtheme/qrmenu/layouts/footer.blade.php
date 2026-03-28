@@ -184,8 +184,8 @@
             },
 
             success:function(res){
-
-                $('#items-section').html(res.itemHtml);
+  
+                $('#items-load-section').html(res.itemHtml);
                 initSwiper();
 
             }

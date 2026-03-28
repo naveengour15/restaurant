@@ -1,9 +1,17 @@
 
 <div class="row g-4">
     <!-- Item Image -->
+    @php
+    $itemImage = $item->image
+        ? Storage::disk('s3')->url($item->image)
+        : asset('adminAssests/img/food/food-1.png');
+@endphp
     <div class="col-lg-6">
         <div class="items-img p-3 border rounded bg-light text-center">
-            <img src="{{ $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png') }}"
+            {{-- <img src="{{ $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png') }}"
+                 alt="food"
+                 class="img-fluid img-1"> --}}
+                  <img src="{{ $itemImage }}"
                  alt="food"
                  class="img-fluid img-1">
         </div>
@@ -233,7 +241,8 @@
                 $itemOfferPrice = (float) ($item->offer_price ?? 0);
                 $itemHasOffer = $itemOfferPrice > 0 && ($itemPrice <= 0 || $itemOfferPrice < $itemPrice);
                 $basePrice = $itemHasOffer ? $itemOfferPrice : $itemPrice;
-                $itemImage = $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png');
+                // $itemImage = $item->image ? asset('items/' . $item->image) : asset('adminAssests/img/food/food-1.png');
+                 $itemImage = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/img/food/food-1.png');
             @endphp
 
             <div>
