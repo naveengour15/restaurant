@@ -70,16 +70,17 @@
                         <tbody>
                             @foreach($data['list'] as $row)
                                 @php
-                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
-                                    // if (is_array($row->image) && !empty($row->image[0])) {
-                                    //     $staffImage = asset('staffs/' . $row->image[0]);
-                                    // }
 
-                                    
+                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
+                                                                     
                                      if (is_array($row->image) && !empty($row->image[0])) {
-                                         $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                        $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                         //$staffImage = Storage::disk('s3')->url($row->image[0]);
                                      } elseif (is_string($row->image) && !empty($row->image)) {
                                          $staffImage = Storage::disk('s3')->url($row->image);
+
                                      }
                                 @endphp
                                 <tr>
@@ -392,8 +393,8 @@
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
                             
-                            {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
-                                 <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto">
+                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                                 {{-- <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
                         </span>
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
@@ -701,7 +702,7 @@
     var staffEditBaseUrl = "{{ url('admin/staffs/edit') }}";
     var staffUpdateBaseUrl = "{{ url('admin/staffs/update') }}";
     // var staffImageBaseUrl = "{{ asset('staffs') }}";
-    var staffImageBaseUrl = " {{ Storage::disk('s3')->url('') }}";
+    var staffImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
    
     var staffFallbackImageUrl = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
     var currentViewStaffId = '';
@@ -797,7 +798,8 @@
 
                 // var locationParts = [];
                
-                $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
+                //$('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + '/' + imageName) : staffFallbackImageUrl);
+                $('#view-staff-image').attr('src', imageName ? (staffImageBaseUrl + imageName) : staffFallbackImageUrl);
                 $('#view-staff-name').text(`${detail.first_name ?? ''} ${detail.last_name ?? ''}`.trim());
                 $('#view-staff-role').text(detail.role_name || 'N/A');
                 // $('#view-staff-first-name').text(detail.first_name || 'N/A');
@@ -872,7 +874,8 @@
                         imageName = detail.image[0];
                     }
                     if (imageName) {
-                        setEditStaffImagePreview(staffImageBaseUrl + '/' + imageName);
+                        // setEditStaffImagePreview(staffImageBaseUrl + '/' + imageName);
+                        setEditStaffImagePreview(staffImageBaseUrl + imageName);
                     } else {
                         setEditStaffImagePreview('');
                     }

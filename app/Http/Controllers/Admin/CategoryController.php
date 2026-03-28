@@ -717,5 +717,6 @@ class CategoryController extends Controller
         return back()->with('success', 'Status updated successfully');
     }
 
+   
     // class end
 }

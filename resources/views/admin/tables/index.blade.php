@@ -40,15 +40,13 @@
                             </div>
                             {{-- QR Code Display --}}
                             @if($row->qrcode)
-                                <div class="border rounded p-2 text-center mb-3">
-                                    <p class="mb-1 fw-semibold">Scan QR</p>
-                                    <a  href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
-                                        <img src="{{ asset($row->qrcode) }}" 
-                                            alt="QR Code" 
-                                            class="qr-img"
-                                            style="width:90px; height:90px;">
-                                    </a>
-                                </div>
+                            <div class="border rounded p-2 text-center mb-3">
+                                <p class="mb-1 fw-semibold">Scan QR</p>
+                                <a  href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
+                                    <img src="{{ $row->qrcode }}" alt="QR Code" class="qr-img" style="width:90px; height:90px;">
+                                </a>
+                                
+                            </div>
                             @endif
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
@@ -73,7 +71,7 @@
 
                                         @if($row->qrcode)
                                        <li>
-                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;">
+                                            <a href="{{ $row->qrcode }}" download style="margin-left: 10px;" target="_blank">
                                                 <i class="icon-download me-2"></i>QrCode
                                             </a>
                                         </li>

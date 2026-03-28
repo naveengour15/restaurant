@@ -111,13 +111,38 @@
                                         <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
                                         
-                                        <td>
+                                        {{-- <td>
                                             @if($row->status == 'Active')
                                             <span class="badge badge-soft-success">{{$row->status}}</span>
                                             @else
                                             <span class="badge badge-soft-danger">{{$row->status}}</span>
                                             @endif
+                                        </td> --}}
+
+                                        
+
+                                        <td>
+                                            <form action="{{ route('admin.categories.status.update', $row->id) }}" method="POST">
+                                                @csrf
+                                        
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        onchange="this.form.submit()"
+                                                    >
+                                        
+                                                    <label class="form-check-label 
+                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                        
+                                                        {{ $row->status }}
+                                                    </label>
+                                                </div>
+                                            </form>
                                         </td>
+ 
+
                                         
                                         <td>
                                             <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
@@ -241,13 +266,13 @@
                                 <label class="form-label">End Time</label>
                                 <input type="time" id="edit-end-time" name="end_time" class="form-control">
                             </div>
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                 <label class="form-label">Status</label>
                                 <select class="select" id="edit-category-status" name="status" required>
                                     <option value="Active">Active</option>
                                     <option value="InActive">InActive</option>
                                 </select>
-                            </div>
+                            </div> --}}
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                 <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary w-100">Save</button>
