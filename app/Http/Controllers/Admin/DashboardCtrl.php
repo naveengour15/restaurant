@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Tenant;
+use App\Models\CrCategory;
+use App\Models\CrSubCategory;
+use App\Models\CrItem;
+use App\Models\CrItemAddon;
+
 
 use App\Repositories\Admin\OrderRepositoryInterface;
 
@@ -40,7 +45,15 @@ class DashboardCtrl extends Controller
         
         $data = $this->orderRepository->countOrder($startDate, $endDate);
         $data['online_status'] = Tenant::where('id', $tenantId)->pluck('online_status')->first() ;
-    
+        $data['total_categories'] = CrCategory::where('tenant_id',$tenantId)->where('status', 'Active')->whereNull('deleted_at')->count();
+        $data['total_subcategories'] = CrSubCategory::where('tenant_id',$tenantId)->where('status', 'Active')->whereNull('deleted_at')->count();
+        $data['total_items'] = CrItem::where('tenant_id',$tenantId)->where('status', 'Active')->whereNull('deleted_at')->count();
+        $data['total_addons'] = CrItemAddon::join('cr_items', 'cr_item_addons.item_id', '=', 'cr_items.id')
+                                ->where('cr_items.tenant_id', $tenantId)
+                                ->where('cr_item_addons.status', 'Active')
+                                ->whereNull('cr_item_addons.deleted_at')
+                                ->count();
+
         return view('admin.dashboard.index', $data );
     }
 
