@@ -109,10 +109,19 @@
                         <div class="mb-3">
                             <label class="form-label">Floor<span class="text-danger"> *</span></label>
                             <select class="select" name="floor_id" required>
-                                <option value="">Select</option>
-                                @foreach($data['floors'] as $floor)
-                                    <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
-                                @endforeach
+                                 <option value="">Select</option>
+                                @if(!empty($data['floors']) && count($data['floors']) > 0)
+                                    
+                                    @foreach($data['floors'] as $floor)
+                                        <option value="{{ $floor->id }}">{{ $floor->floor_name }}</option>
+                                    @endforeach
+                                @else 
+                               
+
+                                    {{-- 👇 fallback when no data --}}
+                                    <option value="1" >1st</option>
+
+                                @endif
                             </select>
                         </div>
                         <div class="mb-3">

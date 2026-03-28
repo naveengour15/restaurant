@@ -23,6 +23,7 @@ class CrItem extends Model
         'offer_price',
         'food_type',
         'category_id',
+        'sub_category_id',
         'tax_id',
         'status',
         'updated_by_id',

@@ -14,6 +14,7 @@ class CrSubCategory extends Model
 
     protected $fillable = [
         'tenant_id',
+        'sub_category_id',
         'category_id',
         'sub_category_name',
         'updated_by_id',
