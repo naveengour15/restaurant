@@ -187,10 +187,18 @@
                             </div>
                         </div>
                     @else
+
+                    
+@if($row->image)
+                                                    {{-- <img src="{{ asset('categories/'.$row->image) }}" alt="category" class="img-fluid"> --}}
+                                                        <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="category" class="img-fluid">
+                                                @else
+                                                    <img src="{{ asset('adminAssests/img/category/category-01.png') }}" alt="category" class="img-fluid">
+                                                @endif  
                         @foreach ($categoryItems as $item)
                             @php
-                                $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
-                                // $imageSrc = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/imgfood/food-1.png');
+                               // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+                                $imageSrc = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/imgfood/food-1.png');
                                 
                                 $isVeg = $item->food_type === 'Veg';
                                 $isNonVeg = $item->food_type === 'Non-Veg';
