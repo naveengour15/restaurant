@@ -21,7 +21,9 @@
                         <a href="#" class="dropdown-item rounded">Export as PDF</a>
                     </li>
                     <li>
-                        <a href="#" class="dropdown-item rounded">Export as Excel</a>
+                        <a href="#" class="dropdown-item rounded" id="earningExport">
+                        Export as Excel
+                    </a>
                     </li>
                 </ul>
             </div>
@@ -57,60 +59,50 @@
         <div class="card-body">
             
          <form id="filterForm" method="GET" action="{{ route('admin.reports.index') }}">
-            <div class="border-bottom earning-report-filter-wrap">
-                <div class="mb-3">
-                    <label class="form-label">Start Date<span class="text-danger ms-1"></span></label>
-                        <input type="date" 
-                            name="start_date"
-                            id="start_date"
-                            class="form-control"
-                            data-provider="flatpickr"
-                            data-date-format="d/m/Y"
-                            placeholder="dd/mm/yyyy"
-                            value="{{ request('start_date') ?? '' }}">
-                </div>
+           <div class="row g-2 align-items-end border-bottom pb-3 mb-3">
 
-                <div class="mb-3">
-                    <label class="form-label">End Date<span class="text-danger ms-1"></span></label>
-                    <input type="date" 
-                        class="form-control" 
-                        name="end_date"
-                        id="end_date"
-                        data-provider="flatpickr"
-                        data-date-format="d/m/Y"
-                        placeholder="dd/mm/yyyy"
-                        value="{{ request('end_date') ?? '' }}">
-                </div><!-- end col -->
-              
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <label class="form-label">Customer<span class="text-danger ms-1"></span></label>
-                        <select name="customer" id="customer" class="form-select">
-                            <option value=""> Select Customer</option>
+                    <div class="col-md-2">
+                        <label class="form-label small">Start Date</label>
+                        <input type="date" name="start_date" id="start_date"
+                            class="form-control form-control-sm"
+                            value="{{ request('start_date') }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label small">End Date</label>
+                        <input type="date" name="end_date" id="end_date"
+                            class="form-control form-control-sm"
+                            value="{{ request('end_date') }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small">Customer</label>
+                        <select name="customer" class="form-select form-select-sm">
+                            <option value="">Customer</option>
                             @foreach($customers as $name)
-                                <option value="{{ $name }}" @if(request('customer') == $name) selected @endif>
+                                <option value="{{ $name }}" {{ request('customer') == $name ? 'selected' : '' }}>
                                     {{ $name }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
-                </div>
-                <div class="report-filter">
-                    <div class="mb-3">
-                        <label class="form-label">Payment Method<span class="text-danger ms-1"></span></label>
-                        <select name="payment_method" id="payment_method" class="form-select">
-                            <option value="">Select Payment Method </option>
+
+                    <div class="col-md-3">
+                        <label class="form-label small">Payment</label>
+                        <select name="payment_method" class="form-select form-select-sm">
+                            <option value="">Payment</option>
                             @foreach($paymentMethods as $method)
-                                <option value="{{ $method }}" @if(request('payment_method') == $method) selected @endif>
+                                <option value="{{ $method }}" {{ request('payment_method') == $method ? 'selected' : '' }}>
                                     {{ ucfirst($method) }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
+
+                    
+                <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit</button>
                 </div>
-                <div class="report-filter">
-                        <button type="submit" class="btn btn-primary ">Submit</button>
-                </div> <!-- end col -->
             </div>
 
           </form>
@@ -176,7 +168,7 @@
                         <td>{{ $item->customer_name ?? '-' }}</td>
                         <td>{{ $item->order_type ?? '-' }}</td>
                         <td>{{ $item->transactions->first()->payment_method ?? '-' }}</td>
-                        <td class="fw-medium text-dark">{{ $item->subtotal }}</td>
+                        <td class="fw-medium text-dark">{{ $item->display_amount }}</td>
                         <td>
                             <span class="badge badge-soft-success">
                                 {{ $item->transactions->first()->payment_status ?? '-' }}
@@ -206,22 +198,62 @@
 
 <script>
 $(document).ready(function() {
-    $('#filterForm').on('submit', function(e) {
-        var startDate = $('#start_date').val();
-        var endDate = $('#end_date').val();
+
+    function validateDates() {
+        let startDate = $('#start_date').val();
+        let endDate = $('#end_date').val();
 
         if (startDate && !endDate) {
-            e.preventDefault(); // stop form submission
             Swal.fire({
                 icon: 'warning',
                 title: 'Oops...',
                 text: 'Please select End Date!',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK'
             });
+            return false;
+        }
+
+        if (!startDate && endDate) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Oops...',
+                text: 'Please select Start Date!',
+            });
+            return false;
+        }
+
+        return true;
+    }
+
+    $('#filterForm').on('submit', function(e) {
+        if (!validateDates()) {
+            e.preventDefault();
         }
     });
+    
+    $('#earningExport').on('click', function(e) {
+        e.preventDefault(); 
+
+      
+        if (!validateDates()) {
+            return;
+        }
+
+        
+        let baseUrl = "{{ route('admin.earning.export') }}";
+
+        let params = $('#filterForm').serialize();
+      
+        let finalUrl = baseUrl + '?' + params;
+
+        console.log(finalUrl);
+
+        window.location.href = finalUrl;
+    });
+
 });
 </script>
+
+
+
 
 @endsection

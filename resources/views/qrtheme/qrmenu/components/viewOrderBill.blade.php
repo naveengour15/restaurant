@@ -187,10 +187,12 @@
     width: 100%;
     max-width: 420px;
     height: 100%;
-    background: #fff;
-    z-index: 9999;
+       background: var(--bodybg);
+    z-index: 999999;
     transition: right 0.35s ease-in-out;
     box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+    overflow-y: auto;
+    padding-bottom: 25px;
 }
 
 #billSection.active {
