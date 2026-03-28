@@ -192,6 +192,7 @@
     transition: right 0.35s ease-in-out;
     box-shadow: -5px 0 25px rgba(0,0,0,0.15);
     overflow-y: auto;
+    padding-bottom: 25px;
 }
 
 #billSection.active {
