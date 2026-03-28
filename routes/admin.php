@@ -52,6 +52,7 @@ Route::middleware(['web'])->group(function () {
 
        // Item Routes
       Route::get('items', [ItemController::class, 'index'])->name('items.index');
+      Route::get('items/sub-categories', [ItemController::class, 'subCategories'])->name('items.subCategories');
       Route::get('items/{item}', [ItemController::class, 'show'])->name('items.show');
       Route::post('items', [ItemController::class, 'store'])->name('items.store');
       Route::post('items/{item}', [ItemController::class, 'update'])->name('items.update');
