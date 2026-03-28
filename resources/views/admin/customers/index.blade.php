@@ -377,7 +377,7 @@
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
                             {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
-                           <img src="{{ $customerImage }}" alt="trash" class="img-fluid w-auto h-auto">
+                           <img src="{{ $customerImage ?? asset('adminAssests/img/placeholder-img.jpg') }}" alt="trash" class="img-fluid w-auto h-auto">
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
                     <p class="mb-4 delete-message">Are you sure you want to delete?</p>
@@ -406,7 +406,7 @@
                         <div class="d-flex align-items-center">
                             <span class="avatar avatar-xxl border me-3 flex-shrink-0">
                                 {{-- <img id="view-customer-image" src="{{ asset('adminAssests/img/user.jpg') }}" alt="customer" class="img-fluid"> --}}
-                                 <img id="view-customer-image" src="{{ $customerImage }}" alt="customer" class="img-fluid">
+                                 <img id="view-customer-image" src="{{ $customerImage ?? asset('adminAssests/img/placeholder-img.jpg') }}" alt="customer" class="img-fluid">
                            
                             </span>
                             <div>
