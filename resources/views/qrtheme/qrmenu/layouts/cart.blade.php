@@ -271,6 +271,11 @@ $(document).on('click','.add-btn-varient',function(){
         $(document).on('click', '#closeItemVariant', function() {
             variantOverlay.removeClass("filter-overlay-active");
         });
+        
+        $(document).on('click', '.popclosb', function() {
+            variantOverlay.removeClass("filter-overlay-active");
+        });
+        
 
         // Quantity buttons
        $(document).on('click', '.increase', function() {
@@ -316,6 +321,11 @@ $(document).on('click','.add-btn-varient',function(){
         });
 
     });
+
+
+
+
+    
 </script>
   {{-- /* =========================
    SEND TO KITCHEN

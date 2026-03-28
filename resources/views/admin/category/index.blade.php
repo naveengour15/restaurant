@@ -121,7 +121,7 @@
                                         
                                         <td>
                                             <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
                                         </td>
                                         </tr>
                                     @endforeach
@@ -266,7 +266,7 @@
                     <div class="modal-body text-center p-4">
                         <div class="mb-4">
                             <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                                <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                                <img id="delete-category-image" src="" alt="trash" class="img-fluid w-auto h-auto">
                             </span>
                         </div>
                         <h4 class="mb-1">Delete Confirmation</h4>
@@ -357,7 +357,8 @@
         var addStoreUrl = "{{ url('admin/category/store') }}";
         var editBaseUrl = "{{ url('admin/category/edit') }}";
         var updateBaseUrl = "{{ url('admin/category/update') }}";
-        var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
+        // var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
+        var categoryImageBaseUrl = "{{ rtrim(Storage::disk('s3')->url(''), '/') }}/";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -530,7 +531,9 @@
                         $('#edit-start-time').val(formatTime(detail.start_time));
                         $('#edit-end-time').val(formatTime(detail.end_time));
                         if (detail.image) {
-                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                            let imageUrl = detail.image ? (detail.image.startsWith('http') ? detail.image : categoryImageBaseUrl + detail.image) : '';
+                            setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', imageUrl);
+                         //   setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
                         } else {
                             setImagePreview('#edit-category-image-preview', '#edit-category-image-placeholder', '');
                         }
@@ -544,10 +547,17 @@
             }
         }
 
-        function confirmPopup(message, deleteUrl)
+        var defaultImage = "{{ asset('adminAssests/img/category/category-01.png') }}";
+        function confirmPopup(message, deleteUrl,image = '')
         {
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
             $('#delete-category-form').attr('action', deleteUrl || '');
+               let imageUrl = image 
+              ? (image.startsWith('http') ? image : categoryImageBaseUrl + image) 
+               : defaultImage;
+
+            
+              $('#delete-category-image').attr('src', imageUrl);
         }
 
 
