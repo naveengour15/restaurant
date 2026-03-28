@@ -192,7 +192,7 @@ class HomeCtrl extends Controller
     public function getCartQty(Request $request)
     {
         $tenantId = $request->tenant_id ?? optional($request->tenant)->id;
-        $tableNo  = $request->table_no ?? session('table_no');
+        $tableNo  = $request->table_no;
 
         if (!$tenantId || !$tableNo) {
             return response()->json([
@@ -242,6 +242,7 @@ class HomeCtrl extends Controller
                 $cartQty += $itemQty + $addonsQty;
             }
         }
+        
         // echo "<pre>";
         // print_r($cartQty);
         // die;
@@ -476,10 +477,12 @@ class HomeCtrl extends Controller
 
         $variationId = ($variantId == 0) ? null : $variantId;
 
+         $tableNo=$this->tableName($tableId,$tenantId);
+
         // ✅ Get/Create Cart
         $cart = PosCart::firstOrCreate([
             'tenant_id' => $tenantId,
-            'table_no'  => 'Table '.$tableId,
+            'table_no'  => $tableNo,
             'order_from'=> 'QR',
             'order_type'=> 'Table',
             'status'    => 'Active'
