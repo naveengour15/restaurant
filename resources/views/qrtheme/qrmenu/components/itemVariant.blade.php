@@ -60,7 +60,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #ffffff4f;
 }
 .variant-left {
     display: flex;
