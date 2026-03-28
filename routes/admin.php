@@ -49,6 +49,8 @@ Route::middleware(['web'])->group(function () {
       Route::post('category/update/{id}', [CategoryController::class, 'update'])->name('categories.update');
       Route::post('category/delete/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
       Route::post('category/status/{id}', [CategoryController::class, 'statusUpdate'])->name('categories.status.update');
+     
+ 
 
        // Item Routes
       Route::get('items', [ItemController::class, 'index'])->name('items.index');
