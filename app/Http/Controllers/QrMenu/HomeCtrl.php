@@ -25,6 +25,14 @@ class HomeCtrl extends Controller
     {
         $this->qrRepository = $qrRepository;
     }
+    
+    public function tableName($tableNo,$tenantId)
+    {
+        $table = CrTable::where('tenant_id', $tenantId)
+                        ->where('id', $tableNo)
+                        ->first();
+         return $table->table_name ?? "Table 0";               
+    }
 
     public function index(Request $request)
     {     
@@ -90,7 +98,9 @@ class HomeCtrl extends Controller
                 ], 404);
             }
 
-            $tableNo = 'Table '.$tableNo;
+            $tableNo=$this->tableName($tableNo,$tenantId);
+
+            // $tableNo = 'Table '.$tableNo;
 
             // ✅ Get Cart
             $cart = PosCart::with([
@@ -182,7 +192,7 @@ class HomeCtrl extends Controller
     public function getCartQty(Request $request)
     {
         $tenantId = $request->tenant_id ?? optional($request->tenant)->id;
-        $tableNo  = $request->table_no;
+        $tableNo  = $request->table_no ?? session('table_no');
 
         if (!$tenantId || !$tableNo) {
             return response()->json([
@@ -191,7 +201,8 @@ class HomeCtrl extends Controller
             ]);
         }
 
-        $tableNo = 'Table '.$tableNo;
+        // $tableNo = 'Table '.$tableNo;
+        $tableNo=$this->tableName($tableNo,$tenantId);
 
         $cart = PosCart::with([
                 'items' => function($q){
@@ -231,7 +242,6 @@ class HomeCtrl extends Controller
                 $cartQty += $itemQty + $addonsQty;
             }
         }
-        
         // echo "<pre>";
         // print_r($cartQty);
         // die;
@@ -306,7 +316,8 @@ class HomeCtrl extends Controller
             return response()->json(['error'=>'Tenant or Table not found'], 404);
         }
 
-        $tableNo = 'Table '.$tableNo;
+        // $tableNo = 'Table '.$tableNo;
+        $tableNo=$this->tableName($tableNo,$tenantId);
 
         // ✅ 1. Get main item
         // $item = CrItem::find($itemId);
@@ -465,7 +476,7 @@ class HomeCtrl extends Controller
 
         $variationId = ($variantId == 0) ? null : $variantId;
 
-         $tableNo=$this->tableName($tableId,$tenantId);
+        $tableNo=$this->tableName($tableId,$tenantId);
 
         // ✅ Get/Create Cart
         $cart = PosCart::firstOrCreate([
@@ -730,7 +741,8 @@ class HomeCtrl extends Controller
     {
         $tenantId = $request->tenant_id;
         $tableId  = $request->table_id;
-        $tableNo  = 'Table '.$tableId;
+        // $tableNo  = 'Table '.$tableId;
+        $tableNo=$this->tableName($tableId,$tenantId);
 
         // ✅ Get cart
         $cart = PosCart::with('items')
@@ -759,7 +771,7 @@ class HomeCtrl extends Controller
         // ✅ Update all cart items
         foreach($cart->items as $item){
 
-            $item->update([
+            $item->where('status','pending')->update([
                 'sub_cart_id' => $subCart->id,
                 'status' => 'inprogress'
             ]);
@@ -784,7 +796,8 @@ class HomeCtrl extends Controller
                 return response()->json(['error' => 'Missing data'], 404);
             }
 
-            $tableNo = 'Table '.$tableNo;
+            // $tableNo = 'Table '.$tableNo;
+              $tableNo=$this->tableName($tableNo,$tenantId);
 
             $cartKichen = PosCart::with([
                 'items' => function($q){
@@ -819,7 +832,8 @@ class HomeCtrl extends Controller
                 return '';
             }
 
-            $tableNo = 'Table '.$tableNo;
+            // $tableNo = 'Table '.$tableNo;
+              $tableNo=$this->tableName($tableNo,$tenantId);
 
             $cart = PosCart::with(['items' => function($q){
                     $q->where('status','!=','pending');
