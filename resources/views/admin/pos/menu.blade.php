@@ -216,7 +216,7 @@
                                 <div class="bg-white rounded border p-2">
                                     <div class="food-items position-relative mb-2">
                                         <a href="#" class="js-item-details" data-item-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#items_details">
-                                            <img src="{{ $imageSrc }}" alt="item" class="img-fluid w-100 rounded">
+                                            {{-- <img src="{{ $imageSrc }}" alt="item" class="img-fluid w-100 rounded"> --}}
                                             {{-- <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item" class="img-fluid w-100 rounded"> --}}
                                             
                                             @php
