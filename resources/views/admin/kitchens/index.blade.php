@@ -170,7 +170,7 @@
                                             <div class="orders text-dark mb-2">
                                                 {{-- <p><span class="dot {{ $dotClass }}"></span>{{ $displayName }}</p> --}}
                                                 <p>{{ $displayName }}</p>
-                                                <p class="text-dark">&times;{{ (int) ($item->item_qty ?? 0) }}</p>
+                                                <p class="text-dark">&times;{{ (int) ($item->variation_qty ?? 0) }}</p>
                                             </div>
                                             @if ($addonNames !== '')
                                                 <div class="bg-light rounded py-1 px-2">

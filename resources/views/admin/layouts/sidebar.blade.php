@@ -9,10 +9,10 @@
 						<div class="dropdown">
 							<a href="javascript:void(0);" class="d-inline-flex align-items-center fw-medium"  data-bs-toggle="dropdown">
 								<div class="avatar avatar-xs avatar-rounded me-1">
-									@if(!empty($tenant->logo))
-									<img src="{{ Storage::disk('s3')->url($tenant->logo) }}" class="img-fluid" alt="store">
+									@if(!empty($tenant->favicon))
+									  <img src="{{ Storage::disk('s3')->url($tenant->favicon) }}" class="img-fluid" alt="store">
 									@else
-									<img src="{{ asset('adminAssests/img/chalologo.jpg') }}" class="img-fluid" alt="store">
+									  <img src="{{ asset('adminAssests/img/chalologo.jpg') }}" class="img-fluid" alt="store">
 									@endif
                                 </div>
                                {{$tenant->name}}<i class="icon-chevrons-up-down ms-2"></i>
@@ -98,7 +98,7 @@
 
 									@elseif(strtolower($tenant->system_type) == "menu")
 									    <li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
-										<li class="menu-title"><span>Food Catalog </span></li>
+										{{-- <li class="menu-title"><span>Food Catalog </span></li> --}}
 										{{-- <li><a href="{{ route('admin.maincategories.index') }}" class=""><i class="icon-layers"></i><span>Main Category</span></a></li> --}}
 										<li><a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Categories</span></a></li>
 										<li><a href="{{ route('admin.sub-categories.index') }}" class="{{ request()->routeIs('admin.sub-categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Sub Categories</span></a></li>

@@ -29,10 +29,10 @@
             {{-- optional description --}}
             {{-- <p>{{ $item->description ?? '' }}</p> --}}
 
-            <h4 class="pricebx">
+           <h4 class="pricebx">
                 ₹ {{ ($item->variations && $item->variations->count()) 
                     ? $item->variations->pluck('price')->map(function($p){
-                        return number_format($p,2);
+                        return (int)$p; // 👈 decimal remove
                     })->implode(' | ') 
                     : 0 
                 }}
@@ -68,7 +68,8 @@
                 </div> --}}
 
                 <button class="openItemVariant" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
-                    data-itemimg="{{ $item->image }}" data-tenant="{{ request('tenant_id') }}"
+                    data-itemimg="{{ Storage::disk('s3')->url($item->image) }}"
+                    data-tenant="{{ request('tenant_id') }}"
                     data-table="{{ request('table_id') }}"
                     style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
                     +
