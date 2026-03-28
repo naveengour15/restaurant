@@ -130,7 +130,7 @@
                         </div> --}}
 
                     <div class="food-card-box">
-                        <div class="itembx">
+                        <div class="itembx" id="items-load-section">
 
 
                             @foreach ($data['items'] as $item)
