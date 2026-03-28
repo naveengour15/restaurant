@@ -756,7 +756,7 @@ class HomeCtrl extends Controller
         // ✅ Update all cart items
         foreach($cart->items as $item){
 
-            $item->update([
+            $item->where('status','pending')->update([
                 'sub_cart_id' => $subCart->id,
                 'status' => 'inprogress'
             ]);
