@@ -369,10 +369,10 @@ $(document).on('click', '.sendToKitchen', function(){
            loadSendCard(); 
 
            loadCartQtyOnly();
-            $('.home01-cart-sidebar').removeClass('active');
+
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
-            
+
         }else{
             btn.prop('disabled', false).text('Order Now');
         }
