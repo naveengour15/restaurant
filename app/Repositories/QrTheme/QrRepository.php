@@ -19,7 +19,7 @@ class QrRepository implements QrRepositoryInterface
     
     public function index(Request $request)
     {
-     $tenantId = $request->tenant->id;
+        $tenantId = $request->tenant->id;
 
         $data['categories'] = CrCategory::withCount(['items as items_count' => function ($query) use ($tenantId) {
                 $query->where('tenant_id', $tenantId)->whereNull('deleted_at');

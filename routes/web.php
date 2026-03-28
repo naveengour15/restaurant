@@ -19,9 +19,9 @@ Route::get('all-clear', function() {
 });
 
 $host = request()->getHost();
-
-
-if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
+$qrmenu = request()->input('qrmenu');
+       
+if ((!$qrmenu) && ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in')) {
     
     Route::prefix('admin')->name('admin.')->group(base_path('routes/admin.php'));
  
@@ -30,22 +30,24 @@ if ($host === 'localhost' || $host === 'chalorestaurant.chaloonline.in') {
 } else {
     
     Route::middleware([DomainVerify::class])->group(function () {
+         
+        $tenantId = request()->input('tenant_id');
+        if(!empty($tenantId)){
+           $tenant = Tenant::find($tenantId); 
+        } else{
+            $host = request()->getHost();
+            $subdomain = explode('.', $host)[0] ?? null;
 
-        $tenant = request()->tenant;
-
-        $host = request()->getHost();
-        $subdomain = explode('.', $host)[0] ?? null;
-
-        // Direct DB access to tenant
-        $tenant = Tenant::where('domain', $subdomain)->first() ?? Tenant::where('sub_domain', $subdomain)->first();
-
+            // Direct DB access to tenant
+            $tenant = Tenant::where('domain', $subdomain)->first() ?? Tenant::where('sub_domain', $subdomain)->first();
+        }
         // Fallback if tenant not found
         if (! $tenant) {
             abort(404, 'Tenant not found');
         }
-
+      
         if (request()->has('qrmenu'))
-        {
+        { 
             require base_path('routes/theme/qrmenu.php');
         }elseif (request()->has('generalmenu'))
         {
