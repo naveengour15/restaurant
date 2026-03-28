@@ -1,17 +1,23 @@
 <!-- Two Col Sidebar -->
 		<div class="two-col-sidebar" id="two-col-sidebar">
 			<div class="sidebar sidebar-twocol">
-		
+		        @php
+					  $tenant = request()->tenant; 
+				@endphp
 				<div class="sidebar-right">
 					<div class="sidebar-logo mb-3">
 						<div class="dropdown">
 							<a href="javascript:void(0);" class="d-inline-flex align-items-center fw-medium"  data-bs-toggle="dropdown">
 								<div class="avatar avatar-xs avatar-rounded me-1">
-                                    <img src="{{ asset('adminAssests/img/chalologo.jpg') }}" alt="store" class="img-fluid">
+									@if(!empty($tenant->logo))
+									<img src="{{ Storage::disk('s3')->url($tenant->logo) }}" class="img-fluid" alt="store">
+									@else
+									<img src="{{ asset('adminAssests/img/chalologo.jpg') }}" class="img-fluid" alt="store">
+									@endif
                                 </div>
-                               Chalo Restaurant<i class="icon-chevrons-up-down ms-2"></i>
+                               {{$tenant->name}}<i class="icon-chevrons-up-down ms-2"></i>
 							</a>
-							<ul class="dropdown-menu p-3 mt-3">
+							{{-- <ul class="dropdown-menu p-3 mt-3">
 								<li>
 									<a class="dropdown-item d-flex align-items-center" href="javascript:void(0);">
                                         <div class="avatar avatar-xs avatar-rounded me-2">
@@ -36,7 +42,7 @@
                                        Chalo 4
                                     </a>
 								</li>
-							</ul>
+							</ul> --}}
 						</div>                       
 
                         <!-- Sidebar Toggle Button -->
@@ -49,9 +55,6 @@
                             <i class="icon-x align-middle"></i>
                         </button>
 					</div>
-					@php
-					  $tenant = request()->tenant; 
-					@endphp
 					<div class="sidebar-scroll">
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
@@ -94,11 +97,15 @@
 									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
 
 									@elseif(strtolower($tenant->system_type) == "menu")
+									    <li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
 										<li class="menu-title"><span>Food Catalog </span></li>
-										<li><a href="{{ route('admin.maincategories.index') }}" class=""><i class="icon-layers"></i><span>Main Category</span></a></li>
+										{{-- <li><a href="{{ route('admin.maincategories.index') }}" class=""><i class="icon-layers"></i><span>Main Category</span></a></li> --}}
 										<li><a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Categories</span></a></li>
+										<li><a href="{{ route('admin.sub-categories.index') }}" class="{{ request()->routeIs('admin.sub-categories.index') ? 'active' : '' }}"><i class="icon-layers"></i><span>Sub Categories</span></a></li>
 										<li><a href="{{ route('admin.items.index') }}" class="{{ request()->routeIs('admin.items.index') ? 'active' : '' }}"><i class="icon-layout-list"></i><span>Items</span></a></li>
 										<li><a href="{{ route('admin.addons.index') }}" class="{{ request()->routeIs('admin.addons.index') ? 'active' : '' }}"><i class="icon-text-select"></i><span>Addons</span></a></li>
+									    <li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
+										<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
 									@endif
 									
 								</ul>

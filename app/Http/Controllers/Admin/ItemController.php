@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CrCategory;
+use App\Models\CrSubCategory;
 use App\Models\CrGstTax;
 use App\Models\CrItem;
 use App\Repositories\Admin\ActionLogRepository;
@@ -32,6 +33,7 @@ class ItemController extends Controller
         $items = CrItem::getCrItemData('', $tenantId);
 
         $data['categories'] = CrCategory::getData('', $tenantId);
+        $data['subcategories'] = CrSubCategory::where('status', 'Active')->whereNull('deleted_at')->get();
         $data['gstTaxes'] = CrGstTax::getCrGstTaxData('', $tenantId);
 
         return view('admin.items.index', compact('items', 'data'));
@@ -387,7 +389,7 @@ class ItemController extends Controller
                 'food_type' => $item->food_type,
                 'cooking_time' => $item->cooking_time,
                 // 'image_url' => $item->image ? asset('items/'.$item->image) : asset('adminAssests/img/items/food-01.jpg'),
-              'image_url' => $item->image 
+                'image_url' => $item->image 
                 ? env('AWS_URL') . '/' . $item->image 
                 : asset('adminAssests/img/items/food-01.jpg'),
                  

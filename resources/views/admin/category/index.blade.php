@@ -229,6 +229,10 @@
                                 </div>                                        
                             </div>
                             <div class="mb-3">
+                                <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                                <input type="text" id="edit-category-name" name="category_name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
                                 <label class="form-label">Start Time</label>
                                 <input type="time" id="edit-start-time" name="start_time" class="form-control">
                             </div>
@@ -236,10 +240,6 @@
                             <div class="mb-3">
                                 <label class="form-label">End Time</label>
                                 <input type="time" id="edit-end-time" name="end_time" class="form-control">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Category Name<span class="text-danger"> *</span></label>
-                                <input type="text" id="edit-category-name" name="category_name" class="form-control" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Status</label>

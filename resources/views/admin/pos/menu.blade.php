@@ -99,8 +99,13 @@
                             $isVeg = $item->food_type === 'Veg';
                             $isNonVeg = $item->food_type === 'Non-Veg';
                             $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
-                            $price = $item->price ?? $item->offer_price ?? 0;
-                            $netPrice = $item->offer_price ?? $item->price ?? 0;
+                            // $price = $item->price ?? $item->offer_price ?? 0;
+                            // $netPrice = $item->offer_price ?? $item->price ?? 0;
+
+                            $price = $item->variations->first()->price ?? $item->variations->first()->offer_price ?? 0;
+                            $netPrice = $item->variations->first()->offer_price ?? $item->variations->first()->price ?? 0;
+
+                            
 
 
                             //  <div class="quantity-control">
