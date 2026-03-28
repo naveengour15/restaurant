@@ -70,16 +70,17 @@
                         <tbody>
                             @foreach($data['list'] as $row)
                                 @php
-                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
-                                    // if (is_array($row->image) && !empty($row->image[0])) {
-                                    //     $staffImage = asset('staffs/' . $row->image[0]);
-                                    // }
 
-                                    
+                                    $staffImage = asset('adminAssests/img/placeholder-img.jpg');
+                                                                     
                                      if (is_array($row->image) && !empty($row->image[0])) {
-                                         $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                        $staffImage = Storage::disk('s3')->url($row->image[0]);
+
+                                         //$staffImage = Storage::disk('s3')->url($row->image[0]);
                                      } elseif (is_string($row->image) && !empty($row->image)) {
                                          $staffImage = Storage::disk('s3')->url($row->image);
+
                                      }
                                 @endphp
                                 <tr>

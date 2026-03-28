@@ -2,7 +2,7 @@
     // echo "<pre>";
     // print_r($item);
     // die;
-    $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+    // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
 @endphp
 
 <div>
@@ -10,7 +10,9 @@
     <div class="food-card">
 
         <div class="food-img">
-            <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}">
+            {{-- <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}"> --}}
+<img src="{{ Storage::disk('s3')->url($item->image) }}" alt="{{ $item->item_name }}">
+            
         </div>
 
         <div class="food-content-box">
