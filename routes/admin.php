@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SubCategoryController;
+use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -48,9 +49,12 @@ Route::middleware(['web'])->group(function () {
       Route::post('category/update/{id}', [CategoryController::class, 'update'])->name('categories.update');
       Route::post('category/delete/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
       Route::post('category/status/{id}', [CategoryController::class, 'statusUpdate'])->name('categories.status.update');
+     
+ 
 
        // Item Routes
       Route::get('items', [ItemController::class, 'index'])->name('items.index');
+      Route::get('items/sub-categories', [ItemController::class, 'subCategories'])->name('items.subCategories');
       Route::get('items/{item}', [ItemController::class, 'show'])->name('items.show');
       Route::post('items', [ItemController::class, 'store'])->name('items.store');
       Route::post('items/{item}', [ItemController::class, 'update'])->name('items.update');
@@ -196,7 +200,10 @@ Route::middleware(['web'])->group(function () {
       Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
       Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
       Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+     
 
+      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      
      //
     });
   });
