@@ -96,17 +96,12 @@
         const cartBtn = document.querySelector(".home01-cart-box");
         const cartSidebar = document.getElementById("cartSidebar");
         const cartClose = document.getElementById("cartClose");
-          const cartsendClose = document.getElementById("cartsendClose");
 
         cartBtn.onclick = () => {
             cartSidebar.classList.add("active");
         }
 
         cartClose.onclick = () => {
-            cartSidebar.classList.remove("active");
-        }
-
-        cartsendClose.onclick = () => {
             cartSidebar.classList.remove("active");
         }
     </script>
