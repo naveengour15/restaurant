@@ -1,12 +1,16 @@
-<h3>Loading Menu...</h3>
+{{-- <h3>Loading Menu...</h3>
     <div id="timer" style="font-size:40px;font-weight:bold;">5</div>
-</div>
+</div> --}}
+
+<div id="timer" style="background:url({{ asset('qrmenu/images/splash.gif') }}) no-repeat center; width:100%; height:100vh;     background-size: cover;">
+        
+    </div>
 
 <div id="mainContent" style="display:none;">
     {{-- 👉 your existing page content --}}
 </div>
 <script>
-    let timeLeft = 5;
+    let timeLeft = 2;
     const timerEl = document.getElementById('timer');
 
     const countdown = setInterval(() => {

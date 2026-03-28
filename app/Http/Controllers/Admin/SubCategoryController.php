@@ -18,9 +18,10 @@ class SubCategoryController extends Controller
     public function index(Request $request)
     {
         $data = $this->subCategoryRepository->index($request);
+        
         return view('admin.sub_category.index', compact('data'));
     }
-
+ 
     public function store(Request $request)
     {
         return $this->subCategoryRepository->store($request);

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Admin;
 
+use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +25,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
-        $query = CrSubCategory::with('tenant')->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        $query = CrSubCategory::with(['tenant', 'category'])->where('tenant_id', $tenantId)->whereNull('deleted_at');
 
         if ($request->filled('category_id')) {
             $query->where('id', $request->category_id);
@@ -62,6 +63,11 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
             ->where('tenant_id', $tenantId)->whereNull('deleted_at')
             ->get(['id', 'sub_category_name']);
 
+        $data['category'] = CrCategory::with('tenant')
+                    ->where('tenant_id', $tenantId)
+                    ->select('id', 'category_name')
+                    ->get()->whereNull('deleted_at');
+
         // Removed pagination here
         $data['list'] = $query->get();
 
@@ -71,6 +77,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
+            'category_id' => 'required',
             'sub_category_name' => 'required',
         ]);
 
@@ -103,6 +110,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         }
 
         $category = CrSubCategory::create([
+            'category_id' => $request->category_id,
             'sub_category_name' => $request->sub_category_name,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
@@ -155,6 +163,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
             'status' => 'success',
             'data' => [
                 'id' => $detail->id,
+                'category_id' => $detail->category_id,
                 'sub_category_name' => $detail->sub_category_name,
                 'status' => $detail->status,
             ],
@@ -163,7 +172,8 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
 
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [            
+            'category_id' => 'required',
             'sub_category_name' => 'required',
             'status' => 'required|in:Active,InActive',
         ]);
@@ -206,6 +216,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
 
         //  Update basic data
         $data = [
+            'category_id' => $request->category_id,
             'sub_category_name' => $request->sub_category_name,
             'status' => $request->status,
             'updated_by_id' => $authUser->id,
