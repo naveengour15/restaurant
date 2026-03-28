@@ -1,5 +1,6 @@
 @extends('qrtheme.' . request()->tenant->qr_theme . '.layouts.app')
 <!-- ++++++++++++ home01 section start +++++++++++++ -->
+
 <div class="home01-section">
     <div class="">
         <div class="home01-wrapper mobile">
@@ -305,3 +306,17 @@
         flex-grow: 1;
     }
 </style>
+<div id="loadingScreen" style="
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:9999;
+">
+    
