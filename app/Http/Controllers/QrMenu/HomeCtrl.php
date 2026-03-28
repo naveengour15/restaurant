@@ -776,7 +776,7 @@ class HomeCtrl extends Controller
 
     public function loadSendCard(Request $request)
     {
-        echo 'test';die;
+      
         if($request->ajax()){
 
             $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
