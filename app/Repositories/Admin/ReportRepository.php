@@ -73,6 +73,19 @@ class ReportRepository implements ReportRepositoryInterface
 
         $list = $query->get();
 
+        $list->transform(function ($order) {
+
+            $discount = $order->transactions->sum('discount');
+
+            if ($discount > 0) {
+                $order->display_amount = $order->subtotal; // before discount
+            } else {
+                $order->display_amount = $order->total; // no discount
+            }
+
+            return $order;
+        });
+
         $filters = [
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
@@ -138,16 +151,22 @@ class ReportRepository implements ReportRepositoryInterface
 
         $list = $query->get();
 
-        // Add display_amount based on discount condition
+       
         $list->transform(function ($order) {
-            if ($order->subtotal != $order->total) {
-                // Discount applied, show subtotal
-                $order->display_amount = $order->subtotal;
-            } else {
-                // No discount, show total
-                $order->display_amount = $order->total;
-            }
-            return $order;
+
+                $discount = $order->transactions->sum('discount');
+
+                if ($discount > 0) {
+                    $order->display_amount = $order->subtotal; // before discount
+                    $order->discount_amount = $discount;
+                    $order->final_amount = $order->total - $discount;
+                } else {
+                    $order->display_amount = $order->total;
+                    $order->discount_amount = 0;
+                    $order->final_amount = $order->total;
+                }
+
+                return $order;
         });
 
         $filters = [
@@ -196,29 +215,26 @@ class ReportRepository implements ReportRepositoryInterface
             $query->where('status', $request->status);
         }
 
-        // Sorting
-        $sort = $request->get('sort', 'newest');
-        $query->orderBy('created_at', $sort == 'newest' ? 'desc' : 'asc');
 
-        //  $sort = $request->get('sort', 'newest');
-        // if (!in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {
-        //     $sort = 'newest';
-        // }
+         $sort = $request->get('sort', 'newest');
+        if (!in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {
+            $sort = 'newest';
+        }
 
-        // switch ($sort) {
-        //     case 'newest':
-        //         $query->orderBy('order_date', 'desc');
-        //         break;
-        //     case 'oldest':
-        //         $query->orderBy('order_date', 'asc');
-        //         break;
-        //     case 'ascending':
-        //         $query->orderBy('category_name', 'asc');
-        //         break;
-        //     case 'descending':
-        //         $query->orderBy('category_name', 'desc');
-        //         break;
-        // }
+        switch ($sort) {
+            case 'newest':
+                $query->orderBy('order_date', 'desc');
+                break;
+            case 'oldest':
+                $query->orderBy('order_date', 'asc');
+                break;
+            case 'ascending':
+                $query->orderBy('id', 'asc');
+                break;
+            case 'descending':
+                $query->orderBy('id', 'desc');
+                break;
+        }
 
         $orders = $query->get();
 
@@ -234,18 +250,20 @@ class ReportRepository implements ReportRepositoryInterface
         // Map orders for table
         $list = $orders->map(function ($order) use ($categoryOrderCounts) {
 
-            $mainCategories = $order->itemsDetails
-                ->pluck('category.main_category.name')
+            $mainCategories = $order->orderItems
+                ->map(function ($item) {
+                    return optional($item->item->category->main_category)->name;
+                })
                 ->filter()
                 ->unique()
                 ->implode(', ');
 
-            $categories = $order->itemsDetails
-                ->pluck('category.category_name')
+            $categories = $order->orderItems
+                ->pluck('item_name')
                 ->filter()
                 ->unique()
                 ->implode(', ');
-
+                
             $itemsSold = $order->orderItems->sum('item_qty');
 
             $grandTotal = $order->total - $order->transactions->sum('discount');
@@ -282,10 +300,6 @@ class ReportRepository implements ReportRepositoryInterface
         // Filters
         if ($request->filled('customer')) {
             $query->where('customer_name', $request->customer);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
         }
 
         // Date filter (defaults to today)

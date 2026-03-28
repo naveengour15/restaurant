@@ -14,6 +14,9 @@ interface OrderRepositoryInterface
     public function countOrder($startDate, $endDate);
     public function getRevenueData($startDate, $type);
     public function syncTableCartOrders($cartId);
-    
-    
+    public function export(Request $request); // Add this line
+    public function exportEarningReport(Request $request); 
+    public function exportSalesReport(Request $request); 
+    public function exportCustomerReport(Request $request);
+
 }

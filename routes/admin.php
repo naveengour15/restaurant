@@ -194,6 +194,14 @@ Route::middleware(['web'])->group(function () {
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
+    //Exports Reports routes
+      Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
+      Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+      Route::get('/export-sales', [OrderController::class, 'exportSalesReport'])->name('sales.export');
+      Route::get('/export-customer', [OrderController::class, 'exportCustomerReport'])->name('customer.export');
+      // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+
+      
       //Sub Category
       Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
       Route::get('sub-categories/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');

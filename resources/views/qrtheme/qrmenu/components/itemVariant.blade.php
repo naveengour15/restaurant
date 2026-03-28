@@ -41,7 +41,7 @@
     display: flex;
 }
 #itemVariantOverlay .filter-box {
-    background: #fff;
+    background: var(--bodybg);
     width: 90%;
     max-width: 400px;
     border-radius: 12px;
@@ -88,16 +88,22 @@
     gap: 6px;
 }
 .variant-right button {
-    background: #FF6B6B;
+    background: var(--primary);
     border: none;
     color: #fff;
-    padding: 6px 12px;
-    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+
+    border-radius: 35px;
     cursor: pointer;
     transition: 0.3s;
 }
+.qty{
+        width: 20px;
+    text-align: center;
+}
 .variant-right button:hover {
-    background: #ff4b4b;
+    background:  var(--primarylight);
 }
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-20px); }
