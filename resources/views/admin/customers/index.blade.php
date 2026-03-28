@@ -104,13 +104,29 @@
                                     <td>{{ $row->created_at ? date('d M Y', strtotime($row->created_at)) : 'N/A' }}</td>
                                     <td><span class="badge bg-light text-dark fw-semibold">Orders : 00</span></td>
                                     <td>Rs 0</td>
-                                    <td>
+                                    {{-- <td>
                                         @if($row->status === 'Active')
                                             <span class="badge badge-soft-success">Active</span>
                                         @else
                                             <span class="badge badge-soft-danger">Disabled</span>
                                         @endif
-                                    </td>
+                                    </td> --}}
+
+                                    <td>
+                               <div class="form-check form-switch">
+                                        <input 
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            {{ $row->status == 'Active' ? 'checked' : '' }}
+                                            onchange="updateCustomerStatus('{{ $row->id }}', this)"
+                                        >
+
+                                        <label class="form-check-label 
+                                            {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                            {{ $row->status }}
+                                        </label>
+                                    </div>
+                            </td>
                                     <td>
                                         <a href="javascript:void(0);" onclick="editCustomerPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
                                         <a href="#" class="btn btn-icon btn-sm btn-white rounded-circle me-2 js-view-customer" data-customer-id="{{ $row->id }}" data-bs-toggle="offcanvas" data-bs-target="#view_details"><i class="icon-eye"></i></a>
@@ -327,7 +343,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-lg-6">
+                            {{-- <div class="col-lg-6">
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-customer-status" name="status" required>
@@ -335,7 +351,7 @@
                                         <option value="InActive">InActive</option>
                                     </select>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Address</label>
@@ -829,7 +845,7 @@
                     $('#edit-customer-email').val(detail.email || '');
                     $('#edit-customer-dob').val(dobValue);
                     $('#edit-customer-gender').val(detail.gender || '').trigger('change');
-                    $('#edit-customer-status').val(detail.status || 'Active').trigger('change');
+                    // $('#edit-customer-status').val(detail.status || 'Active').trigger('change');
                     $('#edit-country').val(detail.country_id || '');
                     $('#edit-address').val(detail.address || '');
                     $('#update-customer-form').attr('action', customerUpdateBaseUrl + '/' + id);
@@ -998,6 +1014,39 @@
             }, 400);
         });
     })();
+
+
+function updateCustomerStatus(id, el)
+{
+    $.ajax({
+        url: "{{ url('admin/customers/status') }}/" + id,
+        method: "POST",
+        data: {
+            _token: "{{ csrf_token() }}"
+        },
+        success: function(response) {
+            if (response.status === 'success') {
+                showAjaxMessage('success', response.msg);
+
+                // toggle label text instantly (without reload)
+                let label = $(el).closest('.form-check').find('label');
+
+                if ($(el).is(':checked')) {
+                    label.text('Active').removeClass('text-danger').addClass('text-success');
+                } else {
+                    label.text('InActive').removeClass('text-success').addClass('text-danger');
+                }
+
+            } else {
+                showAjaxMessage('error', response.msg);
+            }
+        },
+        error: function() {
+            showAjaxMessage('error', 'Something went wrong');
+        }
+    });
+}
+
 </script>
 @endpush
 

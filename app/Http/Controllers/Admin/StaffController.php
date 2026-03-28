@@ -41,5 +41,9 @@ class StaffController extends Controller
         return $this->staffRepository->destroy($request,$id);
     }
 
+    public function statusUpdate(Request $request, $id)
+{
+    return $this->staffRepository->statusUpdate($request, $id);
+}
    
 }

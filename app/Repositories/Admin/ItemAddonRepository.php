@@ -255,7 +255,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'price' => 'required|numeric|min:0',
             'offer_price' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:1000',
-            'status' => 'required|in:Active,InActive',
+            // 'status' => 'required|in:Active,InActive',
             'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
         ]);
 
@@ -301,7 +301,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'price' => $request->price,
             'offer_price' => $request->offer_price,
             'description' => $request->description,
-            'status' => $request->status
+            // 'status' => $request->status
         ];
 
         if ($request->hasFile('image')) {
@@ -390,5 +390,26 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'msg' => 'Addon deleted successfully'
         ];
     }
+
+    public function statusUpdate($id)
+{
+    $addon = CrItemAddon::find($id);
+
+    if (!$addon) {
+        return [
+            'status' => 'error',
+            'msg' => 'Addon not found'
+        ];
+    }
+
+    // toggle
+    $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
+    $addon->save();
+
+    return [
+        'status' => 'success',
+        'msg' => 'Status updated successfully'
+    ];
+}
 
 }
