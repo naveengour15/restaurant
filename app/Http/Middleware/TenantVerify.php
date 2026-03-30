@@ -23,6 +23,7 @@ class TenantVerify
             $request->merge(['tenant' => $tenant]);
             return $next($request);
         } else {
+             return $next($request);
             return redirect()->route('tenants.create');
         }
         

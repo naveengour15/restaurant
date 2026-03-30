@@ -622,7 +622,8 @@ class StaffRepository implements StaffRepositoryInterface
 
         $email = trim((string) ($request->email ?? $staff->email ?? ''));
         $mobileNumber = trim((string) ($request->mobile_number ?? $staff->mobile_number ?? ''));
-
+        
+        $user->role_id = ($request->role_id ?? $staff->role_id ?? '');   
         $user->name = $displayName;
         $user->email = $email !== '' ? $email : null;
         $user->mobile_number = $mobileNumber !== '' ? $mobileNumber : null;
