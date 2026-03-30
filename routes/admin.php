@@ -39,8 +39,6 @@ Route::middleware(['web'])->group(function () {
   
       Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-      //Route::middleware([\App\Http\Middleware\CheckPermission::class . ':admin,view'])->group(function () {
-      
     
         Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
 
@@ -233,7 +231,8 @@ Route::middleware(['web'])->group(function () {
      
 
       // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
-      
+       // Route::middleware([\App\Http\Middleware\CheckPermission::class . ':admin,view'])->group(function () {
+      //});
     });
   });
   

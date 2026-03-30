@@ -52,14 +52,15 @@ class AuthController extends Controller
         }
 
         $credentials = $request->only('email', 'password');
-
+       
         if (Auth::guard('web')->attempt($credentials, true)) {
 
             $user = Auth::user();
-
+        
             // ✅ Get Role
             $role = DB::table('cr_roles')->where('id', $user->role_id)->first();
-
+            
+        
             // ✅ Get Permissions (grouped)
             $permissionsRaw = DB::table('cr_role_permissions')
                 ->where('role_id', $user->role_id)
@@ -79,13 +80,13 @@ class AuthController extends Controller
                     'export' => $perm->export,
                 ];
             }
-
             // ✅ Store in session
             session([
+                'tenant_id' => $role->tenant_id ?? null,
                 'role_name' => $role->name ?? null,
                 'permissions' => $permissions,
             ]);
-
+            
             return redirect()->route('admin.dashboard');
         }
 
