@@ -127,7 +127,7 @@
                                     </td>
                                     <td>
                                         <a href="javascript:void(0);" onclick="editStaffPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                        <a href="javascript:void(0);" onclick="confirmStaffDelete('You want to delete this staff?', '{{ url('admin/staffs/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                        <a href="javascript:void(0);" onclick="confirmStaffDelete('You want to delete this staff?', '{{ url('admin/staffs/delete/'.$row->id) }}' , '{{ $staffImage }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
                                     </td>
                                 </tr>
                             @endforeach
@@ -393,7 +393,7 @@
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
                             
-                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                            <img id="delete-staff-image"  src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
                                  {{-- <img src="{{ $staffImage }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
                         </span>
                     </div>
@@ -920,9 +920,12 @@
         }
     });
 
-    function confirmStaffDelete(message, deleteUrl) {
+     var defaultCustomerImage = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
+    function confirmStaffDelete(message, deleteUrl,image = '') {
         $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
         $('#delete-staff-form').attr('action', deleteUrl || '');
+
+        $('#delete-staff-image').attr('src', image || defaultCustomerImage);
     }
 
     $(document).on('submit', '#delete-staff-form', function (e) {

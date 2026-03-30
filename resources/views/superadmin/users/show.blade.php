@@ -130,6 +130,14 @@
                                         </span>
                                     </div>
                                 </div>
+                                <div class="profile-ud-item">
+                                    <div class="profile-ud wider">
+                                        <span class="profile-ud-label">System Type</span>
+                                        <span class="profile-ud-value">
+                                            {{ $user->tenant->system_type ?? 'N/A' }}
+                                        </span>
+                                    </div>
+                                </div>
 
                                 <div class="profile-ud-item">
                                     <div class="profile-ud wider">

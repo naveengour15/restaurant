@@ -28,6 +28,8 @@ class HomeCtrl extends Controller
     
     public function tableName($tableNo,$tenantId)
     {
+        
+
         $table = CrTable::where('tenant_id', $tenantId)
                         ->where('id', $tableNo)
                         ->first();
@@ -77,7 +79,6 @@ class HomeCtrl extends Controller
         }
      
         // Normal page load with filters
-
         return view(
             'qrtheme.' . $request->tenant->qr_theme . '.home',
             compact('data')

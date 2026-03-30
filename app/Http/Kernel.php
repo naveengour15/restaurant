@@ -48,6 +48,7 @@ class Kernel extends HttpKernel
     
 
     protected $routeMiddleware = [
+        'check.permission' => \App\Http\Middleware\CheckPermission::class,       
         'check.system.access' => \App\Http\Middleware\CheckSystemAccess::class,
     ];
     

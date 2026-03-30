@@ -9,9 +9,20 @@
 
     <div class="food-card">
 
-        <div class="food-img">
-            {{-- <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}"> --}}
+        <div class="food-img openItemVariant"  data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
+                    data-itemimg="{{ Storage::disk('s3')->url($item->image) }}"
+                    data-tenant="{{ request('tenant_id') }}"
+                    data-table="{{ request('table_id') }}">
+            {{-- <img src="https://i.pinimg.com/originals/02/f2/d1/02f2d1c196a9cf3bc1f577dd9b7c4665.gif"> --}}
 <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="{{ $item->item_name }}">
+            <div class="priceop">
+                  ₹ {{ optional($item->variations->first())->price 
+                        ? (int) $item->variations->first()->price                       
+                    : 0 
+                }}
+            </div>     
+            
+            <div class="timingcokk"> ⏱ {{ $item->cooking_time }} min</div>
             
         </div>
 
@@ -20,15 +31,15 @@
             {{-- <h3>{{ $item->item_name }}</h3> --}}
             <h3>
                 {{ $item->item_name }} 
-                {{ ($item->variations && $item->variations->count()) 
+                {{-- {{ ($item->variations && $item->variations->count()) 
                     ? '(' . $item->variations->pluck('size')->implode(' | ') . ')' 
                     : '' 
-                }}
+                }} --}}
             </h3>
 
-            {{-- optional description --}}
+        </div>
             {{-- <p>{{ $item->description ?? '' }}</p> --}}
-
+{{-- 
            <h4 class="pricebx">
                 ₹ {{ ($item->variations && $item->variations->count()) 
                     ? $item->variations->pluck('price')->map(function($p){
@@ -36,36 +47,21 @@
                     })->implode(' | ') 
                     : 0 
                 }}
-            </h4>
+            </h4> --}}
 
-            <div class="food-bottom-box">
+            {{-- <div class="food-bottom-box">
 
-                <div class="food-info">
+           <div class="food-info">
 
                     <span class="rating">
                         4 <i class="fa-solid fa-star"></i>
                     </span>
 
                     <span class="time">
-                       {{-- ⏱ {{ \Carbon\Carbon::parse($item->cooking_time)->format('i') }} min --}}
                        ⏱ {{ $item->cooking_time }} min
                     </span>
 
-                </div>
-
-                {{-- <div class="add-section">
-
-                    
-                    <button class="add-btn ">+</button>
-                    
-
-                    <div class="counter">
-                        <button class="minus">-</button>
-                        <span class="count">1</span>
-                        <button class="plus">+</button>
-                    </div>
-
-                </div> --}}
+                </div> 
 
                 <button class="openItemVariant" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
                     data-itemimg="{{ Storage::disk('s3')->url($item->image) }}"
@@ -75,27 +71,12 @@
                     +
                 </button>
 
-                {{-- <div class="add-section">
-
-                    <button class="add-btn" data-id="{{ $item->id }}">+</button>
-
-                    <div class="counter" style="display:none;">
-
-                    <button class="count decrease" data-id="{{ $item->id }}">-</button>
-
-                    <span class="countNum">1</span>
-
-                    <button class="count increase" data-id="{{ $item->id }}">+</button>
-
-                    </div>
-
-                </div> --}}
 
 
 
-            </div>
+            </div> --}}
 
-        </div>
+      
 
     </div>
 

@@ -16,13 +16,18 @@ class TenantVerify
      */
     public function handle(Request $request, Closure $next): Response
     {
+        if(session()->get('tenant_id')){
 
-        $tenant = Tenant::where('user_id', $request->user()->id)->first();
-
+            $tenant = Tenant::find(session()->get('tenant_id'));
+        }else {
+            $tenant = Tenant::where('user_id', $request->user()->id)->first();
+        }
+        
         if ($tenant) {
             $request->merge(['tenant' => $tenant]);
             return $next($request);
         } else {
+             return $next($request);
             return redirect()->route('tenants.create');
         }
         

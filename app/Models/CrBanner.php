@@ -13,6 +13,7 @@ class CrBanner extends Model
 
     protected $fillable = [
         'tenant_id',
+        'category_id', 
         'name',
         'image',
         'start_time',
@@ -32,4 +33,8 @@ class CrBanner extends Model
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
+    public function category()
+{
+    return $this->belongsTo(CrCategory::class, 'category_id');
+}
 }

@@ -47,11 +47,11 @@ if ((!$qrmenu) && ($host === 'localhost' || $host === 'chalorestaurant.chaloonli
         }
 
       
-        if (request()->has('qrmenu'))
+        if (request()->has('qrmenu') )
         { 
             require base_path('routes/theme/qrmenu.php');
-            // require base_path('routes/theme/' . $tenant->qr_theme . '.php');
-            // require base_path('routes/theme/qrmenu1.php');
+            //require base_path('routes/theme/' . $tenant->qr_theme . '.php');
+            
         }elseif (request()->has('generalmenu'))
         {
             require base_path('routes/theme/generalmenu.php');

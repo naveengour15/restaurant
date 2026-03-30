@@ -445,11 +445,8 @@ class HomeCtrl extends Controller
                 'qty' => $existingAddonQty[$a->id] ?? 0
             ];
         }
-        // $addonData = [];
-        // echo "<pre>";
-        // print_r($addonData);
-        // die;
-
+        $addonData = [];
+        
         return response()->json([
             'variants' => $data,
             'variantQty' => $variantQty,
