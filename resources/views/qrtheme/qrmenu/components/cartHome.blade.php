@@ -1,4 +1,4 @@
-<div class="home01-cart-sidebar" id="cartSidebar">
+<div class="home01-cart-sidebar cart-page" id="cartSidebar">
     <div class="home01-cart-page">
 
         <div class="home01-cart-header" style="justify-content:flex-start;">
@@ -111,7 +111,7 @@
 
                                     @if($addon['qty'] > 0)
 
-                                        <div class="cart-item addon-item" style="padding-left:50px;">
+                                        <div class="cart-item addon-item addon-row" style="padding-left:50px;">
 
                                             {{-- ❌ image removed (space maintained) --}}
                                             <div style="width:40px;"></div>
@@ -131,7 +131,7 @@
                                                 <div class="home01-qty-box">
 
                                                     {{-- ➖ Decrease --}}
-                                                    <button class="count addon-decrease"
+                                                    <button class="count addon-decrease-cart"
                                                         data-id="{{ $addon['id'] }}"
                                                         data-item="{{ $item->item_id }}"
                                                         data-variant="{{ $item->variation_id }}"
@@ -140,21 +140,24 @@
                                                         -
                                                     </button>
 
-                                                    <span class="countNum" id="addon-qty-{{ $item->variation_id }}-{{ $addon['id'] }}">
+                                                    <span class="countNum" id="addon-qty-cart-{{ $item->variation_id }}-{{ $addon['id'] }}">
                                                         {{ $addon['qty'] }}
                                                     </span>
 
                                                     {{-- ➕ Increase --}}
-                                                    <button class="count addon-increase"
+                                                    <button class="count addon-increase-cart"
                                                         data-id="{{ $addon['id'] }}"
                                                         data-item="{{ $item->item_id }}"
                                                         data-variant="{{ $item->variation_id }}"
+                                                        data-name="{{ $addon['name'] }}"
+                                                        data-price="{{ $addon['price'] }}"
+                                                         data-offer="{{ $addon['offer_price'] }}"
                                                     >
                                                         +
                                                     </button>
 
                                                     {{-- ❌ Delete --}}
-                                                    <span class="remove-addon" style="cursor:pointer; margin-left:8px;"
+                                                    <span class="remove-addon-cart" style="cursor:pointer; margin-left:8px;"
                                                         data-id="{{ $addon['id'] }}"
                                                         data-item="{{ $item->item_id }}"
                                                         data-variant="{{ $item->variation_id }}">

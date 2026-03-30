@@ -12,10 +12,16 @@ class DomainVerify
     public function handle(Request $request, Closure $next): Response
     {
         $tenantId = $request->input('tenant_id');
-       
+        $qrmenu  = $generalmenu  = null;
         if(!empty($tenantId)){
-           $tenant = Tenant::find($tenantId); 
-
+            $tenant = Tenant::find($tenantId); 
+            if (request()->has('qrmenu')) {
+           
+               $qrmenu  = $tenant->qrmenu;
+            }
+            if (request()->has('generalmenu')) {
+               $generalmenu  = $tenant->generalmenu;
+            }
         } else{
 
             $host = request()->getHost();
@@ -25,6 +31,7 @@ class DomainVerify
             $tenant = Tenant::where('sub_domain', $subdomain_name)
                 ->orWhere('domain', $subdomain_name)
                 ->first();
+                
         } 
         // If tenant not found
         if (!$tenant) {
@@ -33,8 +40,6 @@ class DomainVerify
         
      // Get from URL
         $tableId = $request->input('table_id');
-        $qrmenu  = $request->input('qrmenu');
-        $generalmenu  = $request->input('generalmenu');
 
        
         // Store in session if exists

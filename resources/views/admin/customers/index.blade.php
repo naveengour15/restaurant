@@ -130,7 +130,8 @@
                                     <td>
                                         <a href="javascript:void(0);" onclick="editCustomerPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
                                         <a href="#" class="btn btn-icon btn-sm btn-white rounded-circle me-2 js-view-customer" data-customer-id="{{ $row->id }}" data-bs-toggle="offcanvas" data-bs-target="#view_details"><i class="icon-eye"></i></a>
-                                        <a href="javascript:void(0);" onclick="confirmCustomerDelete('You want to delete this customer?', '{{ url('admin/customers/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                        <a href="javascript:void(0);" onclick="confirmCustomerDelete('You want to delete this customer?', '{{ url('admin/customers/delete/'.$row->id) }}', '{{ is_array($row->image) ? ($row->image[0] ?? '') : $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a> 
+                                         
                                     </td>
                                 </tr>
                             @endforeach
@@ -376,8 +377,8 @@
                 <div class="modal-body text-center p-4">
                     <div class="mb-4">
                         <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                            {{-- <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
-                           <img src="{{ $customerImage ?? asset('adminAssests/img/placeholder-img.jpg') }}" alt="trash" class="img-fluid w-auto h-auto">
+                            <img id="delete-customer-image"  alt="trash" class="img-fluid w-auto h-auto">
+                           {{-- <img src="{{ $customerImage ?? asset('adminAssests/img/placeholder-img.jpg') }}" alt="trash" class="img-fluid w-auto h-auto"> --}}
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
                     <p class="mb-4 delete-message">Are you sure you want to delete?</p>
@@ -787,7 +788,7 @@
                     locationParts.push(detail.country_name);
                 }
 
-                $('#view-customer-image').attr('src', imageName ? (customerImageBaseUrl + '/' + imageName) : customerFallbackImageUrl);
+                $('#view-customer-image').attr('src', imageName ? (customerImageBaseUrl + imageName) : customerFallbackImageUrl);
                 $('#view-customer-name').text(detail.name || 'N/A');
                 $('#view-customer-code').text(detail.customer_code || 'N/A');
                 $('#view-customer-email').text(detail.email || 'N/A');
@@ -864,7 +865,7 @@
                         imageName = detail.image[0];
                     }
                     if (imageName) {
-                        setEditCustomerImagePreview(customerImageBaseUrl + '/' + imageName);
+                        setEditCustomerImagePreview(customerImageBaseUrl + imageName);
                     } else {
                         setEditCustomerImagePreview('');
                     }
@@ -909,9 +910,18 @@
         }
     });
 
-    function confirmCustomerDelete(message, deleteUrl) {
+    var defaultCustomerImage = "{{ asset('adminAssests/img/placeholder-img.jpg') }}";
+    function confirmCustomerDelete(message, deleteUrl,image = '') {
         $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
         $('#delete-customer-form').attr('action', deleteUrl || '');
+
+     
+         let imageUrl = image 
+              ? (image.startsWith('http') ? image : customerImageBaseUrl + image) 
+               : defaultCustomerImage;
+
+
+        $('#delete-customer-image').attr('src', imageUrl);
     }
 
     $(document).on('submit', '#delete-customer-form', function (e) {

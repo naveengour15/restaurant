@@ -292,6 +292,9 @@
                                                 <option value="Menu"
                                                     {{ old('system_type') == 'Menu' ? 'selected' : '' }}>
                                                     Menu</option>
+                                                <option value="POS-NORMAL"
+                                                    {{ old('system_type') == 'POS-NORMAL' ? 'selected' : '' }}>
+                                                    POS-NORMAL</option>
                                         </select>
                                     </div>
                                 </div>
@@ -367,26 +370,14 @@
 @push('scripts')
 <script type="text/javascript">
     
-       
-
         $( document ).ready(function() {
-
-
-
 
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
+            });       
             });
-
-       
-            });
-
-    
-
-    
-
    
     </script>
 @endpush

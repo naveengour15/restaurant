@@ -21,7 +21,7 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
             'Dashboard',
             'POS',
             'Orders',
-            'Kitchen',
+            'Kitchens',
             'Reservation',
             'Categories',
             'Items',
