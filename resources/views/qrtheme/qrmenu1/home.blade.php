@@ -1,5 +1,6 @@
+
 @extends('qrtheme.' . request()->tenant->qr_theme . '.layouts.app')
-<!-- ++++++++++++ home01 section start +++++++++++++ -->
+
 
 <div class="home01-section">
     <div class="">
@@ -10,7 +11,7 @@
                 <!-- HEADER -->
                 <div class="home01-header-box">
                     <div class="home01-title-info">
-                        <div class="menu-icon">
+                        {{-- <div class="menu-icon">
                             <a href="#" id="menuBtn">
                                 <svg width="18" height="14" viewBox="0 0 18 14" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -25,11 +26,11 @@
                             </a>
 
 
-                        </div>
+                        </div> --}}
                         <div class="welcome-text-box">
                             <p>Welcome</p>
                             {{-- <h3>To, chaloonline</h3> --}}
-                            <h3>To, {{ request()->tenant->name }} hello</h3>
+                            <h3>To, {{ request()->tenant->name }} hello  </h3>
                         </div>
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
@@ -70,9 +71,9 @@
                 </div>
                 <div id="cartContainer"></div>
 
-                <div class="home01-search-box">
+               <div class="home01-search-box">
                     <h2>Hey Septa, <span> Good Afternoon!</span></h2>
-                    <div class="search">
+                    {{-- <div class="search">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                             xmlns="http://www.w3.org/2000/svg">
                             <path
@@ -83,32 +84,25 @@
                         </svg>
 
                         <input placeholder="What will you like to eat?" id="search_all">
-                    </div>
-                </div>
+                    </div> --}}
+                </div> 
 
 
                 {{-- ************category components*********** --}}
-                <div class="home01-categories-box" id="category-section">
-
-                    {{-- Default All --}}
-
+                {{-- <div class="home01-categories-box" id="category-section">
                     <a href="javascript:void(0)" class="categoryBox category-filter active" data-category="all">
-
                         <div class="category-img">
                             <img src="{{ asset('qrmenu/images/category-img-01.png') }}">
                         </div>
-
                         <p>All</p>
-
                     </a>
-                    {{-- Dynamic Categories --}}
                     @foreach ($data['categories'] as $category)
                         @include('qrtheme.' . request()->tenant->qr_theme . '.components.categoryCart', [
                             'category' => $category,
                         ])
                     @endforeach
 
-                </div>
+                </div> --}}
 
                 {{-- ************category components*********** --}}
 
@@ -118,18 +112,7 @@
 
                 <div id="items-section">
 
-                    {{-- <div class="section-title-box">
-                            <h4>Open Restaurants</h4>
-
-                          <a href="javascript:void(0)" class="openAllItems" data-category="all">
-                            See All filter
-                            <svg width="7" height="12" viewBox="0 0 7 12">
-                                <path d="M1 11L6 6L1 1" stroke="#A0A5BA" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </a>
-                        </div> --}}
-
+                
                     <div class="food-card-box">
                         <div class="itembx" id="items-load-section">
 
@@ -154,12 +137,6 @@
 
 
 
-                {{-- All Items Component --}}
-                {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.allItems',[
-                        'items' => $data['items']
-                    ]) --}}
-
-                {{-- ************all order*********** --}}
 
                 
                  <div id="sendCardWrapper"></div>
@@ -167,31 +144,9 @@
                
 
 
-                {{-- ************all order end*********** --}}
-                {{-- <div class= "">
-                    <div class="section-title-box">
-                        <h4>Suggested Food</h4>
-                    </div>
-                    <div class="food-card-box">
-                        <div class="swiper food-card-slider">
-                            <div class="swiper-wrapper">
+        
 
-                                @foreach ($data['suggested']->take(2) as $suggest)
-                                    @include(
-                                        'qrtheme.' . request()->tenant->qr_theme . '.components.suggestedCart',
-                                        [
-                                            'suggest' => $suggest,
-                                        ]
-                                    )
-                                @endforeach
-
-                            </div>
-                        </div>
-                    </div>
-                </div> --}}
-
-
-
+{{-- 
                 <div class="bottomnavboxbox_one">
                     <div class="bottom-nav-box">
                         <ul>
@@ -242,7 +197,7 @@
                             </li>
                         </ul>
                     </div>
-                </div>
+                </div> --}}
 
 
                 {{-- ************all items suggeste end*********** --}}
@@ -299,9 +254,9 @@
         flex-direction: column;
     }
 
-    .food-img {
+    /* .food-img {
         flex-shrink: 0;
-    }
+    } */
 
     .food-content-box {
         flex-grow: 1;

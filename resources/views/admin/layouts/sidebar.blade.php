@@ -96,6 +96,9 @@
 										@if(hasPermission('Coupons'))
 										<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>
 										@endif
+										@if(hasPermission('Coupons'))
+										<li><a href="{{ route('admin.banner.index') }}" class="{{ request()->routeIs('admin.banner.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Banners</span></a></li>
+										@endif
 									@endif
 									
 									@if(hasPermission('Tables') || hasPermission('Customers')|| hasPermission('Invoices') )

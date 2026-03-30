@@ -51,6 +51,10 @@ use App\Repositories\SuperAdmin\UserRepositoryInterface;
 use App\Repositories\Admin\SubCategoryRepository;
 use App\Repositories\Admin\SubCategoryRepositoryInterface;
 
+use App\Repositories\Admin\BannerRepository;
+use App\Repositories\Admin\BannerRepositoryInterface;
+
+
 
 
 
@@ -163,6 +167,10 @@ class AppServiceProvider extends ServiceProvider
             SubCategoryRepository::class
         );
 
+          $this->app->bind(
+            BannerRepositoryInterface::class,
+            BannerRepository::class
+        );
         
 
     }
