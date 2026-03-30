@@ -269,11 +269,11 @@ class HomeCtrl extends Controller
         // Delete the item
         $item->delete();
 
-
+        $tableNo=$this->tableName($tableId,$tenantId);
         $cartAll = PosCart::with(['items'])
                         ->where('tenant_id', $tenantId)
                         ->where('order_from', 'QR')
-                        ->where('table_no', 'Table ' . $tableId)
+                        ->where('table_no', $tableNo)
                         ->first();
 
         // If cart exists but has no items → delete cart
@@ -288,7 +288,7 @@ class HomeCtrl extends Controller
                         }])
                         ->where('tenant_id', $tenantId)
                         ->where('order_from', 'QR')
-                        ->where('table_no', 'Table ' . $tableId)
+                        ->where('table_no', $tableNo)
                         ->first();
 
         // If cart exists but has no items → delete cart
@@ -306,7 +306,8 @@ class HomeCtrl extends Controller
 
     // ***************get variants*********************
 
-    
+
+    // **********new function all in one**********
     public function getVariants(Request $request, $itemId)
     {
         $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
@@ -316,152 +317,108 @@ class HomeCtrl extends Controller
             return response()->json(['error'=>'Tenant or Table not found'], 404);
         }
 
-        // $tableNo = 'Table '.$tableNo;
-        $tableNo=$this->tableName($tableNo,$tenantId);
+        $tableNo = $this->tableName($tableNo,$tenantId);
 
-        // ✅ 1. Get main item
-        // $item = CrItem::find($itemId);
-
-        // if(!$item){
-        //     return response()->json([
-        //         'variants' => [],
-        //         'variantQty' => []
-        //     ]);
-        // }
-
-        // // ✅ 2. Add ITEM as first option (variation_id = 0)
-        $data = [];
-
-        // $data[] = [
-        //     'id' => 0,
-        //     'name' => $item->item_name,
-        //     'price' => $item->price,
-        //     'offer_price' => $item->offer_price
-        // ];
-
-        // ✅ 3. Get actual variants
+        // ✅ Get variants
         $variants = CrItemVariation::where('item_id', $itemId)
             ->where('status','Active')
             ->whereNull('deleted_at')
             ->get();
 
+        // ✅ Get addons (common for item)
+        $addons = CrItemAddon::where('item_id', $itemId)
+            ->where('status', 'Active')
+            ->whereNull('deleted_at')
+            ->get();
+
+        // ✅ Load cart with pending items
+        $cart = PosCart::where('tenant_id', $tenantId)
+            ->where('order_from', 'QR')
+            ->where('table_no', $tableNo)
+            ->where('status', 'Active')
+            ->whereHas('items', function($q){
+                $q->where('status', 'pending');
+            })
+            ->with(['items' => function($q){
+                $q->where('status', 'pending');
+            }])
+            ->first();
+
+        $finalVariants = [];
+
         foreach($variants as $v){
-            $data[] = [
+
+            // 🔥 Default qty = 0
+            $variantQty = 0;
+            $existingAddonQty = [];
+
+            if($cart){
+                foreach($cart->items as $cartItem){
+
+                    if($cartItem->item_id == $itemId && $cartItem->variation_id == $v->id){
+
+                        // ✅ Variant qty
+                        $variantQty = $cartItem->variation_qty ?? 0;
+
+                        // ✅ Addons from cart
+                        if(!empty($cartItem->addons)){
+
+                            $addonsArr = is_string($cartItem->addons)
+                                ? json_decode($cartItem->addons, true)
+                                : $cartItem->addons;
+
+                            if(is_array($addonsArr)){
+                                foreach($addonsArr as $a){
+                                    $existingAddonQty[$a['id']] = $a['qty'];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ✅ Attach addons inside variant
+            $addonData = [];
+
+            foreach($addons as $a){
+            $addonData[] = [
+                    'id' => $a->id,
+                    'name' => $a->name,
+                    'price' => $a->price,
+                    'offer_price' => $a->offer_price,
+                    'image' => $a->image,
+                    'description' => $a->description,
+
+                    // 🔥 DB se (addons table se)
+                    // 'qty' => $a->qty ?? 0,  // agar column hai to, warna 0
+
+                    // 🔥 Cart se (user selected qty)
+                    'addon_qty' => $existingAddonQty[$a->id] ?? 0,
+                    'qty' => $existingAddonQty[$a->id] ?? 0
+                ];
+                        }
+
+            // ✅ Final variant object
+            $finalVariants[] = [
                 'id' => $v->id,
                 'name' => $v->size,
                 'price' => $v->price,
-                'offer_price' => $v->offer_price ?? null
+                'offer_price' => $v->offer_price ?? null,
+                'qty' => $variantQty,
+                'addons' => $addonData
             ];
         }
-
-
-               
-
-        // ✅ 4. Load cart
-       $cart = PosCart::where('tenant_id', $tenantId)
-                    ->where('order_from', 'QR')
-                    ->where('table_no', $tableNo)
-                    ->where('status', 'Active')
-
-                    // 🔥 Cart tabhi mile jab pending items ho
-                    ->whereHas('items', function($q){
-                        $q->where('status', 'pending');
-                    })
-
-                    // 🔥 Sirf pending items load karo
-                    ->with(['items' => function($q){
-                        $q->where('status', 'pending');
-                    }])
-
-                    ->first();
-
-        // ✅ 5. Correct qty mapping
-        $variantQty = [];
-
-        if($cart){
-            foreach($cart->items as $cartItem){
-
-                if($cartItem->item_id == $itemId){
-
-                    $vId = $cartItem->variation_id ?? 0;
-
-                    // 🔥 MAIN FIX HERE
-                    if(!empty($cartItem->variation_id)){
-                        // Variant case
-                        $variantQty[$vId] = $cartItem->variation_qty ?? 0;
-                    } else {
-                        // Normal item case
-                        $variantQty[$vId] = $cartItem->item_qty ?? 0;
-                    }
-                }
-            }
-        }
-
-
-        $addons = CrItemAddon::where('item_id', $itemId)
-                ->where('status', 'Active')
-                ->whereNull('deleted_at')
-                ->get();
-
-        $addonData = [];
-
-        // 🔥 current variant id (request se aa raha hai)
-        $currentVariantId = $request->variant_id ?? null;
-
-       
-        // 🔥 default empty
-        $existingAddonQty = [];
-
-        if($cart && $currentVariantId){
-
-            $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
-                ->where('variation_id', $currentVariantId)
-                ->first();
-
-            if($cartItem && !empty($cartItem->addons)){
-
-                $addonsArr = is_string($cartItem->addons) 
-                    ? json_decode($cartItem->addons, true) 
-                    : $cartItem->addons;
-
-                if(is_array($addonsArr)){
-                    foreach($addonsArr as $a){
-                        $existingAddonQty[$a['id']] = $a['qty'];
-                    }
-                }
-            }
-        }
-
-        foreach($addons as $a){
-
-            $addonData[] = [
-                'id' => $a->id,
-                'name' => $a->name,
-                'price' => $a->price,
-                'offer_price' => $a->offer_price,
-                'image' => $a->image,
-                'description' => $a->description,
-
-                // 🔥 MAIN LOGIC
-                'qty' => $existingAddonQty[$a->id] ?? 0
-            ];
-        }
-        $addonData = [];
+        
         // echo "<pre>";
-        // print_r($addonData);
+        // print_r($finalVariants);
         // die;
-
         return response()->json([
-            'variants' => $data,
-            'variantQty' => $variantQty,
-             'addons'     => $addonData, // ✅ NEW
+            'variants' => $finalVariants,
             'tenant_id' => $tenantId,
-            'table_no'  => $tableNo
+            'table_no'  => $tableNo,
+            // 'addons'     => $addonData,
         ]);
     }
-
-    // **********new function all in one**********
-
 
    
 
@@ -785,6 +742,41 @@ class HomeCtrl extends Controller
             'message' => 'Order sent to kitchen'
         ]);
     }
+    // public function loadBill(Request $request)
+    // {
+    //     if($request->ajax()){
+
+    //         $tenantId = $request->tenant_id ?? null;
+    //         $tableNo  = $request->table_no ?? null;
+
+    //         if (!$tenantId || !$tableNo) {
+    //             return response()->json(['error' => 'Missing data'], 404);
+    //         }
+
+    //         // $tableNo = 'Table '.$tableNo;
+    //           $tableNo=$this->tableName($tableNo,$tenantId);
+
+    //         $cartKichen = PosCart::with([
+    //             'items' => function($q){
+    //                 $q->where('status','!=','pending'); // ✅ only completed items
+    //             },
+    //             'items.item'
+    //         ])
+    //         ->where('tenant_id', $tenantId)
+    //         ->where('table_no', $tableNo)
+    //         ->where('order_from', 'QR')
+    //         ->where('status', 'Active')
+    //         ->first();
+
+    //         return view(
+    //             'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
+    //             compact('cartKichen')
+    //         );
+    //     }
+
+    //     abort(404);
+    // }
+
     public function loadBill(Request $request)
     {
         if($request->ajax()){
@@ -796,12 +788,11 @@ class HomeCtrl extends Controller
                 return response()->json(['error' => 'Missing data'], 404);
             }
 
-            // $tableNo = 'Table '.$tableNo;
-              $tableNo=$this->tableName($tableNo,$tenantId);
+            $tableNo = $this->tableName($tableNo,$tenantId);
 
             $cartKichen = PosCart::with([
                 'items' => function($q){
-                    $q->where('status','!=','pending'); // ✅ only completed items
+                    $q->where('status','!=','pending');
                 },
                 'items.item'
             ])
@@ -811,18 +802,95 @@ class HomeCtrl extends Controller
             ->where('status', 'Active')
             ->first();
 
+            // ✅ FIXED TOTAL QTY
+            $totalQty = 0;
+
+            if($cartKichen && $cartKichen->items && count($cartKichen->items)){
+
+                foreach($cartKichen->items as $item){
+
+                    // ✅ item qty
+                    $itemQty = !empty($item->variation_id)
+                        ? (int)($item->variation_qty ?? 0)
+                        : (int)($item->item_qty ?? 0);
+
+                    // ✅ addons qty
+                    $addonsQty = 0;
+
+                    if(!empty($item->addons)){
+
+                        // 🔥 ALWAYS decode properly
+                        $addons = is_array($item->addons)
+                            ? $item->addons
+                            : json_decode($item->addons, true);
+
+                        if(is_array($addons)){
+                            foreach($addons as $addon){
+
+                                // 🔥 SAFETY CHECK
+                                if(isset($addon['qty'])){
+                                    $addonsQty += (int)$addon['qty'];
+                                }
+                            }
+                        }
+                    }
+
+                    // ✅ FINAL ADD
+                    $totalQty += ($itemQty + $addonsQty);
+                }
+            }
+
+            // 🔥 DEBUG (optional)
+            // dd($totalQty);
+
             return view(
                 'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
-                compact('cartKichen')
+                compact('cartKichen','totalQty')
             );
         }
 
         abort(404);
     }
 
+    // public function loadSendCard(Request $request)
+    // {
+      
+    //     if($request->ajax()){
+
+    //         $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
+    //         $tableNo  = $request->table_no ?? session('table_no');
+
+    //         if (!$tenantId || !$tableNo) {
+    //             return '';
+    //         }
+
+    //         // $tableNo = 'Table '.$tableNo;
+    //           $tableNo=$this->tableName($tableNo,$tenantId);
+
+    //         $cart = PosCart::with(['items' => function($q){
+    //                 $q->where('status','!=','pending');
+    //             }])
+    //             ->where('tenant_id', $tenantId)
+    //             ->where('table_no', $tableNo)
+    //             ->where('order_from', 'QR')
+    //             ->where('status', 'Active')
+    //             ->first();
+
+    //             // echo "<pre>";
+    //             // print_r($cart);
+    //             // die;
+
+    //         return view(
+    //             'qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',
+    //             compact('cart')
+    //         );
+    //     }
+
+    //     return '';
+    // }
+
     public function loadSendCard(Request $request)
     {
-      
         if($request->ajax()){
 
             $tenantId = $request->tenant_id ?? $request->tenant->id ?? null;
@@ -832,8 +900,7 @@ class HomeCtrl extends Controller
                 return '';
             }
 
-            // $tableNo = 'Table '.$tableNo;
-              $tableNo=$this->tableName($tableNo,$tenantId);
+            $tableNo=$this->tableName($tableNo,$tenantId);
 
             $cart = PosCart::with(['items' => function($q){
                     $q->where('status','!=','pending');
@@ -844,292 +911,318 @@ class HomeCtrl extends Controller
                 ->where('status', 'Active')
                 ->first();
 
-                // echo "<pre>";
-                // print_r($cart);
-                // die;
+            // 🔥 ADD THIS (same logic as getCartQty)
+            $cartQty = 0;
+
+            if($cart && $cart->items){
+
+                foreach($cart->items as $item){
+
+                    // item qty
+                    $itemQty = !empty($item->variation_id)
+                        ? $item->variation_qty
+                        : $item->item_qty;
+
+                    // addons qty
+                    $addonsQty = 0;
+
+                    if(!empty($item->addons)){
+                        $addons = is_string($item->addons)
+                            ? json_decode($item->addons, true)
+                            : $item->addons;
+
+                        foreach($addons as $addon){
+                            $addonsQty += (int)$addon['qty'];
+                        }
+                    }
+
+                    $cartQty += $itemQty + $addonsQty;
+                }
+            }
 
             return view(
                 'qrtheme.'.request()->tenant->qr_theme.'.components.sendCard',
-                compact('cart')
+                compact('cart','cartQty') // ✅ pass karo
             );
         }
 
         return '';
     }
-    
-//   public function updateAddon(Request $request)
-//     {
-//         // ✅ 1. GET CART
-//         $cart = PosCart::where('tenant_id', $request->tenant_id)
-//             ->where('table_no', 'Table '.$request->table_id)
-//             ->where('status', 'Active')
-//             ->first();
+      
+    public function updateAddon(Request $request)
+    {
+        // ✅ 1. GET CART
 
-//         if(!$cart){
-//             return response()->json([
-//                 'status' => false,
-//                 'msg' => 'Cart not found'
-//             ]);
-//         }
+        $tableNo=$this->tableName($request->table_id,$request->tenant_id);
+        $cart = PosCart::where('tenant_id', $request->tenant_id)
+            ->where('table_no', $tableNo)
+            ->where('status', 'Active')
+            ->first();
 
-//         // ✅ 2. GET CART ITEM
-//         $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
-//             ->where('item_id', $request->item_id)
-//             ->where('variation_id', $request->variant_id)
-//             ->first();
+        if(!$cart){
+            return response()->json([
+                'status' => false,
+                'msg' => 'Cart not found'
+            ]);
+        }
 
-//         if(!$cartItem){
-//             return response()->json([
-//                 'status' => false,
-//                 'msg' => 'Cart item not found'
-//             ]);
-//         }
+        // ✅ 2. GET CART ITEM
+        $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('item_id', $request->item_id)
+            ->where('variation_id', $request->variant_id)
+            ->first();
 
-//         // ✅ 3. EXISTING ADDONS (SAFE HANDLE)
-//         $existingAddons = [];
+        if(!$cartItem){
+            return response()->json([
+                'status' => false,
+                'msg' => 'Cart item not found'
+            ]);
+        }
 
-//         if(!empty($cartItem->addons)){
-//             if(is_string($cartItem->addons)){
-//                 $existingAddons = json_decode($cartItem->addons, true);
-//             } else if(is_array($cartItem->addons)){
-//                 $existingAddons = $cartItem->addons;
-//             }
-//         }
+        // ✅ 3. EXISTING ADDONS
+        $existingAddons = [];
 
-//         // ✅ 4. NEW ADDONS (REQUEST)
-//         $newAddons = $request->addons ?? [];
+        if(!empty($cartItem->addons)){
+            $existingAddons = is_string($cartItem->addons)
+                ? json_decode($cartItem->addons, true)
+                : $cartItem->addons;
+        }
 
-//         if(is_string($newAddons)){
-//             $newAddons = json_decode($newAddons, true);
-//         }
+        // ✅ 4. NEW ADDONS
+        $newAddons = $request->addons ?? [];
 
-//         // Agar single object aaye to array bana do
-//         if(isset($newAddons['id'])){
-//             $newAddons = [$newAddons];
-//         }
+        if(is_string($newAddons)){
+            $newAddons = json_decode($newAddons, true);
+        }
 
-//         // ✅ 5. CONVERT EXISTING → MAP
-//         $merged = [];
+        if(isset($newAddons['id'])){
+            $newAddons = [$newAddons];
+        }
 
-//         foreach($existingAddons as $a){
-//             $merged[$a['id']] = $a;
-//         }
+        // ✅ 5. MERGE MAP
+        $merged = [];
 
-//         // ✅ 6. MERGE LOGIC
-//         foreach($newAddons as $a){
+        foreach($existingAddons as $a){
+            $merged[$a['id']] = $a;
+        }
 
-//             $id  = $a['id'];
-//             $qty = (int)$a['qty'];
+        foreach($newAddons as $a){
 
-//             if(isset($merged[$id])){
+            $id  = $a['id'];
+            $qty = (int)$a['qty'];
 
-//                 // 🔴 REMOVE
-//                 if($qty <= 1){
-//                     unset($merged[$id]);
-//                     continue;
-//                 } else {
-//                     // 🔄 UPDATE
-//                     $merged[$id]['qty'] = $qty;
-//                 }
+            if(isset($merged[$id])){
 
-//             } else {
+                // ❌ REMOVE
+                if($qty <= 1){
+                    unset($merged[$id]);
+                    continue;
+                }
 
-//                 // ➕ ADD NEW
-//                 if($qty > 0){
-//                     $merged[$id] = [
-//                         "id" => (string)$a['id'],
-//                         "qty" => $qty,
-//                         "name" => $a['name'],
-//                         "price" => (int)$a['price'],
-//                         "offer_price" => (int)$a['offer_price']
-//                     ];
-//                 }
-//             }
-//         }
+                // 🔄 UPDATE
+                $merged[$id]['qty'] = $qty;
+                $merged[$id]['addon_qty'] = $qty;
 
-//         // ✅ 7. FINAL ARRAY
-//         $finalAddons = array_values($merged);
+            } else {
 
-//         // ✅ 8. SAVE (IMPORTANT → NO json_encode)
-//         $cartItem->addons = $finalAddons;
-//         $cartItem->save();
+                // ➕ ADD
+                if($qty > 0){
+                    $merged[$id] = [
+                        "id" => (string)$a['id'],
+                        "qty" => $qty,
+                        "addon_qty" => $qty,
+                        "name" => $a['name'],
+                        "price" => (int)$a['price'],
+                        "offer_price" => (int)$a['offer_price']
+                    ];
+                }
+            }
+        }
 
-//         // ✅ 9. RESPONSE
-//         return response()->json([
-//             'status' => true,
-//             'data' => $finalAddons
-//         ]);
-//     }
-            
-public function updateAddon(Request $request)
-{
-    // ✅ 1. GET CART
-    $cart = PosCart::where('tenant_id', $request->tenant_id)
-        ->where('table_no', 'Table '.$request->table_id)
-        ->where('status', 'Active')
-        ->first();
+        // ✅ 6. FINAL ARRAY
+        $finalAddons = array_values($merged);
 
-    if(!$cart){
+        // ✅ 7. SAVE
+        $cartItem->addons = $finalAddons;
+        $cartItem->save();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 🔥 CALCULATIONS
+        |--------------------------------------------------------------------------
+        */
+
+        // Base item price
+        $basePrice = !empty($cartItem->variation_id)
+            ? ($cartItem->variation_offer_price ?? $cartItem->variation_price)
+            : ($cartItem->item_offer_price ?? $cartItem->item_price);
+
+        $qty = !empty($cartItem->variation_id)
+            ? $cartItem->variation_qty
+            : $cartItem->item_qty;
+
+        $baseTotal = $basePrice * $qty;
+
+        // Addons total
+        $addonsTotal = 0;
+
+        foreach($finalAddons as $addon){
+            $addonPrice = !empty($addon['offer_price']) ? $addon['offer_price'] : $addon['price'];
+            $addonsTotal += ($addonPrice * $addon['qty']);
+        }
+
+        // Final item total
+        $itemTotal = $baseTotal + $addonsTotal;
+
+        // Save total in DB
+        $cartItem->total = $itemTotal;
+        $cartItem->save();
+
+        // Cart totals
+        $cartItems = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('status', 'pending')
+            ->get();
+
+        $cartTotal = $cartItems->sum('total');
+
+        $cartQty = $cartItems->sum(function($item){
+
+            $itemQty = !empty($item->variation_id)
+                ? $item->variation_qty
+                : $item->item_qty;
+
+            // ✅ Add addons qty
+            $addonsQty = 0;
+
+            if(!empty($item->addons)){
+                $addons = is_string($item->addons)
+                    ? json_decode($item->addons, true)
+                    : $item->addons;
+
+                foreach($addons as $addon){
+                    $addonsQty += (int)$addon['qty'];
+                }
+            }
+
+            return $itemQty + $addonsQty;
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONSE (same pattern as updateCartQty)
+        |--------------------------------------------------------------------------
+        */
+
         return response()->json([
-            'status' => false,
-            'msg' => 'Cart not found'
+            'status' => true,
+            'qty' => $qty,
+            'itemTotal' => number_format($itemTotal, 2, '.', ''),
+            'addonsTotal' => number_format($addonsTotal, 2, '.', ''),
+            'cartTotal' => number_format($cartTotal, 2, '.', ''),
+            'cartQty' => $cartQty,
+            'addons' => $finalAddons
         ]);
     }
 
-    // ✅ 2. GET CART ITEM
-    $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
-        ->where('item_id', $request->item_id)
-        ->where('variation_id', $request->variant_id)
-        ->first();
+    public function removeAddon(Request $request)
+    {
+        // ✅ GET CART
+         $tableNo=$this->tableName($request->table_id,$request->tenant_id);
+        $cart = PosCart::where('tenant_id', $request->tenant_id)
+            ->where('table_no', $tableNo)
+            ->where('status', 'Active')
+            ->first();
 
-    if(!$cartItem){
-        return response()->json([
-            'status' => false,
-            'msg' => 'Cart item not found'
-        ]);
-    }
+        if(!$cart){
+            return response()->json(['status' => false]);
+        }
 
-    // ✅ 3. EXISTING ADDONS
-    $existingAddons = [];
+        // ✅ GET CART ITEM
+        $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('item_id', $request->item_id)
+            ->where('variation_id', $request->variant_id)
+            ->first();
 
-    if(!empty($cartItem->addons)){
-        $existingAddons = is_string($cartItem->addons)
+        if(!$cartItem){
+            return response()->json(['status' => false]);
+        }
+
+        // ✅ EXISTING ADDONS
+        $addons = is_string($cartItem->addons)
             ? json_decode($cartItem->addons, true)
-            : $cartItem->addons;
-    }
+            : ($cartItem->addons ?? []);
 
-    // ✅ 4. NEW ADDONS
-    $newAddons = $request->addons ?? [];
+        // ✅ REMOVE ONLY SELECTED ADDON
+        $addonId = $request->addon_id;
 
-    if(is_string($newAddons)){
-        $newAddons = json_decode($newAddons, true);
-    }
+        $filtered = array_filter($addons, function($a) use ($addonId){
+            return $a['id'] != $addonId;
+        });
 
-    if(isset($newAddons['id'])){
-        $newAddons = [$newAddons];
-    }
+        $finalAddons = array_values($filtered);
 
-    // ✅ 5. MERGE MAP
-    $merged = [];
+        // ✅ SAVE
+        $cartItem->addons = $finalAddons;
+        
+        /*
+        |-----------------------------
+        | 🔥 RECALCULATE TOTAL
+        |-----------------------------
+        */
 
-    foreach($existingAddons as $a){
-        $merged[$a['id']] = $a;
-    }
+        $basePrice = !empty($cartItem->variation_id)
+            ? ($cartItem->variation_offer_price ?? $cartItem->variation_price)
+            : ($cartItem->item_offer_price ?? $cartItem->item_price);
 
-    foreach($newAddons as $a){
+        $qty = !empty($cartItem->variation_id)
+            ? $cartItem->variation_qty
+            : $cartItem->item_qty;
 
-        $id  = $a['id'];
-        $qty = (int)$a['qty'];
+        $addonsTotal = 0;
 
-        if(isset($merged[$id])){
-
-            // ❌ REMOVE
-            if($qty <= 1){
-                unset($merged[$id]);
-                continue;
-            }
-
-            // 🔄 UPDATE
-            $merged[$id]['qty'] = $qty;
-
-        } else {
-
-            // ➕ ADD
-            if($qty > 0){
-                $merged[$id] = [
-                    "id" => (string)$a['id'],
-                    "qty" => $qty,
-                    "name" => $a['name'],
-                    "price" => (int)$a['price'],
-                    "offer_price" => (int)$a['offer_price']
-                ];
-            }
-        }
-    }
-
-    // ✅ 6. FINAL ARRAY
-    $finalAddons = array_values($merged);
-
-    // ✅ 7. SAVE
-    $cartItem->addons = $finalAddons;
-    $cartItem->save();
-
-    /*
-    |--------------------------------------------------------------------------
-    | 🔥 CALCULATIONS
-    |--------------------------------------------------------------------------
-    */
-
-    // Base item price
-    $basePrice = !empty($cartItem->variation_id)
-        ? ($cartItem->variation_offer_price ?? $cartItem->variation_price)
-        : ($cartItem->item_offer_price ?? $cartItem->item_price);
-
-    $qty = !empty($cartItem->variation_id)
-        ? $cartItem->variation_qty
-        : $cartItem->item_qty;
-
-    $baseTotal = $basePrice * $qty;
-
-    // Addons total
-    $addonsTotal = 0;
-
-    foreach($finalAddons as $addon){
-        $addonPrice = !empty($addon['offer_price']) ? $addon['offer_price'] : $addon['price'];
-        $addonsTotal += ($addonPrice * $addon['qty']);
-    }
-
-    // Final item total
-    $itemTotal = $baseTotal + $addonsTotal;
-
-    // Save total in DB
-    $cartItem->total = $itemTotal;
-    $cartItem->save();
-
-    // Cart totals
-    $cartItems = PosCartItemsDetail::where('cart_id', $cart->id)
-        ->where('status', 'pending')
-        ->get();
-
-    $cartTotal = $cartItems->sum('total');
-
-    $cartQty = $cartItems->sum(function($item){
-
-        $itemQty = !empty($item->variation_id)
-            ? $item->variation_qty
-            : $item->item_qty;
-
-        // ✅ Add addons qty
-        $addonsQty = 0;
-
-        if(!empty($item->addons)){
-            $addons = is_string($item->addons)
-                ? json_decode($item->addons, true)
-                : $item->addons;
-
-            foreach($addons as $addon){
-                $addonsQty += (int)$addon['qty'];
-            }
+        foreach($finalAddons as $a){
+            $price = !empty($a['offer_price']) ? $a['offer_price'] : $a['price'];
+            $addonsTotal += ($price * $a['qty']);
         }
 
-        return $itemQty + $addonsQty;
-    });
+        $itemTotal = ($basePrice * $qty) + $addonsTotal;
 
-    /*
-    |--------------------------------------------------------------------------
-    | RESPONSE (same pattern as updateCartQty)
-    |--------------------------------------------------------------------------
-    */
+        $cartItem->total = $itemTotal;
+        $cartItem->save();
 
-    return response()->json([
-        'status' => true,
-        'qty' => $qty,
-        'itemTotal' => number_format($itemTotal, 2, '.', ''),
-        'addonsTotal' => number_format($addonsTotal, 2, '.', ''),
-        'cartTotal' => number_format($cartTotal, 2, '.', ''),
-        'cartQty' => $cartQty,
-        'addons' => $finalAddons
-    ]);
-}
+        // ✅ CART TOTAL
+        $cartItems = PosCartItemsDetail::where('cart_id', $cart->id)
+            ->where('status','pending')
+            ->get();
+
+        $cartTotal = $cartItems->sum('total');
+
+        $cartQty = $cartItems->sum(function($item){
+
+            $itemQty = !empty($item->variation_id)
+                ? $item->variation_qty
+                : $item->item_qty;
+
+            $addonsQty = 0;
+
+            if(!empty($item->addons)){
+                $addons = is_string($item->addons)
+                    ? json_decode($item->addons, true)
+                    : $item->addons;
+
+                foreach($addons as $a){
+                    $addonsQty += (int)$a['qty'];
+                }
+            }
+
+            return $itemQty + $addonsQty;
+        });
+
+        return response()->json([
+            'status' => true,
+            'cartTotal' => number_format($cartTotal,2,'.',''),
+            'cartQty' => $cartQty
+        ]);
+    }
   
 }
