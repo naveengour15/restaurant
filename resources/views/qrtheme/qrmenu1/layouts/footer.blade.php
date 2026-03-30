@@ -1,12 +1,12 @@
 
     <!-- js links -->
     {{-- <script src="js/jquery.min.js"></script> --}}
-    <script src="{{ asset('qrmenu/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('qrmenu1/js/jquery.min.js') }}"></script>
     {{-- <script src="js/bootstrap.bundle.min.js"></script> --}}
     <script src="{{ asset('qrmenu/js/bootstrap.bundle.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
     {{-- <script src="js/custom.js"></script> --}}
-    <script src="{{ asset('qrmenu/js/custom.js') }}"></script>
+    <script src="{{ asset('qrmenu1/js/custom.js') }}"></script>
 
     <!-- sidebar js start  -->
     <script>
