@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -12,24 +13,27 @@ use App\Models\CrSubCategory;
 use App\Models\CrItem;
 use App\Models\CrItemAddon;
 
-
 use App\Repositories\Admin\OrderRepositoryInterface;
 
 
 class DashboardCtrl extends Controller
 {
-
     protected $orderRepository;
-
     public function __construct(OrderRepositoryInterface $orderRepository)
     {
+        $this->middleware('check.permission:Dashboard,view')->only(['index']);
         $this->orderRepository = $orderRepository;
+
     }
 
+    
     public function index()
     {
+        
        $authUser = Auth::user();
        $tenant = $authUser->tenant;
+
+
         $tenantId = $tenant ? $tenant->id : null;
         
         $data['totalProducts'] = 1000;
