@@ -1426,6 +1426,10 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+
+                                   var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
                                 var formPrices = getFirstVariationPriceFromForm();
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
@@ -1446,6 +1450,7 @@
                                         displayPrice = 0;
                                     }
                                 }
+
                                 var cardHtml = '' +
                                     '<div class="col-lg-3 col-md-4 col-sm-6">' +
                                     '  <div class="card">' +
@@ -1453,7 +1458,7 @@
                                     '      <div class="food-items">' +
                                     '        <a href="#" class="js-view-item" data-id="' + data.id +
                                     '" data-bs-toggle="modal" data-bs-target="#items_details">' +
-                                    '          <img src="' + data.image_url +
+                                    '          <img src="' + imageUrl +
                                     '" alt="item" class="img-fluid mb-3 w-100 rounded">' +
                                     '        </a>' +
                                     '        <a class="food-items-menu" href="#" data-bs-toggle="dropdown">' +
@@ -1468,7 +1473,7 @@
                                     .price + '" data-net="' + data.offer_price +
                                     '" data-category="" data-status="' + data.status +
                                     '" data-food-type="' + (data.food_type || 'Veg') +
-                                    '" data-image="' + data.image_url + '" data-description="' + (data
+                                    '" data-image="' + imageUrl + '" data-description="' + (data
                                         .description || '') +
                                     '" data-bs-toggle="modal" data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit Item</a></li>' +
                                     '          <li><a href="#" class="dropdown-item js-delete-item" data-id="' +
@@ -1577,6 +1582,9 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                //   var imageUrl = data.image_url 
+                                //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                //     : 'adminAssests/img/items/food-01.jpg';
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1669,6 +1677,9 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                //    var imageUrl = data.image_url 
+                                //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                //     : 'adminAssests/img/items/food-01.jpg';
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
@@ -1823,6 +1834,9 @@
                                 'Accept': 'application/json'
                             },
                             success: function(data) {
+                                    var imageUrl = data.image_url 
+                                    ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
+                                    : 'adminAssests/img/items/food-01.jpg';
                                 var formPrices = getFirstVariationPriceFromEditForm();
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
@@ -1845,7 +1859,7 @@
                                 }
                                 var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
                                     .closest('.col-lg-3');
-                                $card.find('img.img-fluid').first().attr('src', data.image_url);
+                                $card.find('img.img-fluid').first().attr('src', imageUrl);
                                 $card.find('h6.fs-14').text(data.item_name);
                                 $card.find('p.mb-0').text('₹ ' + displayPrice);
                                 $card.find('.js-edit-item')
@@ -1854,7 +1868,7 @@
                                     .data('net', data.offer_price)
                                     .data('description', data.description)
                                     .data('food-type', data.food_type)
-                                    .data('image', data.image_url);
+                                    .data('image', imageUrl);
                                 $card.find('.icon-square-dot')
                                     .removeClass('text-success text-danger')
                                     .addClass((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :

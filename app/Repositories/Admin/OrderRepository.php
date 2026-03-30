@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel; 
+use App\Exports\OrderReportExport;
+use App\Exports\EarningReportExport;
+use App\Exports\SalesReportExport;
+use App\Exports\CustomerReportExport;
 
 class OrderRepository implements OrderRepositoryInterface
 {
@@ -1468,4 +1473,23 @@ class OrderRepository implements OrderRepositoryInterface
     }
 
 
+    public function export(Request $request)
+    {
+        return Excel::download(new OrderReportExport($request), 'orders.xlsx');
+    }
+
+     public function exportEarningReport(Request $request)
+    {
+        return Excel::download(new earningReportExport($request), 'earnings.xlsx');
+    }
+
+       public function exportSalesReport(Request $request)
+    {
+        return Excel::download(new SalesReportExport($request), 'sales.xlsx');
+    }
+
+       public function exportCustomerReport(Request $request)
+    {
+        return Excel::download(new CustomerReportExport($request), 'customers.xlsx');
+    }
 }

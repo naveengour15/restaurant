@@ -240,7 +240,8 @@ $(document).on('click','.add-btn-varient',function(){
                         html += `
                         <div class="variant-item">
                             <div class="variant-left">
-                                <img src="${itemimg ? '/items/'+itemimg : '/adminAssests/imgfood/food-1.png'}" alt="${v.name}">
+                                
+                                <img src="${itemimg ? itemimg : '/adminAssests/imgfood/food-1.png'}" alt="${v.name}">
                                 <div class="item-text">
                                     <h4>${v.name}</h4>
                                     <span>₹ ${v.price}</span>
@@ -368,7 +369,7 @@ $(document).on('click', '.sendToKitchen', function(){
            loadSendCard(); 
 
            loadCartQtyOnly();
-
+ $('.home01-cart-sidebar').removeClass('active');
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
 

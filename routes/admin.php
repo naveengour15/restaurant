@@ -210,7 +210,30 @@ Route::middleware(['web'])->group(function () {
 
         // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
       
-      //});
+      Route::get('/earning-report', [ReportController::class, 'index'])->name('earning.report');
+      Route::get('/order-report', [ReportController::class, 'orderReport'])->name('order.report');
+      Route::get('/sales-report', [ReportController::class, 'salesReport'])->name('sales.report');
+      Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
+      Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
+
+    //Exports Reports routes
+      Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
+      Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+      Route::get('/export-sales', [OrderController::class, 'exportSalesReport'])->name('sales.export');
+      Route::get('/export-customer', [OrderController::class, 'exportCustomerReport'])->name('customer.export');
+      // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+
+      
+      //Sub Category
+      Route::get('sub-categories', [SubCategoryController::class, 'index'])->name('sub-categories.index');
+      Route::get('sub-categories/edit/{id}', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');
+      Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
+      Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
+      Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+     
+
+      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      
     });
   });
   
