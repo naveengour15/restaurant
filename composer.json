@@ -39,7 +39,8 @@
             "app/Helpers/BrandHelper.php",
             "app/Helpers/ActivityHelper.php",
             "app/Helpers/StoreHelper.php",
-            "app/Helpers/BuildEmailHelper.php"
+            "app/Helpers/BuildEmailHelper.php",
+            "app/Helpers/PermissionHelper.php"
         ]
     },
     "autoload-dev": {
