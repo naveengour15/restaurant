@@ -21,6 +21,7 @@ class KitchenController extends Controller
 
     public function __construct(KitchenRepositoryInterface $kitchenRepository)
     {
+        $this->middleware('check.permission:Kitchens,view')->only(['index']);
         $this->kitchenRepository = $kitchenRepository;
     }
 
