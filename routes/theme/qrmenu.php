@@ -30,4 +30,6 @@ Route::get('/send-card/ajax', [HomeCtrl::class, 'loadSendCard'])->name('send.car
 
 
 Route::post('/cart/addon-update', [HomeCtrl::class, 'updateAddon'])->name('cart.addon.update');
+
+Route::post('/remove-addon', [HomeCtrl::class, 'removeAddon'])->name('cart.remove.addon');
  

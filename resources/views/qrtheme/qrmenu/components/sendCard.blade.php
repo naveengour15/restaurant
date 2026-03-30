@@ -9,7 +9,8 @@
 
         <div class="home01-order-price-box">
             <div class="total-item">
-                <p>Total {{ $cart ? $cart->items->count() : 0 }} items</p>
+                {{-- <p>Total {{ $cart ? $cart->items->count() : 0 }} items</p> --}}
+                <p>Total {{ $cartQty ?? 0 }} items</p>
                 <h2>₹ {{ $cart ? number_format($cart->items->sum('total'),2) : '0.00' }}</h2>
             </div>
 

@@ -557,6 +557,10 @@
                                                 <option value="Menu"
                                                     {{ old('system_type', $tenant->system_type ?? '') == 'Menu' ? 'selected' : '' }}>
                                                     Menu</option>
+                                                    <option value="POS-NORMAL"
+                                                     {{ old('system_type', $tenant->system_type ?? '') == 'POS-NORMAL' ? 'selected' : '' }}>
+                                                     POS Normal
+                                                    </option>
                                         </select>
                                     </div>
                                 </div>
@@ -731,7 +735,7 @@
         $(document).on('change', '.system_type', function(){
            let systmeType = $(this).val();
            
-           if(systmeType == 'POS') {
+           if(systmeType == 'POS' ) {
                 $('.qrtheme').show();
            } else {
                 $('.qr_menu').val('');

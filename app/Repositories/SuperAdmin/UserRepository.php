@@ -116,6 +116,7 @@ class UserRepository implements UserRepositoryInterface
                 'qr_theme' => $request->input('qr_theme') ?? 'qrmenu',
                 'menu_theme' => $validated['menu_theme'] ?? '',
                 'website_color_theme' =>  $request->input('website_color_theme'),
+                   'system_type' => $request->input('system_type'),
             ];
 
             $tenant = Tenant::create($data);
@@ -265,6 +266,7 @@ class UserRepository implements UserRepositoryInterface
                 'qr_theme' => $request->input('qr_theme') ?? 'qrmenu',
                 'menu_theme' => $validated['menu_theme'],
                 'website_color_theme' =>  $request->input('website_color_theme'),
+                 'system_type' => $request->input('system_type'),
             ];
 
             if ($request->hasFile('qrcodeimage')) {
