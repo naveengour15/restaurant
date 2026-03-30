@@ -59,7 +59,7 @@
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
 								<ul>
-								@if((strtolower($tenant->system_type) == "pos") && (session('permissions.POS.view') == 1))
+								@if((strtolower($tenant->system_type) == "pos") )
 									<li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
 									<li><a href="{{ route('admin.pos.index') }}" class="{{ request()->routeIs('admin.pos.index') ? 'active' : '' }}"><i class="icon-combine"></i><span>POS</span></a></li>
