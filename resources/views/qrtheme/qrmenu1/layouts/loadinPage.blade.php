@@ -10,7 +10,7 @@
     {{-- 👉 your existing page content --}}
 </div>
 <script>
-    let timeLeft = 2;
+    let timeLeft = 0.001;
     const timerEl = document.getElementById('timer');
 
     const countdown = setInterval(() => {

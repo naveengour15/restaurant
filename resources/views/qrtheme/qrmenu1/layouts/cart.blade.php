@@ -1,3 +1,5 @@
+
+    <script src="{{ asset('qrmenu1/js/jquery.min.js') }}"></script>
 <script>
 const cartQtyUpdateUrl = "{{ route('cart.qty-update') }}";
 const cartDeleteUrl = "{{ route('cart.item.delete') }}";
@@ -16,7 +18,7 @@ function getCartMeta(){
         tableId: cartBox ? cartBox.dataset.table : '',
         tenantId: cartBox ? cartBox.dataset.tenant : ''
     };
-}
+} 
 
 /* =========================
    QTY UPDATE

@@ -6,7 +6,6 @@ use App\Models\Tenant;
 use App\Http\Controllers\QrMenu1\HomeCtrl;
 use App\Http\Controllers\QrMenu1\OnlyQrMenuCtrl;
 
- 
   Route::get('/', [HomeCtrl::class, 'index']);
 
   Route::get('/cart/ajax', [HomeCtrl::class, 'loadCart'])->name('cart.ajax');
