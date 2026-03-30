@@ -40,8 +40,6 @@ Route::middleware(['web'])->group(function () {
   
       Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-      //Route::middleware([\App\Http\Middleware\CheckPermission::class . ':admin,view'])->group(function () {
-      
     
         Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
 
@@ -242,8 +240,10 @@ Route::middleware(['web'])->group(function () {
       Route::get('/banner/edit/{id}', [BannerController::class, 'edit'])->name('banner.edit');
       Route::post('/banner/update/{id}', [BannerController::class, 'update'])->name('banner.update');
       Route::post('/banner/delete/{id}', [BannerController::class, 'delete']) ->name('banner.delete');
-    Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
-   Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
+      Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
+      Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
+
+    
     });
   });
   
