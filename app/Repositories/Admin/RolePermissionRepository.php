@@ -38,7 +38,10 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
             'Print',
             'Payment Types',
             'Delivery',
-            'Notifications'
+            'Notifications',
+            'Banner',
+            'Home Banner',
+            'Floor'
         ];
 
         $this->permissionColumnsWithName = [

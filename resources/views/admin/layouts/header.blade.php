@@ -36,26 +36,31 @@
                             <a href="{{ route('admin.table-reservations.index') }}" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
                             <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
                         </div>
+                    @elseif(strtolower($tenant->system_type) == "pos-normal")
+                        <div class="header-links d-lg-flex d-none">
+                            <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
+                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                        </div>
                     @endif
 					
                 </div>
 
                 <div class="d-flex align-items-center header-list">
-
-    
                     <div class="header-item d-none d-sm-flex">
                         <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-center">
-                            <i class="icon-crown me-1"></i> Plan Name
+                            <i class="icon-crown me-1"></i> {{ $tenant->system_type }}
                         </a>
                     </div>
 
 
                     <!-- Report Button -->
+                    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
                     <div class="header-item d-none d-sm-flex">
-                        <a href="earning-report.html" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
+                        <a href="{{ route('admin.reports.index') }}" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
                             <i class="icon-chart-column-stacked fs-16"></i><span class="position-absolute report-badge bg-success"></span>
                         </a>
                     </div>
+                    @endif
 
                     <button style="border:none; background: none;" class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
                         @if(!empty($tenant->favicon))

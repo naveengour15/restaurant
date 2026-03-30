@@ -5,6 +5,7 @@ use App\Http\Controllers\SuperAdmin\DashboardCtrl;
 use App\Http\Controllers\SuperAdmin\AuthController;
 use App\Http\Controllers\SuperAdmin\WebEnquiryController;
 use App\Http\Controllers\SuperAdmin\UserCtrl;
+use App\Http\Controllers\SuperAdmin\PlanCtrl;
 
 
 Route::middleware(['web'])->group(function () {
@@ -23,6 +24,9 @@ Route::middleware(['web'])->group(function () {
       Route::put('web-inquiries/{id}', [WebEnquiryController::class, 'updateInquiryStatus'])->name('app-enquiries.status.update');
 
       Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteEnquiry'])->name('app-enquiries.delete');
+
+    Route::resource('plan', PlanCtrl::class)->except(['show']);
+    Route::get('plan/details', [PlanCtrl::class, 'planDetails'])->name('plan.plandetails');
 
 
       Route::resource('users', UserCtrl::class);

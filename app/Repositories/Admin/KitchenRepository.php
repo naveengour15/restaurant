@@ -3,6 +3,7 @@
 namespace App\Repositories\Admin;
 
 use App\Models\PosCart;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -16,19 +17,37 @@ class KitchenRepository implements KitchenRepositoryInterface
         $tenantId = $tenant ? $tenant->id : null;
         $today = now()->toDateString();
 
-        $query = PosCart::with(['tenant', 'customer','cartItems'])
-            ->where('tenant_id', $tenantId)
-            ->whereDate('created_at', $today);
+        $query = PosCart::with(['tenant', 'customer','cartItems' => function ($q) {
+            $q->whereIn('status', ['inprogress', 'start']);
+        }])->where('tenant_id', $tenantId)->whereDate('created_at', $today);
+
+        // Optional polling filter: only return carts updated after the given timestamp
+        $sinceInput = $request->input('since');
+        if (!empty($sinceInput)) {
+            try {
+                $sinceAt = Carbon::parse($sinceInput);
+                $query->where('updated_at', '>', $sinceAt);
+            } catch (\Exception $e) {
+                // Ignore invalid timestamps and return full results
+            }
+        }
 
         // Search Filter
         if ($request->filled('search')) {
             $search = trim($request->search);
+
             $query->where(function ($subQuery) use ($search) {
-                $subQuery->where('order_type', 'like', '%' . $search . '%')
-                    ->orWhere('table_no', 'like', '%' . $search . '%')
-                    ->orWhere('order_id', 'like', '%' . $search . '%')
+                $subQuery->where('order_type', 'like', "%{$search}%")
+                    ->orWhere('table_no', 'like', "%{$search}%")
+                    ->orWhere('order_id', 'like', "%{$search}%")
                     ->orWhereHas('customer', function ($customerQuery) use ($search) {
-                        $customerQuery->where('name', 'like', '%' . $search . '%');
+                        $customerQuery->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('cartItems', function ($itemQuery) use ($search) {
+                        $itemQuery->where(function ($q) use ($search) {
+                            $q->where('item_name', 'like', "%{$search}%")
+                            ->orWhere('variation_name', 'like', "%{$search}%");
+                        });
                     });
             });
         }
@@ -72,7 +91,15 @@ class KitchenRepository implements KitchenRepositoryInterface
 
         // Sorting
         //$query->orderByDesc('created_at');
-        $query->orderByRaw("status = 'inprogress' DESC");
+        //$query->orderByRaw("status = 'inprogress' DESC");
+        $query->withCount([
+            'cartItems as inprogress_count' => function ($q) {
+                $q->where('status', 'inprogress');
+            }
+        ]);
+
+        $query->orderByDesc('inprogress_count')
+       ->orderByDesc('created_at');
 
         $data['filters'] = [
             'search' => $request->search,
@@ -83,6 +110,8 @@ class KitchenRepository implements KitchenRepositoryInterface
 
         $summaryBase = PosCart::where('tenant_id', $tenantId)
             ->whereDate('created_at', $today);
+
+        $data['last_updated_at'] = (clone $summaryBase)->max('updated_at');
 
         $data['summary'] = [
             'new' => (clone $summaryBase)->whereHas('cartItems', function ($q) {
