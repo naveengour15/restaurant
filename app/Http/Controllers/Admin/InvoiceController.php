@@ -16,6 +16,7 @@ class InvoiceController extends Controller
 
     public function __construct(InvoiceRepositoryInterface $invoiceRepository)
     {
+        $this->middleware('check.permission:Invoices,view')->only(['index']);
         $this->invoiceRepository = $invoiceRepository;
     }
 

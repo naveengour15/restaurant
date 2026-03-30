@@ -19,6 +19,7 @@ class CategoryController extends Controller
 
     public function __construct(ActionLogRepository $actionLogRepository)
     {
+        $this->middleware('check.permission:Categories,view')->only(['index']);
         $this->actionLogRepository = $actionLogRepository;
     }
 

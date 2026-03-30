@@ -20,6 +20,7 @@ class ItemController extends Controller
 
     public function __construct(ActionLogRepository $actionLogRepository)
     {
+        $this->middleware('check.permission:Items,view')->only(['index']);       
         $this->actionLogRepository = $actionLogRepository;
     }
 
