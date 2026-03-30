@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\StoreSettingController;
 use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SubCategoryController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
@@ -234,6 +235,15 @@ Route::middleware(['web'])->group(function () {
 
       // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
       
+      //Bannner 
+      // Banner List
+      Route::get('/banner', [BannerController::class, 'index'])->name('banner.index');
+      Route::post('/banner/store', [BannerController::class, 'store'])->name('banner.store');
+      Route::get('/banner/edit/{id}', [BannerController::class, 'edit'])->name('banner.edit');
+      Route::post('/banner/update/{id}', [BannerController::class, 'update'])->name('banner.update');
+      Route::post('/banner/delete/{id}', [BannerController::class, 'delete']) ->name('banner.delete');
+    Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
+   Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
     });
   });
   
