@@ -51,6 +51,12 @@ use App\Repositories\SuperAdmin\UserRepositoryInterface;
 use App\Repositories\Admin\SubCategoryRepository;
 use App\Repositories\Admin\SubCategoryRepositoryInterface;
 
+use App\Repositories\Admin\FloorsRepository;
+use App\Repositories\Admin\FloorsRepositoryInterface;
+
+use App\Repositories\Admin\HomeBannerRepository;
+use App\Repositories\Admin\HomeBannerRepositoryInterface;
+
 
 
 
@@ -163,7 +169,15 @@ class AppServiceProvider extends ServiceProvider
             SubCategoryRepository::class
         );
 
-        
+        $this->app->bind(
+            FloorsRepositoryInterface::class,
+            FloorsRepository::class
+        );
+
+        $this->app->bind(
+            HomeBannerRepositoryInterface::class,
+            HomeBannerRepository::class
+        );
 
     }
 

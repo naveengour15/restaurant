@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\MainCategoryController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SubCategoryController;
 use App\Http\Controllers\Admin\FloorsController;
+use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Middleware\TenantVerify;
 use App\Models\Tenant;
 
@@ -210,8 +211,22 @@ Route::middleware(['web'])->group(function () {
       Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
      
 
-      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
-      
+      Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      Route::get('floors/edit/{id}', [FloorsController::class, 'edit'])->name('floors.edit');
+      Route::post('floors/store', [FloorsController::class, 'store'])->name('floors.store');
+      Route::post('floors/update/{id}', [FloorsController::class, 'update'])->name('floors.update');
+      Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
+      Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
+
+      Route::get('home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
+      Route::get('home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
+      Route::post('home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
+      Route::post('home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
+      Route::post('home-banners/delete/{id}', [HomeBannerController::class, 'destroy'])->name('home_banners.destroy');
+      Route::get('admin/home-banners/show/{id}', [HomeBannerController::class, 'show'])->name('home_banners.show');
+      Route::get('admin/get-subcategories/{category_id}', [HomeBannerController::class, 'getSubCategories']);
+      // Route::get('/get-subcategories/{categoryId}', [HomeBannerController::class, 'getSubCategories']);
+      Route::post('category/status/{id}', [HomeBannerController::class, 'statusUpdate'])->name('home_banners.status.update');
      //
     });
   });

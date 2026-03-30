@@ -77,6 +77,10 @@
 									<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>
 							
 									<li class="menu-title"><span>Analytics</span></li>
+									<li><a href="{{ route('admin.home_banners.index') }}" class="{{ request()->routeIs('admin.home_banners.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Home Banners</span></a></li>
+
+									<li><a href="{{ route('admin.floors.index') }}" class="{{ request()->routeIs('admin.floors.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Floor</span></a></li>
+								
 									<li><a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Tables</span></a></li>
 									<li><a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.index') ? 'active' : '' }}"><i class="icon-user-round"></i><span>Customers</span></a></li>
 									<li><a href="{{ route('admin.invoices.index') }}" class="{{ request()->routeIs('admin.invoices.index') ? 'active' : '' }}"><i class="icon-file-spreadsheet"></i><span>Invoices</span></a></li>
