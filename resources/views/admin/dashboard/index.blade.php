@@ -25,6 +25,7 @@
             </div>
  
             
+            @if(strtolower($tenant->system_type) == "pos")
             <a href="#" class="btn btn-white d-inline-flex align-items-center"><i class="icon-folder-sync me-2"></i>Sync Data</a>
             <div class="dropdown">
                 <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -39,6 +40,7 @@
                     </li>
                 </ul>
             </div>
+            @endif
 
             <div class="daterangepick custom-date form-control w-auto d-flex align-items-center justify-content-between">
                 <i class="icon-calendar-fold text-dark fs-14 me-2"></i>
@@ -117,7 +119,7 @@
     @endif
 
     
-    @if(strtolower($tenant->system_type) == "pos")
+    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
     <div class="row">
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
@@ -135,7 +137,8 @@
                 </div> 
             </div> 
         </div> 
-
+        @endif
+        @if(strtolower($tenant->system_type) == "pos")
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
                 <div class="card-body">
@@ -186,12 +189,11 @@
                 </div> 
             </div> 
         </div> 
-
     </div>
     @endif
     
 
-    @if(strtolower($tenant->system_type) == "pos")
+    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
     <div class="row">
 
         <div class="col-xxl-8 col-xl-7 col-lg-12 d-flex">

@@ -2,6 +2,7 @@
 
 @section('content')
 @php
+    $tenant = request()->tenant; 
     $orders = $data['orders'] ?? collect();
     if (!($orders instanceof \Illuminate\Support\Collection)) {
         $orders = collect($orders);
@@ -210,9 +211,12 @@
                     <i class="icon-calendar-fold text-dark fs-14 me-2"></i>
                     <span class="reportrange-picker"></span>
                 </div>
-                <a href="{{ route('admin.pos.index') }}" class="btn btn-primary d-inline-flex align-items-center">
+                
+                @if(strtolower($tenant->system_type) == "pos")
+                  <a href="{{ route('admin.pos.index') }}" class="btn btn-primary d-inline-flex align-items-center">
                     <i class="icon-circle-plus me-1"></i>Add New
-                </a>
+                  </a>
+                @endif
             </div>
         </div>
 

@@ -12,6 +12,7 @@ class CouponController extends Controller
 
     public function __construct(CouponRepositoryInterface $couponRepository)
     {
+        $this->middleware('check.permission:Coupons,view')->only(['index']);
         $this->couponRepository = $couponRepository;
     }
 

@@ -28,13 +28,34 @@ class CheckSystemAccess
         }
 
         // MENU → allow only specific controllers
-        if ($systemType === 'menu') {
+        if ($systemType === 'pos-normal') {
             $currentController = class_basename($request->route()->getController());
             $allowedControllers = [
                 'AuthController',
                 'DashboardCtrl',
                 'CategoryController',
-                'MainCategoryController',
+                'SubCategoryController',
+                'ItemController',
+                'ReportController',
+                'OrderController',
+                'KitchenController',
+                'StoreSettingController',
+                'CustomerController'
+            ];
+
+
+            if (in_array($currentController, $allowedControllers)) {
+                return $next($request);
+            }else{
+                return back()->with('error', 'Access denied for pos normal system');
+            }
+
+        }elseif($systemType === 'menu') {
+            $currentController = class_basename($request->route()->getController());
+            $allowedControllers = [
+                'AuthController',
+                'DashboardCtrl',
+                'CategoryController',
                 'SubCategoryController',
                 'ItemController',
                 'ItemAddonController',

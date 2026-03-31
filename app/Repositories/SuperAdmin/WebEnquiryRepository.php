@@ -75,7 +75,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         ];
 
 
-        $systemTypeAllow = ['pos','menu'];
+        $systemTypeAllow = ['pos','pos-normal','menu'];
 
         $system_type = strtolower($enquiry->system_type);
 

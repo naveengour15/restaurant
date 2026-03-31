@@ -71,6 +71,56 @@
                         </div>
                     </div>
 
+                    {{-- ✅ ADDONS SHOW --}}
+                        @if(!empty($item->addons))
+
+                            @php
+                                $addonsArr = is_string($item->addons) 
+                                    ? json_decode($item->addons, true) 
+                                    : $item->addons;
+                            @endphp
+
+                            @if(!empty($addonsArr) && is_array($addonsArr))
+
+                                @foreach($addonsArr as $addon)
+
+                                    @if($addon['qty'] > 0)
+
+                                        <div class="billorderpay_item" style="padding-left:40px;">
+
+                                            <div class="billorderpay_item_img">
+
+                                                <div style="width:70px;"></div>
+
+                                                <div class="billorderpay_item_text">
+                                                    <h4 style="font-size:13px;">
+                                                        ➕ {{ $addon['name'] }}
+                                                    </h4>
+
+                                                    <span class="pricebill">
+                                                        ₹ {{ ($addon['offer_price'] > 0 ? $addon['offer_price'] : $addon['price']) }} 
+                                                        X {{ $addon['qty'] }}
+                                                    </span>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="amountbx">
+                                                ₹ {{ number_format((($addon['offer_price'] > 0 ? $addon['offer_price'] : $addon['price']) * $addon['qty']),2) }}
+                                            </div>
+
+                                        </div>
+
+                                    @endif
+
+                                @endforeach
+
+                            @endif
+
+                        @endif
+
+                        {{-- *******show addons end************ --}}
+
                 @endforeach
 
             @else
@@ -98,11 +148,11 @@
                 $discount = 0;
                 $total = $subtotal + $shipping - $discount;
 
-                $totalQty = $cartKichen ? $cartKichen->items->sum(function($item){
-                    return !empty($item->variation_id)
-                        ? $item->variation_qty
-                        : $item->item_qty;
-                }) : 0;
+                // $totalQty = $cartKichen ? $cartKichen->items->sum(function($item){
+                //     return !empty($item->variation_id)
+                //         ? $item->variation_qty
+                //         : $item->item_qty;
+                // }) : 0;
             @endphp
 
             <div class="price-row">
@@ -121,7 +171,7 @@
             </div>
 
             <div class="price-row total">
-                <span>Total ({{ $totalQty }} items)</span>
+                <span>Total ({{ $totalQty ?? 0 }} items)</span>
                 <span>₹ {{ number_format($total,2) }}</span>
             </div>
 
@@ -137,49 +187,7 @@
     </div>
 </div>
 
-<!-- Promo Popup -->
-{{-- <div class="filter-popoup-section">
-    <div class="filter-overlay">
-        <div class="filter-box">
-            <div class="filter-header">
-                <h3>Promo Code</h3>
-                <span class="filterClose-btn" id="closeFilterBtn">✕</span>
-            </div>
-            <hr>
 
-            <div class="promo-card-main-box">
-
-                <div class="promo-card">
-                    <div class="promo-left">
-                        <h4>WELCOME50</h4>
-                        <p>Get 50% OFF on your first order</p>
-                        <span>Min order ₹20</span>
-                    </div>
-                    <button class="apply-btn">Apply</button>
-                </div>
-
-                <div class="promo-card">
-                    <div class="promo-left">
-                        <h4>FOOD20</h4>
-                        <p>Flat 20% OFF on all food items</p>
-                        <span>Min order ₹15</span>
-                    </div>
-                    <button class="apply-btn">Apply</button>
-                </div>
-
-                <div class="promo-card">
-                    <div class="promo-left">
-                        <h4>FREEDEL</h4>
-                        <p>Free delivery on orders above ₹25</p>
-                        <span>Valid today only</span>
-                    </div>
-                    <button class="apply-btn">Apply</button>
-                </div>
-
-            </div>
-        </div>
-    </div>
-</div> --}}
 
 <style>
     /* ================= SIDEBAR ================= */

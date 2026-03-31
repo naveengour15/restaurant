@@ -16,6 +16,7 @@ class InvoiceController extends Controller
 
     public function __construct(InvoiceRepositoryInterface $invoiceRepository)
     {
+        $this->middleware('check.permission:Invoices,view')->only(['index']);
         $this->invoiceRepository = $invoiceRepository;
     }
 
@@ -64,9 +65,10 @@ class InvoiceController extends Controller
         $authUser = Auth::user();
         $tenant   = $authUser->tenant;
 
-        $order = PosOrder::with(['tenant', 'customer', 'items'])
+        $order = PosOrder::with(['tenant', 'customer', 'items','transactions'])
             ->where('tenant_id', $tenant->id)
             ->findOrFail($id);
+
 
         $items = $order->items ?? collect();
 
@@ -81,6 +83,8 @@ class InvoiceController extends Controller
             'subtotal' => $order->subtotal ?? 0,
             'taxHalf' => ($order->tax ?? 0) / 2,
             'total' => $order->total ?? 0,
+            'discount' => $order->transactions->first()->discount ?? 0,
+            'pay_amount' => $order->transactions->first()->pay_amount ?? 0
         ]);
 
         return $pdf->download('order-print.pdf');

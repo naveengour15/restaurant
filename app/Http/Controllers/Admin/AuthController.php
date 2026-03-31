@@ -50,7 +50,7 @@ class AuthController extends Controller
                 ->withErrors($validator)
                 ->withInput();
         }
-
+  
         $credentials = $request->only('email', 'password');
        
         if (Auth::guard('web')->attempt($credentials, true)) {
@@ -59,27 +59,66 @@ class AuthController extends Controller
         
             // ✅ Get Role
             $role = DB::table('cr_roles')->where('id', $user->role_id)->first();
-            
-        
-            // ✅ Get Permissions (grouped)
-            $permissionsRaw = DB::table('cr_role_permissions')
-                ->where('role_id', $user->role_id)
-                ->select('module_name', 'view', 'add', 'edit', 'delete', 'import', 'export')
-                ->get();
-
-            // ✅ Convert to structured array
+          
             $permissions = [];
 
-            foreach ($permissionsRaw as $perm) {
-                $permissions[$perm->module_name] = [
-                    'view'   => $perm->view,
-                    'add'    => $perm->add,
-                    'edit'   => $perm->edit,
-                    'delete' => $perm->delete,
-                    'import' => $perm->import,
-                    'export' => $perm->export,
+            // ✅ SUPER ADMIN (role_id = 1)
+            if ($role->id == 1) {
+                $permissionsModule = [
+                    'Dashboard',
+                    'POS',
+                    'Orders',
+                    'Kitchens',
+                    'Reservation',
+                    'Categories',
+                    'Items',
+                    'Addons',
+                    'Coupons',
+                    'Tables',
+                    'Customers',
+                    'Invoices',
+                    'Payments',
+                    'Staffs',
+                    'Reports',
+                    'Store Settings',
+                    'Tax',
+                    'Print',
+                    'Payment Types',
+                    'Delivery',
+                    'Notifications'
                 ];
+                foreach ($permissionsModule as $module) {
+                    $permissions[$module] = [
+                        'view'   => 1,
+                        'add'    => 1,
+                        'edit'   => 1,
+                        'delete' => 1,
+                        'import' => 1,
+                        'export' => 1,
+                    ];
+                }
+
+            } else {
+
+                // ✅ Normal Role Permissions from DB
+                $permissionsRaw = DB::table('cr_role_permissions')
+                    ->where('role_id', $user->role_id)
+                    ->select('module_name', 'view', 'add', 'edit', 'delete', 'import', 'export')
+                    ->get();
+
+                foreach ($permissionsRaw as $perm) {
+                    $permissions[$perm->module_name] = [
+                        'view'   => $perm->view,
+                        'add'    => $perm->add,
+                        'edit'   => $perm->edit,
+                        'delete' => $perm->delete,
+                        'import' => $perm->import,
+                        'export' => $perm->export,
+                    ];
+                }
             }
+
+           
             // ✅ Store in session
             session([
                 'tenant_id' => $role->tenant_id ?? null,
