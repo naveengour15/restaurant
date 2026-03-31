@@ -386,6 +386,7 @@ $(document).on('click', '.sendToKitchen', function(){
            loadSendCard(); 
 
            loadCartQtyOnly();
+          
  $('.home01-cart-sidebar').removeClass('active');
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
@@ -1138,3 +1139,85 @@ function loadCartQtyOnly() {
 
     });
 </script>
+{{-- <script>
+    let lastNotificationId = 0;
+    let pollingInterval = null;
+    let soundAllowed = false;
+
+    // ✅ enable sound after user interaction
+    document.addEventListener('click', () => {
+        soundAllowed = true;
+    });
+
+    // 🔥 meta getter
+    function getMetaData(){
+        return {
+            receiver_type : "user",
+            tenantId : "{{ request('tenant_id') }}",
+            tableId  : "{{ request('table_id') }}",
+            qrmenu   : true  // ✅ FIX (true ❌ → 1 ✅)
+        };
+    }
+
+    // 🔊 sound function (safe)
+    function playNotificationSound(){
+        if(!soundAllowed) return;
+
+        let audio = new Audio("{{ asset('sound/bell.wav') }}");
+        audio.currentTime = 0;
+        audio.play().catch(e => console.log('Sound blocked:', e));
+    }
+
+    // 🚀 start polling ONLY when needed
+    function startNotificationListener(){
+
+        if(pollingInterval) return;
+
+        const meta = getMetaData();
+
+        // ❌ validation
+        if(!meta.tenantId || !meta.tableId || !meta.qrmenu){
+            console.log('❌ Missing required params');
+            return;
+        }
+
+        pollingInterval = setInterval(() => {
+
+            fetch(`/notification/check?tenant_id=${meta.tenantId}&table_id=${meta.tableId}&receiver_type=${meta.receiver_type}&qrmenu=${meta.qrmenu}&last_id=${lastNotificationId}`)
+            .then(res => res.json())
+            .then(res => {
+
+                console.log('API Response:', res); // 🔍 debug
+
+                if(res.status && res.data){
+
+                    console.log('🔥 New Notification', res.data);
+
+                    lastNotificationId = res.data.id;
+
+                    // 🔔 sound
+                    playNotificationSound();
+
+                    // UI update
+                    if(typeof loadNotifications === 'function'){
+                        loadNotifications();
+                    }
+
+                    // ❌ stop polling
+                    stopNotificationListener();
+                }
+
+            })
+            .catch(err => console.error(err));
+
+        }, 2000);
+    }
+
+    // 🛑 stop polling
+    function stopNotificationListener(){
+        if(pollingInterval){
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+    }
+</script> --}}

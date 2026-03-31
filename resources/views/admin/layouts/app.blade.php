@@ -60,6 +60,16 @@
         <!-- main @e -->
     </div>
     <!-- app-root @e -->
+    @php 
+    $Kitchens = 0;
+    @if(hasPermission('Kitchens'))
+    
+        $Kitchens = 1;
+    @endif
+   
+
+     @include('admin.layouts.notificationOrder')
+
    
     {{-- <script src="{{ asset('adminassets/js/bundle.js?ver=3.2.3') }}"></script>
     <script src="{{ asset('adminassets/js/scripts.js?ver=3.2.3') }}"></script>

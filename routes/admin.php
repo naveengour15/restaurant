@@ -173,6 +173,9 @@ Route::middleware(['web'])->group(function () {
         Route::post('kitchens/delay', [KitchenController::class, 'markDelay'])->name('kitchens.delay');
         Route::post('kitchens/start', [KitchenController::class, 'markStart'])->name('kitchens.start');
 
+        Route::get('/kitchen/notification/check', [KitchenController::class, 'kitchenCheck'])
+    ->name('kitchen.notification.check');
+
         //Table Reservations
         Route::get('table-reservations', [TableReservationController::class, 'index'])->name('table-reservations.index');
         Route::get('table-reservations/edit/{id}', [TableReservationController::class, 'edit'])->name('table-reservations.edit');

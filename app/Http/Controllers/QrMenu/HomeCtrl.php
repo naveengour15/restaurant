@@ -751,8 +751,11 @@ class HomeCtrl extends Controller
             'receiver_type' => 'kitchen',
             'receiver_id' => $tenantId,
 
-            'title' => 'New Order from '.$tableNo,
-            'body' => 'New order received from '.$tableNo,
+            // 'title' => 'New Order from '.$tableNo,
+            // 'body' => 'New order received from '.$tableNo,
+
+            'title' => '🍽️ New Order from ' . $tableNo,
+            'body'  => 'A new order has been placed from ' . $tableNo . '. Please start preparing it.',
 
             'data' => json_encode([
                     'cart_id' => $cart->id,
@@ -1279,6 +1282,32 @@ class HomeCtrl extends Controller
 
             'send_type' => 'app',
             'status' => 'sent',
+        ]);
+    }
+
+   public function checkNewNotification(Request $request)
+    {
+        // ✅ validation
+        if(!$request->tenant_id || !$request->table_id){
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid request'
+            ]);
+        }
+
+        $notification = Notification::where('tenant_id', $request->tenant_id)
+            // ->where('table_id', $request->table_id)
+            ->where('receiver_type', $request->receiver_type) // ✅ FIX
+            ->whereIn('notification_type', ['order_start','order_done','order_ready', 'order_received']) // ✅ FIX
+            ->where('id', '>', $request->last_id)
+            ->latest()
+            ->first();
+
+          
+
+        return response()->json([
+            'status' => true,
+            'data' => $notification
         ]);
     }
   
