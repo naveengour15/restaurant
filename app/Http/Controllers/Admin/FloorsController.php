@@ -9,9 +9,10 @@ class FloorsController extends Controller
 {
     
  protected $floorsRepository;
-
+ 
     public function __construct(FloorsRepositoryInterface $floorsRepository)
     {
+        $this->middleware('check.permission:Tables,view')->only(['index']);       
         $this->floorsRepository = $floorsRepository;
     }
 

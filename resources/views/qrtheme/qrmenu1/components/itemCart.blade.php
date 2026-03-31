@@ -26,7 +26,11 @@
             
         </div>
 
-        <div class="food-content-box">
+       
+      
+
+    </div>
+ <div class="food-content-box">
 
             {{-- <h3>{{ $item->item_name }}</h3> --}}
             <h3>
@@ -38,48 +42,7 @@
             </h3>
 
         </div>
-            {{-- <p>{{ $item->description ?? '' }}</p> --}}
-{{-- 
-           <h4 class="pricebx">
-                ₹ {{ ($item->variations && $item->variations->count()) 
-                    ? $item->variations->pluck('price')->map(function($p){
-                        return (int)$p; // 👈 decimal remove
-                    })->implode(' | ') 
-                    : 0 
-                }}
-            </h4> --}}
-
-            {{-- <div class="food-bottom-box">
-
-           <div class="food-info">
-
-                    <span class="rating">
-                        4 <i class="fa-solid fa-star"></i>
-                    </span>
-
-                    <span class="time">
-                       ⏱ {{ $item->cooking_time }} min
-                    </span>
-
-                </div> 
-
-                <button class="openItemVariant" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
-                    data-itemimg="{{ Storage::disk('s3')->url($item->image) }}"
-                    data-tenant="{{ request('tenant_id') }}"
-                    data-table="{{ request('table_id') }}"
-                    style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-                    +
-                </button>
-
-
-
-
-            </div> --}}
-
-      
-
-    </div>
-
+         
 </div>
 
 

@@ -25,6 +25,7 @@
                     
                     @php
                         $tenant = request()->tenant; 
+                        $billing = $tenant->latestBilling;
                     @endphp
 					
                     <!-- Search -->
@@ -59,8 +60,17 @@
 
                      <div class="header-item d-none d-sm-flex">
                         <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-center">
-                            <i class="icon-crown me-1"></i> {{ $tenant->system_type }}
+                            <i class="icon-crown me-1"></i> 
+                                @if ($billing)
+                                    Plan: {{ $billing->plan_name }}
+                                @else
+                                @if (optional($tenant)->id)
+                                    <a href=""
+                                        class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
+                                @endif
+                                @endif
                         </a>
+                        
                     </div>
                   
                     <!-- Report Button -->

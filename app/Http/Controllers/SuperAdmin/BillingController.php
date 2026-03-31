@@ -154,14 +154,14 @@ class BillingController extends Controller
     public function storeBilling(Request $request)
     {
         try {
-            $request->validate([
-                'contact' => 'required|digits:10|regex:/^[6-9]\d{9}$/',
-                'plan_id' => 'required',
-                'plan_duration' => 'required|in:free, monthly,quarterly,annually',
-                'free_notification' => 'required',
-                'payment_type' => 'required',
-                'pay_to' => 'required',
-            ]);
+            // $request->validate([
+            //     'contact' => 'required|digits:10|regex:/^[6-9]\d{9}$/',
+            //     'plan_id' => 'required',
+            //     'plan_duration' => 'required|in:free, monthly,quarterly,annually',
+            //     'free_notification' => 'required',
+            //     'payment_type' => 'required',
+            //     'pay_to' => 'required',
+            // ]);
 
             DB::beginTransaction();
            
@@ -184,7 +184,6 @@ class BillingController extends Controller
                 $plan->annually_offer_price = 0;
 
             }
-
 
             // Duration mapping
             $durationMap = [
