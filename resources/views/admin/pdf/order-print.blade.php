@@ -167,9 +167,18 @@
             <td>SGST (9%)</td>
             <td class="right"> {{ number_format($taxHalf, 2) }}</td>
         </tr>
+        <tr>
+            <td>Discount</td>
+            <td class="right"> - {{ number_format($discount, 2) }}</td>
+        </tr>
+        
         <tr class="bold">
             <td>Total</td>
             <td class="right"> {{ number_format($total, 2) }}</td>
+        </tr>
+        <tr class="bold">
+            <td>Paid Amount</td>
+            <td class="right"> {{ number_format($pay_amount, 2) }}</td>
         </tr>
     </table>
 

@@ -45,22 +45,27 @@
                             @endif
                            
                         </div>
+                    @elseif(strtolower($tenant->system_type) == "pos-normal")
+                        <div class="header-links d-lg-flex d-none">
+                            <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
+                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                        </div>
                     @endif
 					
                 </div>
 
                 <div class="d-flex align-items-center header-list">
+                    <div class="header-item d-none d-sm-flex">
 
                      <div class="header-item d-none d-sm-flex">
                         <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-center">
-                            <i class="icon-crown me-1"></i> Plan Name
+                            <i class="icon-crown me-1"></i> {{ $tenant->system_type }}
                         </a>
                     </div>
                   
 
                     <!-- Report Button -->
                     @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
-                  
                         @if(hasPermission('Reports'))
                         <div class="header-item d-none d-sm-flex">
                             <a href="earning-report" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">

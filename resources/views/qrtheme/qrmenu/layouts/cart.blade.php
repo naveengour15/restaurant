@@ -1,3 +1,5 @@
+
+    <script src="{{ asset('qrmenu/js/jquery.min.js') }}"></script>
 <script>
 const cartQtyUpdateUrl = "{{ route('cart.qty-update') }}";
 const cartDeleteUrl = "{{ route('cart.item.delete') }}";
