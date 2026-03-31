@@ -178,7 +178,7 @@
 									    <li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
 
-								@elseif(strtolower($tenant->system_type) == "menu")
+								    @elseif(strtolower($tenant->system_type) == "menu")
 									    <li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
 										<li><a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.index') ? 'active' : '' }}"><i class="icon-list-todo"></i><span>Orders</span></a></li>
 										<li><a href="{{ route('admin.kitchens.index') }}" class="{{ request()->routeIs('admin.kitchens.index') ? 'active' : '' }}"><i class="icon-drumstick"></i><span>Kitchen</span></a></li>

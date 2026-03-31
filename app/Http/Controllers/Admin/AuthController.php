@@ -58,36 +58,20 @@ class AuthController extends Controller
             $user = Auth::user();
         
             // ✅ Get Role
-            $role = DB::table('cr_roles')->where('id', $user->role_id)->first();
-          
+            //$role = DB::table('cr_roles')->where('id', $user->role_id)->first();
+            $role = DB::table('cr_staff_roles')->where('id', $user->role_id)->first();
             $permissions = [];
 
             // ✅ SUPER ADMIN (role_id = 1)
-            if ($role->id == 1) {
-                $permissionsModule = [
-                    'Dashboard',
-                    'POS',
-                    'Orders',
-                    'Kitchens',
-                    'Reservation',
-                    'Categories',
-                    'Items',
-                    'Addons',
-                    'Coupons',
-                    'Tables',
-                    'Customers',
-                    'Invoices',
-                    'Payments',
-                    'Staffs',
-                    'Reports',
-                    'Store Settings',
-                    'Tax',
-                    'Print',
-                    'Payment Types',
-                    'Delivery',
-                    'Notifications'
-                ];
-                foreach ($permissionsModule as $module) {
+            if ($role->name == 'Admin') {
+                $modules = DB::table('modules')
+                    ->where('pannel', 'Admin')
+                    ->orderBy('id', 'asc')
+                    ->pluck('name'); // ✅ better than get()
+
+                $permissions = [];
+
+                foreach ($modules as $module) {
                     $permissions[$module] = [
                         'view'   => 1,
                         'add'    => 1,

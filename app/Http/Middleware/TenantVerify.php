@@ -22,6 +22,8 @@ class TenantVerify
         }else {
             $tenant = Tenant::where('user_id', $request->user()->id)->first();
         }
+
+         //print_r($tenant);die;
         
         if ($tenant) {
             $request->merge(['tenant' => $tenant]);

@@ -12,6 +12,7 @@ class SubCategoryController extends Controller
 
     public function __construct(SubCategoryRepositoryInterface $subCategoryRepository)
     {
+        $this->middleware('check.permission:Categories,view')->only(['index']); 
         $this->subCategoryRepository = $subCategoryRepository;
     }
 

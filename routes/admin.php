@@ -217,12 +217,12 @@ Route::middleware(['web'])->group(function () {
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
-    //Exports Reports routes
+      //Exports Reports routes
       Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
       Route::get('/export-sales', [OrderController::class, 'exportSalesReport'])->name('sales.export');
       Route::get('/export-customer', [OrderController::class, 'exportCustomerReport'])->name('customer.export');
-      // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+      
 
       
       //Sub Category
@@ -240,16 +240,6 @@ Route::middleware(['web'])->group(function () {
       Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
       Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
 
-      // Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
-      // Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
-      // Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
-      // Route::post('/home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
-      // Route::post('/home-banners/delete/{id}', [HomeBannerController::class, 'delete'])->name('home_banners.delete');
-      // Route::get('/home-banners/show/{id}', [HomeBannerController::class, 'show'])->name('home_banners.show');
-      // Route::get('/get-subcategories/{category_id}', [HomeBannerController::class, 'getSubCategories']);
-   
-      // Route::post('/category/status/{id}', [HomeBannerController::class, 'statusUpdate'])->name('home_banners.status.update');
-   
       Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
       Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
       Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
