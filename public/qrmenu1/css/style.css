@@ -365,22 +365,23 @@ padding: 15px 18px 30px 18px;
 }
 .priceop{
         position: absolute;
-    top: 0;
-    padding: 2px 14px;
-    background: var(--primary);
+    top: 11;
+    padding: 2px 7px;
+    background: #363636;
     color: #fff;
-    border-radius: 0 0 20px 0;
-     font-size: 13px;
+    border-radius: 0 20px 20px 0;
+     font-size: 11px;
+     font-weight: bold;
 }
 .timingcokk{
     position: absolute;
-    top: 0;
-    padding: 2px 9px;
-    background: var(--primary);
+    top: 11px;
+    padding: 2px 7px;
+    background: #363636;
     color: #fff;
-    border-radius: 0 0 0 20px;
+    border-radius: 20px 0 0 20px;
     right: 0;
-    font-size: 13px;
+    font-size: 11px;
 }
 .food-card .food-img img {
     width: 100%;
@@ -389,11 +390,24 @@ padding: 15px 18px 30px 18px;
        height: 130px;
 }
 
-.food-card .food-content-box {
+.food-content-box {
     /* padding: 9px; */
+        font-size: 12px;
+    padding: 0 15px;
+        z-index: 9;
+    position: relative;
+}
+.food-content-box h3{
+        font-size: 12px;
+    text-align: center;
+    background: var(--primary);
+    border-radius: 20px;
+    color: #fff;
+    padding: 5px;
+    margin-top: -11px;
 }
 
-.food-card .food-content-box h3 {
+/* .food-card .food-content-box h3 {
     font-weight: 500;
     font-size: 12px;
     color: #3E2823;
@@ -402,7 +416,7 @@ padding: 15px 18px 30px 18px;
     background: var(--primary);
     padding: 3px 0;
     color: #fff;
-}
+} */
 
 .food-card .food-content-box p {
     font-weight: 300;

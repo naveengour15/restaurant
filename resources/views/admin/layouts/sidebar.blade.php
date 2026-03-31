@@ -96,9 +96,7 @@
 										@if(hasPermission('Coupons'))
 										<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>
 										@endif
-										@if(hasPermission('Banner'))
-										<li><a href="{{ route('admin.banner.index') }}" class="{{ request()->routeIs('admin.banner.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Banners</span></a></li>
-										@endif
+										
 									@endif
 									
 									@if(hasPermission('Tables') || hasPermission('Customers')|| hasPermission('Invoices') )
@@ -130,9 +128,13 @@
 									
 									@endif
 
-									@if(hasPermission('Inventory') || hasPermission('POS') || hasPermission('Reports'))
+									@if(hasPermission('Inventory'))
 										<li class="menu-title"><span>Inventory System</span></li>
 							
+										
+										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
+										<li><a href="{{ route('admin.inventory.stock') }}" class="{{ request()->routeIs('admin.inventory.stock') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
+										
 									
 										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
 									<li><a href="{{ route('admin.inventory-items.index') }}" class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i class="icon-box"></i><span>Inventory Items</span></a></li>
@@ -154,14 +156,19 @@
 									@endif
 									
 									<li class="menu-title"><span>Analytics</span></li>
+									@if(hasPermission('Banner'))
+										<li><a href="{{ route('admin.banner.index') }}" class="{{ request()->routeIs('admin.banner.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Banners</span></a></li>
+									@endif
+									@if(hasPermission('Home Banner'))
 									<li><a href="{{ route('admin.home_banners.index') }}" class="{{ request()->routeIs('admin.home_banners.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Home Banners</span></a></li>
-
+									@endif
+									@if(hasPermission('Floors'))
 									<li><a href="{{ route('admin.floors.index') }}" class="{{ request()->routeIs('admin.floors.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Floor</span></a></li>
-								
-									<li><a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Tables</span></a></li>
+									@endif
+									{{-- <li><a href="{{ route('admin.tables.index') }}" class="{{ request()->routeIs('admin.tables.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Tables</span></a></li>
 									<li><a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.index') ? 'active' : '' }}"><i class="icon-user-round"></i><span>Customers</span></a></li>
 									<li><a href="{{ route('admin.invoices.index') }}" class="{{ request()->routeIs('admin.invoices.index') ? 'active' : '' }}"><i class="icon-file-spreadsheet"></i><span>Invoices</span></a></li>
-									{{-- <li><a href="payments.html"><i class="icon-badge-dollar-sign"></i><span>Payments</span></a></li> --}}
+									 <li><a href="payments.html"><i class="icon-badge-dollar-sign"></i><span>Payments</span></a></li> 
 							
 									<li class="menu-title"><span>Team Control</span></li>
 									<li><a href="{{ route('admin.staffs.index') }}" class="{{ request()->routeIs('admin.staffs.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Staffs</span></a></li>
@@ -170,13 +177,13 @@
 						
 									<li class="menu-title"><span>Configurations</span></li>
 									<li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
-									<li><a href="{{ route('admin.tax-settings.index') }}"><i class="icon-diamond-percent"></i><span>Tax</span></a></li>
+									<li><a href="{{ route('admin.tax-settings.index') }}"><i class="icon-diamond-percent"></i><span>Tax</span></a></li> --}}
 									{{-- <li><a href="print-settings.html"><i class="icon-printer"></i><span>Print</span></a></li> --}}
 									{{-- <li><a href="payment-settings.html"><i class="icon-circle-dollar-sign"></i><span>Payment Types</span></a></li> --}}
 									{{-- <li><a href="delivery-settings.html"><i class="icon-bike"></i><span>Delivery</span></a></li> --}}
 									{{-- <li><a href="notifications-settings.html"><i class="icon-bell"></i><span>Notifications</span></a></li> --}}
-									
-									@elseif(strtolower($tenant->system_type) == "pos-normal")
+								
+								@elseif(strtolower($tenant->system_type) == "pos-normal")
 									    <li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
 

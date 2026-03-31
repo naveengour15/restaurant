@@ -31,7 +31,11 @@ class ModuleSeeder extends Seeder
             'Print',
             'Payment Types',
             'Delivery',
-            'Notifications'
+            'Notifications',
+            'Banner',
+            'Home Banner',
+            'Floors',
+            'Inventory',
         ];
 
         foreach ($modules as $module) {

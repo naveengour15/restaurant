@@ -58,12 +58,11 @@ class AuthController extends Controller
             $user = Auth::user();
         
             // ✅ Get Role
-            //$role = DB::table('cr_roles')->where('id', $user->role_id)->first();
             $role = DB::table('cr_staff_roles')->where('id', $user->role_id)->first();
             $permissions = [];
-
-            // ✅ SUPER ADMIN (role_id = 1)
-            if ($role->name == 'Admin') {
+           
+            // ✅ SUPER ADMIN
+            if (!empty($role) && $role->name === 'Admin') {
                 $modules = DB::table('modules')
                     ->where('pannel', 'Admin')
                     ->orderBy('id', 'asc')
@@ -87,9 +86,11 @@ class AuthController extends Controller
                 // ✅ Normal Role Permissions from DB
                 $permissionsRaw = DB::table('cr_role_permissions')
                     ->where('role_id', $user->role_id)
+                    ->where('view', 1)
                     ->select('module_name', 'view', 'add', 'edit', 'delete', 'import', 'export')
                     ->get();
-
+                  
+                  
                 foreach ($permissionsRaw as $perm) {
                     $permissions[$perm->module_name] = [
                         'view'   => $perm->view,
