@@ -49,4 +49,16 @@ class TaxController extends Controller
         return response()->json($response);
     }
 
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $details = $this->taxRepository->toggleStatus($id);
+
+        if (!$details) {
+            return back()->with('error', 'Tax not found');
+        }
+
+        return back()->with('success', 'Status updated successfully');
+    }
+
 }

@@ -17,6 +17,7 @@ class CrGstTax extends Model
         'name',
         'percentage',
         'type',
+        'status',
         'updated_by_id',
         'updated_by_name',
         'updated_by_role_id',

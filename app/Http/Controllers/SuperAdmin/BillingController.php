@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\Billing;
 use App\Models\CrPlan;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -218,7 +219,14 @@ class BillingController extends Controller
 
             $payableAmount = $offerAmount ?? $planAmount;
 
-           
+           $chechTenant = Tenant::where('phone',$request->contact)->first();
+
+            $tenantId =null;
+            if(!empty($chechTenant))
+            {
+              $tenantId =  $chechTenant->id;
+            }
+
             // Insert payment record
             $payment = Payment::create([
                 'plan_id'   => $plan->id,
@@ -233,6 +241,7 @@ class BillingController extends Controller
             }
             $data = [
                 'payment_table_id' => $payment->id,
+                'tenant_id'        => $tenantId,
                 'contact'          => $request->contact,
                 'plan_id'          => $plan->id,
                 'plan_name'        => $plan->plan_name,

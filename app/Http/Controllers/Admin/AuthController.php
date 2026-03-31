@@ -121,10 +121,11 @@ class AuthController extends Controller
            
             // ✅ Store in session
             session([
-                'tenant_id' => $role->tenant_id ?? null,
+                'tenant_id' => $user->tenant_id ?? null,
                 'role_name' => $role->name ?? null,
                 'permissions' => $permissions,
             ]);
+
             
             return redirect()->route('admin.dashboard');
         }
@@ -134,6 +135,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

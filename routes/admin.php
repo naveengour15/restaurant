@@ -162,9 +162,10 @@ Route::middleware(['web'])->group(function () {
         //Tax setting
         Route::get('tax-settings', [TaxController::class, 'index'])->name('tax-settings.index');
         Route::get('tax-settings/edit/{id}', [TaxController::class, 'edit'])->name('tax-settings.edit');
-        Route::post('tax-settings/store', [TaxController::class, 'store'])->name('tax-settings.store');
+        // Route::post('tax-settings/store', [TaxController::class, 'store'])->name('tax-settings.store');
         Route::post('tax-settings/update/{id}', [TaxController::class, 'update'])->name('tax-settings.update');
-        Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
+        // Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
+        Route::post('tax-settings/status/{id}', [TaxController::class, 'statusUpdate'])->name('tax-settings.status.update');
 
         //Kitchens
         Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');

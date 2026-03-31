@@ -85,4 +85,9 @@ class Tenant extends Model
         return $this->hasMany(TableReservation::class, 'tenant_id');
     }
 
+    public function latestBilling()
+    {
+        return $this->hasOne(Billing::class, 'tenant_id', 'id')->latestOfMany(); // latest record automatically
+    }
+
 }
