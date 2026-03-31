@@ -51,9 +51,19 @@ use App\Repositories\SuperAdmin\UserRepositoryInterface;
 use App\Repositories\Admin\SubCategoryRepository;
 use App\Repositories\Admin\SubCategoryRepositoryInterface;
 
+use App\Repositories\Admin\FloorsRepository;
+use App\Repositories\Admin\FloorsRepositoryInterface;
+
+use App\Repositories\Admin\HomeBannerRepository;
+use App\Repositories\Admin\HomeBannerRepositoryInterface;
+
 use App\Repositories\Admin\BannerRepository;
 use App\Repositories\Admin\BannerRepositoryInterface;
+use App\Repositories\Admin\InventoryCategoryRepository;
+use App\Repositories\Admin\InventoryCategoryRepositoryInterface;
 
+use App\Repositories\SuperAdmin\ThemeRepository;
+use App\Repositories\SuperAdmin\ThemeRepositoryInterface;
 
 
 
@@ -167,11 +177,29 @@ class AppServiceProvider extends ServiceProvider
             SubCategoryRepository::class
         );
 
+        $this->app->bind(
+            FloorsRepositoryInterface::class,
+            FloorsRepository::class
+        );
+
+        $this->app->bind(
+            HomeBannerRepositoryInterface::class,
+            HomeBannerRepository::class
+        );
           $this->app->bind(
             BannerRepositoryInterface::class,
             BannerRepository::class
         );
+
+        $this->app->bind(
+        InventoryCategoryRepositoryInterface::class,
+        InventoryCategoryRepository::class
+    );
         
+        $this->app->bind(
+            ThemeRepositoryInterface::class,
+            ThemeRepository::class
+        );
 
     }
 

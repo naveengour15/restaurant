@@ -23,6 +23,8 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SubCategoryController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
+use App\Http\Controllers\Admin\HomeBannerController;
+use App\Http\Controllers\Admin\InventoryCategoryController;
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
 use App\Models\Tenant;
@@ -215,12 +217,12 @@ Route::middleware(['web'])->group(function () {
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
 
-    //Exports Reports routes
+      //Exports Reports routes
       Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
       Route::get('/export-sales', [OrderController::class, 'exportSalesReport'])->name('sales.export');
       Route::get('/export-customer', [OrderController::class, 'exportCustomerReport'])->name('customer.export');
-      // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+      
 
       
       //Sub Category
@@ -231,10 +233,21 @@ Route::middleware(['web'])->group(function () {
       Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
      
 
-      // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');
+      Route::get('floors/edit/{id}', [FloorsController::class, 'edit'])->name('floors.edit');
+      Route::post('floors/store', [FloorsController::class, 'store'])->name('floors.store');
+      Route::post('floors/update/{id}', [FloorsController::class, 'update'])->name('floors.update');
+      Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
+      Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
+
+      Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
+      Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
+      Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
+      Route::post('/home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
+      Route::post('/home-banners/delete/{id}', [HomeBannerController::class, 'delete']) ->name('home_banners.delete');
+      Route::post('home-banners/status-update/{id}', [HomeBannerController::class, 'statusUpdate'])->name('admin.home_banners.status.update');
+    
       
-      //Bannner 
-      // Banner List
       Route::get('/banner', [BannerController::class, 'index'])->name('banner.index');
       Route::post('/banner/store', [BannerController::class, 'store'])->name('banner.store');
       Route::get('/banner/edit/{id}', [BannerController::class, 'edit'])->name('banner.edit');
@@ -242,6 +255,14 @@ Route::middleware(['web'])->group(function () {
       Route::post('/banner/delete/{id}', [BannerController::class, 'delete']) ->name('banner.delete');
       Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
       Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
+
+      // Inventory Category Routes
+      Route::get('inventory', [InventoryCategoryController::class, 'index'])->name('inventory.index');
+      Route::get('inventory/edit/{id}', [InventoryCategoryController::class, 'edit'])->name('inventory.edit');
+      Route::post('inventory/store', [InventoryCategoryController::class, 'store'])->name('inventory.store');
+      Route::post('inventory/update/{id}', [InventoryCategoryController::class, 'update'])->name('inventory.update');
+      Route::post('inventory/delete/{id}', [InventoryCategoryController::class, 'destroy'])->name('inventory.destroy');
+      Route::post('inventory/status/{id}', [InventoryCategoryController::class, 'statusUpdate'])->name('inventory.status.update');
 
     
     });

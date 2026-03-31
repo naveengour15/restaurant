@@ -12,6 +12,7 @@ class TableReservationController extends Controller
 
     public function __construct(TableReservationRepositoryInterface $tableReservation)
     {
+        $this->middleware('check.permission:Tables,view')->only(['index']);   
         $this->tableReservation = $tableReservation;
     }
 

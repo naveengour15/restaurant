@@ -12,6 +12,7 @@ class TaxController extends Controller
 
     public function __construct(TaxRepositoryInterface $taxRepository)
     {
+        $this->middleware('check.permission:Tax,view')->only(['index']);   
         $this->taxRepository = $taxRepository;
     }
 
