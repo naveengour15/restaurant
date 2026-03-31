@@ -25,6 +25,8 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Controllers\Admin\InventoryCategoryController;
+
+
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
 use App\Models\Tenant;
@@ -264,7 +266,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('inventory/delete/{id}', [InventoryCategoryController::class, 'destroy'])->name('inventory.destroy');
       Route::post('inventory/status/{id}', [InventoryCategoryController::class, 'statusUpdate'])->name('inventory.status.update');
 
-    
+     
     });
   });
   

@@ -128,11 +128,11 @@
 									
 									@endif
 
-									@if(hasPermission('Inventory') || hasPermission('POS') || hasPermission('Reports'))
+									@if(hasPermission('Inventory'))
 										<li class="menu-title"><span>Inventory System</span></li>
-							
 										
 										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
+										<li><a href="{{ route('admin.inventory.stock') }}" class="{{ request()->routeIs('admin.inventory.stock') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
 										
 									
 									@endif
