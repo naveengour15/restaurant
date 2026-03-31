@@ -89,11 +89,10 @@
             <div class="form-group">
                 <label>Plan For</label>
                 <select name="plan_for" class="form-control" required>
-                    <option value="website">Website</option>
-                    <option value="menu">Menu</option>
-                    <option value="pos">Pos</option>
-                    <option value="pos-normal">Pos-Normal</option>
-
+                    <option value="website" {{ $plan->plan_for == 'website' ? 'selected' : '' }}>Website</option>
+                    <option value="menu" {{ $plan->plan_for == 'menu' ? 'selected' : '' }}>Menu</option>
+                    <option value="pos" {{ $plan->plan_for == 'pos' ? 'selected' : '' }}>Pos</option>
+                    <option value="pos-normal" {{ $plan->plan_for == 'website' ? 'pos-normal' : '' }}>Pos-Normal</option>
                 </select>
             </div>
 

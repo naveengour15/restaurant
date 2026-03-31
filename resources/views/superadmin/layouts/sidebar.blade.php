@@ -65,6 +65,11 @@
                                     <span class="nk-menu-text">Plans</span>
                                 </a>
                             </li>
+                             <li class="nk-menu-item">
+                                <a href="{{ route('superadmin.billinghistory.index') }}" class="nk-menu-link">
+                                    <span class="nk-menu-text">Plan Billing History</span>
+                                </a>
+                            </li>
                         </ul>
                     </li>
                 </ul>
