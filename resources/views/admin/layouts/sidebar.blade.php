@@ -129,6 +129,17 @@
 										@endif
 									
 									@endif
+
+									{{-- @if(hasPermission('Inventory') || hasPermission('POS') || hasPermission('Reports'))
+										<li class="menu-title"><span>Inventory System</span></li>
+							
+										@if(hasPermission(''))
+										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Staffs</span></a></li>
+										@endif	
+									
+									@endif --}}
+
+
 									@if(hasPermission('Store Settings')  || hasPermission('tax'))
 									
 										<li class="menu-title"><span>Configurations</span></li>		
