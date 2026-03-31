@@ -23,7 +23,7 @@ class CheckSystemAccess
 
         //plan expiry date check
         $currentController = class_basename($request->route()->getController());
-        if (!$billing || today()->gt($billing->plan_end_date)) {
+       /* if (!$billing || today()->gt($billing->plan_end_date)) {
 
             // $allowedControllers = ['PriceController'];
 
@@ -31,7 +31,7 @@ class CheckSystemAccess
             //     return $next($request);
             // }
             return redirect()->route('admin.login')->withErrors(['credential_error' => 'Your plan has expired or you have no any plan']);
-        }
+        } */
 
         // Allow dashboard
         if ($request->routeIs('dashboard')) {
