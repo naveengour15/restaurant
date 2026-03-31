@@ -66,12 +66,6 @@
 
                     <!-- Report Button -->
                     @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
-                    <div class="header-item d-none d-sm-flex">
-                        <a href="{{ route('admin.reports.index') }}" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
-                            <i class="icon-chart-column-stacked fs-16"></i><span class="position-absolute report-badge bg-success"></span>
-                        </a>
-                    </div>
-                  
                         @if(hasPermission('Reports'))
                         <div class="header-item d-none d-sm-flex">
                             <a href="earning-report" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
