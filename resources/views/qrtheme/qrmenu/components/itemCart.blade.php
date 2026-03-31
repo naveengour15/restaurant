@@ -3,6 +3,16 @@
     // print_r($item);
     // die;
     // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
+    $itemImage = asset('adminAssests/imgfood/food-1.png');
+
+    if (isset($item->image) && trim($item->image) !== '') {
+        try {
+            $itemImage = Storage::disk('s3')->url($item->image);
+        } catch (\Exception $e) {
+            $itemImage = asset('adminAssests/imgfood/food-1.png');
+        }
+    }
+
 @endphp
 
 <div>
@@ -10,9 +20,7 @@
     <div class="food-card">
 
         <div class="food-img">
-            {{-- <img src="{{ $imageSrc }}" alt="{{ $item->item_name }}"> --}}
-<img src="{{ Storage::disk('s3')->url($item->image) }}" alt="{{ $item->item_name }}">
-            
+            <img src="{{ $itemImage }}" alt="{{ $item->item_name }}">
         </div>
 
         <div class="food-content-box">
@@ -32,7 +40,7 @@
            <h4 class="pricebx">
                 ₹ {{ ($item->variations && $item->variations->count()) 
                     ? $item->variations->pluck('price')->map(function($p){
-                        return (int)$p; // 👈 decimal remove
+                        return (int)$p; //  decimal remove
                     })->implode(' | ') 
                     : 0 
                 }}
@@ -68,7 +76,9 @@
                 </div> --}}
 
                 <button class="openItemVariant" data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
-                    data-itemimg="{{ Storage::disk('s3')->url($item->image) }}"
+                    {{-- data-itemimg="{{ Storage::disk('s3')->url($item->image) }}" --}}
+              
+                          data-itemimg="{{ $itemImage }}"
                     data-tenant="{{ request('tenant_id') }}"
                     data-table="{{ request('table_id') }}"
                     style="background-color:#fc6100; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;">

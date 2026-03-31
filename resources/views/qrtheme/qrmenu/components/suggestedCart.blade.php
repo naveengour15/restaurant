@@ -1,7 +1,9 @@
 @php
-$imageSrc = $suggest->image 
-    ? asset('items/' . $suggest->image) 
-    : asset('adminAssests/imgfood/food-1.png');
+
+
+      $imageSrc = !empty($suggest->image)
+        ? Storage::disk('s3')->url($suggest->image)
+        : asset('adminAssests/imgfood/food-1.png');
 @endphp
 
 <div class="food-card">
