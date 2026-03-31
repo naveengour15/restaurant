@@ -35,7 +35,7 @@ class ModuleSeeder extends Seeder
             'Banner',
             'Home Banner',
             'Floors',
-            'Inventory', 
+            'Inventory',
         ];
 
         foreach ($modules as $module) {
