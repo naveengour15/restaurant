@@ -393,6 +393,8 @@ padding: 15px 18px 30px 18px;
     /* padding: 9px; */
         font-size: 12px;
     padding: 0 15px;
+        z-index: 99999;
+    position: relative;
 }
 .food-content-box h3{
         font-size: 12px;
