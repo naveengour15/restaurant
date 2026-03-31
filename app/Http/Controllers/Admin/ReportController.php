@@ -16,6 +16,7 @@ class ReportController extends Controller
 
     public function __construct(ReportRepositoryInterface $reportRepository)
     {
+        $this->middleware('check.permission:Reports,view')->only(['index']);   
         $this->reportRepository = $reportRepository;
     }
 

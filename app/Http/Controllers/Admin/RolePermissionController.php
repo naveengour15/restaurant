@@ -12,6 +12,7 @@ class RolePermissionController extends Controller
 
     public function __construct(RolePermissionRepositoryInterface $rolePermissionRepository)
     {
+        $this->middleware('check.permission:POS,view')->only(['index']);   
         $this->rolePermissionRepository = $rolePermissionRepository;
     }
 

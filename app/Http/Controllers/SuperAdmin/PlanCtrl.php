@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use App\Models\EcomBilling;
+use App\Models\Billing;
 use App\Models\CrPlan;
 use App\Models\CrPlanDetail;
 use App\Models\Payment;
@@ -38,7 +38,6 @@ class PlanCtrl extends Controller
             'sms' => 'nullable|integer|min:0',
             'email' => 'nullable|integer|min:0',
             'whatsapp' => 'nullable|integer|min:0',
-
             // 'plan_services'          => 'required|array',
         ]);
 
@@ -122,15 +121,14 @@ class PlanCtrl extends Controller
     {
         $search = $request->input('search');
 
-        $billinghistory = EcomBilling::with('tenant')
+        $billinghistory = Billing::with('tenant')
             ->when($search, function ($query) use ($search) {
                 $query->whereHas('tenant', function ($tenantQuery) use ($search) {
-                    $tenantQuery->where('name', 'like', '%'.$search.'%')
-                        ->orWhere('phone', 'like', '%'.$search.'%');
+                    $tenantQuery->where('name', 'like', '%'.$search.'%');
                 })
-                    ->orWhere('plan_name', 'like', '%'.$search.'%')
-                    ->orWhere('plan_type', 'like', '%'.$search.'%')
-                    ->orWhere('plan_amount', 'like', '%'.$search.'%');
+                ->orWhere('contact', 'like', '%'.$search.'%')
+                ->orWhere('plan_name', 'like', '%'.$search.'%')
+                ->orWhere('plan_amount', 'like', '%'.$search.'%');
             })
             ->orderBy('id', 'desc')
             ->paginate(10);
@@ -140,14 +138,14 @@ class PlanCtrl extends Controller
         return view('superadmin.billinghistory.index', compact('billinghistory'));
     }
 
-    //     public function planDetails()
-    // {
-    //     $websitePlans = CrPlanDetail::where('plan_detail_type', 'website')->get();
-    //     $videoPlans   = CrPlanDetail::where('plan_detail_type', 'video')->get();
-    //     $plans        = CrPlan::all();
+   /* public function planDetails()
+    {
+        $websitePlans = CrPlanDetail::where('plan_detail_type', 'website')->get();
+        $videoPlans   = CrPlanDetail::where('plan_detail_type', 'video')->get();
+        $plans        = CrPlan::all();
 
-    //     return view('superadmin.plan.plandetails', compact('websitePlans', 'videoPlans', 'plans'));
-    // }
+        return view('superadmin.plan.plandetails', compact('websitePlans', 'videoPlans', 'plans'));
+    } */
 
     public function planDetails()
     {

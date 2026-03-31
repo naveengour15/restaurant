@@ -120,7 +120,10 @@ class UserRepository implements UserRepositoryInterface
             ];
 
             $tenant = Tenant::create($data);
-
+            
+            $userdata['tenant_id'] = $tenant->id;
+            $user->update($userdata);
+            
             if ($request->hasFile('qrcodeimage')) {
                 // $file = $request->file('images');
 

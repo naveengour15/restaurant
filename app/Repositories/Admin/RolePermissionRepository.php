@@ -17,32 +17,10 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
     public function __construct(ActionLogRepository $actionLogRepository)
     {
         $this->actionLogRepository = $actionLogRepository;
-        $this->modules =  [
-            'Dashboard',
-            'POS',
-            'Orders',
-            'Kitchens',
-            'Reservation',
-            'Categories',
-            'Items',
-            'Addons',
-            'Coupons',
-            'Tables',
-            'Customers',
-            'Invoices',
-            'Payments',
-            'Staffs',
-            'Reports',
-            'Store Settings',
-            'Tax',
-            'Print',
-            'Payment Types',
-            'Delivery',
-            'Notifications',
-            'Banner',
-            'Home Banner',
-            'Floor'
-        ];
+        $this->modules =   DB::table('modules')
+                    ->where('pannel', 'Admin')
+                    ->orderBy('id', 'asc')
+                    ->pluck('name');
 
         $this->permissionColumnsWithName = [
             'view'   => 'View',

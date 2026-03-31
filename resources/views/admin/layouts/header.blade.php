@@ -63,7 +63,6 @@
                         </a>
                     </div>
                   
-
                     <!-- Report Button -->
                     @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
                         @if(hasPermission('Reports'))

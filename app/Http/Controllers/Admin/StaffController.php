@@ -12,6 +12,7 @@ class StaffController extends Controller
 
     public function __construct(StaffRepositoryInterface $staffRepository)
     {
+        $this->middleware('check.permission:Staffs,view')->only(['index']); 
         $this->staffRepository = $staffRepository;
     }
 
