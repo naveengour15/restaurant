@@ -58,6 +58,8 @@ use App\Repositories\Admin\HomeBannerRepository;
 use App\Repositories\Admin\HomeBannerRepositoryInterface;
 use App\Repositories\Admin\BannerRepository;
 use App\Repositories\Admin\BannerRepositoryInterface;
+use App\Repositories\Admin\InventoryCategoryRepository;
+use App\Repositories\Admin\InventoryCategoryRepositoryInterface;
 
 
 
@@ -185,6 +187,11 @@ class AppServiceProvider extends ServiceProvider
             BannerRepositoryInterface::class,
             BannerRepository::class
         );
+
+        $this->app->bind(
+        InventoryCategoryRepositoryInterface::class,
+        InventoryCategoryRepository::class
+    );
         
 
     }

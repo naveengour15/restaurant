@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\SubCategoryController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Controllers\Admin\HomeBannerController;
+use App\Http\Controllers\Admin\InventoryCategoryController;
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
 use App\Models\Tenant;
@@ -264,6 +265,14 @@ Route::middleware(['web'])->group(function () {
       Route::post('/banner/delete/{id}', [BannerController::class, 'delete']) ->name('banner.delete');
       Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
       Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
+
+      // Inventory Category Routes
+      Route::get('inventory', [InventoryCategoryController::class, 'index'])->name('inventory.index');
+      Route::get('inventory/edit/{id}', [InventoryCategoryController::class, 'edit'])->name('inventory.edit');
+      Route::post('inventory/store', [InventoryCategoryController::class, 'store'])->name('inventory.store');
+      Route::post('inventory/update/{id}', [InventoryCategoryController::class, 'update'])->name('inventory.update');
+      Route::post('inventory/delete/{id}', [InventoryCategoryController::class, 'destroy'])->name('inventory.destroy');
+      Route::post('inventory/status/{id}', [InventoryCategoryController::class, 'statusUpdate'])->name('inventory.status.update');
 
     
     });
