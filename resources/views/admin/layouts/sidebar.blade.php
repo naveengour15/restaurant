@@ -133,11 +133,13 @@
 									@if(hasPermission('Inventory') || hasPermission('POS') || hasPermission('Reports'))
 										<li class="menu-title"><span>Inventory System</span></li>
 							
-										
-										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
-										
 									
+										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
+									<li><a href="{{ route('admin.inventory-items.index') }}" class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i class="icon-box"></i><span>Inventory Items</span></a></li>
+
 									@endif
+
+
 
 
 									@if(hasPermission('Store Settings')  || hasPermission('tax'))
