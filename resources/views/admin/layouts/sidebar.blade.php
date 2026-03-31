@@ -177,7 +177,6 @@
 									    <li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
 									@endif
 									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
-								@endif
 									
 								</ul>
 							</div>
