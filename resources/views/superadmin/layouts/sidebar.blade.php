@@ -67,6 +67,13 @@
                             </li>
                         </ul>
                     </li>
+
+                    <li class="nk-menu-item">
+                        <a href="{{ route('superadmin.theme.index') }}" class="nk-menu-link">
+                            <span class="nk-menu-icon"><em class="icon ni ni-users-fill"></em></span>
+                            <span class="nk-menu-text">Theme</span>
+                        </a>
+                    </li>
                 </ul>
                 <!-- .nk-menu -->
             </div>

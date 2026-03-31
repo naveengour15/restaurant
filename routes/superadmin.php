@@ -6,6 +6,7 @@ use App\Http\Controllers\SuperAdmin\AuthController;
 use App\Http\Controllers\SuperAdmin\WebEnquiryController;
 use App\Http\Controllers\SuperAdmin\UserCtrl;
 use App\Http\Controllers\SuperAdmin\PlanCtrl;
+use App\Http\Controllers\SuperAdmin\themeController;
 
 
 Route::middleware(['web'])->group(function () {
@@ -34,6 +35,6 @@ Route::middleware(['web'])->group(function () {
       Route::put('/payment-option/{id}', [UserCtrl::class, 'changeStatus'])->name('users.payment_option.update');
       Route::put('/store-status/{id}', [UserCtrl::class, 'changeStoreStatus'])->name('users.store_status.update');
 
-
+      Route::resource('theme', themeController::class);
     });
 });
