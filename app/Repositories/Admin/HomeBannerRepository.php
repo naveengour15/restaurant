@@ -182,7 +182,8 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
             'msg' => 'Banner created successfully'
         ];
     }
-
+	
+	
     public function edit($id)
     {
         $banner = HomeBanner::find($id);
@@ -213,8 +214,6 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
 
         $banner->name = $request->name;
         $banner->category_id = $request->category_id;
-        // $banner->start_time = $request->start_time;
-        // $banner->end_time = $request->end_time;
 
         if ($request->hasFile('image')) {
             $file = $request->file('image');
@@ -228,7 +227,7 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
 
             $img->toWebp(90);
 
-            $path = "chalorestaurant/banners/".$imageName;
+            $path = "chalorestaurant/home-banners/".$imageName;
 
             Storage::disk('s3')->put($path, (string) $img->encode(), [
                 'visibility' => 'public',
@@ -277,21 +276,5 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
             'msg' => 'Status updated successfully'
         ];
     }
-    public function getCategoryTime(Request $request,$id)
-    {
-        $cat = CrCategory::select('start_time','end_time')->find($id);
-
-        if (!$cat) {
-            return [
-                'status' => 'error',
-                'msg' => 'Category not found'
-            ];
-        }
-
-        return [
-            'status' => 'success',
-            // 'start_time' => $cat->start_time,
-            // 'end_time' => $cat->end_time
-        ];
-    }
+   
 }

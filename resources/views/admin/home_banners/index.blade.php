@@ -9,7 +9,7 @@
                 <!-- Page Header -->
                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                     <div class="flex-grow-1">
-                        <h3 class="mb-0">Home Banner <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+                        <h3 class="mb-0">Home Banner <a href="{{ route('admin.home_banners.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
                     </div>
                     <div class="gap-2 d-flex align-items-center flex-wrap">
                         <div class="dropdown">
@@ -92,7 +92,7 @@
                                             
                                                         <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="banner" class="img-fluid">
                                                 @else
-                                                    <img src="{{ asset('adminAssests/img/banner/banner-01.png') }}" alt="banner" class="img-fluid">
+                                                    <img src="{{ asset('adminAssests/img/home-banner/banner-01.png') }}" alt="banner" class="img-fluid">
                                                 @endif  
                                                 </div>
                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
@@ -147,10 +147,10 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Add Banner</h4>
+                        <h4 class="modal-title">Add Home Banner</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                        <form method="post" action="{{ route('admin.home-banners.store') }}" class="save-form" id="save-banner-form" enctype="multipart/form-data">                             
+                        <form method="post" action="{{ route('admin.home_banners.store') }}" class="save-form" id="save-banner-form" enctype="multipart/form-data">                             
                                 @csrf
                         <div class="modal-body p-4 pt-1">             
                             <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
@@ -159,7 +159,7 @@
                                     <img id="banner-image-preview" src="" alt="Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
                                 </div>
                                 <div>
-                                    <label class="form-label">Banner Image<span class="text-danger"> *</span></label>
+                                    <label class="form-label">Home Banner Image<span class="text-danger"> *</span></label>
                                     <p class="fs-13 mb-3">Image should be with in 5 MB</p>
                                     <div class="d-flex align-items-center">
                                         <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
@@ -172,7 +172,7 @@
                             </div>
                           
                             <div class="mb-3">
-                                <label class="form-label">Banner Name<span class="text-danger"> *</span></label>
+                                <label class="form-label">Home Banner Name<span class="text-danger"> *</span></label>
                                 <input type="text" name="name" class="form-control" required>
                             </div>
                               <div class="mb-3">
@@ -202,7 +202,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Edit Banner</h4>
+                        <h4 class="modal-title">Edit HomeBanner</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
                     <form method="post" action="" class="save-form" id="update-banner-form" enctype="multipart/form-data">
@@ -215,7 +215,7 @@
                                     <img id="edit-banner-image-preview" src="" alt="Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
                                 </div>
                                 <div>
-                                    <label class="form-label">Banner Image<span class="text-danger"> *</span></label>
+                                    <label class="form-label">Home Banner Image<span class="text-danger"> *</span></label>
                                     <p class="fs-13 mb-3">Image should be with in 5 MB</p>
                                     <div class="d-flex align-items-center">
                                         <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
@@ -522,8 +522,7 @@
                          $('#edit_category_id').val(detail.category_id).trigger('change');
                        
                         $('#update-banner-form').attr('action', updateBaseUrl + '/' + id);
-                        // $('#edit-start-time').val(formatTime(detail.start_time));
-                        // $('#edit-end-time').val(formatTime(detail.end_time));
+                      
                         if (detail.image) {
                             let imageUrl = detail.image ? (detail.image.startsWith('http') ? detail.image : bannerImageBaseUrl + detail.image) : '';
                             setImagePreview('#edit-banner-image-preview', '#edit-banner-image-placeholder', imageUrl);
@@ -553,72 +552,6 @@
             
               $('#delete-banner-image').attr('src', imageUrl);
         }
-
-
-    // function formatTime(time) {
-    //     if (!time) return '';
-
-    //     var value = String(time).trim();
-    //     if (!value || value === 'null' || value === '00:00:00' || value === '00:00') {
-    //         return '';
-    //     }
-
-    //     // If it's a full datetime, extract the time portion.
-    //     // Handles: YYYY-MM-DD HH:MM:SS(.ffffff) or YYYY-MM-DDTHH:MM:SS(.ffffff)Z
-    //     var datetimeMatch = value.match(/\b(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\b/);
-    //     if (datetimeMatch && datetimeMatch[1]) {
-    //         value = datetimeMatch[1];
-    //     }
-
-    //     // 24h formats: HH:MM or HH:MM:SS
-    //     var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
-    //     if (match) {
-    //         return String(match[1]).padStart(2, '0') + ':' + match[2];
-    //     }
-
-    //     // 12h formats: H:MM AM/PM or HH:MM AM/PM
-    //     var ampmMatch = value.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
-    //     if (ampmMatch) {
-    //         var hours12 = parseInt(ampmMatch[1], 10);
-    //         var minutes12 = ampmMatch[2];
-    //         var meridiem = ampmMatch[3].toUpperCase();
-
-    //         if (hours12 === 12) {
-    //             hours12 = meridiem === 'AM' ? 0 : 12;
-    //         } else if (meridiem === 'PM') {
-    //             hours12 += 12;
-    //         }
-
-    //         return String(hours12).padStart(2, '0') + ':' + minutes12;
-    //     }
-
-    //     var date = new Date(value.indexOf('T') !== -1 ? value : ('1970-01-01 ' + value));
-    //     if (isNaN(date)) return '';
-
-    //     var hours = String(date.getHours()).padStart(2, '0');
-    //     var minutes = String(date.getMinutes()).padStart(2, '0');
-
-    //     return hours + ':' + minutes;
-    // }
-
-
-// ================= CATEGORY TIME AUTO =================
-    // $(document).on('change', '#category_id', function () {
-    //     let id = $(this).val();
-
-    //     if (!id) return;
-
-    //     $.get(categoryTimeUrl + '/' + id, function (res) {
-
-    //         if (res.start_time) {
-    //             $('input[name="start_time"]').val(formatTime(res.start_time));
-    //         }
-
-    //         if (res.end_time) {
-    //             $('input[name="end_time"]').val(formatTime(res.end_time));
-    //         }
-    //     });
-    // });
 
     $(document).on('change', '.status-toggle', function () {
         let id = $(this).data('id');

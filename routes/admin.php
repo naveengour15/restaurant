@@ -255,10 +255,8 @@ Route::middleware(['web'])->group(function () {
       Route::post('/home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
       Route::post('/home-banners/delete/{id}', [HomeBannerController::class, 'delete']) ->name('home_banners.delete');
       Route::post('home-banners/status-update/{id}', [HomeBannerController::class, 'statusUpdate'])->name('admin.home_banners.status.update');
-      Route::get('/category/time/{id}', [HomeBannerController::class, 'getCategoryTime']);
+    
       
-      
-     
       Route::get('/banner', [BannerController::class, 'index'])->name('banner.index');
       Route::post('/banner/store', [BannerController::class, 'store'])->name('banner.store');
       Route::get('/banner/edit/{id}', [BannerController::class, 'edit'])->name('banner.edit');
