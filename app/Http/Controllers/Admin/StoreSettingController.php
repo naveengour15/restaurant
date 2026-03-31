@@ -12,6 +12,7 @@ class StoreSettingController extends Controller
 
     public function __construct(StoreSettingRepositoryInterface $storeRepository)
     {
+        $this->middleware('check.permission:Store Settings,view')->only(['index']); 
         $this->storeRepository = $storeRepository;
     }
 

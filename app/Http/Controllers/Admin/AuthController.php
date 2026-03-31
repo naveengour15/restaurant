@@ -58,12 +58,12 @@ class AuthController extends Controller
             $user = Auth::user();
         
             // ✅ Get Role
-            $role = DB::table('cr_roles')->where('id', $user->role_id)->first();
-          
+            //$role = DB::table('cr_roles')->where('id', $user->role_id)->first();
+            $role = DB::table('cr_staff_roles')->where('id', $user->role_id)->first();
             $permissions = [];
 
             // ✅ SUPER ADMIN (role_id = 1)
-            if ($role->id == 1) {
+            if ($role->name == 'Admin') {
                 $modules = DB::table('modules')
                     ->where('pannel', 'Admin')
                     ->orderBy('id', 'asc')
