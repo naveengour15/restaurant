@@ -18,6 +18,7 @@ class OrderController extends Controller
 
     public function __construct(OrderRepositoryInterface $orderRepository)
     {
+        $this->middleware('check.permission:POS,view')->only(['index']);           
         $this->orderRepository = $orderRepository;
     }
 

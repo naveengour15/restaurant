@@ -30,32 +30,50 @@
                     <!-- Search -->
                     @if(strtolower($tenant->system_type) == "pos")
                         <div class="header-links d-lg-flex d-none">
+                            @if(hasPermission('POS'))
                             <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center"><i class="icon-hand-platter me-1"></i>POS</a>
                             <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
-                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                            @endif
+                            @if(hasPermission('Kitchens'))                            
+                             <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                            @endif
+                            @if(hasPermission('Reservation'))
                             <a href="{{ route('admin.table-reservations.index') }}" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
+                            @endif
+                            @if(hasPermission('Reservation'))                           
                             <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
+                            @endif
+                           
+                        </div>
+                    @elseif(strtolower($tenant->system_type) == "pos-normal")
+                        <div class="header-links d-lg-flex d-none">
+                            <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
+                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
                         </div>
                     @endif
 					
                 </div>
 
                 <div class="d-flex align-items-center header-list">
-
-    
                     <div class="header-item d-none d-sm-flex">
+
+                     <div class="header-item d-none d-sm-flex">
                         <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-center">
-                            <i class="icon-crown me-1"></i> Plan Name
+                            <i class="icon-crown me-1"></i> {{ $tenant->system_type }}
                         </a>
                     </div>
-
+                  
 
                     <!-- Report Button -->
-                    <div class="header-item d-none d-sm-flex">
-                        <a href="earning-report.html" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
-                            <i class="icon-chart-column-stacked fs-16"></i><span class="position-absolute report-badge bg-success"></span>
-                        </a>
-                    </div>
+                    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
+                        @if(hasPermission('Reports'))
+                        <div class="header-item d-none d-sm-flex">
+                            <a href="earning-report" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
+                                <i class="icon-chart-column-stacked fs-16"></i><span class="position-absolute report-badge bg-success"></span>
+                            </a>
+                        </div>
+                        @endif
+                    @endif
 
                     <button style="border:none; background: none;" class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
                         @if(!empty($tenant->favicon))
@@ -88,23 +106,28 @@
                             <div class="p-3">
 
                                 <!-- Item-->
-                                <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
-                                    <i class="icon-warehouse me-2 fs-16 align-middle"></i>
-                                    <span class="align-middle">Store Settings</span>
-                                </a>
-
-                                <!-- Item-->
-                                @if(strtolower($tenant->system_type) == "pos")
-                                <a href="{{ route('admin.role-permissions.index') }}" class="dropdown-item">
-                                    <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
-                                    <span class="align-middle">Roles & Permisisons</span>
-                                </a>
                                 
+                                @if(strtolower($tenant->system_type) == "pos" && hasPermission('Store Settings'))
+                                    <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
+                                        <i class="icon-warehouse me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Store Settings</span>
+                                    </a>
+                                @endif
                                 <!-- Item-->
-                                <a href="{{ route('admin.staffs.index') }}" class="dropdown-item">
-                                    <i class="icon-user-pen me-2 fs-16 align-middle"></i>
-                                    <span class="align-middle">Manage Staffs</span>
-                                </a>
+                                @if((strtolower($tenant->system_type) == "pos") && (hasPermission('POS'))) 
+                                
+                                    <a href="{{ route('admin.role-permissions.index') }}" class="dropdown-item">
+                                        <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Roles & Permisisons</span>
+                                    </a>
+                                    
+                                    <!-- Item-->
+                                    @if(hasPermission('Staffs'))
+                                    <a href="{{ route('admin.staffs.index') }}" class="dropdown-item">
+                                        <i class="icon-user-pen me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Manage Staffs</span>
+                                    </a>
+                                    @endif
                                 @endif
 
                             </div>

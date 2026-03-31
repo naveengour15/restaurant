@@ -12,6 +12,7 @@ class ItemAddonController extends Controller
 
     public function __construct(ItemAddonRepositoryInterface $itemAddonRepository)
     {
+        $this->middleware('check.permission:Items,view')->only(['index']);       
         $this->itemAddonRepository = $itemAddonRepository;
     }
 

@@ -15,6 +15,7 @@ class MainCategoryController extends Controller
 
     public function __construct(MainCategoryRepositoryInterface $mainCategoryRepository)
     {
+        $this->middleware('check.permission:Categories,view')->only(['index']);           
         $this->mainCategoryRepository = $mainCategoryRepository;
     }
 

@@ -21,12 +21,16 @@ class KitchenController extends Controller
 
     public function __construct(KitchenRepositoryInterface $kitchenRepository)
     {
+        $this->middleware('check.permission:Kitchens,view')->only(['index']);
         $this->kitchenRepository = $kitchenRepository;
     }
 
     public function index(Request $request)
     {
         $data = $this->kitchenRepository->index($request);
+        if ($request->ajax()) {
+            return view('admin.kitchens.partials.list', compact('data'));
+        }
         return view('admin.kitchens.index', compact('data'));
     }
 

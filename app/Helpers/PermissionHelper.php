@@ -1,9 +1,11 @@
 <?php
 
-function hasPermission($module, $action)
-{
-    $permissions = session('permissions');
+if (!function_exists('hasPermission')) {
+    function hasPermission($module, $action = 'view')
+    {
+        $permissions = session('permissions', []);
 
-    return isset($permissions[$module][$action]) &&
-           $permissions[$module][$action] == 1;
+        return isset($permissions[$module][$action]) 
+            && (int)$permissions[$module][$action] === 1;
+    }
 }

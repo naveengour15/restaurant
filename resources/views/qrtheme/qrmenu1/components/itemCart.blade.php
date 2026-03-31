@@ -16,10 +16,8 @@
             {{-- <img src="https://i.pinimg.com/originals/02/f2/d1/02f2d1c196a9cf3bc1f577dd9b7c4665.gif"> --}}
 <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="{{ $item->item_name }}">
             <div class="priceop">
-                  ₹ {{ ($item->variations && $item->variations->count()) 
-                    ? $item->variations->pluck('price')->map(function($p){
-                        return (int)$p; // 👈 decimal remove
-                    })->implode(' | ') 
+                  ₹ {{ optional($item->variations->first())->price 
+                        ? (int) $item->variations->first()->price                       
                     : 0 
                 }}
             </div>     
