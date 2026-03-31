@@ -179,6 +179,8 @@ Route::middleware(['web'])->group(function () {
 
         Route::get('/kitchen/notification/check', [KitchenController::class, 'kitchenCheck'])
     ->name('kitchen.notification.check');
+    Route::get('/kitchen/notification/adminCheck', [KitchenController::class, 'AddminCheck'])
+    ->name('kitchen.notification.admincheck');
 
         //Table Reservations
         Route::get('table-reservations', [TableReservationController::class, 'index'])->name('table-reservations.index');

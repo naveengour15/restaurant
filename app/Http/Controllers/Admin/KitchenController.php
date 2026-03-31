@@ -94,8 +94,12 @@ class KitchenController extends Controller
                                 'updated_by_role_id' => $authUser->updated_by_role_id,
                             ]);
                     }
-
+                     
                      // 🔔 NOTIFICATION: Order Done
+                         $receiver_type="user";
+                         if($cart->order_from=="POS"){
+                             $receiver_type="pos";
+                         }
                         $this->createNotification([
                             'tenant_id' => $cart->tenant_id,
                             'pos_cart_id' => $cart->id,
@@ -105,7 +109,7 @@ class KitchenController extends Controller
                             'sender_id' => $authUser->id,
                             'sender_type' => 'kitchen',
 
-                            'receiver_type' => 'user',
+                            'receiver_type' => $receiver_type,
 
                             'notification_type' => 'order_done',
 
@@ -272,31 +276,35 @@ class KitchenController extends Controller
                 }
 
                 // 🔔 NOTIFICATION FIRE (IMPORTANT)
-                                $this->createNotification([
-                                    'tenant_id' => $tenantId,
-                                    'pos_cart_id' => $cart->id,
-                                    'pos_sub_cart_id' => $subCart->id,
+                $receiver_type="user";
+                    if($cart->order_from=="POS"){
+                        $receiver_type="pos";
+                    }
+                $this->createNotification([
+                    'tenant_id' => $tenantId,
+                    'pos_cart_id' => $cart->id,
+                    'pos_sub_cart_id' => $subCart->id,
 
-                                    // 'table_id' => $cart->table_id,
-                                    'table_name' => $cart->table_no,
+                    // 'table_id' => $cart->table_id,
+                    'table_name' => $cart->table_no,
 
-                                    // 🔹 kitchen → user
-                                    'sender_id' => $authUser->id,
-                                    'sender_type' => 'kitchen',
+                    // 🔹 kitchen → user
+                    'sender_id' => $authUser->id,
+                    'sender_type' => 'kitchen',
 
-                                    
-                                    'receiver_type' => 'user',
+                    
+                    'receiver_type' => $receiver_type,
 
-                                    'notification_type' => 'order_start',
+                    'notification_type' => 'order_start',
 
-                                    'title' => '🍳 Order Started',
-                                    'body'  => 'Your order preparation has started',
+                    'title' => '🍳 Order Started',
+                    'body'  => 'Your order preparation has started',
 
-                                    'data' => [
-                                        'cart_id' => $cart->id,
-                                        'sub_cart_id' => $subCart->id,
-                                    ],
-                                ]);
+                    'data' => [
+                        'cart_id' => $cart->id,
+                        'sub_cart_id' => $subCart->id,
+                    ],
+                ]);
 
                 if ($request->ajax()) {
                     return response()->json([
@@ -387,6 +395,106 @@ class KitchenController extends Controller
             $notification = Notification::where('tenant_id', $tenantId)
                 ->where('receiver_type', 'kitchen')
                 ->whereIn('notification_type', ['order_send','order_request'])
+                ->where('id', '>', $lastId)
+                ->orderBy('id', 'desc')
+                ->first();
+
+            if (!$notification) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => null
+                ]);
+            }
+
+            // 🔥 Fetch cart items
+            $items = PosCartItemsDetail::where('sub_cart_id', $notification->pos_sub_cart_id)->get();
+
+            $itemNames = [];
+            $maxItems = 3;
+
+            foreach ($items as $index => $item) {
+
+                if ($index >= $maxItems) {
+                    break; // stop after 3 items
+                }
+
+                $name = $item->item_name;
+
+                // variation add if exists
+                if (!empty($item->variation_name)) {
+                    $name .= ' (' . $item->variation_name . ')';
+                }
+
+                $itemNames[] = $name;
+            }
+
+            // if more than 3 items exist, add "..."
+            if ($items->count() > $maxItems) {
+                $itemNames[] = '...';
+            }
+
+            // final string
+            $itemsList = implode(', ', $itemNames);
+
+            // 🔥 Merge into body
+            $mergedBody = $notification->body;
+
+            if (!empty($itemsList)) {
+                $mergedBody .= ' | Items: ' . $itemsList;
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'id' => $notification->id,
+                    'title' => $notification->title,
+                    'body' => $mergedBody, // ✅ merged body
+                    'type' => $notification->notification_type,
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+
+            Log::error('Kitchen Notification Check Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Something went wrong'
+            ], 500);
+        }
+    }
+
+    public function AddminCheck(Request $request)
+    {
+        try {
+            $authUser = Auth::user();
+            // echo "<pre>";
+            // print_r($authUser);
+
+            if (!$authUser) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Unauthorized'
+                ], 401);
+            }
+
+            // 🔥 Tenant ID
+            $tenantId = optional($authUser->tenant)->id;
+
+            if (!$tenantId) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Tenant not found'
+                ], 422);
+            }
+
+            $lastId = (int) $request->get('last_id', 0);
+
+            // 🔥 Get latest notification
+            $notification = Notification::where('tenant_id', $tenantId)
+                // ->where('receiver_type', 'kitchen')
+                ->whereIn('receiver_type', ['kichen','pos'])
+                ->whereIn('notification_type', ['order_send','order_request','order_start','order_done'])
                 ->where('id', '>', $lastId)
                 ->orderBy('id', 'desc')
                 ->first();

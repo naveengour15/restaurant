@@ -129,7 +129,13 @@ function startNotificationListener(){
 
     console.log('✅ Kitchen Notification Listener Started');
 
-    const kitchenNotificationRoute = "{{ route('admin.kitchen.notification.check') }}";
+    const userRoleId = {{ Auth::user()->role_id }};
+
+    const kitchenNotificationRoute = (userRoleId == 4)
+        ? "{{ route('admin.kitchen.notification.check') }}"
+        : "{{ route('admin.kitchen.notification.admincheck') }}";
+
+    // const kitchenNotificationRoute = "{{ route('admin.kitchen.notification.check') }}";
 
     pollingInterval = setInterval(() => {
 
