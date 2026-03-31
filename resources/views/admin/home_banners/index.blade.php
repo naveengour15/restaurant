@@ -9,7 +9,7 @@
                 <!-- Page Header -->
                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                     <div class="flex-grow-1">
-                        <h3 class="mb-0">Home Banners <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+                        <h3 class="mb-0">Home Banner <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
                     </div>
                     <div class="gap-2 d-flex align-items-center flex-wrap">
                         <div class="dropdown">
@@ -25,7 +25,7 @@
                                 </li>
                             </ul>
                         </div>
-                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_category"><i class="icon-circle-plus me-1"></i>Add New</a>
+                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_banner"><i class="icon-circle-plus me-1"></i>Add New</a>
                     </div>
 				</div>
 				<!-- End Page Header -->
@@ -73,8 +73,9 @@
                             <table class="table mb-0 border datatable">
                                 <thead>
                                     <tr>
+                                        <th>Image</th>
+                                         <th>Banner Name </th>
                                         <th>Category</th>
-                                        <th>Name</th>
                                         <th>Status</th>
                                         <th>Actions</th>
                                     </tr>
@@ -84,34 +85,41 @@
                                 @if(count($data['list'])>0)
                                     @foreach($data['list'] as $row)
                                         <tr>
-                                       <td>{{ $row->category ? $row->category->category_name : '-' }}</td>
-                                        <td>{{ $row->name }}</td>
                                         <td>
-                                            <form action="{{ route('admin.home_banners.status.update', $row->id) }}" method="POST">
-                                                @csrf
-                                        
-                                                <div class="form-check form-switch">
-                                                    <input 
-                                                        class="form-check-input" 
-                                                        type="checkbox" 
-                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
-                                                        onchange="this.form.submit()"
-                                                    >
-                                        
-                                                    <label class="form-check-label 
-                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
-                                                        
-                                                        {{ $row->status }}
-                                                    </label>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
+                                                @if($row->image)
+                                            
+                                                        <img src="{{ Storage::disk('s3')->url($row->image) }}" alt="banner" class="img-fluid">
+                                                @else
+                                                    <img src="{{ asset('adminAssests/img/banner/banner-01.png') }}" alt="banner" class="img-fluid">
+                                                @endif  
                                                 </div>
-                                            </form>
+                                                <h6 class="fs-14 fw-normal mb-0">{{$row->category_name}}</h6>
+                                            </div>
                                         </td>
+                                        <td>{{ $row->name }}</td>
+                                         <td>{{ $row->category ? $row->category->category_name : '-' }}</td>
+                                      <td>
+                                    <div class="form-check form-switch">
+                                        <input 
+                                            class="form-check-input status-toggle" 
+                                            type="checkbox" 
+                                            data-id="{{ $row->id }}"
+                                            {{ $row->status == 'Active' ? 'checked' : '' }}
+                                        >
+
+                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                            {{ $row->status }}
+                                        </label>
+                                    </div>
+                                </td>
  
 
                                         
                                         <td>
                                             <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/home_banners/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this banner?', '{{ url('admin/home-banners/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
                                         </td>
                                         </tr>
                                     @endforeach
@@ -132,57 +140,52 @@
 
         </div>
 
-        <!-- ========================
-			End Page Content
-		========================= -->
+        <!-- ========================End Page Content========================= -->
 
-       	<!-- Add Category -->
-        <div class="modal fade" id="add_category">
+       	<!-- Add Banner -->
+        <div class="modal fade" id="add_banner">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Add Home Banners</h4>
+                        <h4 class="modal-title">Add Banner</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                        <form method="post" action="{{ route('admin.home_banners.store') }}" class="save-form" id="save-home-banner-form" enctype="multipart/form-data">                             
+                        <form method="post" action="{{ route('admin.home-banners.store') }}" class="save-form" id="save-banner-form" enctype="multipart/form-data">                             
                                 @csrf
                         <div class="modal-body p-4 pt-1">             
                             <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
-                                <div class="avatar avatar-3xl border bg-light overflow-hidden" id="category-image-preview-box">
-                                    <i class="icon-images fs-28 text-dark" id="category-image-placeholder"></i>
-                                    <img id="category-image-preview" src="" alt="Home Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
+                                <div class="avatar avatar-3xl border bg-light overflow-hidden" id="banner-image-preview-box">
+                                    <i class="icon-images fs-28 text-dark" id="banner-image-placeholder"></i>
+                                    <img id="banner-image-preview" src="" alt="Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
                                 </div>
                                 <div>
-                                    <label class="form-label">Home Banner Image<span class="text-danger"> *</span></label>
+                                    <label class="form-label">Banner Image<span class="text-danger"> *</span></label>
                                     <p class="fs-13 mb-3">Image should be with in 5 MB</p>
                                     <div class="d-flex align-items-center">
                                         <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
-                                            <input type="file" id="category-image-input" name="image" accept="image/*" class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
+                                            <input type="file" id="banner-image-input" name="image" accept="image/*" class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
                                             <i class="icon-upload"></i>
                                         </div>
-                                        <button type="button" id="category-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
+                                        <button type="button" id="banner-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
                                     </div>
                                 </div>                                        
                             </div>
+                          
                             <div class="mb-3">
-                                <label class="form-label">Name<span class="text-danger"> *</span></label>
+                                <label class="form-label">Banner Name<span class="text-danger"> *</span></label>
                                 <input type="text" name="name" class="form-control" required>
                             </div>
-
+                              <div class="mb-3">
+                                <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                                <select name="category_id" id="category_id" class="form-control mb-2">
+                                <option value="">Select Category</option>
+                                @foreach($data['categories'] as $cat)
+                                <option value="{{$cat->id}}">{{$cat->category_name}}</option>
+                                @endforeach
+                                </select>
+                            </div>
                            
-                                  <div class="col-lg-12">
-                                    <div class="mb-3">
-                                        <label class="form-label">Category <span class="text-danger">*</span></label>
-                                        <select id="itemCreateCategory" name="category_id" class="select" required>
-                                            <option value="">Select</option>
-                                            @foreach ($data['categories'] as $category)
-                                                <option value="{{ $category->id }}">{{ $category->category_name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-
+                         
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                 <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -195,52 +198,48 @@
         <!-- Add Category End -->
 
         <!-- Edit Category -->
-        <div class="modal fade" id="edit_home_banner">
+        <div class="modal fade" id="edit_banner">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Edit Home Banner</h4>
+                        <h4 class="modal-title">Edit Banner</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                    <form method="post" action="" class="save-form" id="update-home-banner-form" enctype="multipart/form-data">
+                    <form method="post" action="" class="save-form" id="update-banner-form" enctype="multipart/form-data">
                         @csrf
                         <div class="modal-body p-4 pt-1">             
                             <input type="hidden" id="edit-row-id" name="rowId" value="">
                             <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
                                 <div class="avatar avatar-3xl border bg-light overflow-hidden">
-                                    <i class="icon-images fs-28 text-dark" id="edit-home-banner-image-placeholder"></i>
-                                    <img id="edit-home-banner-image-preview" src="" alt="Home Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
+                                    <i class="icon-images fs-28 text-dark" id="edit-banner-image-placeholder"></i>
+                                    <img id="edit-banner-image-preview" src="" alt="Banner image preview" class="img-fluid w-100 h-100 d-none" style="object-fit: cover;">
                                 </div>
                                 <div>
-                                    <label class="form-label">Home Banner Image<span class="text-danger"> *</span></label>
+                                    <label class="form-label">Banner Image<span class="text-danger"> *</span></label>
                                     <p class="fs-13 mb-3">Image should be with in 5 MB</p>
                                     <div class="d-flex align-items-center">
                                         <div class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
-                                            <input type="file" id="edit-home-banner-image-input" name="image" accept="image/*" class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
+                                            <input type="file" id="edit-banner-image-input" name="image" accept="image/*" class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0">
                                             <i class="icon-pencil-line"></i>
                                         </div>
-                                        <button type="button" id="edit-home-banner-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
+                                        <button type="button" id="edit-banner-image-remove-button" class="btn btn-icon btn-sm btn-white rounded-circle text-danger"><i class="icon-trash-2"></i></button>
                                     </div>
                                 </div>                                        
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Banner Name<span class="text-danger"> *</span></label>
-                               <input type="text" id="edit-banner-name" name="name" class="form-control" required>
+                                <label class="form-label">Home Banner Name<span class="text-danger"> *</span></label>
+                                <input type="text" id="edit-banner-name" name="name" class="form-control" required>
                             </div>
-
-
-                            <div class="col-lg-12">
-                                        <div class="mb-3">
-                                            <label class="form-label">Category<span class="text-danger"> *</span></label>
-                                            <select id="edit-category-id" name="category_id" class="select">
-                                    <option value="">Select</option>
-                                    @foreach ($data['categories'] as $category)
-                                        <option value="{{ $category->id }}">{{ $category->category_name }}</option>
+                                <div class="mb-3">
+                                    <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                                    <select name="category_id" id="edit_category_id" class="form-control mb-2">
+                                    <option value="">Select Category</option>
+                                    @foreach($data['categories'] as $cat)
+                                    <option value="{{$cat->id}}">{{$cat->category_name}}</option>
                                     @endforeach
-                                </select>
-                               </div>
-                            </div>
-
+                                    </select>
+                                </div>
+                            
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                 <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                                 <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -249,7 +248,7 @@
                     </form>     
                 </div>
             </div>
-        </div>
+        </div> 
         <!-- Edit Category End -->
 
         <!-- Start Modal  -->
@@ -259,12 +258,12 @@
                     <div class="modal-body text-center p-4">
                         <div class="mb-4">
                             <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
-                                <img id="delete-category-image" src="" alt="trash" class="img-fluid w-auto h-auto">
+                                <img id="delete-banner-image" src="" alt="trash" class="img-fluid w-auto h-auto">
                             </span>
                         </div>
                         <h4 class="mb-1">Delete Confirmation</h4>
                         <p class="mb-4 delete-message">Are you sure you want to delete?</p>
-                        <form id="delete-category-form" method="post" action="">
+                        <form id="delete-banner-form" method="post" action="">
                             @csrf
                             <div class="d-flex justify-content-center gap-2">
                                 <a href="javascript:void(0);" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
@@ -286,13 +285,14 @@
                 </div>
             </div>
             <div class="offcanvas-body d-flex flex-column pt-3">
-                <form method="get" action="{{ url('admin/category') }}" class="d-flex flex-column h-100">
+                <form method="get" action="{{ url('admin/home-banners') }}" class="d-flex flex-column h-100">
                     <div>
+
                         <div class="mb-3">
                             <label class="form-label">Category</label>
                             <select class="select" name="category_id">
-                                <option value="">All home_banners</option>
-                                @foreach($data['filter_home_banners'] as $filterCategory)
+                                <option value="">All Categories</option>
+                                @foreach($data['filter_categories'] as $filterCategory)
                                     <option value="{{ $filterCategory->id }}" {{ (string)($data['filters']['category_id'] ?? '') === (string)$filterCategory->id ? 'selected' : '' }}>
                                         {{ $filterCategory->category_name }}
                                     </option>
@@ -303,13 +303,13 @@
                             <label class="form-label">Status</label>
                             <select class="select" name="status">
                                 <option value="">All Status</option>
-                                <option value="Active" {{ ($data['filters']['status'] ?? '') === 'Active' ? 'selected' : '' }}>Active</option>
-                                <option value="InActive" {{ ($data['filters']['status'] ?? '') === 'InActive' ? 'selected' : '' }}>InActive</option>
+                                <option value="active" {{ ($data['filters']['status'] ?? '') === 'active' ? 'selected' : '' }}>Active</option>
+                                <option value="inactive" {{ ($data['filters']['status'] ?? '') === 'inactive' ? 'selected' : '' }}>InActive</option>
                             </select>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2 mt-auto">
-                        <a href="{{ url('admin/category') }}" class="btn btn-light w-100">Reset</a>
+                        <a href="{{ url('admin/home-banners') }}" class="btn btn-light w-100">Reset</a>
                         <button type="submit" class="btn btn-primary w-100">Apply</button>
                     </div>
                 </form>
@@ -347,11 +347,12 @@
             }, 2500);
         }
 
-        var addStoreUrl = "{{ url('admin/category/store') }}";
-        var editBaseUrl = "{{ url('admin/category/edit') }}";
-        var updateBaseUrl = "{{ url('admin/category/update') }}";
-        // var categoryImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
-        var categoryImageBaseUrl = "{{ rtrim(Storage::disk('s3')->url(''), '/') }}/";
+        var addStoreUrl = "{{ url('admin/home-banners/store') }}";
+        var editBaseUrl = "{{ url('admin/home-banners/edit') }}";
+        var updateBaseUrl = "{{ url('admin/home-banners/update') }}";
+        var categoryTimeUrl = "{{ url('admin/category/time') }}";
+        // var bannerImageBaseUrl = "{{ Storage::disk('s3')->url('') }}";
+        var bannerImageBaseUrl = "{{ rtrim(Storage::disk('s3')->url(''), '/') }}/";
 
         function resetImagePreview(inputSelector, previewSelector, placeholderSelector) {
             var $input = $(inputSelector);
@@ -407,43 +408,43 @@
             reader.readAsDataURL(file);
         }
 
-        $(document).on('change', '#category-image-input', function () {
-            handleImageFileChange('#category-image-input', '#category-image-preview', '#category-image-placeholder');
+        $(document).on('change', '#banner-image-input', function () {
+            handleImageFileChange('#banner-image-input', '#banner-image-preview', '#banner-image-placeholder');
         });
 
-        $(document).on('change', '#edit-home-banner-image-input', function () {
-            handleImageFileChange('#edit-home-banner-image-input', '#edit-category-image-preview', '#edit-home-banner-image-placeholder');
+        $(document).on('change', '#edit-banner-image-input', function () {
+            handleImageFileChange('#edit-banner-image-input', '#edit-banner-image-preview', '#edit-banner-image-placeholder');
         });
 
-        $(document).on('click', '#category-image-remove-button', function (e) {
+        $(document).on('click', '#banner-image-remove-button', function (e) {
             e.preventDefault();
-            resetImagePreview('#category-image-input', '#category-image-preview', '#category-image-placeholder');
+            resetImagePreview('#banner-image-input', '#banner-image-preview', '#banner-image-placeholder');
         });
 
-        $(document).on('click', '#edit-home-banner-image-remove-button', function (e) {
+        $(document).on('click', '#edit-banner-image-remove-button', function (e) {
             e.preventDefault();
-            resetImagePreview('#edit-home-banner-image-input', '#edit-category-image-preview', '#edit-home-banner-image-placeholder');
+            resetImagePreview('#edit-banner-image-input', '#edit-banner-image-preview', '#edit-banner-image-placeholder');
         });
 
-        $('#add_category').on('hidden.bs.modal', function () {
-            var form = document.getElementById('save-home-banner-form');
+        $('#add_banner').on('hidden.bs.modal', function () {
+            var form = document.getElementById('save-banner-form');
             if (form) {
                 form.reset();
             }
-            resetImagePreview('#category-image-input', '#category-image-preview', '#category-image-placeholder');
+            resetImagePreview('#banner-image-input', '#banner-image-preview', '#banner-image-placeholder');
         });
 
-        $('#edit_home_banner').on('hidden.bs.modal', function () {
-            var form = document.getElementById('update-home-banner-form');
+        $('#edit_banner').on('hidden.bs.modal', function () {
+            var form = document.getElementById('update-banner-form');
             if (form) {
                 form.reset();
             }
             $('#edit-row-id').val('');
-            $('#update-home-banner-form').attr('action', '');
-            resetImagePreview('#edit-home-banner-image-input', '#edit-category-image-preview', '#edit-home-banner-image-placeholder');
+            $('#update-banner-form').attr('action', '');
+            resetImagePreview('#edit-banner-image-input', '#edit-banner-image-preview', '#edit-banner-image-placeholder');
         });
 
-        $(document).on('submit', '#save-home-banner-form', function (e) {
+        $(document).on('submit', '#save-banner-form', function (e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action') || addStoreUrl;
@@ -472,7 +473,7 @@
             }
         });
 
-        $(document).on('submit', '#update-home-banner-form', function (e) {
+        $(document).on('submit', '#update-banner-form', function (e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action');
@@ -491,7 +492,7 @@
                             showAjaxMessage('error', response.msg || 'Something went wrong');
                         } else {
                             showAjaxMessage('success', response.msg || 'Updated successfully');
-                            $('#edit_home_banner').modal('hide');
+                            $('#edit_banner').modal('hide');
                             setTimeout(function () { location.reload(); }, 1000);
                         }
                     },
@@ -517,21 +518,21 @@
 
                         var detail = response.data || {};
                         $('#edit-row-id').val(detail.id || '');
-                        $('#edit-category-name').val(detail.category_name || '');
                         $('#edit-banner-name').val(detail.name || '');
-                        $('#edit-category-id').val(detail.category_id || '').trigger('change');
-                        $('#edit-category-status').val(detail.status || 'Active').trigger('change');
-                        $('#update-home-banner-form').attr('action', updateBaseUrl + '/' + id);
+                         $('#edit_category_id').val(detail.category_id).trigger('change');
                        
+                        $('#update-banner-form').attr('action', updateBaseUrl + '/' + id);
+                        // $('#edit-start-time').val(formatTime(detail.start_time));
+                        // $('#edit-end-time').val(formatTime(detail.end_time));
                         if (detail.image) {
-                            let imageUrl = detail.image ? (detail.image.startsWith('http') ? detail.image : categoryImageBaseUrl + detail.image) : '';
-                            setImagePreview('#edit-category-image-preview', '#edit-home-banner-image-placeholder', imageUrl);
-                         //   setImagePreview('#edit-category-image-preview', '#edit-home-banner-image-placeholder', categoryImageBaseUrl + '/' + detail.image);
+                            let imageUrl = detail.image ? (detail.image.startsWith('http') ? detail.image : bannerImageBaseUrl + detail.image) : '';
+                            setImagePreview('#edit-banner-image-preview', '#edit-banner-image-placeholder', imageUrl);
+                         //   setImagePreview('#edit-banner-image-preview', '#edit-banner-image-placeholder', bannerImageBaseUrl + '/' + detail.image);
                         } else {
-                            setImagePreview('#edit-category-image-preview', '#edit-home-banner-image-placeholder', '');
+                            setImagePreview('#edit-banner-image-preview', '#edit-banner-image-placeholder', '');
                         }
 
-                        $('#edit_home_banner').modal('show');
+                       $('#edit_banner').modal('show');
                     },
                     error:function(){
                         showAjaxMessage('error', 'Something went wrong');
@@ -540,24 +541,133 @@
             }
         }
 
-        var defaultImage = "{{ asset('adminAssests/img/category/category-01.png') }}";
+        var defaultImage = "{{ asset('adminAssests/img/banner/banner-01.png') }}";
         function confirmPopup(message, deleteUrl,image = '')
         {
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
-            $('#delete-category-form').attr('action', deleteUrl || '');
+            $('#delete-banner-form').attr('action', deleteUrl || '');
                let imageUrl = image 
-              ? (image.startsWith('http') ? image : categoryImageBaseUrl + image) 
+              ? (image.startsWith('http') ? image : bannerImageBaseUrl + image) 
                : defaultImage;
 
             
-              $('#delete-category-image').attr('src', imageUrl);
+              $('#delete-banner-image').attr('src', imageUrl);
         }
 
 
+    // function formatTime(time) {
+    //     if (!time) return '';
+
+    //     var value = String(time).trim();
+    //     if (!value || value === 'null' || value === '00:00:00' || value === '00:00') {
+    //         return '';
+    //     }
+
+    //     // If it's a full datetime, extract the time portion.
+    //     // Handles: YYYY-MM-DD HH:MM:SS(.ffffff) or YYYY-MM-DDTHH:MM:SS(.ffffff)Z
+    //     var datetimeMatch = value.match(/\b(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\b/);
+    //     if (datetimeMatch && datetimeMatch[1]) {
+    //         value = datetimeMatch[1];
+    //     }
+
+    //     // 24h formats: HH:MM or HH:MM:SS
+    //     var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+    //     if (match) {
+    //         return String(match[1]).padStart(2, '0') + ':' + match[2];
+    //     }
+
+    //     // 12h formats: H:MM AM/PM or HH:MM AM/PM
+    //     var ampmMatch = value.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+    //     if (ampmMatch) {
+    //         var hours12 = parseInt(ampmMatch[1], 10);
+    //         var minutes12 = ampmMatch[2];
+    //         var meridiem = ampmMatch[3].toUpperCase();
+
+    //         if (hours12 === 12) {
+    //             hours12 = meridiem === 'AM' ? 0 : 12;
+    //         } else if (meridiem === 'PM') {
+    //             hours12 += 12;
+    //         }
+
+    //         return String(hours12).padStart(2, '0') + ':' + minutes12;
+    //     }
+
+    //     var date = new Date(value.indexOf('T') !== -1 ? value : ('1970-01-01 ' + value));
+    //     if (isNaN(date)) return '';
+
+    //     var hours = String(date.getHours()).padStart(2, '0');
+    //     var minutes = String(date.getMinutes()).padStart(2, '0');
+
+    //     return hours + ':' + minutes;
+    // }
+
+
+// ================= CATEGORY TIME AUTO =================
+    // $(document).on('change', '#category_id', function () {
+    //     let id = $(this).val();
+
+    //     if (!id) return;
+
+    //     $.get(categoryTimeUrl + '/' + id, function (res) {
+
+    //         if (res.start_time) {
+    //             $('input[name="start_time"]').val(formatTime(res.start_time));
+    //         }
+
+    //         if (res.end_time) {
+    //             $('input[name="end_time"]').val(formatTime(res.end_time));
+    //         }
+    //     });
+    // });
+
+    $(document).on('change', '.status-toggle', function () {
+        let id = $(this).data('id');
+
+        $.ajax({
+            url: "{{ url('admin/home-banners/status-update') }}/" + id,
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}"
+            },
+            success: function (res) {
+                if (res.status === 'success') {
+                    showAjaxMessage('success', res.msg);
+                    // setTimeout(() => location.reload(), 800);
+                } else {
+                    showAjaxMessage('error', res.msg);
+                }
+            },
+            error: function () {
+                showAjaxMessage('error', 'Something went wrong');
+            }
+        });
+    });
+
+    $(document).on('submit', '#delete-banner-form', function (e) {
+        e.preventDefault();
+
+        let action = $(this).attr('action');
+        let form = $(this);
+
+        $.ajax({
+            url: action,
+            type: "POST",
+            data: form.serialize(),
+            success: function (res) {
+                if (res.status === 'success') {
+                    showAjaxMessage('success', res.msg);
+                    $('#delete_modal').modal('hide');
+                    setTimeout(() => location.reload(), 800);
+                } else {
+                    showAjaxMessage('error', res.msg);
+                }
+            },
+            error: function () {
+                showAjaxMessage('error', 'Something went wrong');
+            }
+        });
+    });
 
     </script>
-
-   
-    
     <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush

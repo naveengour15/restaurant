@@ -56,6 +56,9 @@ use App\Repositories\Admin\FloorsRepositoryInterface;
 
 use App\Repositories\Admin\HomeBannerRepository;
 use App\Repositories\Admin\HomeBannerRepositoryInterface;
+use App\Repositories\Admin\BannerRepository;
+use App\Repositories\Admin\BannerRepositoryInterface;
+
 
 
 
@@ -178,6 +181,11 @@ class AppServiceProvider extends ServiceProvider
             HomeBannerRepositoryInterface::class,
             HomeBannerRepository::class
         );
+          $this->app->bind(
+            BannerRepositoryInterface::class,
+            BannerRepository::class
+        );
+        
 
     }
 

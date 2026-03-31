@@ -59,7 +59,7 @@
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
 								<ul>
-								@if(strtolower($tenant->system_type) == "pos")
+								@if((strtolower($tenant->system_type) == "pos") )
 									<li class="menu-title"><span>Overview</span></li>
 									<li><a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="icon-layout-dashboard"></i><span>Dashboard</span></a></li>
 									<li><a href="{{ route('admin.pos.index') }}" class="{{ request()->routeIs('admin.pos.index') ? 'active' : '' }}"><i class="icon-combine"></i><span>POS</span></a></li>
@@ -75,7 +75,9 @@
 									<li><a href="{{ route('admin.items.index') }}" class="{{ request()->routeIs('admin.items.index') ? 'active' : '' }}"><i class="icon-layout-list"></i><span>Items</span></a></li>
 									<li><a href="{{ route('admin.addons.index') }}" class="{{ request()->routeIs('admin.addons.index') ? 'active' : '' }}"><i class="icon-text-select"></i><span>Addons</span></a></li>
 									<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>
-							
+									<li><a href="{{ route('admin.banner.index') }}" class="{{ request()->routeIs('admin.banner.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Banners</span></a></li>
+
+									
 									<li class="menu-title"><span>Analytics</span></li>
 									<li><a href="{{ route('admin.home_banners.index') }}" class="{{ request()->routeIs('admin.home_banners.index') ? 'active' : '' }}"><i class="icon-concierge-bell"></i><span>Home Banners</span></a></li>
 

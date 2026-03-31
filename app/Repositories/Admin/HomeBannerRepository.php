@@ -26,67 +26,95 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
      */
     public function index(Request $request)
     {
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
+       
+         $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+        // Base query
+        $banners = HomeBanner::with('category')
+          ->where('tenant_id', $tenantId)
+            ->get(); 
 
-        $query = HomeBanner::with(['category', 'subCategories', 'items'])
-            ->where('tenant_id', $tenantId)
-            ->whereNull('deleted_at');
+        $collection = collect($banners);
 
-        // Filters
+        //  SEARCH (banner name + category name)
+        if ($request->filled('search')) {
+            $search = strtolower(trim($request->search));
+
+            $collection = $collection->filter(function ($banner) use ($search) {
+                return str_contains(strtolower($banner->name), $search) ||
+                    ($banner->category && str_contains(strtolower($banner->category->category_name), $search));
+            });
+        }
+
+        // STATUS FILTER
+        if ($request->filled('status') && in_array($request->status, ['active','inactive'])) {
+            $collection = $collection->where('status', $request->status);
+        }
+
+        //  CATEGORY FILTER
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+            $collection = $collection->where('category_id', $request->category_id);
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        //  TIME FILTER (optional)
+        // if ($request->filled('start_time')) {
+        //     $collection = $collection->where('start_time', $request->start_time);
+        // }
+
+        if ($request->filled('end_time')) {
+            $collection = $collection->where('end_time', $request->end_time);
         }
 
-        // Sorting
+        //  SORTING
         $sort = $request->get('sort', 'newest');
 
-        switch ($sort) {
-            case 'oldest':
-                $query->orderBy('created_at', 'asc');
-                break;
-            case 'ascending':
-                $query->orderBy('name', 'asc');
-                break;
-            case 'descending':
-                $query->orderBy('name', 'desc');
-                break;
-            default:
-                $query->orderBy('created_at', 'desc');
+        if ($sort == 'newest') {
+            $collection = $collection->sortByDesc('created_at');
+        } elseif ($sort == 'oldest') {
+            $collection = $collection->sortBy('created_at');
+        } elseif ($sort == 'ascending') {
+            $collection = $collection->sortBy('name');
+        } elseif ($sort == 'descending') {
+            $collection = $collection->sortByDesc('name');
         }
 
-        return [
-            'filters' => [
-                'category_id' => $request->category_id,
-                'status' => $request->status,
-                'sort' => $sort,
-            ],
-            'sort_label' => ucfirst($sort),
-            'filter_home_banners' => HomeBanner::where('tenant_id', $tenantId)
-                ->whereNull('deleted_at')
-                ->orderBy('name')
-                ->get(['id', 'name']),
-            'categories' => CrCategory::where('tenant_id', $tenantId)->get(),
-            'subCategories' => CrSubCategory::where('tenant_id', $tenantId)->get(),
-            'items' => CrItem::where('tenant_id', $tenantId)->get(),
-            'list' => $query->get(),
+        //  FILTER DATA (UI ke liye)
+        $data['filters'] = [
+            'search' => $request->search,
+            'status' => $request->status,
+            'category_id' => $request->category_id,
+            'start_time' => $request->start_time,
+            'end_time' => $request->end_time,
+            'sort' => $sort
         ];
+
+        $data['sort_label'] = ucfirst($sort);
+
+        // FINAL LIST
+        $data['list'] = $collection->values();
+
+        // CATEGORY DROPDOWN
+       
+        $data['categories'] = CrCategory::where('tenant_id', $tenantId)
+            ->where('status', 'Active')
+            ->get();
+
+            $data['filter_categories'] = CrCategory::where('tenant_id', $tenantId)
+            ->where('status', 'Active')
+            ->get();
+                    
+        return $data;
     }
 
-    /**
-     * STORE
-     */
-    public function store(Request $request)
+  
+
+        public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'category_id' => 'required',
-            
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:5120',
+            'image' => 'required|image'
         ]);
 
         if ($validator->fails()) {
@@ -97,218 +125,173 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
         }
 
         $authUser = Auth::user();
+
+        //  FIX: tenant relation use karo
         $tenantId = optional($authUser->tenant)->id;
 
-        // Unique check
-        $exists = HomeBanner::where('name', $request->name)
-            ->where('tenant_id', $tenantId)
-            ->whereNull('deleted_at')
-            ->exists();
-
-        if ($exists) {
+        if (!$tenantId) {
             return [
                 'status' => 'error',
-                'msg' => 'Home Banner already exists'
+                'msg' => 'Tenant not found'
             ];
         }
 
-        $homeBanner = HomeBanner::create([
-            'name' => $request->name,
-            'category_id' => $request->category_id,
-            'sub_category_id' => $request->sub_category_id,
-            'item_id' => $request->item_id,
-            'tenant_id' => $tenantId,
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
+        $data = [];
+        $data['name'] = $request->name;
+        $data['category_id'] = $request->category_id;
+        // $data['start_time'] = $request->start_time;
+        // $data['end_time'] = $request->end_time;
+
+        // FIXED
+        $data['tenant_id'] = $tenantId;
+
+        $data['updated_by_id'] = $authUser->id;
+        $data['updated_by_name'] = $authUser->name;
+        $data['updated_by_role_id'] = $authUser->updated_by_role_id;
+
+        // optional but recommended
+        $data['status'] = 'active';
 
         // Image Upload
         if ($request->hasFile('image')) {
-            $imagePath = $this->uploadImage($request->file('image'));
-            $homeBanner->update(['image' => $imagePath]);
+            $file = $request->file('image');
+
+            $imageName = uniqid().'.webp';
+
+            $img = Image::read($file);
+            $img->resize(300, 200, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+
+            $img->toWebp(90);
+
+            $path = "chalorestaurant/banners/".$imageName;
+
+            Storage::disk('s3')->put($path, (string) $img->encode(), [
+                'visibility' => 'public',
+                'ContentType' => 'image/webp',
+            ]);
+
+            $data['image'] = $path;
         }
 
-        // Log
-        $this->actionLogRepository->storeHomeBannerActionLog(new Request([
-            'table_name' => 'home_banners',
-            'table_id' => $homeBanner->id,
-            'action' => 'Create',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-            'tenant_id' => $tenantId,
-        ]));
+        HomeBanner::create($data);
 
         return [
             'status' => 'success',
-            'msg' => 'Home Banner saved successfully'
+            'msg' => 'Banner created successfully'
         ];
     }
 
-    /**
-     * EDIT
-     */
     public function edit($id)
     {
-        $detail = HomeBanner::find($id);
+        $banner = HomeBanner::find($id);
 
-        if (!$detail) {
+        if (!$banner) {
             return [
                 'status' => 'error',
-                'msg' => 'Home Banner not found'
+                'msg' => 'Banner not found'
             ];
         }
 
         return [
             'status' => 'success',
-            'data' => [
-                'id' => $detail->id,
-                'name' => $detail->name,
-                'category_id' => $detail->category_id,
-                'sub_category_id' => $detail->sub_category_id,
-                'item_id' => $detail->item_id,
-                'image' => $detail->image,
-                'status' => $detail->status,
-            ]
+            'data' => $banner
         ];
     }
 
-    /**
-     * UPDATE
-     */
     public function update(Request $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'category_id' => 'required',
-            'status' => 'required|in:Active,InActive',
-        ]);
+        $banner = HomeBanner::find($id);
 
-        if ($validator->fails()) {
+        if (!$banner) {
             return [
                 'status' => 'error',
-                'msg' => $validator->errors()->first()
+                'msg' => 'Banner not found'
             ];
         }
 
-        $homeBanner = HomeBanner::find($id);
+        $banner->name = $request->name;
+        $banner->category_id = $request->category_id;
+        // $banner->start_time = $request->start_time;
+        // $banner->end_time = $request->end_time;
 
-        if (!$homeBanner) {
-            return [
-                'status' => 'error',
-                'msg' => 'Home Banner not found'
-            ];
-        }
-
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-
-        $data = [
-            'name' => $request->name,
-            'category_id' => $request->category_id,
-            'sub_category_id' => $request->sub_category_id,
-            'item_id' => $request->item_id,
-            'status' => $request->status,
-            'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
-        ];
-
-        // Image update
         if ($request->hasFile('image')) {
+            $file = $request->file('image');
 
-            // delete old
-            if ($homeBanner->image) {
-                Storage::disk('s3')->delete($homeBanner->image);
-            }
+            $imageName = uniqid().'.webp';
 
-            $data['image'] = $this->uploadImage($request->file('image'));
+            $img = Image::read($file);
+            $img->resize(300, 200, function ($constraint) {
+                $constraint->aspectRatio();
+            });
+
+            $img->toWebp(90);
+
+            $path = "chalorestaurant/banners/".$imageName;
+
+            Storage::disk('s3')->put($path, (string) $img->encode(), [
+                'visibility' => 'public',
+                'ContentType' => 'image/webp',
+            ]);
+
+            $banner->image = $path;
         }
 
-        $homeBanner->update($data);
-
-        // Log
-        $this->actionLogRepository->storeHomeBannerActionLog(new Request([
-            'table_name' => 'home_banners',
-            'table_id' => $id,
-            'action' => 'Update',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-            'tenant_id' => $tenantId,
-        ]));
+        $banner->save();
 
         return [
             'status' => 'success',
-            'msg' => 'Home Banner updated successfully'
+            'msg' => 'Banner updated successfully'
         ];
     }
 
-    /**
-     * DELETE
-     */
-    public function destroy(Request $request, $id)
+    public function delete(Request $request, $id)
     {
-        $homeBanner = HomeBanner::find($id);
+        HomeBanner::find($id)?->delete();
 
-        if (!$homeBanner) {
-            return back()->with('error', 'Not found');
+        return [
+            'status' => 'success',
+            'msg' => 'Deleted successfully'
+        ];
+    }
+
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $banner = HomeBanner::find($id);
+
+        if (!$banner) {
+            return [
+                'status' => 'error',
+                'msg' => 'Banner not found'
+            ];
         }
 
-        if ($homeBanner->image) {
-            Storage::disk('s3')->delete($homeBanner->image);
+        // Toggle status
+        $banner->status = ($banner->status == 'Active') ? 'Inactive' : 'Active';
+        $banner->save();
+
+        return [
+            'status' => 'success',
+            'msg' => 'Status updated successfully'
+        ];
+    }
+    public function getCategoryTime(Request $request,$id)
+    {
+        $cat = CrCategory::select('start_time','end_time')->find($id);
+
+        if (!$cat) {
+            return [
+                'status' => 'error',
+                'msg' => 'Category not found'
+            ];
         }
 
-        $homeBanner->delete();
-
-        return back()->with('success', 'Deleted successfully');
+        return [
+            'status' => 'success',
+            // 'start_time' => $cat->start_time,
+            // 'end_time' => $cat->end_time
+        ];
     }
-
-    /**
-     * IMAGE UPLOAD HELPER
-     */
-    private function uploadImage($file)
-    {
-        $imageName = uniqid() . '.webp';
-
-        $img = Image::read($file)
-            ->resize(300, 300, function ($constraint) {
-                $constraint->aspectRatio();
-            })
-            ->toWebp(90);
-
-        $path = "chalorestaurant/home_banners/" . $imageName;
-
-        Storage::disk('s3')->put($path, (string) $img->encode(), [
-            'visibility' => 'public',
-            'ContentType' => 'image/webp',
-        ]);
-
-        return $path;
-    }
-
-        public function getSubCategories($category_id)
-    {
-        $authUser = Auth::user();
-        $tenantId = optional($authUser->tenant)->id;
-
-        return CrSubCategory::where('tenant_id', $tenantId)
-            ->where('category_id', $category_id)
-            ->get();
-    }
-        public function statusUpdate(Request $request, $id)
-            {
-                $category = HomeBanner::find($id);
-
-                if (!$category) {
-                    return back()->with('error', 'Category not found');
-                }
-
-                // toggle logic
-                $category->status = $category->status === 'Active' ? 'InActive' : 'Active';
-                $category->save();
-
-                return back()->with('success', 'Status updated successfully');
-            }
-   
 }
