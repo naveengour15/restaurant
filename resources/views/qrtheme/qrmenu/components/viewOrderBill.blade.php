@@ -18,9 +18,13 @@
                 @foreach($cartKichen->items as $item)
 
                     @php
-                        $imageSrc = $item->item && $item->item->image
-                            ? asset('items/'.$item->item->image)
-                            : asset('adminAssests/imgfood/food-1.png');
+                        // $imageSrc = $item->item && $item->item->image
+                        //     ? asset('items/'.$item->item->image)
+                        //     : asset('adminAssests/imgfood/food-1.png');
+
+                              $billImage = (!empty($item->item) && !empty($item->item->image))
+                                ? Storage::disk('s3')->url($item->item->image)
+                                : asset('adminAssests/imgfood/food-1.png');
 
                         $qty = !empty($item->variation_id)
                             ? ($item->variation_qty ?? 0)
@@ -43,7 +47,7 @@
                         <div class="billorderpay_item_img">
 
                             {{-- <img  style=" max-width: 70px;" src="{{ $imageSrc }}"> --}}
-                            <img  style=" max-width: 70px;" src="{{ Storage::disk('s3')->url($item->item->image) }}" alt="{{ $item->item_name }}">
+                            <img  style=" max-width: 70px;" src="{{ $billImage }}" alt="{{ $item->item_name }}">
                             
 
                             <div class="billorderpay_item_text">

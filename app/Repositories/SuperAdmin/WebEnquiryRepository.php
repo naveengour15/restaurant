@@ -194,6 +194,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
     private function updateOrCreateBilling($tenantId, $enquiry)
     {
         $contact = $enquiry->phone;
+        $system_type = $enquiry->system_type;
         $startDate = Carbon::now();
         $billing = Billing::where('contact', $contact)->first();
        
@@ -235,6 +236,7 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
             Billing::create([
                 'tenant_id' => $tenantId,
                 'contact' => $contact,
+                'plan_for'=>$system_type,
                 'plan_id' => 0,
                 'plan_name' => 'Free Trial',
                 'plan_duration' => '7 days',

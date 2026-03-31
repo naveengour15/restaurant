@@ -373,7 +373,7 @@
                                 <div class="col-md-12">
                                     <hr>
                                     <h2 style="    color: #854fff;    font-weight: bold;    font-size: 16px;"
-                                        class="form-label" for="">Website Theme & Color</h2>
+                                        class="form-label" for="">Menu Theme & Color</h2>
                                     <hr>
                                     <div class="row">
                                         @php

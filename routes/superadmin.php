@@ -7,6 +7,8 @@ use App\Http\Controllers\SuperAdmin\WebEnquiryController;
 use App\Http\Controllers\SuperAdmin\UserCtrl;
 use App\Http\Controllers\SuperAdmin\PlanCtrl;
 use App\Http\Controllers\SuperAdmin\themeController;
+use App\Http\Controllers\SuperAdmin\BillingController;
+
 
 
 Route::middleware(['web'])->group(function () {
@@ -26,9 +28,9 @@ Route::middleware(['web'])->group(function () {
 
       Route::delete('web-inquiries/{id}', [WebEnquiryController::class, 'deleteEnquiry'])->name('app-enquiries.delete');
 
-    Route::resource('plan', PlanCtrl::class)->except(['show']);
-    Route::get('plan/details', [PlanCtrl::class, 'planDetails'])->name('plan.plandetails');
-
+      Route::resource('plan', PlanCtrl::class)->except(['show']);
+      Route::get('plan/details', [PlanCtrl::class, 'planDetails'])->name('plan.plandetails');
+      Route::get('billing-history', [PlanCtrl::class, 'billingHistory'])->name('billinghistory.index');
 
       Route::resource('users', UserCtrl::class);
 
@@ -36,5 +38,13 @@ Route::middleware(['web'])->group(function () {
       Route::put('/store-status/{id}', [UserCtrl::class, 'changeStoreStatus'])->name('users.store_status.update');
 
       Route::resource('theme', themeController::class);
+      Route::get('user-billing/create/{id}', [BillingController::class, 'create'])->name('user-billing.create');
+      Route::post('user-billing/store', [BillingController::class, 'store'])->name('user-billing.store');
+      Route::post('user-billing/get_plan_detail', [BillingController::class, 'getPlanDetail'])->name('user-billing.get_plan_detail');
+
+     Route::get('billing/create', [BillingController::class, 'createBilling'])->name('billing.create');
+     Route::post('billing/store', [BillingController::class, 'storeBilling'])->name('billing.store');
+
+
     });
 });

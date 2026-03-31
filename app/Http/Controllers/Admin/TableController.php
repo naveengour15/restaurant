@@ -11,6 +11,7 @@ class TableController extends Controller
 
     public function __construct(TableRepositoryInterface $tableRepository)
     {
+        $this->middleware('check.permission:Tables,view')->only(['index']);   
         $this->tableRepository = $tableRepository;
     }
 

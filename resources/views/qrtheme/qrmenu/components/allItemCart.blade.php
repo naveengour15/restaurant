@@ -1,7 +1,18 @@
 @php
-$imageSrc = $item->image 
-    ? asset('items/' . $item->image) 
-    : asset('adminAssests/imgfood/food-1.png');
+// $imageSrc = $item->image 
+//     ? asset('items/' . $item->image) 
+//     : asset('adminAssests/imgfood/food-1.png');
+
+       $imageSrc = asset('adminAssests/imgfood/food-1.png');
+
+    if (isset($item->image) && trim($item->image) !== '') {
+        try {
+          $imageSrc = Storage::disk('s3')->url($item->image);
+        } catch (\Exception $e) {
+       $imageSrc = asset('adminAssests/imgfood/food-1.png');
+        }
+    }
+
 @endphp
 
 <div class="food-card">

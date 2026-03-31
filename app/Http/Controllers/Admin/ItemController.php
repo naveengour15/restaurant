@@ -234,7 +234,8 @@ class ItemController extends Controller
                         }
                     }),
             ],
-            'image' => ['nullable', 'image', 'max:5120'],
+            //'image' => ['nullable', 'image', 'max:5120'],
+            'image' => ['nullable', 'image'],
             'description' => ['nullable', 'string', 'max:200'],
             // 'price' => ['required', 'numeric', 'min:0'],
             // 'offer_price' => ['required', 'numeric', 'min:0'],
@@ -625,7 +626,8 @@ class ItemController extends Controller
     {
         $validated = $request->validate([
             'item_name' => ['required', 'string', 'max:255'],
-            'image' => ['nullable', 'image', 'max:5120'],
+            //'image' => ['nullable', 'image', 'max:5120'],
+            'image' => ['nullable', 'image'],
             'description' => ['nullable', 'string', 'max:200'],
             // 'price' => ['required', 'numeric', 'min:0'],
             // 'offer_price' => ['required', 'numeric', 'min:0'],
