@@ -13,6 +13,7 @@ class CrInventoryCategory extends Model
     protected $table = 'inventory_categories';
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'status',
         'updated_by_id',
