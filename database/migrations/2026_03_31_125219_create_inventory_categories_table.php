@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('inventory_categories', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('tenant_id');
             $table->string('name'); 
             $table->enum('status', ['active', 'inactive'])->default('active'); 
             $table->unsignedBigInteger('updated_by_id')->nullable();
