@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\SubCategoryController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Controllers\Admin\HomeBannerController;
+use App\Http\Controllers\Admin\InventoryCategoryController;
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
 use App\Models\Tenant;
@@ -221,7 +222,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
       Route::get('/export-sales', [OrderController::class, 'exportSalesReport'])->name('sales.export');
       Route::get('/export-customer', [OrderController::class, 'exportCustomerReport'])->name('customer.export');
-      // Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');
+      
 
       
       //Sub Category
@@ -239,16 +240,6 @@ Route::middleware(['web'])->group(function () {
       Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
       Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
 
-      // Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
-      // Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
-      // Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
-      // Route::post('/home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
-      // Route::post('/home-banners/delete/{id}', [HomeBannerController::class, 'delete'])->name('home_banners.delete');
-      // Route::get('/home-banners/show/{id}', [HomeBannerController::class, 'show'])->name('home_banners.show');
-      // Route::get('/get-subcategories/{category_id}', [HomeBannerController::class, 'getSubCategories']);
-   
-      // Route::post('/category/status/{id}', [HomeBannerController::class, 'statusUpdate'])->name('home_banners.status.update');
-   
       Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
       Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
       Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
@@ -264,6 +255,14 @@ Route::middleware(['web'])->group(function () {
       Route::post('/banner/delete/{id}', [BannerController::class, 'delete']) ->name('banner.delete');
       Route::post('banner/status-update/{id}', [BannerController::class, 'statusUpdate'])->name('admin.banner.status.update');
       Route::get('/category/time/{id}', [BannerController::class, 'getCategoryTime']);    
+
+      // Inventory Category Routes
+      Route::get('inventory', [InventoryCategoryController::class, 'index'])->name('inventory.index');
+      Route::get('inventory/edit/{id}', [InventoryCategoryController::class, 'edit'])->name('inventory.edit');
+      Route::post('inventory/store', [InventoryCategoryController::class, 'store'])->name('inventory.store');
+      Route::post('inventory/update/{id}', [InventoryCategoryController::class, 'update'])->name('inventory.update');
+      Route::post('inventory/delete/{id}', [InventoryCategoryController::class, 'destroy'])->name('inventory.destroy');
+      Route::post('inventory/status/{id}', [InventoryCategoryController::class, 'statusUpdate'])->name('inventory.status.update');
 
     
     });

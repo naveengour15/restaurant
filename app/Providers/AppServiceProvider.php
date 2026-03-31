@@ -56,9 +56,14 @@ use App\Repositories\Admin\FloorsRepositoryInterface;
 
 use App\Repositories\Admin\HomeBannerRepository;
 use App\Repositories\Admin\HomeBannerRepositoryInterface;
+
 use App\Repositories\Admin\BannerRepository;
 use App\Repositories\Admin\BannerRepositoryInterface;
+use App\Repositories\Admin\InventoryCategoryRepository;
+use App\Repositories\Admin\InventoryCategoryRepositoryInterface;
 
+use App\Repositories\SuperAdmin\ThemeRepository;
+use App\Repositories\SuperAdmin\ThemeRepositoryInterface;
 
 
 
@@ -185,7 +190,16 @@ class AppServiceProvider extends ServiceProvider
             BannerRepositoryInterface::class,
             BannerRepository::class
         );
+
+        $this->app->bind(
+        InventoryCategoryRepositoryInterface::class,
+        InventoryCategoryRepository::class
+    );
         
+        $this->app->bind(
+            ThemeRepositoryInterface::class,
+            ThemeRepository::class
+        );
 
     }
 
