@@ -653,7 +653,7 @@
             success: function (res) {
                 if (res.status === 'success') {
                     showAjaxMessage('success', res.msg);
-                    setTimeout(() => location.reload(), 800);
+                  //  setTimeout(() => location.reload(), 800);
                 } else {
                     showAjaxMessage('error', res.msg);
                 }
