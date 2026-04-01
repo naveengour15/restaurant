@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('pos_cart_items_details', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('cart_id');
+            $table->unsignedBigInteger('sub_cart_id')->nullable();
             $table->string('cart_key')->nullable();
             $table->unsignedBigInteger('item_id')->nullable();
             $table->string('item_name')->nullable();
@@ -28,7 +29,10 @@ return new class extends Migration
             $table->decimal('variation_offer_price',10,2)->nullable();
             $table->json('addons')->nullable();
             $table->decimal('total',10,2)->default(0);
-
+            $table->string('status')->default('pending');
+            $table->unsignedBigInteger('updated_by_id')->nullable();
+            $table->string('updated_by_name')->nullable();
+            $table->integer('updated_by_role_id')->nullable();
             $table->timestamps();
         });
     }

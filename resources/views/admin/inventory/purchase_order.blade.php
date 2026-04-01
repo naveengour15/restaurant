@@ -9,7 +9,7 @@
                 <!-- Page Header -->
                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                     <div class="flex-grow-1">
-                        <h3 class="mb-0">Stocks <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+                        <h3 class="mb-0">Purchase Orders<a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
                     </div>
                     <div class="gap-2 d-flex align-items-center flex-wrap">
                         <div class="dropdown">
@@ -76,10 +76,13 @@
                             <table class="table mb-0 border datatable">
                                 <thead>
                                     <tr>
-                                        <th>Name</th>
-                                        <th>Created On</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
+                                          <th>PO ID</th>
+                                            <th>Supplier</th>
+                                            <th>Total</th>
+                                            <th>Created on</th>
+                                            <th>Status</th>
+                                           
+                                            <th>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -90,9 +93,11 @@
                                         <td>
                                             <div class="d-flex align-items-center">
                                                
-                                                 <h6 class="fs-14 fw-normal mb-0">{{$row->name}}</h6>
+                                                 <h6 class="fs-14 fw-normal mb-0">#{{ $row->id }}</h6>
                                             </div>
                                         </td>
+                                           <td>{{ $row->supplier->name ?? '' }}</td>
+                                             <td>{{ $row->total_amount }}</td>
                                         <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
                                        
                                         <td>

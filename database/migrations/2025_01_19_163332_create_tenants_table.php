@@ -31,6 +31,7 @@ return new class extends Migration
             $table->string('gstin')->nullable(); // Changed to string to store proper GSTIN format
             $table->boolean('is_gst')->default(false);
             $table->string('address')->nullable();
+            $table->string('address1')->nullable();
             $table->string('landmark')->nullable();
             $table->string('pincode')->nullable();
             $table->string('city')->nullable();
@@ -38,6 +39,10 @@ return new class extends Migration
             $table->string('website')->nullable();
             $table->string('qr_code', 500)->nullable();
             $table->json('css_theme')->nullable();
+            $table->string('theme')->default('webapp');
+            $table->string('qr_theme')->default('qrmenu');
+            $table->string('website_color_theme')->nullable();
+            $table->string('menu_theme')->nullable();
             $table->string('favicon')->nullable();
             $table->string('dark_logo')->nullable();
             $table->string('seo_title')->nullable()->default(null);
@@ -45,9 +50,13 @@ return new class extends Migration
             $table->text('seo_keywords')->nullable()->default(null);
                   
             $table->enum('status',['active','inactive'])->default('inactive');
+            $table->string('system_type')->nullable();
+            $table->enum('online_status', ['online','offline'])->default('offline');
             $table->enum('store_status', ['active', 'inactive'])->default('inactive');
             $table->enum('payment_option',['active','inactive'])->default('inactive');
-      
+             $table->integer('updated_by_id')->nullable();
+            $table->string('updated_by_name')->nullable();
+            $table->string('updated_by_role')->nullable();
             $table->timestamps();
         });
     }
