@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('cr_purchase_orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('supplier_id');
+            $table->unsignedBigInteger('tenant_id')->nullable();
 
             $table->decimal('sub_total_amount', 12, 2)->default(0);
             $table->decimal('tax', 12, 2)->default(0);

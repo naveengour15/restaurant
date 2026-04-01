@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('cr_categories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->unsignedBigInteger('main_category_id')->nullable();
             $table->string('category_name');
+            
             $table->string('image')->nullable();
-            //$table->json('image')->nullable();
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
             // If these reference users/roles tables, use foreignId instead
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();

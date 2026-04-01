@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('waiter_name')->nullable();
             $table->string('table_name')->nullable();
             $table->string('room_name')->nullable();
-            $table->date('order_date')->nullable();
+            $table->dateTime('order_date')->nullable();
             $table->unsignedInteger('token_no')->nullable();
             $table->unsignedInteger('items_count')->default(0);
             $table->decimal('subtotal', 10, 2)->default(0);
@@ -30,6 +30,9 @@ return new class extends Migration
             $table->string('status')->default('Pending');
             $table->text('notes')->nullable();
             $table->json('meta')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
+            $table->string('updated_by_name')->nullable();
+            $table->integer('updated_by_role_id')->nullable();
             $table->timestamps();
         });
       }

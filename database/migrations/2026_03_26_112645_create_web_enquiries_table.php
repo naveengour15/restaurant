@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('web_enquiries', function (Blueprint $table) {
             $table->id();
             $table->string('name',255)->nullable();
+            $table->string('restaurant_name')->nullable();
             $table->string('phone')->required();
             $table->string('otp')->nullable();
             $table->string('otp_verify')->nullable();
@@ -38,7 +39,7 @@ return new class extends Migration
             $table->string('website_theme_name')->nullable();
             $table->string('domain')->nullable();           
             $table->enum('inquiry_status', ['pending', 'completed'])->default('pending'); // Fixed spelling
-            
+             $table->string('system_type')->nullable();
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
