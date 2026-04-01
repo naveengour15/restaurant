@@ -169,7 +169,7 @@ function startNotificationListener(){
         })
         .catch(err => console.error('❌ Fetch Error:', err));
 
-    }, 300000000);
+    }, 3000);
 }
 
 // ✅ start
