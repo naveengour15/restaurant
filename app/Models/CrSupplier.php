@@ -17,7 +17,7 @@ class CrSupplier extends Model
         'name',
         'contact_number',
         'address',
-        'items_supplied',
+      
         'status',
         'updated_by_id',
         'updated_by_name',
@@ -25,12 +25,13 @@ class CrSupplier extends Model
     ];
 
    
-    protected $casts = [
-        'items_supplied' => 'array',
-    ];
-
+   
         public function tenant()
     {
         return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+     public function items()
+    {
+        return $this->belongsToMany(CrInventoryItem::class,'cr_supplier_items','supplier_id','item_id')->withTimestamps();
     }
 }

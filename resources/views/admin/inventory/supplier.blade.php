@@ -111,17 +111,24 @@
                                             @endphp
                                             <td>
                                                 @if (!empty($row->items_supplied))
-                                               @foreach ($row->items_supplied as $itemId)
+                                               {{-- @foreach ($row->items_supplied as $itemId)
                                                     @if (isset($itemsList[$itemId]))
                                                         <span class="badge bg-secondary">
                                                            {{ $itemsList[$itemId]->item_name }}
                                                         </span>
                                                     @endif
+                                                @endforeach --}}
+
+                                                @foreach ($row->items as $item)
+                                                    <span class="badge bg-secondary">
+                                                        {{ $item->item_name }}
+                                                    </span>
                                                 @endforeach
+              
                                                 @endif
                                             </td>
 
-                                           
+                                         
                                             <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
                                             <td>
@@ -207,7 +214,7 @@
                             <label class="form-label">Items Supplied (comma separated)</label>
 
 
-                             @foreach ($data['items'] as $item)
+                             {{-- @foreach ($data['items'] as $item)
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input edit-item-checkbox"
@@ -221,7 +228,18 @@
                                             </label>
                                         </div>
                                     </div>
-                                @endforeach 
+                                @endforeach  --}}
+
+                                <select class="form-select js-choice" 
+                                    id="edit-items" 
+                                    name="items_supplied[]" 
+                                    multiple 
+                                    data-options='{"removeItemButton":true,"placeholder":true}'>
+
+                                @foreach ($data['items'] as $item)
+                                    <option value="{{ $item->id }}">{{ $item->item_name }}</option>
+                                @endforeach
+                            </select>
 
                             
                         </div>

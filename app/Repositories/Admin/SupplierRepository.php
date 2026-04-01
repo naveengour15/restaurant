@@ -98,7 +98,7 @@ class SupplierRepository implements SupplierRepositoryInterface
             'contact_number' => 'nullable|digits:10',
      
             'address' => 'nullable|string',
-            'items_supplied' => 'nullable|array',
+            // 'items_supplied' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -108,17 +108,22 @@ class SupplierRepository implements SupplierRepositoryInterface
             ];
         }
 
-        CrSupplier::create([
+        $supplier = CrSupplier::create([
             'tenant_id' => $tenantId,
             'name' => $request->name,
             'contact_number' => $request->contact_number,
             'address' => $request->address,
-            'items_supplied' => $request->items_supplied ?? [],
+            // 'items_supplied' => $request->items_supplied ?? [],
             'status' => 'active',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
+
+
+        if ($request->items_supplied) {
+            $supplier->items()->sync($request->items_supplied);
+        }
 
         return [
             'status' => 'success',
@@ -165,7 +170,7 @@ class SupplierRepository implements SupplierRepositoryInterface
             'name' => 'required|string|max:255',
             'contact_number' => 'nullable|string|max:20',
             'address' => 'nullable|string',
-            'items_supplied' => 'nullable|array',
+            // 'items_supplied' => 'nullable|array',
         ]);
 
         if ($validator->fails()) {
@@ -179,11 +184,13 @@ class SupplierRepository implements SupplierRepositoryInterface
             'name' => $request->name,
             'contact_number' => $request->contact_number,
             'address' => $request->address,
-            'items_supplied' => $request->items_supplied ?? [],
+            // 'items_supplied' => $request->items_supplied ?? [],
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
+
+        $supplier->items()->sync($request->items_supplied ?? []);
 
         return [
             'status' => 'success',
