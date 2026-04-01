@@ -68,7 +68,7 @@
     @endif
    
 
-     @include('admin.layouts.notificationOrder')
+     
 
    
     {{-- <script src="{{ asset('adminassets/js/bundle.js?ver=3.2.3') }}"></script>
