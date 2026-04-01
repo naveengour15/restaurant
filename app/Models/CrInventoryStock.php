@@ -16,12 +16,14 @@ class CrInventoryStock extends Model
         'tenant_id',
         'purchase_id',
         'date',
-        'supplier',
-        'item_name',
+        'supplier_id',
+        'item_id',
         'quantity',
+        'unit_id',
         'price',
         'total_cost',
         'quantity_used',
+        'used_unit_id',
         'used_for',
         'status',        
         'updated_by_id',
@@ -33,6 +35,21 @@ class CrInventoryStock extends Model
     public function tenant()
     {
         return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
+    public function supplier()
+    {
+        return $this->belongsTo(CrSupplier::class, 'supplier_id');
+    }
+
+    public function item()
+    {
+        return $this->belongsTo(CrInventoryItem::class, 'item_id');
+    }
+
+     public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
     // Auto calculate total_cost

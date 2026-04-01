@@ -7,6 +7,7 @@ use App\Models\Admin;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
+use App\Models\Unit;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -53,6 +54,11 @@ class DatabaseSeeder extends Seeder
                 'remember_token' => Str::random(10),
             ]
         );
+
+        {
+            $this->call(UnitSeeder::class);
+        }
+
     
     }
 }

@@ -292,9 +292,11 @@ Route::middleware(['web'])->group(function () {
       Route::post('supplier/status/{id}', [SupplierController::class, 'statusUpdate'])->name('supplier.status.update');
       // Inventory Stock Routes
       
-      Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
-      Route::post('inventory/stock/store', [InventoryStockCtrl::class, 'store'])->name('inventory.stock.store');
-      Route::post('inventory/stock/status/{id}', [InventoryStockCtrl::class, 'statusUpdate'])->name('inventory.stock.status.update');
+      Route::get('/stock', [InventoryStockCtrl::class, 'index'])->name('stock.index');
+      Route::get('/outstock', [InventoryStockCtrl::class, 'outStockindex'])->name('outstock.index');
+      Route::post('/stock/store', [InventoryStockCtrl::class, 'store'])->name('stock.store');
+      Route::post('/outstock/store', [InventoryStockCtrl::class, 'outStockstore'])->name('outstock.store');
+      // Route::post('inventory/stock/status/{id}', [InventoryStockCtrl::class, 'statusUpdate'])->name('inventory.stock.status.update');
       
     
     });

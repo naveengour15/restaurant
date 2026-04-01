@@ -18,12 +18,18 @@ protected $inventorycategoryRepository;
     public function index(Request $request)
     {
         $data = $this->inventoryStockRepository->index($request);
-        return view('admin.inventory.index', compact('data'));
+        return view('admin.stock.index', compact('data'));
     }
 
       public function store(Request $request)
     {
         $response = $this->inventoryStockRepository->store($request);
+        return response()->json($response);
+    }
+
+      public function outStockstore(Request $request)
+    {
+        $response = $this->inventoryStockRepository->outStockstore($request);
         return response()->json($response);
     }
 
