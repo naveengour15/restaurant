@@ -75,6 +75,7 @@
                                     <tr>
                                         <th>Item Name</th>
                                         <th>Category</th>
+                                        <th>Supplier</th>
                                         <th>Unit</th>
                                         <th>Cost Price</th>
                                         <th>Stock</th>
@@ -95,6 +96,7 @@
                                             </div>
                                         </td>
                                          <td>{{ $row->category->name ?? '-' }}</td>
+                                         <td>{{ $row->supplier->name ?? '-' }}</td>
                                         <td>{{ $row->unit  ?? '-' }}</td>
                                         <td>{{ $row->cost_price  ?? '-' }}</td>
                                         <td>{{ $row->current_stock  ?? '-' }}</td>
@@ -206,7 +208,12 @@
                             <!-- Supplier -->
                             <div class="mb-3">
                                 <label class="form-label">Supplier Name</label>
-                                <input type="text" name="supplier_name" class="form-control">
+                                <select name="supplier_id" class="form-control">
+                                    <option value="">Select Supplier</option>
+                                    @foreach($data['suppliers'] as $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                                 
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -289,7 +296,12 @@
                             <!-- Supplier -->
                             <div class="mb-3">
                                 <label class="form-label">Supplier Name</label>
-                                <input type="text" id="edit-supplier" name="supplier_name" class="form-control">
+                                <select id="edit-supplier" name="supplier_id" class="form-control">
+                                    <option value="">Select Supplier</option>
+                                    @foreach($data['suppliers'] as $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
 
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -576,7 +588,8 @@
                     $('#edit-selling-price').val(detail.selling_price || '');
                     $('#edit-min-stock').val(detail.minimum_stock_level || '');
                     $('#edit-current-stock').val(detail.current_stock || '');
-                    $('#edit-supplier').val(detail.supplier_name || '');
+                   
+                    $('#edit-supplier').val(detail.supplier_id || '');
 
                       $('#update-inventory-form').attr('action', updateBaseUrl + '/' + id);
 

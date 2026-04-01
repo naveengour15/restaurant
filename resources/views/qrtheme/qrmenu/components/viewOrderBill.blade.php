@@ -16,7 +16,7 @@
             @if(!empty($cartKichen) && $cartKichen->items && $cartKichen->items->count())
 
                 @foreach($cartKichen->items as $item)
-
+              
                     @php
                         // $imageSrc = $item->item && $item->item->image
                         //     ? asset('items/'.$item->item->image)
@@ -42,6 +42,8 @@
                                             : $item->item_price
                                     );
                     @endphp
+
+                    <input type="hidden" id="cart_id_hidden" value="{{ $item->cart_id ?? '' }}">
 
                     <div class="billorderpay_item">
                         <div class="billorderpay_item_img">
@@ -309,7 +311,7 @@
 /* ================= INVOICE ITEMS ================= */
 
 .invoice-item {
-    /* display: flex; */
+    display: flex;
     justify-content: space-between;
     margin-bottom: 8px;
     font-size: 14px;
@@ -353,8 +355,6 @@
         opacity: 1;
     }
 }
-
-
 </style>
 
 <div class="bill-modal-overlay" id="billModal">
@@ -366,4 +366,3 @@
 
     </div>
 </div>
-<div id="pdfContent" ></div>
