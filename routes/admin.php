@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\InventoryCategoryController;
 use App\Http\Controllers\Admin\InventoryStockCtrl;
 use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\PurchaseOrderController;
 
 
 use App\Http\Middleware\TenantVerify;
@@ -298,7 +299,14 @@ Route::middleware(['web'])->group(function () {
       Route::post('/outstock/store', [InventoryStockCtrl::class, 'outStockstore'])->name('outstock.store');
       // Route::post('inventory/stock/status/{id}', [InventoryStockCtrl::class, 'statusUpdate'])->name('inventory.stock.status.update');
       
-    
+          // Purchase Order Routes
+    Route::get('purchase-order', [PurchaseOrderController::class, 'index'])->name('purchase.index');
+    Route::get('purchase-order/edit/{id}', [PurchaseOrderController::class, 'edit'])->name('purchase.edit');
+    Route::post('purchase-order/store', [PurchaseOrderController::class, 'store'])->name('purchase.store');
+    Route::post('purchase-order/update/{id}', [PurchaseOrderController::class, 'update'])->name('purchase.update');
+    Route::post('purchase-order/delete/{id}', [PurchaseOrderController::class, 'destroy'])->name('purchase.destroy');
+    Route::post('purchase-order/status/{id}', [PurchaseOrderController::class, 'statusUpdate'])->name('purchase.status.update');
+        
     });
   });
   
