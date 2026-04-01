@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class CrPurchaseOrder extends Model
 {
-    protected $table = 'cr_purchase_order';
+   
+    protected $table = 'cr_purchase_orders';
 
     protected $fillable = [
+        'tenant_id',
         'supplier_id',
         'sub_total_amount',
         'tax',
@@ -29,10 +31,13 @@ class CrPurchaseOrder extends Model
         return $this->hasMany(CrInventoryItem::class);
     }
 
+  
     public function supplier()
     {
-        return $this->hasMany(CrSupplier::class);
+         return $this->belongsTo(CrSupplier::class, 'supplier_id');
     }
+
+
 
     // Auto calculate total_cost
     protected static function boot()

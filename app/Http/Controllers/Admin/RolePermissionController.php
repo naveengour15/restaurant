@@ -3,6 +3,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\CrStaffRole;
+use Illuminate\Support\Facades\Auth;
 
 use App\Repositories\Admin\RolePermissionRepositoryInterface;
 
@@ -44,6 +46,11 @@ class RolePermissionController extends Controller
             return redirect()->back()->with('error', $result['message']);
         }
         return redirect()->back()->with('success', $result['message']);
+    }
+
+    public function staffStore(Request $request)
+    {
+        return $this->rolePermissionRepository->staffStore($request);
     }
    
 }

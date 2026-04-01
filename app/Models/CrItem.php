@@ -69,19 +69,23 @@ class CrItem extends Model
         {
             $result = CrItem::select('cr_items.*', 'tenants.name as tenant_name')
                 ->join('tenants', 'tenants.id', '=', 'cr_items.tenant_id')
+                ->leftjoin('cr_categories', 'cr_categories.id', '=', 'cr_items.category_id')
+                ->leftjoin('cr_sub_categories', 'cr_sub_categories.id', '=', 'cr_items.sub_category_id')
                 ->where('cr_items.tenant_id', $tenantId)
                 ->whereNull('cr_items.deleted_at')
                 ->orderBy('cr_items.id', 'desc')
-                ->select('cr_items.*', 'tenants.name as tenant_name')
+                ->select('cr_items.*', 'tenants.name as tenant_name','cr_categories.category_name','cr_sub_categories.sub_category_name')
                 ->get();
         } 
         else 
         {
             $result = CrItem::select('cr_items.*', 'tenants.name as tenant_name')
                 ->join('tenants', 'tenants.id', '=', 'cr_items.tenant_id')
+                ->leftjoin('cr_categories', 'cr_categories.id', '=', 'cr_items.category_id')
+                ->leftjoin('cr_sub_categories', 'cr_sub_categories.id', '=', 'cr_items.sub_category_id')
                 ->where('cr_items.id', $id)
                 ->where('cr_items.tenant_id', $tenantId)
-                ->select('cr_items.*', 'tenants.name as tenant_name')
+                ->select('cr_items.*', 'tenants.name as tenant_name','cr_categories.category_name','cr_sub_categories.sub_category_name')
                 ->first();
         }        
 

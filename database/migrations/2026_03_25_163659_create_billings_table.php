@@ -20,7 +20,7 @@ return new class extends Migration
 
             $table->unsignedBigInteger('plan_id');
             $table->string('plan_name');
-            $table->enum('plan_for', ['website', 'video']);
+            $table->enum('plan_for', ['menu', 'pos-normal', 'pos']);
             $table->string('plan_duration');
 
             $table->decimal('plan_amount', 10, 2);

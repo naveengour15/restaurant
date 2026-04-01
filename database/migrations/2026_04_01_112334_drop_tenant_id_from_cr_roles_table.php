@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('web_enquiries', function (Blueprint $table) {
-            $table->string('system_type')->nullable()->after('inquiry_status');
+        Schema::table('cr_roles', function (Blueprint $table) {
+            $table->dropColumn('tenant_id');
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('web_enquiries', function (Blueprint $table) {
-            $table->dropColumn('system_type');
+        Schema::table('cr_roles', function (Blueprint $table) {
+            $table->unsignedBigInteger('tenant_id')->nullable()->after('id');
         });
     }
 };

@@ -54,6 +54,7 @@ class InvoiceController extends Controller
             'items' => $items,
             'subtotal' => $order->subtotal ?? 0,
             'taxHalf' => ($order->tax ?? 0) / 2,
+            'fulltax' => $order->tax ?? 0,
             'total' => $order->total ?? 0,
         ]);
 
@@ -82,6 +83,7 @@ class InvoiceController extends Controller
             'items' => $items,
             'subtotal' => $order->subtotal ?? 0,
             'taxHalf' => ($order->tax ?? 0) / 2,
+            'fulltax' => $order->tax ?? 0,
             'total' => $order->total ?? 0,
             'discount' => $order->transactions->first()->discount ?? 0,
             'pay_amount' => $order->transactions->first()->pay_amount ?? 0

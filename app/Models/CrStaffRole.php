@@ -9,7 +9,7 @@ class CrStaffRole extends Model
 {
     use SoftDeletes;
 
-    protected $table = 'cr_roles';
+    protected $table = 'cr_staff_roles';
 
     protected $fillable = [
         'tenant_id',
