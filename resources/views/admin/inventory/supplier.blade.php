@@ -110,8 +110,8 @@
                                                 $itemsList = collect($data['items'])->keyBy('id');
                                             @endphp
                                             <td>
-                                                @if (!empty($row->items_supplied))
-                                               {{-- @foreach ($row->items_supplied as $itemId)
+                                               @if ($row->items && $row->items->count() > 0)
+                                                    {{-- @foreach ($row->items_supplied as $itemId)
                                                     @if (isset($itemsList[$itemId]))
                                                         <span class="badge bg-secondary">
                                                            {{ $itemsList[$itemId]->item_name }}
@@ -119,16 +119,15 @@
                                                     @endif
                                                 @endforeach --}}
 
-                                                @foreach ($row->items as $item)
-                                                    <span class="badge bg-secondary">
-                                                        {{ $item->item_name }}
-                                                    </span>
-                                                @endforeach
-              
+                                                    @foreach ($row->items as $item)
+                                                        <span class="badge bg-secondary">
+                                                            {{ $item->item_name }}
+                                                        </span>
+                                                    @endforeach
                                                 @endif
                                             </td>
 
-                                         
+
                                             <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
                                             <td>
@@ -176,8 +175,8 @@
     </div>
 
     <!-- ========================
-           End Page Content
-          ========================= -->
+               End Page Content
+              ========================= -->
 
     <!-- Add Suppler-->
     <div class="modal fade" id="add_supplier">
@@ -214,7 +213,7 @@
                             <label class="form-label">Items Supplied (comma separated)</label>
 
 
-                             {{-- @foreach ($data['items'] as $item)
+                            {{-- @foreach ($data['items'] as $item)
                                     <div class="col-md-4">
                                         <div class="form-check">
                                             <input class="form-check-input edit-item-checkbox"
@@ -230,18 +229,14 @@
                                     </div>
                                 @endforeach  --}}
 
-                                <select class="form-select js-choice" 
-                                    id="edit-items" 
-                                    name="items_supplied[]" 
-                                    multiple 
-                                    data-options='{"removeItemButton":true,"placeholder":true}'>
-
+                            <select class="form-select js-choice" id="add-items" name="items_supplied[]" multiple>
                                 @foreach ($data['items'] as $item)
                                     <option value="{{ $item->id }}">{{ $item->item_name }}</option>
                                 @endforeach
                             </select>
 
-                            
+         
+
                         </div>
 
 
@@ -293,11 +288,13 @@
                         <div class="mb-3">
                             <label class="form-label">Items Supplied</label>
 
-                            <select id="edit-items" name="items_supplied[]" class="form-control" multiple>
+                            <select class="form-select js-choice" id="edit-items" name="items_supplied[]" multiple>
                                 @foreach ($data['items'] as $item)
-                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                    <option value="{{ $item->id }}">{{ $item->item_name }}</option>
                                 @endforeach
                             </select>
+
+              
                         </div>
 
                         <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -355,6 +352,18 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label">Contact Number</label>
+                        <input type="text" name="contact_number" class="form-control"
+                            value="{{ $data['filters']['contact_number'] ?? '' }}" placeholder="Search contact">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <input type="text" name="address" class="form-control"
+                            value="{{ $data['filters']['address'] ?? '' }}" placeholder="Search address">
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label">Status</label>
                         <select class="select" name="status">
                             <option value="">All Status</option>
@@ -379,7 +388,9 @@
 @endsection
 
 @push('scripts')
-   
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
     <script type="text/javascript">
         function showAjaxMessage(type, message) {
             var cls = type === 'success' ? 'alert-success' : 'alert-danger';
@@ -557,35 +568,33 @@
                     success: function(response) {
 
                         if (response.status === 'error') {
-                            showAjaxMessage('error', response.msg || 'Supplier not found');
+                            showAjaxMessage('error', response.msg);
                             return;
                         }
 
-                        var detail = response.data || {};
+                        let detail = response.data;
 
                         // Basic fields
-                        $('#edit-row-id').val(detail.id || '');
-                        $('#edit-name').val(detail.name || '');
-                        $('#edit-contact').val(detail.contact_number || '');
-                        $('#edit-address').val(detail.address || '');
+                        $('#edit-row-id').val(detail.id);
+                        $('#edit-name').val(detail.name);
+                        $('#edit-contact').val(detail.contact_number);
+                        $('#edit-address').val(detail.address);
 
-                        items_supplied (array → comma string)
-                        if (detail.items_supplied && Array.isArray(detail.items_supplied)) {
-                          
-                            $('#edit-items').val(detail.items_supplied).trigger('change');
-                        } else {
-                            // $('#edit-items').val('');
-                            // $('#edit-items').val([]).trigger('change');
+                        //  IMPORTANT PART (items set karna)
+                        if (editChoice) {
+                            editChoice.removeActiveItems();
+
+                            if (detail.items && detail.items.length > 0) {
+                                let itemIds = detail.items.map(item => String(item.id));
+                                editChoice.setChoiceByValue(itemIds);
+                            }
                         }
 
                         // Form action
                         $('#update-supplier-form').attr('action', updateBaseUrl + '/' + id);
+
                         // Show modal
                         $('#edit_supplier').modal('show');
-  
-                    },
-                    error: function() {
-                        showAjaxMessage('error', 'Something went wrong');
                     }
                 });
             }
@@ -644,7 +653,56 @@
             return hours + ':' + minutes;
         }
 
-      
+        // let addChoice, editChoice;
+
+        // document.querySelectorAll('.js-choice').forEach(function(el) {
+        //     let instance = new Choices(el, {
+        //         removeItemButton: true,
+        //         searchEnabled: true,
+        //         placeholder: true
+        //     });
+
+        //     if (el.id === 'add-items') {
+        //         addChoice = instance;
+        //     }
+
+        //     if (el.id === 'edit-items') {
+        //         editChoice = instance;
+        //     }
+        // });
+
+        let addChoice, editChoice;
+
+        document.querySelectorAll('.js-choice').forEach(function(el) {
+            let instance = new Choices(el, {
+                removeItemButton: true,        // ❌ cross button
+                searchEnabled: true,           // 🔍 search enable
+                shouldSort: false,             // order same rahe
+                itemSelectText: '',            // "Press to select" hata dega
+                placeholder: true,
+                placeholderValue: 'Select items...', 
+                searchPlaceholderValue: 'Search items...',
+                noResultsText: 'No item found',
+                noChoicesText: 'No items available',
+                duplicateItemsAllowed: false
+            });
+
+            if (el.id === 'add-items') {
+                addChoice = instance;
+            }
+
+            if (el.id === 'edit-items') {
+                editChoice = instance;
+            }
+        });
+
+
+
+        $('#edit_supplier').on('hidden.bs.modal', function () {
+            if (editChoice) {
+                editChoice.removeActiveItems();
+            }
+        });
     </script>
     <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush
