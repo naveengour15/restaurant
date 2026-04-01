@@ -24,7 +24,7 @@ return new class extends Migration
             
             // Foreign Keys
             $table->foreign('purchase_order_id')
-                  ->references('id')->on('purchase_orders')
+                  ->references('id')->on('cr_purchase_orders')
                   ->onDelete('cascade');
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->unsignedBigInteger('updated_by_id')->nullable();
