@@ -67,6 +67,10 @@ class HomeCtrl extends Controller
 
         $data = $this->qrRepository->index($request);
 
+        // echo "<pre>";
+        // print_r($data);
+        // die;
+
         
     
         // If it's an AJAX request (for category click), return partial
