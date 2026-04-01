@@ -100,7 +100,7 @@
 
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label class="form-label" for="business_name">Business Name</label>
+                                        <label class="form-label" for="business_name">Restaurant Name</label>
                                         <div class="form-control-wrap">
                                             <input type="text" name="business_name"
                                                 value="{{ old('business_name', $tenant->name ?? '') }}"
@@ -570,10 +570,12 @@
                                         <label class="form-label" for="theme">Theme</label>
                                         <div class="form-control-wrap">
                                             <select name="theme" class="form-control theme">
-                                                <option value="">Select Theme</option>
-                                                <option value="webapp"
-                                                    {{ old('theme', $tenant->theme ?? '') == 'webapp' ? 'selected' : '' }}>
-                                                    webapp (Default)</option>                                  
+                                                @foreach($activeThemes as $value => $label)
+                                                    <option value="{{ $label }}" 
+                                                        {{ old('theme', $tenant->theme ?? '') == $label ? 'selected' : '' }}>
+                                                        {{ ucfirst($label) }}
+                                                    </option>
+                                                @endforeach                               
                                             </select>
                                         </div>
                                         @error('theme')
@@ -587,10 +589,12 @@
                                         <label class="form-label" for="qr_theme">Qr Theme</label>
                                         <div class="form-control-wrap">
                                             <select name="qr_theme" class="form-control qr_theme">
-                                                <option value="">Select Qr Theme</option>
-                                                <option value="qrmenu"
-                                                    {{ old('qr_theme', $tenant->qr_theme ?? '') == 'qrmenu' ? 'selected' : '' }}>
-                                                    Qr Menu (Default)</option>                                  
+                                                @foreach($qractiveThemes as $qractive => $labelName)
+                                                    <option value="{{ $labelName }}" 
+                                                        {{ old('qr_theme', $tenant->qr_theme ?? '') == $labelName ? 'selected' : '' }}>
+                                                        {{ ucfirst($labelName) }}
+                                                    </option>
+                                                @endforeach      
                                             </select>
                                         </div>
                                         @error('qr_theme')
@@ -604,11 +608,12 @@
                                         <label class="form-label" for="menu_theme">Menu Theme</label>
                                         <div class="form-control-wrap">
                                             <select name="menu_theme" class="form-control menu_theme">
-                                                
-                                                <option value="">Select Menu Theme</option>
-                                                <option value="generalmenu"                                                
-                                                    {{ old('menu_theme', $tenant->menu_theme ?? '') == 'generalmenu' ? 'selected' : '' }}>
-                                                    General Menu (Default)</option>                                  
+                                                @foreach($menuThemes as $menuTheme => $menuThemelabel)
+                                                    <option value="{{ $menuThemelabel }}" 
+                                                        {{ old('menu_theme', $tenant->menu_theme ?? '') == $menuThemelabel ? 'selected' : '' }}>
+                                                        {{ ucfirst($menuThemelabel) }}
+                                                    </option>
+                                                @endforeach                                  
                                             </select>
                                         </div>
                                         @error('menu_theme')
