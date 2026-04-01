@@ -26,6 +26,8 @@ use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Controllers\Admin\InventoryCategoryController;
 use App\Http\Controllers\Admin\InventoryStockCtrl;
+use App\Http\Controllers\Admin\InventoryItemController;
+
 
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
@@ -165,9 +167,10 @@ Route::middleware(['web'])->group(function () {
         //Tax setting
         Route::get('tax-settings', [TaxController::class, 'index'])->name('tax-settings.index');
         Route::get('tax-settings/edit/{id}', [TaxController::class, 'edit'])->name('tax-settings.edit');
-        Route::post('tax-settings/store', [TaxController::class, 'store'])->name('tax-settings.store');
+        // Route::post('tax-settings/store', [TaxController::class, 'store'])->name('tax-settings.store');
         Route::post('tax-settings/update/{id}', [TaxController::class, 'update'])->name('tax-settings.update');
-        Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
+        // Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
+        Route::post('tax-settings/status/{id}', [TaxController::class, 'statusUpdate'])->name('tax-settings.status.update');
 
         //Kitchens
         Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');
@@ -175,6 +178,11 @@ Route::middleware(['web'])->group(function () {
         Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');
         Route::post('kitchens/delay', [KitchenController::class, 'markDelay'])->name('kitchens.delay');
         Route::post('kitchens/start', [KitchenController::class, 'markStart'])->name('kitchens.start');
+
+        Route::get('/kitchen/notification/check', [KitchenController::class, 'kitchenCheck'])
+    ->name('kitchen.notification.check');
+    Route::get('/kitchen/notification/adminCheck', [KitchenController::class, 'AddminCheck'])
+    ->name('kitchen.notification.admincheck');
 
         //Table Reservations
         Route::get('table-reservations', [TableReservationController::class, 'index'])->name('table-reservations.index');
@@ -266,8 +274,19 @@ Route::middleware(['web'])->group(function () {
       Route::post('inventory/delete/{id}', [InventoryCategoryController::class, 'destroy'])->name('inventory.destroy');
       Route::post('inventory/status/{id}', [InventoryCategoryController::class, 'statusUpdate'])->name('inventory.status.update');
 
-      Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
+      // Inventory Item Routes
+       Route::get('inventoryitem', [InventoryItemController::class, 'index'])->name('inventory-items.index');
+       Route::get('inventoryitem/edit/{id}', [InventoryItemController::class, 'edit'])->name('inventory-items.edit');
+       Route::post('inventoryitem/store', [InventoryItemController::class, 'store'])->name('inventory-items.store');
+       Route::post('inventoryitem/update/{id}', [InventoryItemController::class, 'update'])->name('inventory-items.update');
+       Route::post('inventoryitem/delete/{id}', [InventoryItemController::class, 'destroy'])->name('inventory-items.destroy');
+       Route::post('inventoryitem/status/{id}', [InventoryItemController::class, 'statusUpdate'])->name('inventory-items.status.update');
      
+      // Inventory Stock Routes
+      
+      Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
+
+      
     
     });
   });

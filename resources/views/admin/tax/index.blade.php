@@ -9,11 +9,11 @@
             <!-- Page Header -->
             <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                 <div class="flex-grow-1">
-                    <h3 class="mb-0">Store Settings <a href="{{ route('admin.tax-settings.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2" title="Refresh"><i class="icon-refresh-ccw"></i></a></h3>
+                    <h3 class="mb-0">Tax Settings <a href="{{ route('admin.tax-settings.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2" title="Refresh"><i class="icon-refresh-ccw"></i></a></h3>
                 </div>
-                <div class="gap-2 d-flex align-items-center flex-wrap">
+                {{-- <div class="gap-2 d-flex align-items-center flex-wrap">
                     <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_tax"><i class="icon-circle-plus me-1"></i>Add New</a>
-                </div>
+                </div>  --}}
             </div>
             <!-- End Page Header -->
 
@@ -29,7 +29,7 @@
                                     <th>#</th>
                                     <th>Tax Name</th>
                                     <th>Rate</th>
-                                    <th>Type</th>
+                                    <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -39,10 +39,29 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $row->name ?? '' }}</td>
                                         <td>{{ rtrim(rtrim(number_format((float)($row->percentage ?? 0), 2, '.', ''), '0'), '.') }}%</td>
-                                        <td>{{ $row->type ?? '-' }}</td>
+                                        <td>
+                                            <form action="{{ route('admin.tax-settings.status.update', $row->id) }}" method="POST">
+                                                @csrf
+                                        
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        onchange="this.form.submit()"
+                                                    >
+                                        
+                                                    <label class="form-check-label 
+                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                        
+                                                        {{ $row->status }}
+                                                    </label>
+                                                </div>
+                                            </form>
+                                        </td>
                                         <td>
                                             <a href="javascript:void(0);" onclick="editTaxPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmTaxDelete('You want to delete this tax?', '{{ url('admin/tax-settings/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle text-danger" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                            {{-- <a href="javascript:void(0);" onclick="confirmTaxDelete('You want to delete this tax?', '{{ url('admin/tax-settings/delete/'.$row->id) }}')" class="btn btn-icon btn-sm btn-white rounded-circle text-danger" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a> --}}
                                         </td>
                                     </tr>
                                 @empty
@@ -76,7 +95,8 @@
                     <h4 class="modal-title">Add Tax</h4>
                     <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                 </div>
-                <form method="post" action="{{ route('admin.tax-settings.store') }}" id="save-tax-form">   
+                {{-- {{ route('admin.tax-settings.store') }} --}}
+                <form method="post" action="" id="save-tax-form">   
                     @csrf                          
                     <div class="modal-body p-4 pt-1">
                         <div class="mb-3">
@@ -87,14 +107,14 @@
                             <label class="form-label">Tax Rate (%)<span class="text-danger"> *</span></label>
                             <input type="number" step="0.01" class="form-control" name="percentage" required>
                         </div>
-                        <div class="mb-3">
+                        {{-- <div class="mb-3">
                             <label class="form-label">Tax Type<span class="text-danger"> *</span></label>
                             <select class="select" name="type" required>
                                 <option value="">Select</option>
                                 <option value="Inclusive / Exclusive">Inclusive / Exclusive</option>
                                 <option value="Exclusive">Exclusive</option>
                             </select>
-                        </div>
+                        </div> --}}
                         <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                             <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                             <button type="submit" class="btn btn-primary w-100">Save</button>
@@ -125,21 +145,21 @@
                             <label class="form-label">Tax Rate (%)<span class="text-danger"> *</span></label>
                             <input type="number" step="0.01" class="form-control" name="percentage" id="edit-tax-percentage" required>
                         </div>
-                        <div class="mb-3">
+                        {{-- <div class="mb-3">
                             <label class="form-label">Tax Type<span class="text-danger"> *</span></label>
                             <select class="select" name="type" id="edit-tax-type" required>
                                 <option value="">Select</option>
                                 <option value="Inclusive / Exclusive">Inclusive / Exclusive</option>
                                 <option value="Exclusive">Exclusive</option>
                             </select>
-                        </div>
-                        <div class="mb-3">
+                        </div> --}}
+                        {{-- <div class="mb-3">
                             <label class="form-label">Status<span class="text-danger"> *</span></label>
                             <select class="select" name="status" id="edit-tax-status" required>
                                 <option value="Active">Active</option>
                                 <option value="InActive">InActive</option>
                             </select>
-                        </div>
+                        </div> --}}
                         <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                             <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
                             <button type="submit" class="btn btn-primary w-100">Save</button>

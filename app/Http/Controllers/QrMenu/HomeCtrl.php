@@ -12,6 +12,7 @@ use App\Models\CrItemAddon;
 use App\Models\PosSubCart;
 use App\Models\CrTable;
 use App\Models\Tenant;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -736,7 +737,32 @@ class HomeCtrl extends Controller
         }
 
         // ✅ Optional: update main cart
-        
+
+        // 🔥 ✅ NOTIFICATION CALL
+        $this->createNotification([
+            'tenant_id' => $tenantId,
+            'pos_cart_id' => $cart->id,
+            'pos_sub_cart_id' => $subCart->id,
+
+            'table_id' => $tableId,
+            'table_name' => $tableNo,
+
+            'sender_type' => 'user', // QR user
+            'receiver_type' => 'kitchen',
+            'receiver_id' => $tenantId,
+
+            // 'title' => 'New Order from '.$tableNo,
+            // 'body' => 'New order received from '.$tableNo,
+
+            'title' => '🍽️ New Order from ' . $tableNo,
+            'body'  => 'A new order has been placed from ' . $tableNo . '. Please start preparing it.',
+
+            'data' => json_encode([
+                    'cart_id' => $cart->id,
+                    'sub_cart_id' => $subCart->id
+            ])
+        ]);
+            
 
         return response()->json([
             'status' => true,
@@ -1223,6 +1249,65 @@ class HomeCtrl extends Controller
             'status' => true,
             'cartTotal' => number_format($cartTotal,2,'.',''),
             'cartQty' => $cartQty
+        ]);
+    }
+    // ****************send to notification entry****************
+
+    private function createNotification($data)
+    {
+        return Notification::create([
+
+            'tenant_id' => $data['tenant_id'] ?? null,
+            'pos_cart_id' => $data['pos_cart_id'] ?? null,
+            'pos_sub_cart_id' => $data['pos_sub_cart_id'] ?? null,
+            'order_id' => $data['order_id'] ?? null,
+
+            'table_id' => $data['table_id'] ?? null,
+            'table_name' => $data['table_name'] ?? null,
+
+            // 🔹 Sender (User / QR)
+            'sender_id' => $data['sender_id'] ?? null,
+            'sender_type' => $data['sender_type'] ?? 'user',
+
+            // 🔹 Receiver (Kitchen)
+            'receiver_id' => $data['receiver_id'] ?? null,
+            'receiver_type' => $data['receiver_type'] ?? 'kitchen',
+
+            'notification_type' => $data['notification_type'] ?? 'order_send',
+
+            'title' => $data['title'] ?? 'New Order',
+            'body' => $data['body'] ?? '',
+
+            'data' => $data['data'] ?? null,
+
+            'send_type' => 'app',
+            'status' => 'sent',
+        ]);
+    }
+
+   public function checkNewNotification(Request $request)
+    {
+        // ✅ validation
+        if(!$request->tenant_id || !$request->table_id){
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid request'
+            ]);
+        }
+
+        $notification = Notification::where('tenant_id', $request->tenant_id)
+            // ->where('table_id', $request->table_id)
+            ->where('receiver_type', $request->receiver_type) // ✅ FIX
+            ->whereIn('notification_type', ['order_start','order_done','order_ready', 'order_received']) // ✅ FIX
+            ->where('id', '>', $request->last_id)
+            ->latest()
+            ->first();
+
+          
+
+        return response()->json([
+            'status' => true,
+            'data' => $notification
         ]);
     }
   
