@@ -36,7 +36,7 @@
 
 
   <!-- table start -->
-                        {{-- <div class="table-responsive table-nowrap">
+                    <div class="table-responsive table-nowrap">
                             <table class="table mb-0 border datatable">
                                 <thead>
                                     <tr>
@@ -54,8 +54,7 @@
                                 </thead>
                                 <tbody>
 
-                                @if(count($data['list'])>0)
-                                    @foreach($data['list'] as $row)
+                              @forelse ($items as $item)
                                         <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -64,7 +63,7 @@
                     
                                                
                                                 @if ($item->image)
-                                            {{-- <img src="{{ asset('items/'.$item->image) }}" alt="item" class="img-fluid mb-3 w-100 rounded"> --}}
+                                           
                                             <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
                                                 class="img-fluid mb-3 w-100 rounded">
                                         @else
@@ -72,11 +71,23 @@
                                                 class="img-fluid mb-3 w-100 rounded">
                                         @endif
                                                 </div>
-                                                <h6 class="fs-14 fw-normal mb-0">{{$item->category_name}}</h6>
+                                            
                                             </div>
                                         </td>
-                                        <td>&#8377; {{ $displayPrice }}</td>
-                                        <td>Category</td>
+                                        <td>{{ $item->item_name }}</td>
+                                        <td>
+                                              @php
+                                        $firstVariation = $item->variations->first() ?? null;
+                                        $displayPrice = $item->price;
+                                        if ($firstVariation) {
+                                            $displayPrice = ($firstVariation->offer_price > 0)
+                                                ? $firstVariation->offer_price
+                                                : $firstVariation->price;
+                                        }
+                                    @endphp
+                                            &#8377; {{ $displayPrice }}</td>
+                                        {{-- <td>{{$item->category_name}}</td> --}}
+                                        <td>{{$item->category_name}}</td>
                                         <td>Sub Category</td>
                                         <td>
                                              <span class="d-flex align-items-center">
@@ -85,21 +96,21 @@
                                         </span>
                                         </td>
                                         <td>18%</td>
-                                        <td>10 min</td>
-                                        <td>status</td>
+                                        <td>{{$item->cooking_time}} Min</td>
+                                        {{-- <td>status</td> --}}
 
                                         
                                         <td>
-                                            @if($row->status == 'Active')
-                                            <span class="badge badge-soft-success">{{$row->status}}</span>
+                                            @if($item->status == 'Active')
+                                            <span class="badge badge-soft-success">{{$item->status}}</span>
                                             @else
-                                            <span class="badge badge-soft-danger">{{$row->status}}</span>
+                                            <span class="badge badge-soft-danger">{{$item->status}}</span>
                                             @endif
-                                        </td> --}}
+                                        </td> 
 
                                         
 
-                                     <td>
+                                     {{-- <td>
                                             <form action="{{ route('admin.categories.status.update', $row->id) }}" method="POST">
                                                 @csrf
                                         
@@ -118,22 +129,52 @@
                                                     </label>
                                                 </div>
                                             </form>
-                                        </td>
+                                        </td> --}}
  
 
-                                        
+                                   
                                         <td>
-                                            <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                            {{-- <a href="javascript:void(0);"  class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+                                            <a href="javascript:void(0);"><i class="icon-trash-2"></i></a> --}}
+
+                                             <a href="#" class="dropdown-item js-view-item btn btn-icon btn-sm btn-white rounded-circle me-2 "
+                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                data-bs-target="#items_details"><i class="icon-eye"></i></a>
+                                        <a href="#" class="dropdown-item js-edit-item btn btn-icon btn-sm btn-white rounded-circle me-2"
+                                                data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
+                                                data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}"
+                                                data-category="{{ $item->category_id }}" data-sub-category="{{ $item->sub_category_id }}" data-status="{{ $item->status }}"
+                                                data-food-type="{{ $item->food_type }}"
+                                                data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}"
+                                                data-description="{{ $item->description }}" data-bs-toggle="modal"
+                                                data-bs-target="#edit_item"><i class="icon-pencil-line"></i></a>
+                                       <a href="#" class="dropdown-item js-delete-item btn btn-icon btn-sm btn-white rounded-circle me-2"
+                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                data-bs-target="#delete_item"><i class="icon-trash-2 text-danger"></i></a>
+                                       
+                                        {{-- <a href="#"
+                                                class="dropdown-item js-hide-item {{ ($item->status ?? 'Active') === 'InActive' ? 'd-none' : '' }}"
+                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
+                                                data-bs-toggle="modal" data-bs-target="#hide_item"><i
+                                                    class="icon-eye-off me-2"></i>Hide Item</a>
+                                       <a href="#"
+                                                class="dropdown-item js-show-item {{ ($item->status ?? 'Active') === 'InActive' ? '' : 'd-none' }}"
+                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
+                                                data-bs-toggle="modal" data-bs-target="#show_item"><i
+                                                    class="icon-eye me-2"></i>Show Item</a> --}}
                                         </td>
                                         </tr>
-                                    @endforeach
-                                @endif                
+                                @empty
+                                <tr>
+                                            <td colspan="10" class="text-center">No items found.</td>
+                                        </tr>
+                
+                @endforelse             
                                     
                                    
                                 </tbody>
                             </table>
-                        </div> --}}
+                        </div>
                         <!-- table end -->
 
 
@@ -162,7 +203,7 @@
 
 
             <!-- Row start -->
-            <div class="row" id="itemsGrid">
+            {{-- <div class="row" id="itemsGrid">
                 @forelse ($items as $item)
                     <div
                         class="col-lg-3 col-md-4 col-sm-6 {{ ($item->status ?? 'Active') === 'InActive' ? 'opacity-50' : '' }}">
@@ -172,7 +213,7 @@
                                     <a href="#" class="js-view-item" data-id="{{ $item->id }}"
                                         data-bs-toggle="modal" data-bs-target="#items_details">
                                         @if ($item->image)
-                                            {{-- <img src="{{ asset('items/'.$item->image) }}" alt="item" class="img-fluid mb-3 w-100 rounded"> --}}
+                                           
                                             <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
                                                 class="img-fluid mb-3 w-100 rounded">
                                         @else
@@ -244,7 +285,7 @@
                         <div class="alert alert-light border">No items found.</div>
                     </div>
                 @endforelse
-            </div>
+            </div> --}}
 
             <!-- Items Details -->
             <div class="modal fade" id="items_details">

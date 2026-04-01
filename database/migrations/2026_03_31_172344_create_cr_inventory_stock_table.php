@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('cr_inventory_stock', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
-            $table->string('purchase_id')->nullable();
+            $table->unsignedBigInteger('purchase_id')->nullable();
             $table->date('date');
-            $table->string('supplier')->nullable();
-            $table->string('item_name');
+            $table->unsignedBigInteger('supplier_id')->nullable();
+            $table->unsignedBigInteger('item_id');
             $table->integer('quantity')->nullable();
             $table->decimal('price', 10, 2)->nullable();
             $table->decimal('total_cost', 12, 2)->nullable(); // auto (qty * price)
@@ -27,9 +27,9 @@ return new class extends Migration
             
             $table->enum('status', ['in', 'out'])->default('in'); 
           
-            $table->integer('updated_by_id')->nullable();
+            $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
-            $table->string('updated_by_role_id')->nullable();
+            $table->unsignedBigInteger('updated_by_role_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
