@@ -126,7 +126,7 @@
             }
         })
     </script>
-    <script>
+    {{-- <script>
     let searchTimeout;
     let foodSwiper;
 
@@ -194,32 +194,88 @@
 
     });
 
-    // $(document).on('click', '.category-filter', function() {
-    //     var selectedCategory = $(this).data('category') || 'all'; // default to 'all'
-    //     $('.openAllItems').data('category', selectedCategory);
-    // });
-
-    // $(document).on('click', '.openAllItems', function() {
-    //       var category = $(this).data('category') || 'all'; // default to all
-
-    //     $.ajax({
-    //         url:"{{ url()->current() }}",s
-    //         type: "GET",
-    //         data: {
-    //             category: category,
-    //             tenant_id: "{{ request('tenant_id') }}"
-    //         },
-    //         success: function(res) {
-    //             // Populate the overlay with filtered items
-    //             $('#allItemsOverlay .all-items-container').html(res);
-    //             $('#allItemsOverlay').fadeIn();
-    //         }
-    //     });
-    // });
+    
 
 
+</script> --}}
 
-</script>
+    <script>
+        $(document).ready(function() {
+            loadItems(); // 🔥 FIRST LOAD FIX
+        });
+        let searchTimeout;
+        let foodSwiper;
+
+        function initSwiper() {
+            if(foodSwiper) foodSwiper.destroy(true, true);
+            foodSwiper = new Swiper(".food-card-slider", {
+                slidesPerView: 2,
+                spaceBetween: 12,
+                loop: false
+            });
+        }
+
+        // COMMON FUNCTION (IMPORTANT 🔥)
+        function loadItems(extraData = {}) {
+
+            let q = $('#search_all').val();
+            // let food_type = $('input[name="food_type"]:checked').val();
+            let food_type = $('input[name="food_type"]:checked').val() || 'Veg';
+
+            let data = {
+                q: q,
+                food_type: food_type,
+                tenant_id: "{{ request('tenant_id') }}",
+                table_id: "{{ request('table_id') }}",
+                qrmenu: true,
+                ...extraData
+            };
+
+            $.ajax({
+                url: "{{ url()->current() }}",
+                type: "GET",
+                data: data,
+                success: function(res) {
+                    $('#items-load-section').html(res.itemHtml);
+                    initSwiper();
+                },
+                error: function(err) {
+                    console.error('Load failed:', err);
+                }
+            });
+        }
+
+
+        // 🔍 SEARCH
+        $(document).on('keyup','#search_all', function() {
+            clearTimeout(searchTimeout);
+
+            searchTimeout = setTimeout(function() {
+                loadItems();
+            }, 300);
+        });
+
+
+        // 📂 CATEGORY FILTER
+        $(document).on('click','.category-filter',function(){
+
+            let category = $(this).data('category');
+
+            $('.categoryBox').removeClass('active');
+            $(this).addClass('active');
+
+            loadItems({ category: category });
+
+        });
+
+
+        // 🥦 FOOD TYPE FILTER (NEW 🔥)
+        $(document).on('change','.food-type-filter', function(){
+
+            loadItems();
+
+        });
+    </script>
 <script>
 
     document.addEventListener("click", function(e){

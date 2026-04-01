@@ -293,7 +293,8 @@ Route::middleware(['web'])->group(function () {
       // Inventory Stock Routes
       
       Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
-
+      Route::post('inventory/stock/store', [InventoryStockCtrl::class, 'store'])->name('inventory.stock.store');
+      Route::post('inventory/stock/status/{id}', [InventoryStockCtrl::class, 'statusUpdate'])->name('inventory.stock.status.update');
       
     
     });

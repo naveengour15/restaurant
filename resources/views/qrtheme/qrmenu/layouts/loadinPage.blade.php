@@ -2,7 +2,20 @@
     <div id="timer" style="font-size:40px;font-weight:bold;">5</div>
 </div> --}}
 
-<div id="timer" style="background:url({{ asset('qrmenu/images/splash.gif') }}) no-repeat center; width:100%; height:100vh;     background-size: cover;">
+@php
+    $hour = now()->format('H');
+
+    if ($hour >= 6 && $hour < 11) {
+        $bgImage = 'splash.gif';
+    } elseif ($hour >= 11 && $hour < 17) {
+        $bgImage = 'lunch.gif';
+    } else {
+       $bgImage = 'dinner.gif';
+    }
+@endphp
+
+
+<div id="timer" style="background:url({{ asset('qrmenu/images/' . $bgImage) }}) no-repeat center; width:100%; height:100vh;     background-size: cover;">
         
     </div>
 

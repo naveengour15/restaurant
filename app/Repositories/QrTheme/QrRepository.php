@@ -35,9 +35,16 @@ class QrRepository implements QrRepositoryInterface
             //    die;
 
         $search = trim((string) $request->get('q', ''));
-        $foodTypes = $request->input('food_type', []);
-        if (!is_array($foodTypes)) {
-            $foodTypes = [$foodTypes];
+        // $foodTypes = $request->input('food_type', []);
+        // if (!is_array($foodTypes)) {
+        //     $foodTypes = [$foodTypes];
+        // }
+
+        $foodType = $request->input('food_type');
+
+        // default Veg if not coming
+        if (empty($foodType)) {
+            $foodType = 'Veg';
         }
 
         $itemsQuery = CrItem::with('category','variations')
@@ -54,9 +61,11 @@ class QrRepository implements QrRepositoryInterface
             $itemsQuery->where('item_name', 'like', '%' . $search . '%');
         }
 
-        if (!empty($foodTypes)) {
-            $itemsQuery->whereIn('food_type', $foodTypes);
-        }
+        // if (!empty($foodTypes)) {
+        //     $itemsQuery->whereIn('food_type', $foodTypes);
+        // }
+
+        $itemsQuery->where('food_type', $foodType);
 
         $suggestedQuery = CrItem::with('category','variations')
             ->where('tenant_id', $tenantId)
@@ -96,7 +105,7 @@ class QrRepository implements QrRepositoryInterface
 
         $data['filters'] = [
             'q' => $search,
-            'food_type' => $foodTypes,
+            'food_type' => $foodType,
         ];
 
       
