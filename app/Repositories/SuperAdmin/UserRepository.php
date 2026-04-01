@@ -8,6 +8,7 @@ use App\Models\CrRole;
 use App\Models\User;
 use App\Models\Tenant;
 use App\Models\CrCategory;
+use App\Models\Theme;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function store(Request $request)
     {
+       
         $validated = $request->validate([
             'name' => 'required|min:2|max:255',
             'email' => 'required|email|unique:users,email',
@@ -79,7 +81,7 @@ class UserRepository implements UserRepositoryInterface
             'css_theme' => 'nullable|array',
             
             'theme' => 'nullable|string',
-            'qr_theme' => 'string',
+            'qr_theme' => 'nullable|string',
             'menu_theme' => 'nullable|string',
             'website_color_theme' => 'nullable|string',
 
@@ -171,6 +173,7 @@ class UserRepository implements UserRepositoryInterface
      */
     public function show($id)
     {
+        
         $data['projects'] = [];
         // $data['user'] = User::with(['tenant.latestBilling', 'organization'])->findOrFail($id);
        
@@ -186,30 +189,45 @@ class UserRepository implements UserRepositoryInterface
     public function edit($id)
     {
         $user = User::findOrFail($id);
-
+      
         $data['user'] = $user;
-       // $data['organizations'] = Organization::orderBy('id', 'DESC')->get();
-
-        //   $data['allusers']=User::whereNotIn('id',[$id])->get();
+       
         $tenant = Tenant::where('user_id', $id)->first();
         if (! $tenant) {
             Tenant::create([
                 'user_id' => $user->id,
                 'name' => $user->name,
-                'email' => $user->name,
+                'email' => $user->email,
                 'phone' => $user->phone,
 
             ]);
         }
         $data['tenant'] = Tenant::where('user_id', $id)->first();
 
+        $activeThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'webapp')
+                     ->pluck('name', 'id');  // id => name
+
+        $qractiveThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'qrmenu')
+                     ->pluck('name', 'id');  // id => name
+        $menuThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'generalmenu')
+                     ->pluck('name', 'id');  // id => name
+
+        $data['activeThemes'] = $activeThemes;
+        $data['qractiveThemes'] = $qractiveThemes;
+        $data['menuThemes'] = $menuThemes;
+      
         return $data;
+        
     }
 
 
     public function update(Request $request, $id)
     {
         $tenant = Tenant::where('user_id', $id)->first();
+
         $validated = $request->validate([
             'name' => 'required|min:2|max:255',
             'email' => 'required|email|unique:users,email,'.$id,
@@ -231,14 +249,13 @@ class UserRepository implements UserRepositoryInterface
             'status' => 'required|in:active,inactive',
             'css_theme' => 'nullable|array',
             'theme' => 'nullable|string',
-            'qr_theme' => 'string',
+            'qr_theme' => 'nullable|string',
             'menu_theme' => 'nullable|string',
             'website_color_theme' => 'nullable|string',
 
         ]);
 
         $user = User::find($id);
-
         $data = $request->all();
         if (! empty($request->user_password)) {
             $data['password'] = Hash::make($request->user_password);
@@ -266,8 +283,8 @@ class UserRepository implements UserRepositoryInterface
                 'status' => $validated['status'],
                 'css_theme' => $validated['css_theme'],
                 'theme' => $validated['theme'] ?? 'webapp',
-                'qr_theme' => $request->input('qr_theme') ?? 'qrmenu',
-                'menu_theme' => $validated['menu_theme'],
+                'qr_theme' => $validated['qr_theme'] ?? 'qrmenu',
+                'menu_theme' => $validated['menu_theme'] ?? 'generalmenu',
                 'website_color_theme' =>  $request->input('website_color_theme'),
                  'system_type' => $request->input('system_type'),
             ];

@@ -32,6 +32,134 @@
                 </div>
             </div>
             <!-- End Page Header -->
+            
+
+
+  <!-- table start -->
+                        {{-- <div class="table-responsive table-nowrap">
+                            <table class="table mb-0 border datatable">
+                                <thead>
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Item Name</th>
+                                        <th>Price</th>
+                                        <th>Category</th>
+                                        <th>Sub Category</th>
+                                        <th>Food Type</th>
+                                        <th>GST</th>
+                                        <th>Cooking Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                @if(count($data['list'])>0)
+                                    @foreach($data['list'] as $row)
+                                        <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
+
+                    
+                                               
+                                                @if ($item->image)
+                                            {{-- <img src="{{ asset('items/'.$item->image) }}" alt="item" class="img-fluid mb-3 w-100 rounded"> --}}
+                                            <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
+                                                class="img-fluid mb-3 w-100 rounded">
+                                        @else
+                                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="item"
+                                                class="img-fluid mb-3 w-100 rounded">
+                                        @endif
+                                                </div>
+                                                <h6 class="fs-14 fw-normal mb-0">{{$item->category_name}}</h6>
+                                            </div>
+                                        </td>
+                                        <td>&#8377; {{ $displayPrice }}</td>
+                                        <td>Category</td>
+                                        <td>Sub Category</td>
+                                        <td>
+                                             <span class="d-flex align-items-center">
+                                            <i
+                                                class="icon-square-dot {{ ($item->food_type ?? 'Veg') === 'Non-Veg' ? 'text-danger' : 'text-success' }} me-1"></i>{{ $item->food_type ?? 'Veg' }}
+                                        </span>
+                                        </td>
+                                        <td>18%</td>
+                                        <td>10 min</td>
+                                        <td>status</td>
+
+                                        
+                                        <td>
+                                            @if($row->status == 'Active')
+                                            <span class="badge badge-soft-success">{{$row->status}}</span>
+                                            @else
+                                            <span class="badge badge-soft-danger">{{$row->status}}</span>
+                                            @endif
+                                        </td> --}}
+
+                                        
+
+                                     <td>
+                                            <form action="{{ route('admin.categories.status.update', $row->id) }}" method="POST">
+                                                @csrf
+                                        
+                                                <div class="form-check form-switch">
+                                                    <input 
+                                                        class="form-check-input" 
+                                                        type="checkbox" 
+                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        onchange="this.form.submit()"
+                                                    >
+                                        
+                                                    <label class="form-check-label 
+                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                        
+                                                        {{ $row->status }}
+                                                    </label>
+                                                </div>
+                                            </form>
+                                        </td>
+ 
+
+                                        
+                                        <td>
+                                            <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                        </td>
+                                        </tr>
+                                    @endforeach
+                                @endif                
+                                    
+                                   
+                                </tbody>
+                            </table>
+                        </div> --}}
+                        <!-- table end -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             <!-- Row start -->
             <div class="row" id="itemsGrid">

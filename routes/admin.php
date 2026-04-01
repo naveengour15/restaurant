@@ -25,7 +25,9 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FloorsController;
 use App\Http\Controllers\Admin\HomeBannerController;
 use App\Http\Controllers\Admin\InventoryCategoryController;
+use App\Http\Controllers\Admin\InventoryStockCtrl;
 use App\Http\Controllers\Admin\InventoryItemController;
+use App\Http\Controllers\Admin\SupplierController;
 
 
 use App\Http\Middleware\TenantVerify;
@@ -122,6 +124,9 @@ Route::middleware(['web'])->group(function () {
         Route::post('role-permissions', [RolePermissionController::class, 'update'])->name('role-permissions.update');
         Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
         Route::post('role-permissions/roles/delete/{id}', [RolePermissionController::class, 'destroyRole'])->name('role-permissions.roles.destroy');
+        Route::post('staff-role', [RolePermissionController::class, 'staffStore'])->name('role-permissions.staff-role.staffStore');
+
+        
 
 
         Route::get('pos', [PosController::class, 'index'])->name('pos.index');
@@ -281,6 +286,19 @@ Route::middleware(['web'])->group(function () {
        Route::post('inventoryitem/delete/{id}', [InventoryItemController::class, 'destroy'])->name('inventory-items.destroy');
        Route::post('inventoryitem/status/{id}', [InventoryItemController::class, 'statusUpdate'])->name('inventory-items.status.update');
      
+       // Supplier Routes
+      Route::get('supplier', [SupplierController::class, 'index'])->name('supplier.index');
+      Route::get('supplier/edit/{id}', [SupplierController::class, 'edit'])->name('supplier.edit');
+      Route::post('supplier/store', [SupplierController::class, 'store'])->name('supplier.store');
+      Route::post('supplier/update/{id}', [SupplierController::class, 'update'])->name('supplier.update');
+      Route::post('supplier/delete/{id}', [SupplierController::class, 'destroy'])->name('supplier.destroy');
+      Route::post('supplier/status/{id}', [SupplierController::class, 'statusUpdate'])->name('supplier.status.update');
+      // Inventory Stock Routes
+      
+      Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
+
+      
+    
     });
   });
   

@@ -11,17 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('cr_inventory_stock_ins', function (Blueprint $table) {
+        Schema::create('cr_inventory_stock', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('purchase_id')->nullable();
             $table->date('date');
             $table->string('supplier')->nullable();
             $table->string('item_name');
-            $table->integer('quantity');
-            $table->decimal('price', 10, 2);
-            $table->decimal('total_cost', 12, 2); // auto (qty * price)
-            $table->enum('status', ['active', 'inactive'])->default('active')->index();            
+            $table->integer('quantity')->nullable();
+            $table->decimal('price', 10, 2)->nullable();
+            $table->decimal('total_cost', 12, 2)->nullable(); // auto (qty * price)
+
+            $table->integer('quantity_used')->nullable();
+            $table->enum('used_for', ['recipe', 'wastage', 'other'])->nullable();
+            
+            $table->enum('status', ['in', 'out'])->default('in'); 
+          
             $table->integer('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->string('updated_by_role_id')->nullable();
@@ -35,6 +40,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cr_inventory_stock_ins');
+        Schema::dropIfExists('cr_inventory_stock');
     }
 };

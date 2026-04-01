@@ -19,23 +19,24 @@
             </div>
             <div class="gap-2 d-flex align-items-center flex-wrap">
                 <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal"
-                    data-bs-target="#add_role"><i class="icon-circle-plus me-1"></i>Add New</a>
+                    data-bs-target="#add_staff_role"><i class="icon-circle-plus me-1"></i>Add New Staff</a>
             </div>
         </div>
         <!-- End Page Header -->
 
         <!-- card start -->
+        @if(count($data['staff_roles'])>0)
         <div class="row justify-content-center">
             <div class="col-lg-4">
                 <div class="card">
                     <div class="card-body">
-                        <h6 class="fs-20 fw-bold mb-4">Roles</h6>
+                        <h6 class="fs-20 fw-bold mb-4">Staff Roles</h6>
                         <div class="roles-sidebar d-flex align-items-start">
                             <ul class="nav flex-column nav-pills me-3 w-100" id="v-pills-tab" role="tablist"
                                 aria-orientation="vertical">
-                                @foreach(($data['roles'] ?? []) as $role)
+                                @foreach(($data['staff_roles'] ?? []) as $staffrole)
                                     @php
-                                        $roleSlug = \Illuminate\Support\Str::slug($role->name ?? 'role');
+                                        $roleSlug = \Illuminate\Support\Str::slug($staffrole->name ?? 'role');
                                         $isActive = $loop->first ? 'active' : '';
                                         $isSelected = $loop->first ? 'true' : 'false';
                                     @endphp
@@ -43,7 +44,7 @@
                                         <a href="#" class="nav-link {{ $isActive }}" id="v-pills-{{ $roleSlug }}-tab"
                                             data-bs-toggle="pill" data-bs-target="#v-pills-{{ $roleSlug }}" type="button"
                                             role="tab" aria-controls="v-pills-{{ $roleSlug }}"
-                                            aria-selected="{{ $isSelected }}">{{ $role->name }}</a>
+                                            aria-selected="{{ $isSelected }}">{{ $staffrole->name }}</a>
                                     </li>
                                 @endforeach
                             </ul>
@@ -51,9 +52,10 @@
                     </div>
                 </div>
             </div>
+            @endif
             <div class="col-lg-8">
                 <div class="tab-content" id="v-pills-tabContent">
-                    @forelse(($data['roles'] ?? []) as $role)
+                    @forelse(($data['staff_roles'] ?? []) as $role)
                         @php
                             $roleSlug = \Illuminate\Support\Str::slug($role->name ?? 'role');
                             $isActive = $loop->first ? 'show active' : '';
@@ -67,7 +69,7 @@
                                 
                                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-2 mb-4">
                                     <div class="flex-grow-1">
-                                        <h5 class="fs-16 fw-bold mb-0">Role : {{ $role->name }} </h5>
+                                        <h5 class="fs-16 fw-bold mb-0">Staff Role : {{ $role->name }} </h5>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
                                     <div class="form-check form-check-md">
@@ -164,31 +166,83 @@
 
 </div>
 
- <!-- Add Role -->
-        <div class="modal fade" id="add_role">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Add Role</h4>
-                        <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-                    </div>
-                    <form action="{{ route('admin.role-permissions.roles.store') }}" method="POST">
-                        @csrf
-                        <div class="modal-body p-4 pt-1">
-                            <div class="mb-3">
-                                <label class="form-label">Role Name<span class="text-danger"> *</span></label>
-                                <input type="text" class="form-control" name="name" required>
-                            </div>
-                            <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
-                                <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary w-100">Save</button>
-                            </div>
-                        </div>
-                    </form>
+<!-- Add Role -->
+    {{-- <div class="modal fade" id="add_role">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 p-4 pb-3">
+                    <h4 class="modal-title">Add Role</h4>
+                    <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                 </div>
+                <form action="{{ route('admin.role-permissions.roles.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-body p-4 pt-1">
+                        <div class="mb-3">
+                            <label class="form-label">Role Name<span class="text-danger"> *</span></label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+                            <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary w-100">Save</button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-        <!-- Add Role End --> 
+    </div> --}}
+
+<div class="modal fade" id="add_staff_role">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <!-- Header -->
+            <div class="modal-header border-0 p-4 pb-3">
+                <h4 class="modal-title">Add Staff Role</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form action="{{ route('admin.role-permissions.staff-role.staffStore') }}" method="POST">
+                @csrf
+                <div class="modal-body p-4 pt-1">
+                    <!-- Permissions -->
+                    <div class="mb-3">
+                        <div class="row">
+                            @foreach($data['roles'] as $r)
+                                <div class="col-6">
+                                    <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                        name="name[]" 
+                                        value="{{ $r->name }}" 
+                                        id="staff_{{ $r->id }}">
+                                        <label class="form-check-label" for="staff_{{ $r->id }}">
+                                            {{ $r->name }}
+                                        </label>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    <!-- Buttons -->
+                    <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+                        <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary w-100">
+                            Save
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+    
+<!-- Add Role End --> 
 
 
 @endsection

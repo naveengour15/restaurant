@@ -128,18 +128,18 @@
 									
 									@endif
 
-									@if(hasPermission('Inventory'))
+									{{-- @if(hasPermission('Inventory')) --}}
 										<li class="menu-title"><span>Inventory System</span></li>
 							
 										
-										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
-										<li><a href="{{ route('admin.inventory.stock') }}" class="{{ request()->routeIs('admin.inventory.stock') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
-										
-									
-										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
-									<li><a href="{{ route('admin.inventory-items.index') }}" class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i class="icon-box"></i><span>Inventory Items</span></a></li>
+										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory Category</span></a></li>
+										<li><a href="{{ route('admin.inventory-items.index') }}" class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i class="icon-box"></i><span>Inventory Items</span></a></li>
+                                              <li><a href="{{ route('admin.supplier.index') }}" class="{{ request()->routeIs('admin.supplier.index') ? 'active' : '' }}"><i class="icon-box"></i><span>Supplier Management</span></a></li>
 
-									@endif
+										<li><a href="{{ route('admin.inventory.stock.index') }}" class="{{ request()->routeIs('admin.inventory.stock.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
+										
+
+									{{-- @endif --}}
 
 
 
