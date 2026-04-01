@@ -34,4 +34,6 @@ Route::post('/cart/addon-update', [HomeCtrl::class, 'updateAddon'])->name('cart.
 Route::post('/remove-addon', [HomeCtrl::class, 'removeAddon'])->name('cart.remove.addon');
 
 Route::get('/notification/check', [HomeCtrl::class, 'checkNewNotification']);
+Route::get('/cart-print/{id}', [HomeCtrl::class, 'downloadCartPrint'])
+    ->name('cart.print');
  
