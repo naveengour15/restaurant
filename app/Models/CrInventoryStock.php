@@ -52,6 +52,11 @@ class CrInventoryStock extends Model
         return $this->belongsTo(Unit::class, 'unit_id');
     }
 
+     public function usedUnit()
+    {
+        return $this->belongsTo(Unit::class, 'used_unit_id');
+    }
+
     // Auto calculate total_cost
     protected static function boot()
     {
