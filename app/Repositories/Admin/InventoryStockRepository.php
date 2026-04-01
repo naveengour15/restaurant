@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Admin;
 
-use App\Models\CrInventoryCategory;
+use App\Models\CrInventoryStockIn;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Support\Facades\Storage;
 
-class InventoryStockRepositoryI implements InventoryStockRepositoryIInterface
+class InventoryStockRepository implements InventoryStockRepositoryInterface
 {
     protected $actionLogRepository;
 
@@ -26,7 +26,7 @@ class InventoryStockRepositoryI implements InventoryStockRepositoryIInterface
         $tenant   = $authUser->tenant;
         $tenantId = $authUser->tenant->id ?? null;
 
-        $categories = CrInventoryCategory::where('tenant_id', $tenantId)
+        $categories = CrInventoryStockIn::where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
             ->get();
 
@@ -74,7 +74,7 @@ class InventoryStockRepositoryI implements InventoryStockRepositoryIInterface
          $data['list'] = $collection->values();
 
          
-        $data['filter_categories'] =  CrInventoryCategory::where('tenant_id', $tenantId)
+        $data['filter_categories'] =  CrInventoryStockIn::where('tenant_id', $tenantId)
             ->where('status', 'active')
             ->get();
 

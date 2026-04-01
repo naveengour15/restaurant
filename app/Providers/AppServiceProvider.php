@@ -67,6 +67,9 @@ use App\Repositories\SuperAdmin\ThemeRepositoryInterface;
 use App\Repositories\Admin\InventoryItemRepository;
 use App\Repositories\Admin\InventoryItemRepositoryInterface;
 
+use App\Repositories\Admin\InventoryStockRepositoryInterface;
+use App\Repositories\Admin\InventoryStockRepository;
+
 
 
 
@@ -209,6 +212,11 @@ class AppServiceProvider extends ServiceProvider
         InventoryItemRepositoryInterface::class,
         InventoryItemRepository::class
        );
+
+            $this->app->bind(
+            InventoryStockRepositoryInterface::class,
+            InventoryStockRepository::class
+        );
 
     }
 
