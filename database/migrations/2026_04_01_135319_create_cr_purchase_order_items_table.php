@@ -19,6 +19,7 @@ return new class extends Migration
 
             $table->decimal('price', 10, 2);
             $table->integer('quantity');
+            $table->integer('unit_id')->nullable();
             $table->decimal('total_price', 12, 2);
             
             // Foreign Keys
