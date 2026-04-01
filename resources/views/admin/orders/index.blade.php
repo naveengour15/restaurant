@@ -1025,9 +1025,25 @@
                         </div>
 
                         <!-- Item 3 -->
+                         @php
+                         $gstTax =  getGstTax();
+
+                            $taxName = null;
+                            $taxPercentage = null;
+
+                            if(!empty($gstTax))
+                            {
+                                $taxName = $gstTax->name;
+                                $taxPercentage = $gstTax->percentage;
+                            }
+
+                        @endphp
                         <div>
                             <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span id="pos-pay-subtotal" class="fw-medium text-dark">&#8377; 0.00</span> </h6>
-                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (18%)<span id="pos-pay-tax" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                           @if(!empty($gstTax))
+                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> {{$taxName}} ({{$taxPercentage}}%)<span id="pos-pay-tax" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                            @endif
+                            
                             <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Total<span id="pos-pay-total" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
                         </div>
 

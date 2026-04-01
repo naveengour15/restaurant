@@ -20,4 +20,16 @@ protected $inventorycategoryRepository;
         $data = $this->inventoryStockRepository->index($request);
         return view('admin.inventory.index', compact('data'));
     }
+
+      public function store(Request $request)
+    {
+        $response = $this->inventoryStockRepository->store($request);
+        return response()->json($response);
+    }
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $this->inventoryStockRepository->statusUpdate($request, $id);
+        return back();
+    }
 }

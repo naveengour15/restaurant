@@ -30,7 +30,13 @@
                             <p>Welcome</p>
                             {{-- <h3>To, chaloonline</h3> --}}
                             <h3>To, {{ request()->tenant->name }}</h3>
-                        </div>
+                        </div> 
+
+                       
+                        <?php $vegNonVeg='Veg'; ?>
+                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
+                            'vegNonVeg' => $vegNonVeg,
+                        ])
                     </div>
 
                     <div id="liveNotification">

@@ -1,4 +1,4 @@
-@extends('admin.layouts.app')
+﻿@extends('admin.layouts.app')
 @section('content')
     <div class="page-wrapper">
 
@@ -21,12 +21,12 @@
                     </h3>
                 </div>
                 <div class="gap-2 d-flex align-items-center flex-wrap">
-                    <div class="input-group input-group-flat w-auto">
+                    {{-- <div class="input-group input-group-flat w-auto">
                         <input type="text" id="itemSearchInput" class="form-control" placeholder="Search">
                         <span class="input-group-text">
                             <i class="icon-search text-dark"></i>
                         </span>
-                    </div>
+                    </div> --}}
                     <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal"
                         data-bs-target="#add_item"><i class="icon-circle-plus me-1"></i>Add New</a>
                 </div>
@@ -36,17 +36,19 @@
 
 
   <!-- table start -->
-                        {{-- <div class="table-responsive table-nowrap">
+                    <div class="table-responsive table-nowrap">
                             <table class="table mb-0 border datatable">
                                 <thead>
                                     <tr>
                                         <th>Photo</th>
                                         <th>Item Name</th>
-                                        <th>Price</th>
+                                        {{-- <th>Price</th> --}}
                                         <th>Category</th>
                                         <th>Sub Category</th>
                                         <th>Food Type</th>
-                                        <th>GST</th>
+                                        <th>Variations</th>
+                                        <th>Addons</th>
+                                        {{-- <th>Tax</th> --}}
                                         <th>Cooking Time</th>
                                         <th>Status</th>
                                         <th>Actions</th>
@@ -54,86 +56,124 @@
                                 </thead>
                                 <tbody>
 
-                                @if(count($data['list'])>0)
-                                    @foreach($data['list'] as $row)
+                              @forelse ($items as $item)
                                         <tr>
                                         <td>
-                                            <div class="d-flex align-items-center">
-                                                <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
-
-                    
-                                               
-                                                @if ($item->image)
-                                            {{-- <img src="{{ asset('items/'.$item->image) }}" alt="item" class="img-fluid mb-3 w-100 rounded"> --}}
-                                            <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
-                                                class="img-fluid mb-3 w-100 rounded">
-                                        @else
-                                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="item"
-                                                class="img-fluid mb-3 w-100 rounded">
-                                        @endif
-                                                </div>
-                                                <h6 class="fs-14 fw-normal mb-0">{{$item->category_name}}</h6>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
+                                            @if ($item->image)
+                                                <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
+                                            class="img-fluid mb-3 w-100 rounded">
+                                            @else
+                                                <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="item"
+                                                    class="img-fluid mb-3 w-100 rounded">
+                                            @endif
                                             </div>
+                                        </div>
                                         </td>
-                                        <td>&#8377; {{ $displayPrice }}</td>
-                                        <td>Category</td>
-                                        <td>Sub Category</td>
+                                        <td>{{ $item->item_name }}</td>
+                                        {{-- <td>
+                                        @php
+                                            $firstVariation = $item->variations->first() ?? null;
+                                            $displayPrice = $item->price;
+                                            if ($firstVariation) {
+                                                $displayPrice = ($firstVariation->offer_price > 0)
+                                                    ? $firstVariation->offer_price
+                                                    : $firstVariation->price;
+                                            }
+                                        @endphp
+                                            &#8377; {{ $displayPrice }}</td> --}}
+                                        <td>{{$item->category_name}}</td>
+                                        <td>{{$item->sub_category_name}}</td>
                                         <td>
-                                             <span class="d-flex align-items-center">
-                                            <i
-                                                class="icon-square-dot {{ ($item->food_type ?? 'Veg') === 'Non-Veg' ? 'text-danger' : 'text-success' }} me-1"></i>{{ $item->food_type ?? 'Veg' }}
+                                            <span class="d-flex align-items-center">
+                                            <i class="icon-square-dot {{ ($item->food_type ?? 'Veg') === 'Non-Veg' ? 'text-danger' : 'text-success' }} me-1"></i>{{ $item->food_type ?? 'Veg' }}
                                         </span>
                                         </td>
-                                        <td>18%</td>
-                                        <td>10 min</td>
-                                        <td>status</td>
+                                         <th> 
+                                            @php
+                                                $variationsDetails = $item->variations;
+                                            @endphp
 
-                                        
+                                            @foreach($variationsDetails as $variations)
+                                                <div>
+                                                    {{ $variations->size }} | Price: ₹{{ $variations->price }} | Offer Price: ₹{{ $variations->offer_price }}<br>
+                                                </div>
+                                            @endforeach
+                                        </th>
+                                        <th> 
+                                            @php
+                                                $addonsdetails = $item->addons;
+                                            @endphp
+
+                                            @foreach($item->addons as $value)
+                                                <div>
+                                                    {{ $value->name }} | Price: ₹{{ $value->price }} | Offer Price: ₹{{ $value->offer_price }}<br>
+                                                </div>
+                                            @endforeach
+                                        </th>
+                                        <td>{{$item->cooking_time}} Min</td>
+                                      
                                         <td>
-                                            @if($row->status == 'Active')
-                                            <span class="badge badge-soft-success">{{$row->status}}</span>
-                                            @else
-                                            <span class="badge badge-soft-danger">{{$row->status}}</span>
-                                            @endif
-                                        </td> --}}
-
-                                        
-
-                                     <td>
-                                            <form action="{{ route('admin.categories.status.update', $row->id) }}" method="POST">
+                                            <form action="{{ route('admin.items.status.update', $item->id) }}" method="POST">
                                                 @csrf
                                         
                                                 <div class="form-check form-switch">
                                                     <input 
                                                         class="form-check-input" 
                                                         type="checkbox" 
-                                                        {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        {{ $item->status == 'Active' ? 'checked' : '' }}
                                                         onchange="this.form.submit()"
                                                     >
                                         
                                                     <label class="form-check-label 
-                                                        {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                        {{ $item->status == 'Active' ? 'text-success' : 'text-danger' }}">
                                                         
-                                                        {{ $row->status }}
+                                                        {{ $item->status }}
                                                     </label>
                                                 </div>
                                             </form>
                                         </td>
- 
-
-                                        
+                                   
                                         <td>
-                                            <a href="javascript:void(0);" onclick="editPop('{{$row->id}}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" onclick="confirmPopup('You want to delete this category?', '{{ url('admin/category/delete/'.$row->id) }}', '{{ $row->image }}')" class="btn btn-icon btn-sm btn-white rounded-circle" data-bs-toggle="modal" data-bs-target="#delete_modal"><i class="icon-trash-2"></i></a>
+                                        <a href="#" class="dropdown-item js-view-item btn btn-icon btn-sm btn-white rounded-circle me-2 "
+                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                data-bs-target="#items_details"><i class="icon-eye"></i></a>
+                                        <a href="#" class="dropdown-item js-edit-item btn btn-icon btn-sm btn-white rounded-circle me-2"
+                                                data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
+                                                data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}"
+                                                data-category="{{ $item->category_id }}" data-sub-category="{{ $item->sub_category_id }}" data-status="{{ $item->status }}"
+                                                data-food-type="{{ $item->food_type }}"
+                                                data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}"
+                                                data-description="{{ $item->description }}" data-bs-toggle="modal"
+                                                data-bs-target="#edit_item"><i class="icon-pencil-line"></i></a>
+                                       <a href="#" class="dropdown-item js-delete-item btn btn-icon btn-sm btn-white rounded-circle me-2"
+                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
+                                                data-bs-target="#delete_item"><i class="icon-trash-2 text-danger"></i></a>
+                                       
+                                        {{-- <a href="#"
+                                                class="dropdown-item js-hide-item {{ ($item->status ?? 'Active') === 'InActive' ? 'd-none' : '' }}"
+                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
+                                                data-bs-toggle="modal" data-bs-target="#hide_item"><i
+                                                    class="icon-eye-off me-2"></i>Hide Item</a>
+                                       <a href="#"
+                                                class="dropdown-item js-show-item {{ ($item->status ?? 'Active') === 'InActive' ? '' : 'd-none' }}"
+                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
+                                                data-bs-toggle="modal" data-bs-target="#show_item"><i
+                                                    class="icon-eye me-2"></i>Show Item</a> --}}
                                         </td>
                                         </tr>
-                                    @endforeach
-                                @endif                
+                                @empty
+                                <tr>
+                                            <td colspan="10" class="text-center">No items found.</td>
+                                        </tr>
+                
+                @endforelse             
                                     
                                    
                                 </tbody>
                             </table>
-                        </div> --}}
+                        </div>
                         <!-- table end -->
 
 
@@ -162,7 +202,7 @@
 
 
             <!-- Row start -->
-            <div class="row" id="itemsGrid">
+            {{-- <div class="row" id="itemsGrid">
                 @forelse ($items as $item)
                     <div
                         class="col-lg-3 col-md-4 col-sm-6 {{ ($item->status ?? 'Active') === 'InActive' ? 'opacity-50' : '' }}">
@@ -172,7 +212,7 @@
                                     <a href="#" class="js-view-item" data-id="{{ $item->id }}"
                                         data-bs-toggle="modal" data-bs-target="#items_details">
                                         @if ($item->image)
-                                            {{-- <img src="{{ asset('items/'.$item->image) }}" alt="item" class="img-fluid mb-3 w-100 rounded"> --}}
+                                           
                                             <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
                                                 class="img-fluid mb-3 w-100 rounded">
                                         @else
@@ -244,7 +284,7 @@
                         <div class="alert alert-light border">No items found.</div>
                     </div>
                 @endforelse
-            </div>
+            </div> --}}
 
             <!-- Items Details -->
             <div class="modal fade" id="items_details">
@@ -1995,26 +2035,88 @@
                                         displayPrice = 0;
                                     }
                                 }
-                                var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
-                                    .closest('.col-lg-3');
-                                $card.find('img.img-fluid').first().attr('src', imageUrl);
-                                $card.find('h6.fs-14').text(data.item_name);
-                                $card.find('p.mb-0').text('₹ ' + displayPrice);
-                                $card.find('.js-edit-item')
+                                var $editButton = $('.js-edit-item[data-id=\"' + data.id + '\"]');
+                                var $row = $editButton.closest('tr');
+                                if ($row.length) {
+                                    var $cells = $row.find('td');
+                                    $cells.eq(0).find('img').first().attr('src', imageUrl);
+                                    $cells.eq(1).text(data.item_name);
+                                    $cells.eq(2).text('₹ ' + displayPrice);
+                                    if (data.category_name) {
+                                        $cells.eq(3).text(data.category_name);
+                                    }
+                                    if (data.sub_category_name) {
+                                        $cells.eq(4).text(data.sub_category_name);
+                                    }
+                                    var foodType = data.food_type || 'Veg';
+                                    var $foodCell = $cells.eq(5);
+                                    $foodCell.find('.icon-square-dot')
+                                        .removeClass('text-success text-danger')
+                                        .addClass(foodType === 'Non-Veg' ? 'text-danger' : 'text-success');
+                                    var $foodWrap = $foodCell.find('span.d-flex.align-items-center');
+                                    if ($foodWrap.length) {
+                                        var $foodText = $foodWrap.contents().filter(function() {
+                                            return this.nodeType === 3;
+                                        }).last();
+                                        if ($foodText.length) {
+                                            $foodText[0].textContent = ' ' + foodType;
+                                        } else {
+                                            $foodWrap.append(document.createTextNode(' ' + foodType));
+                                        }
+                                    }
+                                    if (data.cooking_time !== undefined && data.cooking_time !== null) {
+                                        $cells.eq(7).text(data.cooking_time + ' Min');
+                                    }
+                                    if (data.status) {
+                                        var $statusBadge = $cells.eq(8).find('.badge');
+                                        $statusBadge
+                                            .text(data.status)
+                                            .removeClass('badge-soft-success badge-soft-danger')
+                                            .addClass(data.status === 'Active' ? 'badge-soft-success' :
+                                                'badge-soft-danger');
+                                    }
+                                } else {
+                                    var $card = $grid.find('.js-edit-item[data-id=\"' + data.id + '\"]')
+                                        .closest('.col-lg-3');
+                                    if ($card.length) {
+                                        $card.find('img.img-fluid').first().attr('src', imageUrl);
+                                        $card.find('h6.fs-14').text(data.item_name);
+                                        $card.find('p.mb-0').text('₹ ' + displayPrice);
+                                        $card.find('.icon-square-dot')
+                                            .removeClass('text-success text-danger')
+                                            .addClass((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :
+                                                'text-success');
+                                        var $cardFoodWrap = $card.find('span.d-flex.align-items-center').last();
+                                        if ($cardFoodWrap.length) {
+                                            var $cardFoodText = $cardFoodWrap.contents().filter(function() {
+                                                return this.nodeType === 3;
+                                            }).last();
+                                            if ($cardFoodText.length) {
+                                                $cardFoodText[0].textContent = ' ' + (data.food_type || 'Veg');
+                                            } else {
+                                                $cardFoodWrap.append(document.createTextNode(' ' + (data.food_type || 'Veg')));
+                                            }
+                                        }
+                                    }
+                                }
+                                $editButton
                                     .data('name', data.item_name)
                                     .data('price', data.price)
                                     .data('net', data.offer_price)
                                     .data('description', data.description)
                                     .data('food-type', data.food_type)
                                     .data('image', imageUrl);
-                                $card.find('.icon-square-dot')
-                                    .removeClass('text-success text-danger')
-                                    .addClass((data.food_type || 'Veg') === 'Non-Veg' ? 'text-danger' :
-                                        'text-success');
-                                $card.find('span.d-flex.align-items-center').last().contents().last()[0]
-                                    .textContent = data.food_type || 'Veg';
                                 showAjaxMessage('success', 'Item updated successfully.');
-                                $('#edit_item').modal('hide');
+                                var editModal = document.getElementById('edit_item');
+                                if (editModal) {
+                                    if (window.bootstrap && bootstrap.Modal) {
+                                        var modalInstance = bootstrap.Modal.getInstance(editModal) ||
+                                            new bootstrap.Modal(editModal);
+                                        modalInstance.hide();
+                                    } else if (typeof $(editModal).modal === 'function') {
+                                        $(editModal).modal('hide');
+                                    }
+                                }
                                 $('#itemPageSuccess').addClass('d-none').empty();
                             },
                             error: function(xhr) {
@@ -2227,3 +2329,4 @@
                 // });
             </script>
         @endpush
+

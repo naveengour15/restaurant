@@ -920,4 +920,20 @@ class ItemController extends Controller
             ->route('admin.items.index')
             ->with('success', 'Item shown successfully.');
     }
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $details = CrItem::find($id);
+
+        if (!$details) {
+            return back()->with('error', 'Item not found');
+        }
+
+        // toggle logic
+        $details->status = $details->status === 'Active' ? 'InActive' : 'Active';
+        $details->save();
+
+        return back()->with('success', 'Status updated successfully');
+    }
+    
 }

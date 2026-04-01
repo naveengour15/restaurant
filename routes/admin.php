@@ -73,6 +73,7 @@ Route::middleware(['web'])->group(function () {
         Route::post('items/{item}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
         Route::post('items/{item}/hide', [ItemController::class, 'hide'])->name('items.hide');
         Route::post('items/{item}/show', [ItemController::class, 'showItem'])->name('items.showItem');
+        Route::post('items/status-update/{id}', [ItemController::class, 'statusUpdate'])->name('items.status.update');
 
         //Item Addons
         Route::get('addons', [ItemAddonController::class, 'index'])->name('addons.index');
@@ -296,7 +297,8 @@ Route::middleware(['web'])->group(function () {
       // Inventory Stock Routes
       
       Route::get('inventory/stock', [InventoryStockCtrl::class, 'index'])->name('inventory.stock.index');
-
+      Route::post('inventory/stock/store', [InventoryStockCtrl::class, 'store'])->name('inventory.stock.store');
+      Route::post('inventory/stock/status/{id}', [InventoryStockCtrl::class, 'statusUpdate'])->name('inventory.stock.status.update');
       
     
     });

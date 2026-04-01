@@ -70,13 +70,10 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
             $query->where('tenant_id', $tenantId)
                 ->whereNull('deleted_at');
         }])
+        ->where('tenant_id', $tenantId)
         ->where('status', 'Active')
         ->whereNull('deleted_at')
         ->get();
-
-
-
-        
 
         $data['modules'] = $this->modules;
 

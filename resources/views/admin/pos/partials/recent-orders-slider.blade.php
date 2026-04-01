@@ -7,23 +7,60 @@
         @php
             $orderType = trim((string) ($order->order_type ?? 'Order'));
             $orderStatus = trim((string) ($order->status ?? ''));
-            $rawKitchenStatus = trim((string) ($order->kitchen_status ?? $orderStatus ?: 'Pending'));
-            $normalizedStatus = strtolower($rawKitchenStatus);
+            $subCarts = collect($order->subCarts ?? []);
+            $subCartStatuses = $subCarts->map(function ($subCart) {
+                return trim((string) ($subCart->status ?? ''));
+            })->filter()->unique()->values();
+            $latestSubCart = $subCarts->sortByDesc(function ($subCart) {
+                return $subCart->updated_at ?? $subCart->created_at ?? null;
+            })->first();
+            $latestSubCartStatus = trim((string) ($latestSubCart->status ?? ''));
 
-            // Normalize kitchen flow labels (start -> inprogress -> done), and delivered -> Completed
-            $displayStatus = $rawKitchenStatus !== '' ? $rawKitchenStatus : 'Pending';
+            $statusCandidates = collect();
+            if ($latestSubCartStatus !== '') {
+                $statusCandidates->push($latestSubCartStatus);
+            }
+            $statusCandidates->push(trim((string) ($order->kitchen_status ?? '')));
+            $statusCandidates->push($orderStatus);
+
+            $statusPool = $statusCandidates->filter()->values();
+            $displayStatus = $latestSubCartStatus !== '' ? $latestSubCartStatus : ($statusPool->first() ?: 'Pending');
+            $normalizedStatus = strtolower($displayStatus);
+
+            $priorityDefinitions = [
+                'cancelled' => ['cancel', 'canceled', 'cancelled', 'reject', 'decline', 'unpaid', 'void'],
+                'done' => ['delivered', 'done', 'completed', 'complete', 'served', 'ready', 'collected', 'picked'],
+                'inprogress' => ['inprogress', 'in progress', 'processing', 'preparing', 'out for delivery', 'cook', 'cooking', 'assembling', 'waiting', 'packed', 'packing'],
+                'start' => ['start', 'started', 'pending', 'accepted', 'received', 'new'],
+            ];
+            $priorityMatched = false;
+            foreach ($priorityDefinitions as $priorityKey => $keywords) {
+                foreach ($statusPool as $statusValue) {
+                    $statusLower = strtolower($statusValue);
+                    foreach ($keywords as $keyword) {
+                        if (str_contains($statusLower, $keyword)) {
+                            $normalizedStatus = $priorityKey;
+                            $priorityMatched = true;
+                            break;
+                        }
+                    }
+                    if ($priorityMatched) {
+                        break;
+                    }
+                }
+                if ($priorityMatched) {
+                    break;
+                }
+            }
+            if (!$priorityMatched) {
+                $normalizedStatus = strtolower($displayStatus) ?: 'pending';
+                if ($normalizedStatus === '') {
+                    $normalizedStatus = 'pending';
+                    $displayStatus = 'Pending';
+                }
+            }
             if (strtolower($orderStatus) === 'delivered') {
-                $displayStatus = 'Completed';
                 $normalizedStatus = 'completed';
-            } elseif (in_array($normalizedStatus, ['done', 'completed', 'complete', 'served'], true)) {
-                $displayStatus = 'Done';
-                $normalizedStatus = 'done';
-            } elseif (in_array($normalizedStatus, ['start', 'started'], true)) {
-                $displayStatus = 'Start';
-                $normalizedStatus = 'start';
-            } elseif (in_array($normalizedStatus, ['inprogress', 'in progress', 'processing', 'preparing'], true)) {
-                $displayStatus = 'Inprogress';
-                $normalizedStatus = 'inprogress';
             }
             $displayNumber = str_pad((string) ($order->token_no ?: $order->id), 5, '0', STR_PAD_LEFT);
             $customerName = trim((string) ($order->customer_name ?: optional($order->customer)->name ?: 'Walk-in Customer'));
@@ -40,7 +77,7 @@
             }
 
             $timeLabel = $createdAt ? $createdAt->format('h:i A') : '--:--';
-            $timeMeta = $orderType === 'Table' ? trim((string) ($order->table_name ?: 'Table')) : null;
+            $timeMeta = $orderType === 'Table' ? trim((string) ($order->table_no ?: 'Table')) : null;
             $elapsedMinutes = null;
             if ($createdAt) {
                 $elapsedSeconds = abs(now()->setTimezone($createdAt->getTimezone())->diffInSeconds($createdAt, false));
@@ -100,14 +137,14 @@
                         <h6 class="fs-14 fw-semibold mb-1">{{ $customerName }}</h6>
                         <p class="fs-13 mb-0 {{ $timeMeta ? 'd-flex align-items-center gap-2' : '' }}">
                             {{ $timeLabel }}
-                            @if($timeMeta)
+                            <!-- @if($timeMeta)
                                 <span class="even-line"></span>{{ $timeMeta }}
-                            @endif
+                            @endif -->
                         </p>
                     </div>
                     <div class="text-end">
                         <span class="badge bg-light text-dark d-flex align-items-center mb-3">
-                            <i class="{{ $typeIcon }} text-dark me-1"></i>{{ $orderType }}
+                            <i class="{{ $typeIcon }} text-dark me-1"></i>@if($orderType=="Table"){{ $timeMeta }} @else {{ $orderType }} @endif
                         </span>
                         <div class="time badge bg-{{ $ageClass }} rounded-pill fs-12 fw-normal">
                             <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
@@ -123,6 +160,11 @@
                         <i class="{{ $statusIcon }} me-1"></i>{{ $displayStatus }}
                     </p>
                 </div>
+               @php /* @if($subCartStatuses->isNotEmpty())
+                    <p class="fs-11 text-muted mb-0 mt-2">
+                        Sub-cart status: {{ $subCartStatuses->join(', ') }}
+                    </p>
+                @endif */  @endphp
             </div>
         </div>
     @empty

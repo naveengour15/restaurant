@@ -41,4 +41,9 @@ class CrInventoryItem extends Model
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
+        public function suppliers()
+    {
+        return $this->belongsToMany(CrSupplier::class,'cr_supplier_items','item_id','supplier_id')->withTimestamps();
+    }
+
 }
