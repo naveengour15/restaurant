@@ -8,7 +8,7 @@
     if ($hour >= 6 && $hour < 11) {
         $bgImage = 'splash.gif';
     } elseif ($hour >= 11 && $hour < 17) {
-        $bgImage = 'lunch.gif';
+        $bgImage = 'newlunch.gif';
     } else {
        $bgImage = 'dinner.gif';
     }
