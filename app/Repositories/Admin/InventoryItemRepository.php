@@ -4,6 +4,7 @@ namespace App\Repositories\Admin;
 
 use App\Models\CrInventoryItem;
 use App\Models\CrInventoryCategory;
+use App\Models\CrSupplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -78,6 +79,11 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
         $data['sort_label'] = ucfirst($sort);
         $data['list'] = $collection->values();
 
+        $data['suppliers'] = CrSupplier::where('tenant_id', $tenantId)
+        ->whereNull('deleted_at')
+        ->where('status', 'active')
+        ->get();
+
         //  Category filter dropdown
         $data['filter_categories'] = CrInventoryCategory::where('tenant_id', $tenantId)
             ->where('status', 'active')
@@ -100,7 +106,7 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
              'selling_price' => 'nullable|numeric',
             'minimum_stock_level' => 'nullable|integer',
             'current_stock' => 'nullable|integer',
-            'supplier_name' => 'nullable|string|max:255',
+            'supplier_id' => 'nullable|exists:cr_suppliers,id',
         ]);
 
         if ($validator->fails()) {
@@ -119,7 +125,7 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
             'selling_price' => $request->selling_price,
             'minimum_stock_level' => $request->minimum_stock_level,
             'current_stock' => $request->current_stock,
-            'supplier_name' => $request->supplier_name,
+            'supplier_id' => $request->supplier_id,
             'status' => 'active',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -175,7 +181,7 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
             'selling_price' => 'nullable|numeric',
             'minimum_stock_level' => 'nullable|integer',
             'current_stock' => 'nullable|integer',
-            'supplier_name' => 'nullable|string|max:255',
+            'supplier_id' => 'nullable|exists:cr_suppliers,id',
         ]);
 
         if ($validator->fails()) {
@@ -193,7 +199,7 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
             'selling_price' => $request->selling_price,
             'minimum_stock_level' => $request->minimum_stock_level,
             'current_stock' => $request->current_stock,
-            'supplier_name' => $request->supplier_name,
+            'supplier_id' => $request->supplier_id,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id
