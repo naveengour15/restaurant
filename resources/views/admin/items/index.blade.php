@@ -803,8 +803,9 @@
                                 <div class="accordion-card-one accordion mb-3" id="accordionExample4">
                                     <div class="accordion-item pb-3">
                                         <div class="accordion-header" id="heading4">
-                                            <div class="accordion-button p-3 pb-0" data-bs-toggle="collapse"
-                                                data-bs-target="#collapse4" aria-controls="collapse4">
+                                            <div class="accordion-button p-3 pb-0 collapsed" data-bs-toggle="collapse"
+                                                data-bs-target="#collapse4" aria-controls="collapse4"
+                                                aria-expanded="false">
                                                 <div
                                                     class="addproduct-icon d-flex align-items-center justify-content-between w-100">
                                                     <div class="d-flex align-items-center">
@@ -813,7 +814,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div id="collapse4" class="accordion-collapse collapse show"
+                                        <div id="collapse4" class="accordion-collapse collapse"
                                             aria-labelledby="heading4" data-bs-parent="#accordionExample4">
                                             <div class="accordion-body border-0 pb-0">
                                                 <div id="group4" class="rowsContainer"></div>
@@ -1788,6 +1789,15 @@
                                     $tpl.addClass('addon-row');
                                     $addonGroup.append($tpl);
                                 });
+
+                                var hasAddonValues = (data.addons || []).some(function(a) {
+                                    return a && (a.id || a.name || a.price || a.offer_price);
+                                });
+                                if (hasAddonValues) {
+                                    $('#collapse4').collapse('show');
+                                } else {
+                                    $('#collapse4').collapse('hide');
+                                }
                             }
                         });
                     });

@@ -86,9 +86,7 @@
                                         <tr>
                                         <td>
                                             <div class="d-flex align-items-center">
-                                                <div class="avatar avatar-sm avatar-rounded flex-shrink-0 me-2">
-                                           
-                                                </div>
+                                               
                                                  <h6 class="fs-14 fw-normal mb-0">{{$row->name}}</h6>
                                             </div>
                                         </td>
@@ -432,7 +430,7 @@
                     method:"GET",
                     success:function(response) {
                         if (response.status === 'error') {
-                            showAjaxMessage('error', response.msg || 'Category not found');
+                            showAjaxMessage('error', response.msg || 'inventory Category not found');
                             return;
                         }
 

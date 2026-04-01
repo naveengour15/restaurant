@@ -32,6 +32,12 @@
                             <h3>To, {{ request()->tenant->name }}</h3>
                         </div>
                     </div>
+
+                    <div id="liveNotification">
+                        <span class="closeBtn">✖</span>
+                        <h4 id="notifTitle"></h4>
+                        <p id="notifBody"></p>
+                    </div>
                     {{-- <a href="#" class="home01-cart-box">
                                 <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">

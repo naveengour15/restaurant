@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Theme;
 use App\Models\Tenant;
 
 use App\Repositories\SuperAdmin\UserRepositoryInterface;
@@ -30,6 +31,21 @@ class UserCtrl extends Controller
     {
        // $data['organizations'] = Organization::orderBy('id', 'DESC')->get();
         $data['allusers'] = User::all();
+
+        $activeThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'webapp')
+                     ->pluck('name', 'id');  // id => name
+
+        $qractiveThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'qrmenu')
+                     ->pluck('name', 'id');  // id => name
+        $menuThemes = Theme::where('status', 'active')
+                     ->where('theme_type', 'generalmenu')
+                     ->pluck('name', 'id');  // id => name
+
+        $data['activeThemes'] = $activeThemes;
+        $data['qractiveThemes'] = $qractiveThemes;
+        $data['menuThemes'] = $menuThemes;
 
         return view('superadmin.users.create', $data);
 
