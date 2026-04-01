@@ -53,7 +53,7 @@ $(document).on('click', '.increase, .decrease', function(){
             variant_id: variantId,
             tenant_id: meta.tenantId,
             table_id: meta.tableId,
-            qrmenu: 1
+            qrmenu: true,
         })
     })
     .then(res => res.json())
@@ -98,7 +98,7 @@ $(document).on('click','.remove-item',function(){
             item_id:itemId,
             tenant_id:meta.tenantId,
             table_id:meta.tableId,
-            qrmenu:1
+            qrmenu:true,
         })
     })
     .then(res => {
@@ -164,7 +164,7 @@ $(document).on('click','.add-btn-varient',function(){
             variation_id:variantId,
             tenant_id:meta.tenantId,
             table_id:meta.tableId,
-            qrmenu:1
+            qrmenu:true,
         })
     })
     .then(res => res.json())
@@ -225,7 +225,7 @@ $(document).on('click','.add-btn-varient',function(){
             $.ajax({
                 url: `/item-variants/${itemId}`,
                 type: 'GET',
-                data: { tenant_id: tenantId, table_no: tableId, qrmenu: 1 },
+                data: { tenant_id: tenantId, table_no: tableId, qrmenu: true },
                 success: function(res){
                     const variants = res.variants;
                     const variantQty = res.variantQty || {};
@@ -354,7 +354,7 @@ $(document).on('click', '.sendToKitchen', function(){
         body: JSON.stringify({
             tenant_id: meta.tenantId,
             table_id: meta.tableId,
-            qrmenu: 1
+            qrmenu: true,
         })
     })
     .then(res => res.json())
@@ -400,7 +400,7 @@ $(document).ready(function() {
 
         const tableId = $(this).data('table');
         const tenantId = $(this).data('tenant');
-        const qrmenu = $(this).data('qrmenu');
+        const qrmenu = true;
 
         const billContainer = $('#billContainer');
 
@@ -609,7 +609,7 @@ document.addEventListener('click', function(e){
                 addons: selectedAddons[variant] ? selectedAddons[variant] : [], // ✅ FIX
                 tenant_id: meta.tenantId,
                 table_id: meta.tableId,
-                qrmenu: 1
+                qrmenu: true
             })
         })
         .then(res => res.json())
@@ -636,7 +636,7 @@ function loadCartQtyOnly() {
 
     const tableId  = cartIcon.dataset.table;
     const tenantId = cartIcon.dataset.tenant;
-    const qrmenu = 'true';
+    const qrmenu = true;
 
     fetch(`/cart/qty?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }

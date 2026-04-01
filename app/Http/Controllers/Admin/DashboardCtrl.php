@@ -23,7 +23,7 @@ class DashboardCtrl extends Controller
     {
         $this->middleware('check.permission:Dashboard,view')->only(['index']);
         $this->orderRepository = $orderRepository;
-
+ 
     }
 
     

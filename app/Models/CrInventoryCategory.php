@@ -21,5 +21,9 @@ class CrInventoryCategory extends Model
         'updated_by_role_id',
     ];
 
-   
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
 }

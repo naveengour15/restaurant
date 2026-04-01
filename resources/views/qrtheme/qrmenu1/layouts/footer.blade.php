@@ -150,7 +150,7 @@
                     q: q,
                     tenant_id: "{{ request('tenant_id') }}",
                     table_id: "{{ request('table_id') }}",
-                    qrmenu: "{{ request('qrmenu') }}"
+                    qrmenu: true,
                 },
                 success: function(res) {
                     $('#items-section').html(res.itemHtml);
@@ -180,7 +180,7 @@
                 category:category,
                 tenant_id:"{{ request('tenant_id') }}",
                 table_id:"{{ request('table_id') }}",
-                qrmenu:"{{ request('qrmenu') }}"
+                qrmenu:true,
             },
 
             success:function(res){
@@ -263,7 +263,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('Cart button clicked!'); 
             const tableId = cartIcon.dataset.table;
             const tenantId = cartIcon.dataset.tenant;
-            const qrmenu  = cartIcon.dataset.qrmenu;
+            // const qrmenu  = cartIcon.dataset.qrmenu;
+             const qrmenu  = true;
 
             fetch(`/cart/ajax?tenant_id=${tenantId}&table_no=${tableId}&qrmenu=${qrmenu}`, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
