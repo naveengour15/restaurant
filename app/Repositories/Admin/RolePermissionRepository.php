@@ -4,6 +4,7 @@ namespace App\Repositories\Admin;
 
 use App\Models\CrRolePermission;
 use App\Models\CrRole;
+use App\Models\CrStaffRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -17,7 +18,7 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
     public function __construct(ActionLogRepository $actionLogRepository)
     {
         $this->actionLogRepository = $actionLogRepository;
-        $this->modules =   DB::table('modules')
+        $this->modules = DB::table('modules')
                     ->where('pannel', 'Admin')
                     ->orderBy('id', 'asc')
                     ->pluck('name');
@@ -58,13 +59,25 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
         $data['rolePermissions'] = $rolePermissions;
 
         $data['roles'] = CrRole::with(['permissions' => function ($query) use ($tenantId) {
-                $query->where('tenant_id', $tenantId)
-                    ->whereNull('deleted_at');
-            }])
-            ->where('tenant_id', $tenantId)
-            ->where('status', 'Active')
-            ->whereNull('deleted_at')
-            ->get();
+            $query->where('tenant_id', $tenantId)
+                ->whereNull('deleted_at');
+        }])
+        ->where('status', 'Active')
+        ->whereNull('deleted_at')
+        ->get();
+
+
+        $data['staff_roles'] = CrStaffRole::with(['permissions' => function ($query) use ($tenantId) {
+            $query->where('tenant_id', $tenantId)
+                ->whereNull('deleted_at');
+        }])
+        ->where('status', 'Active')
+        ->whereNull('deleted_at')
+        ->get();
+
+
+
+        
 
         $data['modules'] = $this->modules;
 
