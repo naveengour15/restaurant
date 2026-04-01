@@ -9,7 +9,7 @@
                 <!-- Page Header -->
                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                     <div class="flex-grow-1">
-                        <h3 class="mb-0">Stocks <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+                        <h3 class="mb-0">Inventory Categories <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
                     </div>
                     <div class="gap-2 d-flex align-items-center flex-wrap">
                         <div class="dropdown">
@@ -25,10 +25,7 @@
                                 </li>
                             </ul>
                         </div>
-                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_inventory"><i class="icon-circle-plus me-1"></i>Stock In </a>
-
-                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_inventory"><i class="icon-circle-plus me-1"></i>Stock Out </a>
-
+                        <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_inventory"><i class="icon-circle-plus me-1"></i>Add New</a>
                     </div>
 				</div>
 				<!-- End Page Header -->
@@ -143,71 +140,16 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Add Stock</h4>
+                        <h4 class="modal-title">Add Inventory</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                        <form method="post" action="{{ route('admin.inventory.stock.store') }}" class="save-form" id="save-inventory-form" enctype="multipart/form-data">                             
+                        <form method="post" action="{{ route('admin.inventory.store') }}" class="save-form" id="save-inventory-form" enctype="multipart/form-data">                             
                                 @csrf
                         <div class="modal-body p-4 pt-1">             
                             
                             <div class="mb-3">
-                                <label class="form-label">Purchase Id<span class="text-danger"> </span></label>
-                                <input type="text" name="purchase_id" class="form-control" required>
-                            </div>
-
-                             <div class="mb-3">
-                                <label class="form-label">Date<span class="text-danger"> </span></label>
-                                <input type="date" name="date" class="form-control" required>
-                            </div>
-
-                            <div class="mb-3">
-                                <div style="width: 100%;">
-                                    <label class="form-label">Supplier<span class="text-danger"></span></label>
-                                    <select name="supplier" class="form-control" required>
-                                        <option value="">Select Supplier</option>
-                                        @foreach($data['suppliers'] as $supplier)
-                                            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                             <div class="mb-3">
-                                <div style="width: 100%;">
-                                    <label class="form-label">Item Name<span class="text-danger"></span></label>
-                                    <select name="item_name" class="form-control" required>
-                                        <option value="">Select Item Name</option>
-                                        @foreach($data['inventoryItems'] as $item)
-                                            <option value="{{ $item->id }}">{{ $item->item_name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Quantity<span class="text-danger"> </span></label>
-                                <input type="text" id="quantity" name="quantity" class="form-control" required>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Price<span class="text-danger"> </span></label>
-                               <input type="text" id="price" onclick="calculateTotal()" name="price" class="form-control" required>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Total Cost<span class="text-danger"> </span></label>
-                               <input type="text" id="total_cost" name="total_cost" class="form-control" required readonly>
-                            </div>
-
-                            <div class="mb-3">
-                                <div style="width: 100%;">
-                                    <label class="form-label">Status<span class="text-danger"></span></label>
-                                    <select name="status" class="form-control" required>
-                                        <option value="">Select Status</option>
-                                        <option value="in">In</option>
-                                        <option value="out">Out</option>
-                                    </select>
-                                </div>
+                                <label class="form-label">Name<span class="text-danger"> *</span></label>
+                                <input type="text" name="name" class="form-control" required>
                             </div>
                           
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -235,7 +177,7 @@
                             <input type="hidden" id="edit-row-id" name="rowId" value="">
                             
                             <div class="mb-3">
-                                <label class="form-label"> Name<span class="text-danger"> </span></label>
+                                <label class="form-label"> Name<span class="text-danger"> *</span></label>
                                 <input type="text" id="edit-inventory-name" name="name" class="form-control" required>
                             </div>
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -287,7 +229,7 @@
                             <label class="form-label">Name</label>
                             <select class="select"  name="name">
                                 <option value="">All Name</option>
-                               @foreach($data['filter_stock'] as $filterCategory)
+                               @foreach($data['filter_categories'] as $filterCategory)
                             <option value="{{ $filterCategory->name }}" 
                                 {{ ($data['filters']['name'] ?? '') === $filterCategory->name ? 'selected' : '' }}>
                                 {{ $filterCategory->name }}
@@ -343,9 +285,9 @@
             }, 2500);
         }
 
-        var addStoreUrl = "{{ url('inventory/stock/store') }}";
-        // var editBaseUrl = "{{ url('admin/inventory/edit') }}";
-        // var updateBaseUrl = "{{ url('admin/inventory/update') }}";
+        var addStoreUrl = "{{ url('admin/inventory/store') }}";
+        var editBaseUrl = "{{ url('admin/inventory/edit') }}";
+        var updateBaseUrl = "{{ url('admin/inventory/update') }}";
 
       
 
@@ -515,30 +457,54 @@
             
         }
 
-         $(document).ready(function () {
-// console.log('Document is ready');
-             function calculateTotal() {
-                let quantity = parseFloat($('#quantity').val()) || 0;
-                let price = parseFloat($('#price').val()) || 0;
 
-                let total = quantity * price;
+    function formatTime(time) {
+        if (!time) return '';
 
-                $('#total_cost').val(total.toFixed(2));
+        var value = String(time).trim();
+        if (!value || value === 'null' || value === '00:00:00' || value === '00:00') {
+            return '';
+        }
+
+        // If it's a full datetime, extract the time portion.
+        // Handles: YYYY-MM-DD HH:MM:SS(.ffffff) or YYYY-MM-DDTHH:MM:SS(.ffffff)Z
+        var datetimeMatch = value.match(/\b(\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\b/);
+        if (datetimeMatch && datetimeMatch[1]) {
+            value = datetimeMatch[1];
+        }
+
+        // 24h formats: HH:MM or HH:MM:SS
+        var match = value.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+        if (match) {
+            return String(match[1]).padStart(2, '0') + ':' + match[2];
+        }
+
+        // 12h formats: H:MM AM/PM or HH:MM AM/PM
+        var ampmMatch = value.match(/^(\d{1,2}):(\d{2})\s*([AP]M)$/i);
+        if (ampmMatch) {
+            var hours12 = parseInt(ampmMatch[1], 10);
+            var minutes12 = ampmMatch[2];
+            var meridiem = ampmMatch[3].toUpperCase();
+
+            if (hours12 === 12) {
+                hours12 = meridiem === 'AM' ? 0 : 12;
+            } else if (meridiem === 'PM') {
+                hours12 += 12;
             }
 
-            $('#quantity, #price').on('input', function () {
-                calculateTotal();
-            });
+            return String(hours12).padStart(2, '0') + ':' + minutes12;
+        }
 
-        });
+        var date = new Date(value.indexOf('T') !== -1 ? value : ('1970-01-01 ' + value));
+        if (isNaN(date)) return '';
 
-        
+        var hours = String(date.getHours()).padStart(2, '0');
+        var minutes = String(date.getMinutes()).padStart(2, '0');
+
+        return hours + ':' + minutes;
+    }
+
    
-</script>
-
-    
-
-   
-   
+    </script>
     <script src="https://www.gstatic.com/charts/loader.js"></script>
 @endpush
