@@ -1,4 +1,5 @@
 ﻿@extends('admin.layouts.app')
+@include('admin.layouts.notificationOrder')
 @section('content')
 <div class="page-wrapper">
 

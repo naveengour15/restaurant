@@ -46,7 +46,7 @@ let pollingInterval = null;
 let soundAllowed = false;
 
 // 🔊 audio
-let audioObj = new Audio("{{ asset('sound/tune.mp3') }}");
+let audioObj = new Audio("{{ asset('sound/happy.wav') }}");
 audioObj.preload = 'auto';
 
 // ✅ STRONG audio unlock
@@ -131,11 +131,11 @@ function startNotificationListener(){
 
     const userRoleId = {{ Auth::user()->role_id }};
 
-    const kitchenNotificationRoute = (userRoleId == 4)
-        ? "{{ route('admin.kitchen.notification.check') }}"
-        : "{{ route('admin.kitchen.notification.admincheck') }}";
+    // const kitchenNotificationRoute = (userRoleId == 4)
+    //     ? "{{ route('admin.kitchen.notification.check') }}"
+    //     : "{{ route('admin.kitchen.notification.admincheck') }}";
 
-    // const kitchenNotificationRoute = "{{ route('admin.kitchen.notification.check') }}";
+    const kitchenNotificationRoute = "{{ route('admin.kitchen.notification.check') }}";
 
     pollingInterval = setInterval(() => {
 
