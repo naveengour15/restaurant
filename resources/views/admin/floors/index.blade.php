@@ -182,7 +182,7 @@
                 <!-- table end -->
             </div>
 
-        </div>
+     </div>
 </div>
 @endsection
 
