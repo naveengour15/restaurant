@@ -531,8 +531,6 @@
             }
         });
 
-
-
         function editPop(id) {
             if (id != '') {
                 $.ajax({
@@ -555,12 +553,11 @@
 
                         items_supplied (array → comma string)
                         if (detail.items_supplied && Array.isArray(detail.items_supplied)) {
-                            // $('#edit-items').val(detail.items_supplied.join(', '));
-                            // $('#edit-items').val(detail.items_supplied);
+                          
                             $('#edit-items').val(detail.items_supplied).trigger('change');
                         } else {
                             // $('#edit-items').val('');
-                            $('#edit-items').val([]).trigger('change');
+                            // $('#edit-items').val([]).trigger('change');
                         }
 
                         // Form action
