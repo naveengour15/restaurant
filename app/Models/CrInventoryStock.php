@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class CrInventoryStockIn extends Model
+class CrInventoryStock extends Model
 {
     use SoftDeletes, HasFactory;
 
-    protected $table = 'cr_inventory_stock_ins';
+    protected $table = 'cr_inventory_stock';
 
     protected $fillable = [
         'tenant_id',
@@ -21,6 +21,8 @@ class CrInventoryStockIn extends Model
         'quantity',
         'price',
         'total_cost',
+        'quantity_used',
+        'used_for',
         'status',        
         'updated_by_id',
         'updated_by_name',
