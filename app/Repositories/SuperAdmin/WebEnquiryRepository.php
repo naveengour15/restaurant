@@ -4,7 +4,8 @@ namespace App\Repositories\SuperAdmin;
 
 use App\Models\WebEnquiry;
 use App\Models\Billing;
-use App\Models\CrRole;
+use App\Models\CrStaffRole;
+use App\Models\CrRolePermission;
 use App\Models\User;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
@@ -23,6 +24,19 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
     public function __construct(ActionLogRepository $actionLogRepository)
     {
         $this->actionLogRepository = $actionLogRepository;
+        $this->modules = DB::table('modules')
+                    ->where('pannel', 'Admin')
+                    ->orderBy('id', 'asc')
+                    ->pluck('name');
+
+        $this->permissionColumns = [
+            'view',
+            'add',
+            'edit',
+            'delete',
+            'import',
+            'export',
+        ];
     }
 
     public function webEnquiries(Request $request)
@@ -167,6 +181,8 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
  
             // Update billing if already paid
             $this->updateBilling($tenant->id, $enquiry);
+            $this->createStaffRoleAndPermissionSet($tenant->id);
+
             DB::commit();
  
            /* BuildEmailHelper::sendStoreLiveMail([
@@ -333,6 +349,53 @@ class WebEnquiryRepository implements WebEnquiryRepositoryInterface
         }
 
         return $slug;
+    }
+
+
+    public function createStaffRoleAndPermissionSet($tenantId)
+    {
+        $role = CrStaffRole::where('tenant_id', $tenantId)
+            ->where('name', 'Admin')
+            ->whereNull('deleted_at')
+            ->first();
+
+            // If role not exists → create
+            if (empty($role)) {
+                $role = CrStaffRole::create([
+                    'tenant_id' => $tenantId,
+                    'name' => 'Admin',
+                    'status' => 'Active'
+                ]);
+
+                // Now assign full permissions
+            $modules = $this->modules;
+            $permissionColumns = $this->permissionColumns;
+
+            foreach ($modules as $moduleName) {
+                $payload = [];
+
+                // Give ALL permissions (1)
+                foreach ($permissionColumns as $column) {
+                    $payload[$column] = 1;
+                }
+
+                $payload['tenant_id'] = $tenantId;
+                $payload['role_id'] = $role->id;
+                $payload['module_name'] = $moduleName;
+
+                CrRolePermission::updateOrCreate(
+                    [
+                        'tenant_id' => $tenantId,
+                        'role_id' => $role->id,
+                        'module_name' => $moduleName,
+                        'deleted_at' => null,
+                    ],
+                    $payload
+                );
+            }
+        }
+
+    
     }
 
 

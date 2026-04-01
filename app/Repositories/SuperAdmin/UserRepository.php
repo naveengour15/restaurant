@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\Tenant;
 use App\Models\CrCategory;
 use App\Models\Theme;
+use App\Models\CrRolePermission;
+use App\Models\CrStaffRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +26,24 @@ use Illuminate\Support\Facades\Log;
 class UserRepository implements UserRepositoryInterface
 {
     protected $actionLogRepository;
+
+    public function __construct(ActionLogRepository $actionLogRepository)
+    {
+        $this->actionLogRepository = $actionLogRepository;
+        $this->modules = DB::table('modules')
+                    ->where('pannel', 'Admin')
+                    ->orderBy('id', 'asc')
+                    ->pluck('name');
+
+        $this->permissionColumns = [
+            'view',
+            'add',
+            'edit',
+            'delete',
+            'import',
+            'export',
+        ];
+    }
 
 
     public function index(Request $request)
@@ -263,6 +283,7 @@ class UserRepository implements UserRepositoryInterface
 
         $status = $user->update($data);
         if ($status) {
+            $this->createStaffRoleAndPermissionSet($tenant->id);
 
             $data = [
                 'user_id' => $user->id,
@@ -420,6 +441,52 @@ class UserRepository implements UserRepositoryInterface
                 'msg' =>  'Error occurred, Please try again!'
                 ];
         }
+    }
+
+    public function createStaffRoleAndPermissionSet($tenantId)
+    {
+        $role = CrStaffRole::where('tenant_id', $tenantId)
+            ->where('name', 'Admin')
+            ->whereNull('deleted_at')
+            ->first();
+
+            // If role not exists → create
+            if (empty($role)) {
+                $role = CrStaffRole::create([
+                    'tenant_id' => $tenantId,
+                    'name' => 'Admin',
+                    'status' => 'Active'
+                ]);
+
+                // Now assign full permissions
+            $modules = $this->modules;
+            $permissionColumns = $this->permissionColumns;
+
+            foreach ($modules as $moduleName) {
+                $payload = [];
+
+                // Give ALL permissions (1)
+                foreach ($permissionColumns as $column) {
+                    $payload[$column] = 1;
+                }
+
+                $payload['tenant_id'] = $tenantId;
+                $payload['role_id'] = $role->id;
+                $payload['module_name'] = $moduleName;
+
+                CrRolePermission::updateOrCreate(
+                    [
+                        'tenant_id' => $tenantId,
+                        'role_id' => $role->id,
+                        'module_name' => $moduleName,
+                        'deleted_at' => null,
+                    ],
+                    $payload
+                );
+            }
+        }
+
+    
     }
    
     
