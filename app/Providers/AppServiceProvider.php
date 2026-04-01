@@ -69,6 +69,8 @@ use App\Repositories\Admin\InventoryItemRepositoryInterface;
 
 use App\Repositories\Admin\SupplierRepository;
 use App\Repositories\Admin\SupplierRepositoryInterface;
+use App\Repositories\Admin\InventoryStockRepositoryInterface;
+use App\Repositories\Admin\InventoryStockRepository;
 
 
 
@@ -217,6 +219,11 @@ class AppServiceProvider extends ServiceProvider
           SupplierRepositoryInterface::class,
           SupplierRepository::class
          );
+            $this->app->bind(
+            InventoryStockRepositoryInterface::class,
+            InventoryStockRepository::class
+        );
+
     }
 
     /**

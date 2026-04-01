@@ -61,8 +61,7 @@ class TaxRepository implements TaxRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'percentage' => 'required|numeric|min:0',
-            'type' => 'required'
+            'percentage' => 'required|numeric|min:0'
         ]);
 
         if ($validator->fails()) {
@@ -88,7 +87,6 @@ class TaxRepository implements TaxRepositoryInterface
         $data = [
             'tenant_id' => $tenantId,
             'name' => $request->name,
-            'type' => $request->type,
             'percentage' => $request->percentage,
             'status' => 'Active'
         ];
@@ -149,9 +147,7 @@ class TaxRepository implements TaxRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'type' => 'required',
-            'percentage' => 'required|numeric|min:0',
-            'status' => 'required|in:Active,InActive'
+            'percentage' => 'required|numeric|min:0'
         ]);
 
         if ($validator->fails()) {
@@ -191,9 +187,7 @@ class TaxRepository implements TaxRepositoryInterface
         $data = [
             'tenant_id' => $tenantId,
             'name' => $request->name,
-            'type' => $request->type,
-            'percentage' => $request->percentage,
-            'status' => $request->status
+            'percentage' => $request->percentage
         ];
 
         $tax->update($data);
@@ -256,6 +250,21 @@ class TaxRepository implements TaxRepositoryInterface
             'status' => 'success',
             'msg' => 'Tax deleted successfully'
         ];
+    }
+
+    public function toggleStatus($id)
+    {
+        $details = CrGstTax::find($id);
+
+        if (!$details) {
+            return null;
+        }
+
+        // Toggle status
+        $details->status = $details->status === 'Active' ? 'InActive' : 'Active';
+        $details->save();
+
+        return $details;
     }
 
 }

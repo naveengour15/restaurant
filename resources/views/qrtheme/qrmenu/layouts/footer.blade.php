@@ -150,7 +150,7 @@
                     q: q,
                     tenant_id: "{{ request('tenant_id') }}",
                     table_id: "{{ request('table_id') }}",
-                    qrmenu: "{{ request('qrmenu') }}"
+                    qrmenu: true,
                 },
                 success: function(res) {
                     $('#items-section').html(res.itemHtml);
@@ -180,7 +180,7 @@
                 category:category,
                 tenant_id:"{{ request('tenant_id') }}",
                 table_id:"{{ request('table_id') }}",
-                qrmenu:"{{ request('qrmenu') }}"
+                qrmenu:true,
             },
 
             success:function(res){

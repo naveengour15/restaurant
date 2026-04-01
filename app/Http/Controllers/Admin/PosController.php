@@ -16,6 +16,7 @@ use App\Models\PosSubCart;
 use App\Models\PosCartItemsDetail;
 use App\Models\CrTable;
 use App\Models\CrCustomer;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -1296,6 +1297,33 @@ class PosController extends Controller
                             'updated_by_name' => $authUser->name,
                             'updated_by_role_id' => $authUser->updated_by_role_id,
                         ]);
+
+                        // 🔥 Table details
+                        $tableNo = $cart->table_no;
+
+                        // 🔥 NOTIFICATION CALL start
+                        $this->createNotification([
+                            'tenant_id' => $cart->tenant_id,
+                            'pos_cart_id' => $cart->id,
+                            'pos_sub_cart_id' => $subCart->id,
+
+                            'table_id' => $cart->table_id ?? null,
+                            'table_name' => $tableNo,
+
+                            'sender_type' => 'pos',
+                            'receiver_type' => 'kitchen',
+                            'receiver_id' => $cart->tenant_id,
+                            'sender_id' => $cart->tenant_id,
+
+                            'title' => '🍽️ New Order from ' . $tableNo,
+                            'body'  => 'A new order has been placed from ' . $tableNo . '. Please start preparing it.',
+
+                            'data' => json_encode([
+                                'cart_id' => $cart->id,
+                                'sub_cart_id' => $subCart->id
+                            ])
+                        ]);
+                        // 🔥 NOTIFICATION CALL end
                 });
 
                 // Keep the same session cart id for Table.
@@ -1399,6 +1427,40 @@ class PosController extends Controller
         // Table flow can stay as-is (keep existing cart active).
         $request->session()->put($sessionKey, $cart->id);
         return response()->json(array_merge(['status' => 'success'], $this->cartPayload($cart)));
+    }
+
+    // ****************send to notification entry****************
+
+    private function createNotification($data)
+    {
+        return Notification::create([
+
+            'tenant_id' => $data['tenant_id'] ?? null,
+            'pos_cart_id' => $data['pos_cart_id'] ?? null,
+            'pos_sub_cart_id' => $data['pos_sub_cart_id'] ?? null,
+            'order_id' => $data['order_id'] ?? null,
+
+            'table_id' => $data['table_id'] ?? null,
+            'table_name' => $data['table_name'] ?? null,
+
+            // 🔹 Sender (User / QR)
+            'sender_id' => $data['sender_id'] ?? null,
+            'sender_type' => $data['sender_type'] ?? 'user',
+
+            // 🔹 Receiver (Kitchen)
+            'receiver_id' => $data['receiver_id'] ?? null,
+            'receiver_type' => $data['receiver_type'] ?? 'kitchen',
+
+            'notification_type' => $data['notification_type'] ?? 'order_send',
+
+            'title' => $data['title'] ?? 'New Order',
+            'body' => $data['body'] ?? '',
+
+            'data' => $data['data'] ?? null,
+
+            'send_type' => 'pos',
+            'status' => 'sent',
+        ]);
     }
    
 }

@@ -33,7 +33,20 @@
     <div class="main-wrapper pos-wrapper">
     @php
         $tenant = request()->tenant; 
+        $billing = $tenant->latestBilling;
+
+        $gstTax =  getGstTax();
+
+        $taxName = null;
+        $taxPercentage = null;
+
+        if(!empty($gstTax))
+        {
+          $taxName = $gstTax->name;
+          $taxPercentage = $gstTax->percentage;
+        }
     @endphp
+    
         <!-- Navbar Header -->
         <div class="header">
             <div class="container-fluid">
@@ -58,7 +71,14 @@
                         <ul class="header-notification">
 
                              <li class="d-none d-sm-flex">
-                                <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-cente" >  <i class="icon-crown me-1"></i> Plan Name</a>
+                                <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-cente" >  <i class="icon-crown me-1"></i> @if ($billing)
+                                    Plan: {{ $billing->plan_name }}
+                                @else
+                                @if (optional($tenant)->id)
+                                    <a href=""
+                                        class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
+                                @endif
+                                @endif</a>
                             </li>
                             <li class="d-none d-sm-flex">
                                 <a href="customer-report.html" class="btn btn-icon"  data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report"><i class="icon-chart-column-stacked"></i></a>
@@ -1092,7 +1112,9 @@
                         <div class="price-item">
                             <h6 class="mb-3">Payment Summary</h6>
                             <p class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-2">Sub Total<span id="pos-cart-subtotal" class="fw-medium text-dark">&#8377; 0.00</span> </p>
-                            <p class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">Tax (18%)<span id="pos-cart-tax" class="fw-medium text-dark">&#8377; 0.00</span> </p>
+                            @if(!empty($gstTax))
+                            <p class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0">{{ $taxName }} ({{ $taxPercentage }}%)<span id="pos-cart-tax" class="fw-medium text-dark">&#8377; 0.00</span> </p>
+                            @endif
                         </div>
                     </div>
                     <!-- Paid Item -->
@@ -1133,11 +1155,11 @@
                                 <i class="icon-file-chart-column"></i> Invoice
                             </a>
                         </div>
-                        <div class="col-sm-4">
+                        {{-- <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm js-pos-print-receipt">
                                 <i class="icon-printer"></i> Print Receipt
                             </a>
-                        </div>
+                        </div> --}}
                         <div class="col-sm-4">
                             <a href="#" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 shadow-sm"
                             data-bs-toggle="modal" data-bs-target="#draft_details">
@@ -1921,7 +1943,9 @@
                                             <div class="row align-items-center pb-3 border-bottom">
                                                 <div class="col-6">
                                                     <p class="text-dark fw-semibold mb-3">Sub Total</p>
-                                                    <p class="text-dark fw-semibold mb-0">Tax (18%)</p>
+                                                    @if(!empty($gstTax))
+                                                    <p class="text-dark fw-semibold mb-0">{{ $taxName }} ({{$taxPercentage}}%)</p>
+                                                    @endif
                                                 </div>
                                                 <div class="col-6 text-end">
                                                     <p id="pos-invoice-subtotal" class="text-dark fw-semibold mb-3">-</p>
@@ -1994,7 +2018,9 @@
                         <!-- Item 3 -->
                         <div>
                             <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3">Sub Total<span id="pos-pay-subtotal" class="fw-medium text-dark">&#8377; 0.00</span> </h6>
-                            <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> Tax (18%)<span id="pos-pay-tax" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                            @if(!empty($gstTax))
+                             <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-3"> {{ $taxName }} ({{$taxPercentage}}%)<span id="pos-pay-tax" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
+                            @endif
                             <h6 class="fs-14 fw-normal d-flex align-items-center justify-content-between mb-0"> Total<span id="pos-pay-total" class="fw-medium text-dark"> &#8377; 0.00</span> </h6>
                         </div>
 
@@ -2507,7 +2533,10 @@ function openItemDetailsWithQty(itemId, delta) {
     });
 }
 
-const POS_TAX_RATE = 0.18;
+const POS_TAX_RATE = {{ !empty($gstTax) ? (float) $taxPercentage / 100 : 0 }};
+
+//const POS_TAX_RATE = 0.18;
+
 const POS_ORDER_URL = "{{ route('admin.pos.order.store') }}";
 const POS_ORDER_SHOW_URL = "{{ route('admin.pos.order.show', ['order' => '__ID__']) }}";
 const POS_ORDER_COMPLETE_URL = "{{ route('admin.pos.order.complete', ['order' => '__ID__']) }}";
@@ -3658,7 +3687,9 @@ function buildInvoicePrintMarkup() {
 
     <div class="summary">
       <div class="summary-row"><span>Sub Total</span><strong>${escapeHtml(formatMoneyPlain(data.subtotal))}</strong></div>
-      <div class="summary-row"><span>Tax (18%)</span><strong>${escapeHtml(formatMoneyPlain(data.tax))}</strong></div>
+      @if(!empty($gstTax))
+      <div class="summary-row"><span>{{ $taxName }} ({{$taxPercentage}}%)</span><strong>${escapeHtml(formatMoneyPlain(data.tax))}</strong></div>
+      @endif
       <div class="summary-row summary-total"><span>Total</span><strong>${escapeHtml(formatMoneyPlain(data.total))}</strong></div>
     </div>
 

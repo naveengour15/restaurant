@@ -133,6 +133,8 @@ class PlanCtrl extends Controller
             ->orderBy('id', 'desc')
             ->paginate(10);
 
+
+
         $billinghistory = $billinghistory->appends(['search' => $search]);
 
         return view('superadmin.billinghistory.index', compact('billinghistory'));

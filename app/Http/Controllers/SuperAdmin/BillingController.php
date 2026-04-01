@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use App\Models\Billing;
 use App\Models\CrPlan;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -153,14 +154,14 @@ class BillingController extends Controller
     public function storeBilling(Request $request)
     {
         try {
-            $request->validate([
-                'contact' => 'required|digits:10|regex:/^[6-9]\d{9}$/',
-                'plan_id' => 'required',
-                'plan_duration' => 'required|in:free, monthly,quarterly,annually',
-                'free_notification' => 'required',
-                'payment_type' => 'required',
-                'pay_to' => 'required',
-            ]);
+            // $request->validate([
+            //     'contact' => 'required|digits:10|regex:/^[6-9]\d{9}$/',
+            //     'plan_id' => 'required',
+            //     'plan_duration' => 'required|in:free, monthly,quarterly,annually',
+            //     'free_notification' => 'required',
+            //     'payment_type' => 'required',
+            //     'pay_to' => 'required',
+            // ]);
 
             DB::beginTransaction();
            
@@ -183,7 +184,6 @@ class BillingController extends Controller
                 $plan->annually_offer_price = 0;
 
             }
-
 
             // Duration mapping
             $durationMap = [
@@ -218,7 +218,14 @@ class BillingController extends Controller
 
             $payableAmount = $offerAmount ?? $planAmount;
 
-           
+           $chechTenant = Tenant::where('phone',$request->contact)->first();
+
+            $tenantId =null;
+            if(!empty($chechTenant))
+            {
+              $tenantId =  $chechTenant->id;
+            }
+
             // Insert payment record
             $payment = Payment::create([
                 'plan_id'   => $plan->id,
@@ -233,6 +240,7 @@ class BillingController extends Controller
             }
             $data = [
                 'payment_table_id' => $payment->id,
+                'tenant_id'        => $tenantId,
                 'contact'          => $request->contact,
                 'plan_id'          => $plan->id,
                 'plan_name'        => $plan->plan_name,
