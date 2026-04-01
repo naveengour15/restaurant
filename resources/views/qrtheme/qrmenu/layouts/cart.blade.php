@@ -813,6 +813,7 @@ function loadCartQtyOnly() {
 </script>
 
 {{-- **************bill show script *********** --}}
+
 <script>
     $(document).ready(function(){
 

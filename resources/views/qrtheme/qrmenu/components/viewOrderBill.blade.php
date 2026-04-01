@@ -309,7 +309,7 @@
 /* ================= INVOICE ITEMS ================= */
 
 .invoice-item {
-    display: flex;
+    /* display: flex; */
     justify-content: space-between;
     margin-bottom: 8px;
     font-size: 14px;
@@ -353,6 +353,8 @@
         opacity: 1;
     }
 }
+
+
 </style>
 
 <div class="bill-modal-overlay" id="billModal">
@@ -364,3 +366,4 @@
 
     </div>
 </div>
+<div id="pdfContent" ></div>
