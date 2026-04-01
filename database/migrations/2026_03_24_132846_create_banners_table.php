@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('banners', function (Blueprint $table) {
             $table->id();
-           $table->unsignedBigInteger('tenant_id');
+            $table->unsignedBigInteger('tenant_id');
+             $table->unsignedBigInteger('category_id')->nullable();
             $table->string('name');
             $table->string('image');
             $table->time('start_time')->nullable();

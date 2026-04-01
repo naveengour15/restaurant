@@ -10,76 +10,70 @@ use Illuminate\Support\Facades\Validator;
 
 class SupplierRepository implements SupplierRepositoryInterface
 {
-        // INDEX
-        public function index(Request $request)
+      
+
+    public function index(Request $request)
     {
-        $authUser = Auth::user();
-        $tenantId = $authUser->tenant->id ?? null;
+        $tenantId = Auth::user()->tenant->id ?? null;
 
-        $suppliers = CrSupplier::where('tenant_id', $tenantId)
-            ->whereNull('deleted_at')
-            ->get();
+        $query = CrSupplier::with('items')
+            ->where('tenant_id', $tenantId)
+            ->whereNull('deleted_at');
 
-        $collection = collect($suppliers);
-
-        //  Search
-        if ($request->filled('search')) {
-            $search = strtolower(trim($request->search));
-
-            $collection = $collection->filter(function ($supplier) use ($search) {
-                return str_contains(strtolower($supplier->name), $search);
-            });
-        }
-
-        //  Name Filter
+        //  Name filter (FIXED)
         if ($request->filled('name')) {
-            $collection = $collection->where('name', $request->name);
+            $query->where('name', 'like', '%' . $request->name . '%');
         }
 
-        //  Contact Filter
+        //  Contact filter (NEW)
         if ($request->filled('contact_number')) {
-            $collection = $collection->where('contact_number', $request->contact_number);
+            $query->where('contact_number', 'like', '%' . $request->contact_number . '%');
         }
 
-        // Items Supplied Filter (optional - JSON search)
+        //  Address filter (NEW)
+        if ($request->filled('address')) {
+            $query->where('address', 'like', '%' . $request->address . '%');
+        }
+
+        //  Item filter
         if ($request->filled('item_id')) {
-            $collection = $collection->filter(function ($supplier) use ($request) {
-                return is_array($supplier->items_supplied) && in_array($request->item_id, $supplier->items_supplied);
+            $query->whereHas('items', function ($q) use ($request) {
+                $q->where('id', $request->item_id);
             });
         }
 
-        //  Status Filter
+        //  Status filter
         if ($request->filled('status')) {
-            $collection = $collection->where('status', $request->status);
+            $query->where('status', $request->status);
         }
 
         //  Sorting
         $sort = $request->get('sort', 'newest');
 
         if ($sort == 'newest') {
-            $collection = $collection->sortByDesc('created_at');
+            $query->orderByDesc('created_at');
         } elseif ($sort == 'oldest') {
-            $collection = $collection->sortBy('created_at');
+            $query->orderBy('created_at');
         } elseif ($sort == 'ascending') {
-            $collection = $collection->sortBy('name');
+            $query->orderBy('name');
         } elseif ($sort == 'descending') {
-            $collection = $collection->sortByDesc('name');
+            $query->orderByDesc('name');
         }
 
-        // Filters data
+        $data['list'] = $query->get();
+
+        //  IMPORTANT (filters return back to blade)
         $data['filters'] = [
-            'search' => $request->search,
             'name' => $request->name,
             'contact_number' => $request->contact_number,
+            'address' => $request->address,
             'status' => $request->status,
             'item_id' => $request->item_id,
             'sort' => $sort
         ];
 
         $data['sort_label'] = ucfirst($sort);
-        $data['list'] = $collection->values();
 
-        // Items dropdown (for filter + form)
         $data['items'] = CrInventoryItem::where('tenant_id', $tenantId)
             ->where('status', 'active')
             ->get();
@@ -113,7 +107,7 @@ class SupplierRepository implements SupplierRepositoryInterface
             'name' => $request->name,
             'contact_number' => $request->contact_number,
             'address' => $request->address,
-            // 'items_supplied' => $request->items_supplied ?? [],
+            
             'status' => 'active',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -132,24 +126,51 @@ class SupplierRepository implements SupplierRepositoryInterface
     }
 
     // EDIT
+    // public function edit($id)
+    // {
+    //     $tenantId = Auth::user()->tenant->id ?? null;
+
+    //     $supplier = CrSupplier::where('tenant_id', $tenantId)->find($id);
+
+    //     if (!$supplier) {
+    //         return [
+    //             'status' => 'error',
+    //             'msg' => 'Supplier not found'
+    //         ];
+    //     }
+
+    //     return [
+    //         'status' => 'success',
+    //       'data' => [
+    //     'id' => $supplier->id,
+    //     'name' => $supplier->name,
+    //     'contact_number' => $supplier->contact_number,
+    //     'address' => $supplier->address,
+    //     'items_supplied' => $supplier->items->pluck('id') // 🔥 IMPORTANT
+    //   ]
+    //     ];
+    // }
+
     public function edit($id)
-    {
-        $tenantId = Auth::user()->tenant->id ?? null;
+{
+    $tenantId = Auth::user()->tenant->id ?? null;
 
-        $supplier = CrSupplier::where('tenant_id', $tenantId)->find($id);
+    $supplier = CrSupplier::with('items')
+        ->where('tenant_id', $tenantId)
+        ->find($id);
 
-        if (!$supplier) {
-            return [
-                'status' => 'error',
-                'msg' => 'Supplier not found'
-            ];
-        }
-
+    if (!$supplier) {
         return [
-            'status' => 'success',
-            'data' => $supplier
+            'status' => 'error',
+            'msg' => 'Supplier not found'
         ];
     }
+
+    return [
+        'status' => 'success',
+        'data' => $supplier
+    ];
+}
 
     // UPDATE
     public function update(Request $request, $id)
@@ -190,7 +211,7 @@ class SupplierRepository implements SupplierRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
-        $supplier->items()->sync($request->items_supplied ?? []);
+     $supplier->items()->sync($request->items_supplied ?? []);
 
         return [
             'status' => 'success',

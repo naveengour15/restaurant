@@ -22,7 +22,7 @@ class CrInventoryItem extends Model
         'selling_price',
         'minimum_stock_level',
         'current_stock',
-        'supplier_name',
+          'supplier_id',
         'status',
         'updated_by_id',
         'updated_by_name',
@@ -41,9 +41,14 @@ class CrInventoryItem extends Model
         return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
-        public function suppliers()
-    {
-        return $this->belongsToMany(CrSupplier::class,'cr_supplier_items','item_id','supplier_id')->withTimestamps();
-    }
+    //     public function suppliers()
+    // {
+    //     return $this->belongsToMany(CrSupplier::class,'cr_supplier_items','item_id','supplier_id')->withTimestamps();
+    // }
+
+    public function supplier()
+{
+    return $this->belongsTo(CrSupplier::class, 'supplier_id');
+}
 
 }

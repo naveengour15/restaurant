@@ -18,6 +18,7 @@ return new class extends Migration
             $table->integer('floor_id')->nullable();
             $table->integer('table_capacity')->nullable();
             $table->integer('no_of_guests')->nullable();
+            $table->string('qrcode')->nullable();
             $table->enum('status', ['Available','Booked'])->default('Available');
             $table->timestamps();
             $table->softDeletes();

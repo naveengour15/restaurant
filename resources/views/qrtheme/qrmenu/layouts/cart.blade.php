@@ -813,7 +813,9 @@ function loadCartQtyOnly() {
 </script>
 
 {{-- **************bill show script *********** --}}
+
 <script>
+    
     $(document).ready(function(){
 
         // OPEN SIDEBAR
@@ -832,12 +834,14 @@ function loadCartQtyOnly() {
         $(document).on('click', '#generateBillBtn', function(){
 
             let itemsHtml = '';
+             let cartId = $('#cart_id_hidden').val(); 
 
             $('#billSection .billorderpay_item').each(function(){
 
                 let name = $(this).find('.billorderpay_item_text h4').text();
                 let qtyPrice = $(this).find('.pricebill').text();
                 let amount = $(this).find('.amountbx').text();
+                
 
                 itemsHtml += `
                     <div class="invoice-item">
@@ -865,9 +869,17 @@ function loadCartQtyOnly() {
                     </div>
 
                     <div class="invoice-total">
-                        <span>Total</span>
+                        <span>Total (${cartId})</span>
                         <span>${total}</span>
                     </div>
+                </div>
+                <!-- ✅ BUTTON -->
+                <div style="display:flex; justify-content:flex-end; margin-top:15px;">
+                    <button class="printBillBtn"
+                       data-cart="${cartId}"
+                        style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
+                        Download
+                    </button>
                 </div>
             `;
 
@@ -1221,3 +1233,42 @@ function loadCartQtyOnly() {
         }
     }
 </script> --}}
+<script>
+    const printCartUrl = "{{ url('/cart-print') }}";
+</script>
+
+<script>
+$(document).on('click', '.printBillBtn', function(){
+
+    let cartId = $(this).data('cart');
+
+    // ✅ URL se tenant + table uthao
+    let urlParams = new URLSearchParams(window.location.search);
+    let tenantId = urlParams.get('tenant_id');
+    let tableId  = urlParams.get('table_id');
+
+    if(!cartId){
+        alert('Cart ID missing ❌');
+        console.log('Cart ID:', cartId);
+        return;
+    }
+
+    if(!tenantId || !tableId){
+        alert('Tenant/Table missing ❌');
+        return;
+    }
+
+    console.log('Cart ID:', cartId);
+    console.log('Tenant:', tenantId, 'Table:', tableId);
+
+    // ✅ FINAL URL (ALL DATA 🔥)
+    let finalUrl = printCartUrl + '/' + cartId +
+        '?tenant_id=' + tenantId +
+        '&table_no=' + tableId +
+        '&qrmenu=true';
+
+    console.log('Final URL:', finalUrl);
+
+    window.open(finalUrl, '_blank');
+});
+</script>
