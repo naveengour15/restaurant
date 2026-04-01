@@ -133,7 +133,7 @@
 							
 										
 										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
-										<li><a href="{{ route('admin.inventory.stock') }}" class="{{ request()->routeIs('admin.inventory.stock') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
+										<li><a href="{{ route('admin.inventory.stock.index') }}" class="{{ request()->routeIs('admin.inventory.stock.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
 										
 									
 										<li><a href="{{ route('admin.inventory.index') }}" class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Inventory</span></a></li>
