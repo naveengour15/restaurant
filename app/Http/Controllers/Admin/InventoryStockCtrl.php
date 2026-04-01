@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Repositories\Admin\InventoryStockRepositoryInterface;
+
+class InventoryStockCtrl extends Controller
+{
+protected $inventorycategoryRepository;
+
+    public function __construct(InventoryStockRepositoryInterface $inventoryStockRepository)
+    {
+        $this->inventoryStockRepository = $inventoryStockRepository;
+    }
+
+    public function index(Request $request)
+    {
+        $data = $this->inventoryStockRepository->index($request);
+        return view('admin.inventory.index', compact('data'));
+    }
+}
