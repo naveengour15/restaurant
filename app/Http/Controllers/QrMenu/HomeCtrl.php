@@ -13,6 +13,7 @@ use App\Models\PosSubCart;
 use App\Models\CrTable;
 use App\Models\Tenant;
 use App\Models\Notification;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -876,7 +877,7 @@ class HomeCtrl extends Controller
 
             return view(
                 'qrtheme.'.request()->tenant->qr_theme.'.components.viewOrderBill',
-                compact('cartKichen','totalQty')
+                compact('cartKichen','totalQty' )
             );
         }
 
@@ -1314,5 +1315,86 @@ class HomeCtrl extends Controller
             'data' => $notification
         ]);
     }
+
+    // ***************pdf download******************
+//    public function downloadCartPrint(Request $request)
+//     { 
+
+    
+//         $cartId = $request->cart_id;
+
+//         // ✅ cart + tenant load
+//         $cart = PosCart::with(['items','tenant'])->findOrFail($cartId);
+
+//         $tenant = $cart->tenant;
+
+//         // ✅ theme safe check
+//         $theme = $tenant->qr_theme ?? 'default';
+
+//         // 🔥 dynamic blade path
+//         $viewPath = 'qrtheme.'.$theme.'.pdf.bill-print';
+
+//         // ❗ fallback अगर theme view exist ना करे
+//         if (!view()->exists($viewPath)) {
+//             $viewPath = 'qrtheme.qrmenu.pdf.bill-print';
+//         }
+
+//         $items = $cart->items ?? collect();
+
+//         // ✅ totals
+//         $subtotal = $items->sum('total');
+//         $tax = 0;
+//         $discount = 0;
+//         $total = $subtotal + $tax - $discount;
+
+//         $pdf = Pdf::loadView($viewPath, [
+//             'invoiceId' => 'CART-'.$cart->id,
+//             'tenant' => $tenant,
+//             'cart' => $cart,
+//             'items' => $items,
+//             'orderDate' => $cart->created_at,
+//             'subtotal' => $subtotal,
+//             'taxHalf' => $tax / 2,
+//             'discount' => $discount,
+//             'total' => $total
+//         ]);
+
+//         return $pdf->download('cart-print.pdf');
+//     }
+
+public function downloadCartPrint(Request $request, $id)
+{
+    $tenantId = $request->tenant_id;
+    $tableNo  = $request->table_no;
+    $cart = PosCart::with(['items','tenant'])->findOrFail($id);
+
+    // echo "<pre>";
+    // print_r($cart);
+    // die;
+
+    $items = $cart->items ?? collect();
+
+    $subtotal = $items->sum('total');
+    $tax = 0;
+    $discount = 0;
+    $total = $subtotal + $tax - $discount;
+
+    $theme = $cart->tenant->qr_theme ?? 'default';
+    $viewPath = 'qrtheme.' . $theme . '.pdf.bill-print';
+
+    $pdf = Pdf::loadView($viewPath, [
+        'invoiceId' => 'CART-'.$cart->id,
+        'tenant' => $cart->tenant,
+        'cart' => $cart,
+        'items' => $items,
+        'orderDate' => $cart->created_at,
+        'subtotal' => $subtotal,
+        'taxHalf' => $tax/2,
+        'discount' => $discount,
+        'total' => $total
+    ]);
+    
+    return $pdf->download('cart-bill.pdf');
+}
   
 }

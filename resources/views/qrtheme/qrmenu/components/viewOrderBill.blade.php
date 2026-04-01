@@ -16,7 +16,7 @@
             @if(!empty($cartKichen) && $cartKichen->items && $cartKichen->items->count())
 
                 @foreach($cartKichen->items as $item)
-
+              
                     @php
                         // $imageSrc = $item->item && $item->item->image
                         //     ? asset('items/'.$item->item->image)
@@ -42,6 +42,8 @@
                                             : $item->item_price
                                     );
                     @endphp
+
+                    <input type="hidden" id="cart_id_hidden" value="{{ $item->cart_id ?? '' }}">
 
                     <div class="billorderpay_item">
                         <div class="billorderpay_item_img">
