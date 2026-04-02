@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+
 
 class CrPurchaseOrder extends Model
 {
-   
+       use HasFactory, SoftDeletes;
     protected $table = 'cr_purchase_orders';
 
     protected $fillable = [
@@ -39,17 +43,4 @@ class CrPurchaseOrder extends Model
 
 
 
-    // Auto calculate total_cost
-    // protected static function boot()
-    // {
-    //     parent::boot();
-
-    //     static::saving(function ($model) {
-    //         $model->total_cost =
-    //             $model->sub_total_cost +
-    //             $model->tax +
-    //             $model->delivery_charges +
-    //             $model->other_charges;
-    //     });
-    // }
 }

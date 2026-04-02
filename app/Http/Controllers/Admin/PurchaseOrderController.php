@@ -40,7 +40,9 @@ class PurchaseOrderController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        return response()->json($this->repo->destroy($request, $id));
+     
+        $this->repo->destroy($request, $id);
+        return redirect()->back();
     }
 
      public function statusUpdate(Request $request, $id)

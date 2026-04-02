@@ -110,7 +110,7 @@
                                             <td>{{ date('d M Y', strtotime($row->created_at)) }}</td>
 
                                             <td>
-                                                <form action="{{ route('admin.purchase.status.update', $row->id) }}"
+                                                {{-- <form action="{{ route('admin.purchase.status.update', $row->id) }}"
                                                     method="POST">
                                                     @csrf
 
@@ -126,6 +126,26 @@
                                                             {{ $row->status }}
                                                         </label>
                                                     </div>
+                                                </form> --}}
+
+                                                <form action="{{ route('admin.purchase.status.update', $row->id) }}"
+                                                    method="POST">
+                                                    @csrf
+
+                                                    <select name="status" class="form-control"
+                                                        onchange="this.form.submit()">
+                                                        <option value="pending"
+                                                            {{ $row->status == 'pending' ? 'selected' : '' }}>Pending
+                                                        </option>
+                                                        <option value="received"
+                                                            {{ $row->status == 'received' ? 'selected' : '' }}>Received
+                                                        </option>
+                                                        <option value="paid"
+                                                            {{ $row->status == 'paid' ? 'selected' : '' }}>Paid</option>
+                                                        <option value="cancelled"
+                                                            {{ $row->status == 'cancelled' ? 'selected' : '' }}>Cancelled
+                                                        </option>
+                                                    </select>
                                                 </form>
                                             </td>
 
@@ -134,7 +154,7 @@
                                                     class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i
                                                         class="icon-pencil-line"></i></a>
                                                 <a href="javascript:void(0);"
-                                                    onclick="confirmPopup('You want to delete this purchase order?', '{{ url('admin/purchase/delete/' . $row->id) }}',)"
+                                                    onclick="confirmPopup('You want to delete this purchase order?', '{{ url('admin/purchase-order/delete/' . $row->id) }}')"
                                                     class="btn btn-icon btn-sm btn-white rounded-circle"
                                                     data-bs-toggle="modal" data-bs-target="#delete_modal"><i
                                                         class="icon-trash-2"></i></a>
@@ -153,9 +173,7 @@
         <!-- End Content -->
     </div>
 
-    <!-- ========================
-               End Page Content
-              ========================= -->
+    <!-- ======================== End Page Content ========================= -->
 
     <!-- Add  -->
     <div class="modal fade" id="add_purchase">
@@ -206,21 +224,16 @@
                                 </div>
 
 
-                                <div class="mb-3 d-flex gap-3">
-                                    <div class="">
-                                        <label class="form-label">Other Charges</label>
-                                        <input type="number" step="0.01" name="other_charges" id="other_charges"
-                                            class="form-control" value="">
-                                    </div>
+                                <div class="mb-3">
 
-                                    <div class="">
-                                        <label class="form-label">Paid Amount</label>
-                                        <input type="number" step="0.01" name="paid_amount" id="paid_amount"
-                                            class="form-control" value="">
-                                    </div>
+                                    <label class="form-label">Other Charges</label>
+                                    <input type="number" step="0.01" name="other_charges" id="other_charges"
+                                        class="form-control" value="">
                                 </div>
 
+                                <label class="form-label">Item</label>
                                 <div class="col-md-4">
+                                        
                                     <select name="items[0][item_id]" class="form-control" required>
                                         <option value="">Select Item</option>
                                         @foreach ($data['inventoryItems'] as $item)
@@ -240,6 +253,7 @@
                                 </div>
 
 
+
                                 <div class="col-md-2">
                                     <input type="text" class="form-control total" placeholder="Total" readonly>
                                 </div>
@@ -252,6 +266,13 @@
 
                         <!-- Add Row Button -->
                         <button type="button" class="btn btn-success mb-3" id="add-row">+ Add Item</button>
+
+
+                        <div class="mb-3">
+                            <label class="form-label">Paid Amount</label>
+                            <input type="number" step="0.01" name="paid_amount" id="paid_amount"
+                                class="form-control" value="">
+                        </div>
 
                         <!-- Grand Total -->
                         <div class="mb-3">
@@ -286,52 +307,53 @@
                     <div class="modal-body p-4 pt-1">
                         <input type="hidden" id="edit-row-id" name="rowId" value="">
 
-                          <!-- Supplier -->
-                    <div class="mb-3">
-                        <label>Supplier</label>
-                        <select id="edit-supplier" name="supplier_id" class="form-control">
-                            @foreach ($data['suppliers'] as $supplier)
-                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                        <!-- Supplier -->
+                        <div class="mb-3">
+                            <label>Supplier</label>
+                            <select id="edit-supplier" name="supplier_id" class="form-control">
+                                @foreach ($data['suppliers'] as $supplier)
+                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <!-- Date -->
-                    <div class="mb-3">
-                        <label>Order Date</label>
-                        <input type="date" id="edit-date" name="order_date" class="form-control">
-                    </div>
+                        <!-- Date -->
+                        <div class="mb-3">
+                            <label>Order Date</label>
+                            <input type="date" id="edit-date" name="order_date" class="form-control">
+                        </div>
 
-                    <!-- Charges -->
-                    <div class="row mb-3">
-                        <div class="col">
-                            <label>Tax</label>
-                            <input type="number" id="edit-tax" name="tax" class="form-control">
+                        <!-- Charges -->
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label>Tax</label>
+                                <input type="number" id="edit-tax" name="tax" class="form-control">
+                            </div>
+                            <div class="col">
+                                <label>Delivery</label>
+                                <input type="number" id="edit-delivery" name="delivery_charges" class="form-control">
+                            </div>
+                            <div class="col">
+                                <label>Other</label>
+                                <input type="number" id="edit-other" name="other_charges" class="form-control">
+                            </div>
+
                         </div>
-                        <div class="col">
-                            <label>Delivery</label>
-                            <input type="number" id="edit-delivery" name="delivery_charges" class="form-control">
-                        </div>
-                        <div class="col">
-                            <label>Other</label>
-                            <input type="number" id="edit-other" name="other_charges" class="form-control">
-                        </div>
-                        <div class="col">
+                         <label>Item</label>
+                        <!-- ITEMS -->
+                        <div id="edit-item-wrapper"></div>
+
+                        <button type="button" class="btn btn-success mb-3" id="edit-add-row">+ Add Item</button>
+
+                        <div class="mb-3">
                             <label>Paid</label>
                             <input type="number" id="edit-paid" name="paid_amount" class="form-control">
                         </div>
-                    </div>
-
-                    <!-- ITEMS -->
-                    <div id="edit-item-wrapper"></div>
-
-                    <button type="button" class="btn btn-success mb-3" id="edit-add-row">+ Add Item</button>
-
-                    <!-- Total -->
-                    <div class="mb-3">
-                        <label>Total</label>
-                        <input type="text" id="edit-grand-total" class="form-control" readonly>
-                    </div>
+                        <!-- Total -->
+                        <div class="mb-3">
+                            <label>Total</label>
+                            <input type="text" id="edit-grand-total" class="form-control" readonly>
+                        </div>
 
                         <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                             <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
@@ -354,7 +376,7 @@
                     </div>
                     <h4 class="mb-1">Delete Confirmation</h4>
                     <p class="mb-4 delete-message">Are you sure you want to delete?</p>
-                    <form id="delete-category-form" method="post" action="">
+                    <form id="delete-purchase-form" method="post" action="">
                         @csrf
                         <div class="d-flex justify-content-center gap-2">
                             <a href="javascript:void(0);" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
@@ -368,7 +390,7 @@
     <!-- End Modal  -->
 
     <!-- Start Filter -->
-    {{-- <div class="offcanvas offcanvas-end" tabindex="-1" id="filter-offcanvas">
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="filter-offcanvas">
             <div class="offcanvas-header pb-0">
                 <div class="border-bottom d-flex align-items-center justify-content-between w-100 pb-3">
                     <h4 class="offcanvas-title mb-0">Filter</h4>
@@ -376,36 +398,48 @@
                 </div>
             </div>
             <div class="offcanvas-body d-flex flex-column pt-3">
-                <form method="get" action="{{ url('admin/purchase') }}" class="d-flex flex-column h-100">
+                <form method="get" action="{{ url('admin/purchase-order') }}" class="d-flex flex-column h-100">
                     <div>
-                        <div class="mb-3">
-                            <label class="form-label">Name</label>
-                            <select class="select"  name="name">
-                                <option value="">All Name</option>
-                               @foreach ($data['filter_stock'] as $filterCategory)
-                            <option value="{{ $filterCategory->name }}" 
-                                {{ ($data['filters']['name'] ?? '') === $filterCategory->name ? 'selected' : '' }}>
-                                {{ $filterCategory->name }}
-                            </option>
-                        @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Status</label>
-                            <select class="select" name="status">
-                                <option value="">All Status</option>
-                                <option value="active" {{ ($data['filters']['status'] ?? '') === 'active' ? 'selected' : '' }}>Active</option>
-                                <option value="inactive" {{ ($data['filters']['status'] ?? '') === 'inactive' ? 'selected' : '' }}>InActive</option>
-                            </select>
-                        </div>
+                    <!-- Supplier -->
+                    <div class="mb-3">
+                        <label class="form-label">Supplier</label>
+                        <select class="form-control" name="supplier_id">
+                            <option value="">All Suppliers</option>
+                            @foreach ($data['suppliers'] as $supplier)
+                                <option value="{{ $supplier->id }}"
+                                    {{ ($data['filters']['supplier_id'] ?? '') == $supplier->id ? 'selected' : '' }}>
+                                    {{ $supplier->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
+
+                    <!-- Status -->
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-control" name="status">
+                            <option value="">All Status</option>
+                            <option value="pending" {{ ($data['filters']['status'] ?? '') == 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="received" {{ ($data['filters']['status'] ?? '') == 'received' ? 'selected' : '' }}>Received</option>
+                            <option value="paid" {{ ($data['filters']['status'] ?? '') == 'paid' ? 'selected' : '' }}>Paid</option>
+                            <option value="cancelled" {{ ($data['filters']['status'] ?? '') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- Order Date -->
+                    <div class="mb-3">
+                        <label class="form-label">Order Date</label>
+                        <input type="date" name="order_date" class="form-control"
+                            value="{{ $data['filters']['order_date'] ?? '' }}">
+                    </div>
+                </div>
                     <div class="d-flex align-items-center gap-2 mt-auto">
-                        <a href="{{ url('admin/inventory') }}" class="btn btn-light w-100">Reset</a>
+                        <a href="{{ url('admin/purchase-order') }}" class="btn btn-light w-100">Reset</a>
                         <button type="submit" class="btn btn-primary w-100">Apply</button>
                     </div>
                 </form>
             </div>
-        </div> --}}
+        </div>
     </div>
     <!-- End Filter -->
 
@@ -439,10 +473,9 @@
         }
 
         var addStoreUrl = "{{ url('admin/purchase/store') }}";
-       let editBaseUrl = "{{ url('admin/purchase-order/edit') }}";
-        var updateBaseUrl = "{{ url('admin/purchase/update') }}";
+        let editBaseUrl = "{{ url('admin/purchase-order/edit') }}";
 
-
+        var updateBaseUrl = "{{ url('admin/purchase-order/update') }}";
 
 
         $('#add_purchase').on('hidden.bs.modal', function() {
@@ -531,159 +564,108 @@
         });
 
 
+        function calculateEditTotal() {
 
-    //    function editPop(id) {
-    //     if (id != '') {
-    //     $.ajax({
-    //         url: editBaseUrl + '/' + id,
-    //         method: "GET",
-    //         success: function(response) {
+            let subTotal = 0;
 
-    //             if (response.status === 'error') {
-    //                 showAjaxMessage('error', response.msg || 'Purchase Order not found');
-    //                 return;
-    //             }
-
-    //             let data = response.original.data;
-
-    //             // ✅ Correct IDs
-    //             $('#edit-row-id').val(data.id);
-    //             $('#edit-supplier').val(data.supplier_id);
-    //             $('#edit-date').val(data.order_date);
-
-    //             $('#edit-tax').val(data.tax);
-    //             $('#edit-delivery').val(data.delivery_charges);
-    //             $('#edit-other').val(data.other_charges);
-    //             $('#edit-paid').val(data.paid_amount);
-
-    //             // ITEMS
-    //             $('#edit-item-wrapper').html('');
-
-    //             let index = 0;
-
-    //             data.items.forEach(function(item) {
-
-    //                 let row = `
-    //                 <div class="row item-row mb-2">
-    //                     <div class="col-md-4">
-    //                         <select name="items[${index}][item_id]" class="form-control">
-    //                             @foreach ($data['inventoryItems'] as $inv)
-    //                                 <option value="{{ $inv->id }}" ${item.item_id == {{ $inv->id }} ? 'selected' : ''}>
-    //                                     {{ $inv->item_name }}
-    //                                 </option>
-    //                             @endforeach
-    //                         </select>
-    //                     </div>
-
-    //                     <div class="col-md-2">
-    //                         <input type="number" name="items[${index}][qty]" value="${item.quantity}" class="form-control qty">
-    //                     </div>
-
-    //                     <div class="col-md-3">
-    //                         <input type="number" name="items[${index}][price]" value="${item.price}" class="form-control price">
-    //                     </div>
-
-    //                     <div class="col-md-2">
-    //                         <input type="text" value="${item.total_price}" class="form-control total" readonly>
-    //                     </div>
-    //                 </div>`;
-
-    //                 $('#edit-item-wrapper').append(row);
-    //                 index++;
-    //             });
-
-    //             // ✅ Correct modal ID
-    //             $('#edit_purchase').modal('show');
-    //         },
-    //         error: function() {
-    //             showAjaxMessage('error', 'Something went wrong');
-    //         }
-    //     });
-    //     }
-    // }
-
-        function editPop(id) {
-        if (id != '') {
-            $.ajax({
-                url: editBaseUrl + '/' + id,
-                method: "GET",
-                success: function(response) {
-
-                    console.log(response); // debug
-
-                    if (response.original.status === 'error') {
-                        showAjaxMessage('error', response.original.msg || 'Purchase Order not found');
-                        return;
-                    }
-
-                    let data = response.original.data;
-
-                    $('#edit-row-id').val(data.id);
-                    $('#edit-supplier').val(data.supplier_id);
-                    $('#edit-date').val(data.order_date);
-
-                    $('#edit-tax').val(data.tax);
-                    $('#edit-delivery').val(data.delivery_charges);
-                    $('#edit-other').val(data.other_charges);
-                    $('#edit-paid').val(data.paid_amount);
-
-                    // ITEMS
-                    $('#edit-item-wrapper').html('');
-
-                    let index = 0;
-
-                    data.items.forEach(function(item) {
-
-                        let row = `
-                        <div class="row item-row mb-2">
-                            <div class="col-md-4">
-                                <select name="items[${index}][item_id]" class="form-control">
-                                    @foreach ($data['inventoryItems'] as $inv)
-                                        <option value="{{ $inv->id }}" ${item.item_id == {{ $inv->id }} ? 'selected' : ''}>
-                                            {{ $inv->item_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="col-md-2">
-                                <input type="number" name="items[${index}][qty]" value="${item.quantity}" class="form-control qty">
-                            </div>
-
-                            <div class="col-md-3">
-                                <input type="number" name="items[${index}][price]" value="${item.price}" class="form-control price">
-                            </div>
-
-                            <div class="col-md-2">
-                                <input type="text" value="${item.total_price}" class="form-control total" readonly>
-                            </div>
-                        </div>`;
-
-                        $('#edit-item-wrapper').append(row);
-                        index++;
-                    });
-
-                    $('#edit_purchase').modal('show');
-                },
-                error: function() {
-                    showAjaxMessage('error', 'Something went wrong');
-                }
+            $('#edit_purchase .total').each(function() {
+                subTotal += parseFloat($(this).val()) || 0;
             });
+
+            let tax = parseFloat($('#edit-tax').val()) || 0;
+            let delivery = parseFloat($('#edit-delivery').val()) || 0;
+            let other = parseFloat($('#edit-other').val()) || 0;
+            let paid = parseFloat($('#edit-paid').val()) || 0;
+
+            let finalTotal = subTotal + tax + delivery + other - paid;
+
+            $('#edit-grand-total').val(finalTotal.toFixed(2));
         }
-    }
 
 
+        window.editPop = function(id) {
+            if (id != '') {
+                $.ajax({
+                    url: editBaseUrl + '/' + id,
+                    method: "GET",
+                    success: function(response) {
 
+                        if (response.original.status === 'error') {
+                            showAjaxMessage('error', response.original.msg || 'Purchase Order not found');
+                            return;
+                        }
+
+                        let data = response.original.data;
+                        // let data = response.data;
+
+                        $('#update-purchase-form').attr('action', updateBaseUrl + '/' + id);
+
+                        $('#edit-row-id').val(data.id);
+                        $('#edit-supplier').val(data.supplier_id);
+                        $('#edit-date').val(data.order_date);
+
+                        $('#edit-tax').val(data.tax);
+                        $('#edit-delivery').val(data.delivery_charges);
+                        $('#edit-other').val(data.other_charges);
+                        $('#edit-paid').val(data.paid_amount);
+
+                        $('#edit-item-wrapper').html('');
+
+                        let index = 0;
+
+                        data.items.forEach(function(item) {
+
+                            let row = `
+                            <div class="row item-row mb-2">
+                                <div class="col-md-4">
+                                   
+                                     <!-- Disabled dropdown -->
+                                    <select class="form-control" disabled>
+                                        @foreach ($data['inventoryItems'] as $inv)
+                                            <option value="{{ $inv->id }}" ${item.item_id == {{ $inv->id }} ? 'selected' : ''}>
+                                                {{ $inv->item_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+
+                                    <!-- Hidden input -->
+                                    <input type="hidden" name="items[${index}][item_id]" value="${item.item_id}">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <input type="number" name="items[${index}][qty]" value="${item.quantity}" class="form-control qty">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <input type="number" name="items[${index}][price]" value="${item.price}" class="form-control price">
+                                </div>
+
+                                <div class="col-md-2">
+                                    <input type="text" value="${item.total_price}" class="form-control total" readonly>
+                                </div>
+                            </div>`;
+
+                            $('#edit-item-wrapper').append(row);
+                            index++;
+                        });
+
+                        $('#edit-grand-total').val(parseFloat(data.total_amount).toFixed(2));
+
+                        calculateEditTotal();
+
+                        $('#edit_purchase').modal('show');
+                    }
+                });
+            }
+        }
 
         function confirmPopup(message, deleteUrl) {
             $('#delete_modal .delete-message').text(message || 'Are you sure you want to delete?');
-            $('#delete-category-form').attr('action', deleteUrl || '');
+            $('#delete-purchase-form').attr('action', deleteUrl || '');
 
         }
-
-    </script>
-
-    <script>
+        //--------------
+        //Add wala 
         $(document).ready(function() {
 
             let index = 1;
@@ -691,7 +673,7 @@
             // ADD ROW
             $('#add-row').click(function() {
                 let html = `
-        <div class="row item-row mb-2">
+         <div class="row item-row mb-2">
             <div class="col-md-4">
                 <select name="items[${index}][item_id]" class="form-control" required>
                     <option value="">Select Item</option>
@@ -716,11 +698,14 @@
             <div class="col-md-1">
                 <button type="button" class="btn btn-danger remove-row">X</button>
             </div>
-        </div>`;
+         </div>`;
 
                 $('#item-wrapper').append(html);
                 index++;
             });
+
+
+
 
             // REMOVE ROW
             $(document).on('click', '.remove-row', function() {
@@ -760,15 +745,71 @@
                 let other = parseFloat($('#other_charges').val()) || 0;
                 let paid = parseFloat($('#paid_amount').val()) || 0;
 
-                let finalTotal = subtotal + tax + delivery + other;
-                let dueAmount = finalTotal - paid;
+                let finalTotal = subtotal + tax + delivery + other - paid;
 
-                // Set values
-                $('#grand-total').val(subtotal.toFixed(2));
-                $('#final-total').val(finalTotal.toFixed(2));
-                $('#due-amount').val(dueAmount.toFixed(2));
+                //  FIXED
+                $('#grand-total').val(finalTotal.toFixed(2));
             }
 
+        });
+
+
+        $(document).on('click', '#edit-add-row', function() {
+
+            let index = $('#edit-item-wrapper .item-row').length;
+
+            let html = `
+            <div class="row item-row mb-2">
+                <div class="col-md-4">
+                    
+                        <select name="items[${index}][item_id]" class="form-control" required>
+                        @foreach ($data['inventoryItems'] as $item)
+                            <option value="{{ $item->id }}">{{ $item->item_name }}</option>
+                        @endforeach
+                    </select>
+
+                    
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" name="items[${index}][qty]" class="form-control qty"  required>
+                </div>
+
+                <div class="col-md-3">
+                    <input type="number" name="items[${index}][price]" class="form-control price"  required>
+                </div>
+
+                <div class="col-md-2">
+                    <input type="text" class="form-control total" readonly>
+                </div>
+
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-danger remove-row">X</button>
+                </div>
+            </div>`;
+
+            $('#edit-item-wrapper').append(html);
+        });
+
+
+        // EDIT INPUT CHANGE
+        $(document).on('input', '#edit_purchase .qty, #edit_purchase .price', function() {
+
+            let row = $(this).closest('.item-row');
+
+            let qty = parseFloat(row.find('.qty').val()) || 0;
+            let price = parseFloat(row.find('.price').val()) || 0;
+
+            let total = qty * price;
+
+            row.find('.total').val(total.toFixed(2));
+
+            calculateEditTotal();
+        });
+
+        // EDIT CHARGES CHANGE
+        $(document).on('input', '#edit-tax, #edit-delivery, #edit-other, #edit-paid', function() {
+            calculateEditTotal();
         });
     </script>
 
