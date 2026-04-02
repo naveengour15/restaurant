@@ -32,7 +32,7 @@ class PlanSeeder extends Seeder
             [
                 'id' => 2,
                 'plan_name' => 'Pro',
-                'plan_for' => 'menu',
+                'plan_for' => 'pos-normal',
                 'monthly_plan_price' => 999.00,
                 'monthly_offer_price' => 999.00,
                 'quarterly_plan_price' => 1998.00,
