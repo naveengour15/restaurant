@@ -59,37 +59,37 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
         $data['sort_label'] = ucfirst($sort);
 
-        $data['items'] = CrItem::whereNull('deleted_at')
-            ->where('tenant_id', $tenantId)
-            ->orderBy('item_name','asc')
-            ->get(['id','item_name','image']);
+        // $data['items'] = CrItem::whereNull('deleted_at')
+        //     ->where('tenant_id', $tenantId)
+        //     ->orderBy('item_name','asc')
+        //     ->get(['id','item_name','image']);
 
-        $data['list'] = $query->select('cr_item_addons.*')->get();
+        // $data['list'] = $query->select('cr_home_sections.*')->get();
 
-        $addonRecords = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-            ->whereNull('cr_item_addons.deleted_at')
-            ->where('cr_items.tenant_id', $tenantId)
-            ->orderBy('cr_item_addons.name', 'asc')
-            ->get(['cr_item_addons.id', 'cr_item_addons.item_id', 'cr_item_addons.name']);
+        // $addonRecords = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
+        //     ->whereNull('cr_item_addons.deleted_at')
+        //     ->where('cr_items.tenant_id', $tenantId)
+        //     ->orderBy('cr_item_addons.name', 'asc')
+        //     ->get(['cr_item_addons.id', 'cr_item_addons.item_id', 'cr_item_addons.name']);
 
-        $data['addons'] = $addonRecords->pluck('cr_item_addons.name')->unique()->values()->toArray();
+        // $data['addons'] = $addonRecords->pluck('cr_item_addons.name')->unique()->values()->toArray();
 
-        $data['addon_options'] = $addonRecords->pluck('cr_item_addons.name')
-            ->unique()
-            ->values()
-            ->map(function ($name) {
-                return ['name' => $name];
-            })->toArray();
+        // $data['addon_options'] = $addonRecords->pluck('cr_item_addons.name')
+        //     ->unique()
+        //     ->values()
+        //     ->map(function ($name) {
+        //         return ['name' => $name];
+        //     })->toArray();
 
-        $data['addons_by_item'] = $addonRecords->groupBy('cr_item_addons.item_id')
-            ->map(function ($addons) {
-                return $addons->pluck('cr_item_addons.name')
-                    ->unique()
-                    ->values()
-                    ->map(function ($name) {
-                        return ['name' => $name];
-                    })->toArray();
-            })->toArray();
+        // $data['addons_by_item'] = $addonRecords->groupBy('cr_item_addons.item_id')
+        //     ->map(function ($addons) {
+        //         return $addons->pluck('cr_item_addons.name')
+        //             ->unique()
+        //             ->values()
+        //             ->map(function ($name) {
+        //                 return ['name' => $name];
+        //             })->toArray();
+        //     })->toArray();
 
         return $data;
     }

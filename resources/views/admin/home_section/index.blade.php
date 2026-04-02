@@ -126,8 +126,8 @@
                             <table class="table mb-0 border datatable">
                                 <thead>
                                     <tr>
-                                        <th data-column="item">Item</th>
-                                        <th data-column="addon">Addon</th>
+                                        <th data-column="item">Title</th>
+                                        <th data-column="addon"></th>
                                         <th data-column="price">Price</th>
                                         <th data-column="offer_price">Offer Price</th>
                                         <th data-column="status">Status</th>
@@ -224,29 +224,24 @@
                                 </div>  
                                */ ?>
                                 <div class="mb-3">
-                                    <label class="form-label">Item<span class="text-danger"> *</span></label>
-                                    <select class="select" id="add-addon-item" name="item_id" required>
-                                        <option value="">Select</option>
-                                        @foreach($data['items'] as $item)
-                                            <option value="{{ $item->id }}" data-image-url="{{ $item->image ? asset('items/'.$item->image) : asset('adminAssests/img/items/food-01.jpg') }}">{{ $item->item_name }}</option>
-                                        @endforeach
-                                    </select>
+                                    <label class="form-label">Title<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" name="title" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Addon<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="name" required>
+                                    <label class="form-label">Type<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" name="type" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Price<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="price" required>
+                                    <label class="form-label">Display<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" name="display" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Offer Price<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="offer_price" required>
+                                    <label class="form-label">Order Number<span class="text-danger"> *</span></label>
+                                    <input type="text" class="form-control" name="order_number" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Description</label>
-                                    <textarea rows="4" class="form-control" name="description"></textarea>
+                                    <label class="form-label">Status</label>
+                                    <input type="text" class="form-control" name="status">
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
                                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>

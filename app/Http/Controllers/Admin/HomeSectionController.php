@@ -4,55 +4,55 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
-use App\Repositories\Admin\ItemAddonRepositoryInterface;
+use App\Repositories\Admin\HomeSectionRepositoryInterface;
 
 class HomeSectionController extends Controller
 {
-    protected $itemAddonRepository;
+    protected $homeSectionRepository;
 
-    public function __construct(ItemAddonRepositoryInterface $itemAddonRepository)
+    public function __construct(HomeSectionRepositoryInterface $homeSectionRepository)
     {
-        $this->middleware('check.permission:Items,view')->only(['index']);       
-        $this->itemAddonRepository = $itemAddonRepository;
+               
+        $this->homeSectionRepository = $homeSectionRepository;
     }
 
     public function index(Request $request)
     {
-        $data = $this->itemAddonRepository->index($request);
-        return view('admin.items_addons.index', compact('data'));
+        $data = $this->homeSectionRepository->index($request);
+        return view('admin.home_section.index', compact('data'));
     }
 
     public function store(Request $request)
     {
-        return $this->itemAddonRepository->store($request);
+        return $this->homeSectionRepository->store($request);
     }
 
     public function edit($id)
     {
-        $response = $this->itemAddonRepository->edit($id);
+        $response = $this->homeSectionRepository->edit($id);
 
         return response()->json($response);
     }
 
     public function update(Request $request,$id)
     {
-        return $this->itemAddonRepository->update($request,$id);
+        return $this->homeSectionRepository->update($request,$id);
     }
 
     public function destroy(Request $request,$id)
     {
-        return $this->itemAddonRepository->destroy($request,$id);
+        return $this->homeSectionRepository->destroy($request,$id);
     }
 
     public function getByItem(Request $request)
     {
-        $response = $this->itemAddonRepository->getByItem($request);
+        $response = $this->homeSectionRepository->getByItem($request);
         return response()->json($response);
     }
 
     public function statusUpdate(Request $request, $id)
 {
-    $response = $this->itemAddonRepository->statusUpdate($id);
+    $response = $this->homeSectionRepository->statusUpdate($id);
 
     if ($response['status'] == 'error') {
         return back()->with('error', $response['msg']);
