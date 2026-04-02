@@ -4,6 +4,7 @@ namespace App\Repositories\Admin;
 
 use App\Models\CrRolePermission;
 use App\Models\CrRole;
+use App\Models\CrStaffRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -17,7 +18,7 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
     public function __construct(ActionLogRepository $actionLogRepository)
     {
         $this->actionLogRepository = $actionLogRepository;
-        $this->modules =   DB::table('modules')
+        $this->modules = DB::table('modules')
                     ->where('pannel', 'Admin')
                     ->orderBy('id', 'asc')
                     ->pluck('name');
@@ -58,13 +59,21 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
         $data['rolePermissions'] = $rolePermissions;
 
         $data['roles'] = CrRole::with(['permissions' => function ($query) use ($tenantId) {
-                $query->where('tenant_id', $tenantId)
-                    ->whereNull('deleted_at');
-            }])
-            ->where('tenant_id', $tenantId)
-            ->where('status', 'Active')
-            ->whereNull('deleted_at')
-            ->get();
+            $query->where('tenant_id', $tenantId)
+                ->whereNull('deleted_at');
+        }])
+        ->where('status', 'Active')
+        ->whereNull('deleted_at')
+        ->get();
+
+        $data['staff_roles'] = CrStaffRole::with(['permissions' => function ($query) use ($tenantId) {
+            $query->where('tenant_id', $tenantId)
+                ->whereNull('deleted_at');
+        }])
+        ->where('tenant_id', $tenantId)
+        ->where('status', 'Active')
+        ->whereNull('deleted_at')
+        ->get();
 
         $data['modules'] = $this->modules;
 
@@ -87,7 +96,7 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
 
         $roleId = (int) $validated['role_id'];
 
-        $role = CrRole::where('tenant_id', $tenantId)
+        $role = CrStaffRole::where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
             ->where('id', $roleId)
             ->firstOrFail();
@@ -171,7 +180,7 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
         ];
     }
     
-    public function destroyRole(Request $request, $id)
+    public function destroyMainRole(Request $request, $id)
     {
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
@@ -220,5 +229,105 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
             'message' => 'Role deleted successfully.',
         ];
     }
+
+    public function destroyRole(Request $request, $id)
+    {
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+        $role = CrStaffRole::where('tenant_id', $tenantId)->find($id);
+
+        if (!$role) {
+            return [
+                'status' => 'error',
+                'message' => 'Role not found.',
+            ];
+        }
+
+        // if ($role->permissions()->exists()) {
+        //     return [
+        //         'status' => 'error',
+        //         'message' => 'This role is assigned to staff. Please reassign staff before deleting the role.',
+        //     ];
+        // }
+
+        DB::transaction(function () use ($tenantId, $role) {
+            CrRolePermission::where('tenant_id', $tenantId)
+                ->where('role_id', $role->id)
+                ->delete();
+
+            $role->delete();
+        });
+
+        // Action Log store
+        $request->merge([
+            'table_name' => 'cr_roles',
+            'table_id' => $role->id,
+            'action' => 'Delete',
+            'updated_by_id' => $authUser->id,
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id ?? null,
+            'tenant_id' => $tenantId,
+        ]);
+
+        $this->actionLogRepository->storeActionLog($request);
+        // End Action Log store
+
+        return [
+            'status' => 'success',
+            'message' => 'Role deleted successfully.',
+        ];
+    }
+
+    public function staffStore(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|array'
+        ]);
+
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        // Remove duplicate values from request
+        $names = array_unique($request->name);
+
+        // Get already existing names from DB
+        $existingNames = CrStaffRole::where('tenant_id', $tenantId)
+            ->whereIn('name', $names)
+            ->pluck('name')
+            ->toArray();
+
+        $data = [];
+
+        foreach ($names as $name) {
+            if (in_array($name, $existingNames)) {
+                continue;
+            }
+
+            $data[] = [
+                'tenant_id' => $tenantId,
+                'name' => $name,
+                'updated_by_id' => $authUser->id ?? null,
+                'updated_by_name' => $authUser->name ?? null,
+                'updated_by_role' => $authUser->updated_by_role_id ?? null,
+                'created_at' => now(),
+                'updated_at' => null,
+            ];
+        }
+
+        if (empty($data)) {
+            return redirect()->back()->with('error', 'Staff Role already exist.');
+        }
+
+        // Insert only if data exists
+        if (!empty($data)) {
+            CrStaffRole::insert($data);
+        }
+
+        return redirect()->back()->with('success', 'Staff Role created successfully');
+    }
+
+   
     
 }

@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->unsignedBigInteger('role_id')->default(1);
             $table->string('name')->nullable();
             $table->string('email')->unique()->nullable();
             $table->string('mobile_number')->unique()->nullable();

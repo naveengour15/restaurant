@@ -869,7 +869,7 @@ function loadCartQtyOnly() {
                     </div>
 
                     <div class="invoice-total">
-                        <span>Total (${cartId})</span>
+                        <span>Total </span>
                         <span>${total}</span>
                     </div>
                 </div>

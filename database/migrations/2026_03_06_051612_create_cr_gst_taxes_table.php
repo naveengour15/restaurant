@@ -16,6 +16,8 @@ return new class extends Migration
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('name');
             $table->decimal('percentage', 5, 2); // e.g. 18.00, 5.50
+            $table->string('type')->nullable();
+            $table->string('status')->default('active');
             $table->timestamps();
             $table->softDeletes();
             $table->unsignedBigInteger('updated_by_id')->nullable();

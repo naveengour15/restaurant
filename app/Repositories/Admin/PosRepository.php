@@ -13,6 +13,8 @@ use App\Models\CrItem;
 use App\Models\CrTable;
 use App\Models\CrCustomer;
 use App\Models\PosOrder;
+use App\Models\PosCart;
+use App\Models\PosCartItemsDetail;
 
 class PosRepository implements PosRepositoryInterface
 {
@@ -89,11 +91,19 @@ class PosRepository implements PosRepositoryInterface
             ->orderBy('food_type')
             ->get();
 
-        $data['recent_orders'] = PosOrder::with('customer')
+        // $data['recent_orders'] = PosOrder::with('customer')
+        //     ->where('tenant_id', $tenantId)
+        //     ->orderByDesc('created_at')
+        //     ->limit(12)
+        //     ->get();
+
+         $data['recent_orders'] = PosCart::with('subCarts','customer')
             ->where('tenant_id', $tenantId)
             ->orderByDesc('created_at')
             ->limit(12)
             ->get();
+
+            
 
         $data['filters'] = [
             'q' => $search,

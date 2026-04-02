@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('cr_sub_categories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
+             $table->unsignedBigInteger('category_id')->nullable();
             $table->string('sub_category_name');
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();

@@ -985,6 +985,8 @@ class HomeCtrl extends Controller
     {
         // ✅ 1. GET CART
 
+        
+
         $tableNo=$this->tableName($request->table_id,$request->tenant_id);
         $cart = PosCart::where('tenant_id', $request->tenant_id)
             ->where('table_no', $tableNo)
@@ -1002,6 +1004,7 @@ class HomeCtrl extends Controller
         $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
             ->where('item_id', $request->item_id)
             ->where('variation_id', $request->variant_id)
+            ->where('status', 'pending')
             ->first();
 
         if(!$cartItem){
@@ -1172,6 +1175,7 @@ class HomeCtrl extends Controller
         // ✅ GET CART ITEM
         $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
             ->where('item_id', $request->item_id)
+            ->where('status', 'pending')
             ->where('variation_id', $request->variant_id)
             ->first();
 

@@ -9,6 +9,7 @@ class CrPurchaseOrderItem extends Model
 
     protected $table = 'cr_purchase_order_items';
     protected $fillable = [
+         'tenant_id',
         'purchase_order_id',
         'item_id',
         'price',

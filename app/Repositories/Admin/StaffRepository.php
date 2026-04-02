@@ -3,7 +3,7 @@
 namespace App\Repositories\Admin;
 
 use App\Models\CrStaff;
-use App\Models\CrRole;
+use App\Models\CrStaffRole;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -89,7 +89,7 @@ class StaffRepository implements StaffRepositoryInterface
         $data['list'] = $collection->values();
         $data['staffs'] = $staffs;
 
-        $data['roles'] = CrRole::where('tenant_id', $tenantId)
+        $data['roles'] = CrStaffRole::where('tenant_id', $tenantId)
             ->where('status', 'Active')
             ->whereNull('deleted_at')
             ->get();

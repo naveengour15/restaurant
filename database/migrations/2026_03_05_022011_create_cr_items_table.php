@@ -13,14 +13,17 @@ return new class extends Migration
     {
         Schema::create('cr_items', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->unsignedBigInteger('tenant_id')->nullable();  
             $table->string('item_name');
             $table->string('image')->nullable();
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2)->default(0);
             $table->decimal('offer_price', 10, 2)->default(0);
+            $table->integer('cooking_time')->nullable();
             $table->enum('food_type', ['Veg', 'Non-Veg','Jain'])->default('Veg');
-            $table->unsignedBigInteger('category_id');
+            $table->unsignedBigInteger('category_id');  
+            $table->unsignedBigInteger('sub_category_id')
+                  ->nullable();
             $table->unsignedBigInteger('tax_id')->nullable();
             $table->enum('status', ['Active', 'InActive'])->default('Active');
             $table->timestamps();

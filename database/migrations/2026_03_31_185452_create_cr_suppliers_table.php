@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('contact_number')->nullable();
             $table->text('address')->nullable();
-            $table->json('items_supplied')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
