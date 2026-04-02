@@ -50,15 +50,19 @@ class HomeSectionController extends Controller
         return response()->json($response);
     }
 
+//     public function statusUpdate(Request $request, $id)
+// {
+//     $response = $this->homeSectionRepository->statusUpdate($id);
+
+//     if ($response['status'] == 'error') {
+//         return back()->with('error', $response['msg']);
+//     }
+
+//     return back()->with('success', $response['msg']);
+// }
+
     public function statusUpdate(Request $request, $id)
-{
-    $response = $this->homeSectionRepository->statusUpdate($id);
-
-    if ($response['status'] == 'error') {
-        return back()->with('error', $response['msg']);
+    {
+        return $this->homeSectionRepository->statusUpdate($request, $id);
     }
-
-    return back()->with('success', $response['msg']);
-}
-
 }

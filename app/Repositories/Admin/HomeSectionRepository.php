@@ -7,6 +7,7 @@ use App\Models\CrHomeSection;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class HomeSectionRepository implements HomeSectionRepositoryInterface
 {
@@ -18,190 +19,159 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
     }
 
     public function index($request)
-    {
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-        $query = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-                ->where('cr_items.tenant_id', $tenantId)
-                ->whereNull('cr_item_addons.deleted_at');
+{
+    $authUser = Auth::user();
+    $tenant = $authUser->tenant;
+    $tenantId = $tenant ? $tenant->id : null;
 
-        if ($request->filled('item_id')) {
-            $query->where('cr_item_addons.item_id', $request->item_id);
-        }
+    $query = CrHomeSection::query()
+        ->whereNull('deleted_at');
 
-        if ($request->filled('addon_name')) {
-            $query->where('cr_item_addons.name', $request->addon_name);
-        }
-
-        if ($request->filled('status') && in_array($request->status, ['Active','InActive'])) {
-            $query->where('cr_item_addons.status', $request->status);
-        }
-
-        $sort = $request->get('cr_item_addons.sort', 'newest');
-
-        if ($sort == 'newest') {
-            $query->orderBy('cr_item_addons.created_at', 'desc');
-        } elseif ($sort == 'oldest') {
-            $query->orderBy('cr_item_addons.created_at', 'asc');
-        } elseif ($sort == 'ascending') {
-            $query->orderBy('cr_item_addons.name', 'asc');
-        } elseif ($sort == 'descending') {
-            $query->orderBy('cr_item_addons.name', 'desc');
-        }
-
-        $data['filters'] = [
-            'item_id' => $request->item_id,
-            'addon_name' => $request->addon_name,
-            'status' => $request->status,
-            'sort' => $sort,
-        ];
-
-        $data['sort_label'] = ucfirst($sort);
-
-        // $data['items'] = CrItem::whereNull('deleted_at')
-        //     ->where('tenant_id', $tenantId)
-        //     ->orderBy('item_name','asc')
-        //     ->get(['id','item_name','image']);
-
-        // $data['list'] = $query->select('cr_home_sections.*')->get();
-
-        // $addonRecords = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-        //     ->whereNull('cr_item_addons.deleted_at')
-        //     ->where('cr_items.tenant_id', $tenantId)
-        //     ->orderBy('cr_item_addons.name', 'asc')
-        //     ->get(['cr_item_addons.id', 'cr_item_addons.item_id', 'cr_item_addons.name']);
-
-        // $data['addons'] = $addonRecords->pluck('cr_item_addons.name')->unique()->values()->toArray();
-
-        // $data['addon_options'] = $addonRecords->pluck('cr_item_addons.name')
-        //     ->unique()
-        //     ->values()
-        //     ->map(function ($name) {
-        //         return ['name' => $name];
-        //     })->toArray();
-
-        // $data['addons_by_item'] = $addonRecords->groupBy('cr_item_addons.item_id')
-        //     ->map(function ($addons) {
-        //         return $addons->pluck('cr_item_addons.name')
-        //             ->unique()
-        //             ->values()
-        //             ->map(function ($name) {
-        //                 return ['name' => $name];
-        //             })->toArray();
-        //     })->toArray();
-
-        return $data;
+    // 🔍 Filters
+    if ($request->filled('title')) {
+        $query->where('title', 'like', '%' . $request->title . '%');
     }
 
-    public function store($request)
-    {
-        $validator = Validator::make($request->all(), [
-            'item_id' => 'required|exists:cr_items,id',
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'offer_price' => 'required|numeric|min:0',
-            'description' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
-        ]);
+    if ($request->filled('type')) {
+        $query->where('type', $request->type);
+    }
 
-        if ($validator->fails()) {
+    if ($request->filled('display')) {
+        $query->where('display', $request->display);
+    }
 
-            $valErrors = '';
+    if ($request->filled('status') && in_array($request->status, ['Active', 'InActive'])) {
+        $query->where('status', $request->status);
+    }
 
-            foreach ($validator->messages()->getMessages() as $messages) {
-                foreach ($messages as $message) {
-                    $valErrors .= $message . ', ';
-                }
+    // 🔃 Sorting
+    $sort = $request->get('sort', 'newest');
+
+    switch ($sort) {
+        case 'oldest':
+            $query->orderBy('created_at', 'asc');
+            break;
+        case 'ascending':
+            $query->orderBy('title', 'asc');
+            break;
+        case 'descending':
+            $query->orderBy('title', 'desc');
+            break;
+        default:
+            $query->orderBy('created_at', 'desc');
+            break;
+    }
+
+    // 📦 Data return
+    $data['list'] = $query->select([
+        'id',
+        'title',
+        'type',
+        'display',
+        'order_number',
+        'status',
+        'created_at'
+    ])->get();
+
+    $data['filters'] = [
+        'title' => $request->title,
+        'type' => $request->type,
+        'display' => $request->display,
+        'status' => $request->status,
+        'sort' => $sort,
+    ];
+
+    $data['sort_label'] = ucfirst($sort);
+
+    return $data;
+}
+
+public function store($request)
+{
+    // 1️⃣ Validation
+    $validator = Validator::make($request->all(), [
+        'title' => 'required|string|max:255',
+        'type' => 'required|string|max:100',
+        'display' => 'required|string|max:50',
+        'order_number' => 'required|integer|min:0',
+        'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
+    ]);
+
+    if ($validator->fails()) {
+        $valErrors = '';
+        foreach ($validator->messages()->getMessages() as $messages) {
+            foreach ($messages as $message) {
+                $valErrors .= $message . ', ';
             }
-
-            return [
-                'status' => 'error',
-                'msg' => rtrim($valErrors, ', ')
-            ];
         }
-
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-
-        $data = [
-            'item_id' => $request->item_id,
-            'name' => $request->name,
-            'price' => $request->price,
-            'offer_price' => $request->offer_price,
-            'description' => $request->description,
-            'status' => 'Active'
-        ];
-
-        $checkUnique = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-            ->where([
-                'cr_item_addons.name' => $request->name,
-                'cr_item_addons.item_id' => $request->item_id,
-                'cr_item_addons.status' => 'Active'
-            ])
-            ->whereNull('cr_item_addons.deleted_at')
-            ->where('cr_items.tenant_id', $tenantId)
-            ->first();
-
-        if ($checkUnique) {
-            return [
-                'status' => 'error',
-                'msg' => 'Addon item already exist'
-            ];
-        }
-
-        if ($request->hasFile('image')) {
-
-            $file = $request->file('image');
-            $destinationPath = public_path('addons');
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-
-            $extension = $file->getClientOriginalExtension();
-            $fileName = time() . '.' . $extension;
-
-            $image_resize = Image::read($file->getRealPath());
-            $image_resize->save($destinationPath . '/' . $fileName);
-
-            $data['image'] = $fileName;
-        }
-
-        $addon = CrHomeSection::create($data);
-
-        // Action Log store
-        $request->merge([
-            'tenant_id' => $tenantId,
-            'table_name' => 'cr_item_addons',
-            'table_id' => $addon->id,
-            'action' => 'Create',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-        ]);
-
-        $this->actionLogRepository->storeActionLog($request);
-        // End Action Log store
-
-        $addon->load('item');
 
         return [
-            'status' => 'success',
-            'msg' => 'Addon saved successfully',
-            'data' => [
-                'id' => $addon->id,
-                'item_id' => $addon->item_id,
-                'item_name' => optional($addon->item)->item_name,
-                'name' => $addon->name,
-                'price' => $addon->price,
-                'offer_price' => $addon->offer_price,
-                'status' => $addon->status
-            ]
+            'status' => 'error',
+            'msg' => rtrim($valErrors, ', ')
         ];
     }
 
+    // 2️⃣ Auth & Tenant
+    $authUser = Auth::user();
+    $tenant = $authUser->tenant;
+    $tenantId = $tenant ? $tenant->id : null;
+
+    // 3️⃣ Prepare data
+    $data = [
+        'title' => $request->title,
+        'type' => $request->type,
+        'display' => $request->display,
+        'order_number' => $request->order_number,
+        'status' => 'Active'
+    ];
+
+    
+
+    // 5️⃣ Check unique title per tenant
+    $checkUnique = CrHomeSection::where('title', $request->title)
+        ->where('status', 'Active')
+        ->where('tenant_id', $tenantId)
+        ->first();
+
+    if ($checkUnique) {
+        return [
+            'status' => 'error',
+            'msg' => 'Home Section with this title already exists'
+        ];
+    }
+
+    // 6️⃣ Create Home Section
+    $homeSection = CrHomeSection::create(array_merge($data, ['tenant_id' => $tenantId]));
+
+    // 7️⃣ Action Log
+    $request->merge([
+        'tenant_id' => $tenantId,
+        'table_name' => 'cr_home_sections',
+        'table_id' => $homeSection->id,
+        'action' => 'Create',
+        'updated_by_id' => $authUser->id,
+        'updated_by_name' => $authUser->name,
+        'updated_by_role_id' => $authUser->role_id,
+    ]);
+
+    $this->actionLogRepository->storeHomeSectionActionLog($request);
+
+    // 8️⃣ Return success
+    return [
+        'status' => 'success',
+        'msg' => 'Home Section created successfully',
+        'data' => [
+            'id' => $homeSection->id,
+            'title' => $homeSection->title,
+            'type' => $homeSection->type,
+            'display' => $homeSection->display,
+            'order_number' => $homeSection->order_number,
+            'status' => $homeSection->status,
+            
+        ]
+    ];
+}
+    
     public function getByItem($request)
     {
         $authUser = Auth::user();
@@ -247,16 +217,16 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
     }
 
 
-    public function update($request, $id)
+        public function update($request, $id)
     {
+        // Validation according to your edit form
         $validator = Validator::make($request->all(), [
-            'item_id' => 'required|exists:cr_items,id',
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'offer_price' => 'required|numeric|min:0',
-            'description' => 'nullable|string|max:1000',
-            // 'status' => 'required|in:Active,InActive',
-            'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
+            'title' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'display' => 'required|string|max:255',
+            'order_number' => 'required|numeric|min:0',
+            'status' => 'required|in:Active,InActive',
+         
         ]);
 
         if ($validator->fails()) {
@@ -270,6 +240,7 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
 
+        // Find the home section addon
         $addon = CrHomeSection::whereNull('deleted_at')->find($id);
 
         if (!$addon) {
@@ -279,65 +250,36 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
             ];
         }
 
-        $checkUnique = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-            ->where('cr_item_addons.name', $request->name)
-            ->where('cr_item_addons.item_id', $request->item_id)
-            ->where('cr_item_addons.status', 'Active')
-            ->whereNull('cr_item_addons.deleted_at')
-            ->where('cr_items.tenant_id', $tenantId)
-            ->where('cr_item_addons.id', '!=', $id)
+        // Optional: check uniqueness of title within this tenant
+        $checkUnique = CrHomeSection::where('title', $request->title)
+            ->where('id', '!=', $id)
+            ->whereNull('deleted_at')
             ->exists();
 
         if ($checkUnique) {
             return [
                 'status' => 'error',
-                'msg' => 'Addon item already exist'
+                'msg' => 'Title already exists'
             ];
         }
 
+        // Prepare data for update
         $data = [
-            'item_id' => $request->item_id,
-            'name' => $request->name,
-            'price' => $request->price,
-            'offer_price' => $request->offer_price,
-            'description' => $request->description,
-            // 'status' => $request->status
+            'title' => $request->title,
+            'type' => $request->type,
+            'display' => $request->display,
+            'order_number' => $request->order_number,
+            'status' => $request->status,
         ];
 
-        if ($request->hasFile('image')) {
-
-            $file = $request->file('image');
-            $destinationPath = public_path('addons');
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-
-            $fileName = time().'.'.$file->getClientOriginalExtension();
-
-            $image = Image::read($file->getRealPath());
-            $image->save($destinationPath.'/'.$fileName);
-
-            $data['image'] = $fileName;
-
-            if ($addon->image) {
-                $oldImage = $destinationPath.'/'.$addon->image;
-
-                if (file_exists($oldImage)) {
-                    @unlink($oldImage);
-                }
-            }
-        }
-
+      
+        // Update the addon
         $addon->update($data);
-
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
 
         // Action Log store
         $request->merge([
             'tenant_id' => $tenant?->id,
-            'table_name' => 'cr_item_addons',
+            'table_name' => 'home_sections',
             'table_id' => $id,
             'action' => 'Update',
             'updated_by_id' => $authUser->id,
@@ -345,12 +287,12 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id,
         ]);
 
-        $this->actionLogRepository->storeActionLog($request);
+        $this->actionLogRepository->storeHomeSectionActionLog($request);
         // End Action Log store
 
         return [
             'status' => 'success',
-            'msg' => 'Addon updated successfully'
+            'msg' => 'Home Section updated successfully'
         ];
     }
 
@@ -382,7 +324,7 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
             'updated_by_role_id' => $authUser->updated_by_role_id ?? null
         ]);
 
-        $this->actionLogRepository->storeActionLog($request);
+        $this->actionLogRepository->storeHomeSectionActionLog($request);
         // End Action Log store
 
         return [
@@ -391,25 +333,25 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
         ];
     }
 
-    public function statusUpdate($id)
-{
-    $addon = CrHomeSection::find($id);
+    public function statusUpdate(Request $request, $id)
+    {
+        $homeSection = CrHomeSection::find($id);
 
-    if (!$addon) {
+        if (!$homeSection) {
+            return [
+                'status' => 'error',
+                'msg' => 'Home Section not found'
+            ];
+        }
+
+        // Toggle status
+        $homeSection->status = ($homeSection->status == 'Active') ? 'Inactive' : 'Active';
+        $homeSection->save();
+
         return [
-            'status' => 'error',
-            'msg' => 'Addon not found'
+            'status' => 'success',
+            'msg' => 'Status updated successfully'
         ];
     }
-
-    // toggle
-    $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
-    $addon->save();
-
-    return [
-        'status' => 'success',
-        'msg' => 'Status updated successfully'
-    ];
-}
 
 }
