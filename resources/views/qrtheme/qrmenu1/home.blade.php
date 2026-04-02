@@ -87,6 +87,8 @@
                     </div> --}}
                 </div> 
 
+                @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
+
 
                 {{-- ************category components*********** --}}
                 {{-- <div class="home01-categories-box" id="category-section">
