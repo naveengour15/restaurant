@@ -16,7 +16,7 @@
 @if($banners->count() > 0)
 
 <!-- Swiper -->
-<div class="swiper banner" style="padding: 10px 0;">
+<div class="swiper banner" style="//padding: 10px 0;">
   <div class="swiper-wrapper">
 
     @foreach($banners as $banner)

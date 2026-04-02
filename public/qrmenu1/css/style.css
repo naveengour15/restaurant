@@ -165,7 +165,8 @@ body {
 }
 
 .home01-section .home01-wrapper .home01-content-box .home01-search-box {
-    margin-top: 30px;
+    margin-top: 10px;
+        margin-bottom: 10px;
 }
 
 .home01-section .home01-wrapper .home01-content-box .home01-search-box h2 {

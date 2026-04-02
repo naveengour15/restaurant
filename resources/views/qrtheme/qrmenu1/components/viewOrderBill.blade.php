@@ -244,7 +244,7 @@
     visibility: hidden;
     transition: 0.3s ease;
 
-    z-index: 100000;
+    z-index: 99999999;
 }
 
 .bill-modal-overlay.active {
