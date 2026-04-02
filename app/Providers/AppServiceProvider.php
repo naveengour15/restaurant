@@ -75,7 +75,8 @@ use App\Repositories\Admin\InventoryStockRepository;
 use App\Repositories\SuperAdmin\ModuleRepository;
 use App\Repositories\SuperAdmin\ModuleRepositoryInterface;
 
-
+use App\Repositories\Admin\HomeSectionRepositoryInterface;
+use App\Repositories\Admin\HomeSectionRepository;
 
 
 
