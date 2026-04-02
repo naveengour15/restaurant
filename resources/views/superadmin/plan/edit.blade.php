@@ -78,40 +78,13 @@
             </div>
 
             <div class="form-group">
-                <label>Plan Type</label>
-                <select name="plan_type" class="form-control" required>
-                    <option value="monthly" {{ $plan->plan_type == 'monthly' ? 'selected' : '' }}>Monthly</option>
-                    <option value="quarterly" {{ $plan->plan_type == 'quarterly' ? 'selected' : '' }}>Quarterly</option>
-                    <option value="yearly" {{ $plan->plan_type == 'yearly' ? 'selected' : '' }}>Yearly</option>
-                </select>
-            </div>
-
-            <div class="form-group">
                 <label>Plan For</label>
                 <select name="plan_for" class="form-control" required>
-                    <option value="website" {{ $plan->plan_for == 'website' ? 'selected' : '' }}>Website</option>
-                    <option value="menu" {{ $plan->plan_for == 'menu' ? 'selected' : '' }}>Menu</option>
-                    <option value="pos" {{ $plan->plan_for == 'pos' ? 'selected' : '' }}>Pos</option>
-                    <option value="pos-normal" {{ $plan->plan_for == 'website' ? 'pos-normal' : '' }}>Pos-Normal</option>
+                    <option value="menu" {{ $plan->plan_for == 'menu' ? 'selected' : '' }}>menu</option>
+                    <option value="pos-normal" {{ $plan->plan_for == 'website' ? 'pos-normal' : '' }}>pos-normal</option>
+                    <option value="pos" {{ $plan->plan_for == 'pos' ? 'selected' : '' }}>pos</option>
                 </select>
             </div>
-
-            {{-- <div class="form-group">
-                <label class="form-label">Plan Services</label>
-                @php
-                    $planServices = old('plan_services', $plan->plan_services ?? []);
-                @endphp
-                <div id="plan-services-container">
-                    @foreach ($planServices as $service)
-                        <div class="input-group my-2">
-                            <input type="text" name="plan_services[]" class="form-control" value="{{ $service }}">
-                            <button type="button" class="btn btn-outline-danger"
-                                onclick="removePlanService(this)">Remove</button>
-                        </div>
-                    @endforeach
-                </div>
-                <button type="button" onclick="addPlanService()" class="btn btn-sm btn-primary mt-2">+ Add Service</button>
-            </div> --}}
 
             <div class="form-group">
                 <label>SMS Limit</label>

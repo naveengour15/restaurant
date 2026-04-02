@@ -42,10 +42,7 @@
                             </p>
 
                         </div>
-                        <?php $vegNonVeg='Veg'; ?>
-                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
-                            'vegNonVeg' => $vegNonVeg,
-                        ])
+                        
                     </div>
 
                     <div id="liveNotification">
@@ -108,8 +105,12 @@
                 </div>
 
                 @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
-
-
+<div style="justify-content: center; display: flex; ">
+<?php $vegNonVeg='Veg'; ?>
+                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
+                            'vegNonVeg' => $vegNonVeg,
+                        ])
+                        </div>
                 {{-- ************category components*********** --}}
                 {{-- <div class="home01-categories-box" id="category-section">
                     <a href="javascript:void(0)" class="categoryBox category-filter active" data-category="all">

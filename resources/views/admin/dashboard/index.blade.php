@@ -25,7 +25,7 @@
             </div>
  
             
-            @if(strtolower($tenant->system_type) == "pos")
+            @if(strtolower($tenant->latestBilling->plan_for) == "pos")
             <a href="#" class="btn btn-white d-inline-flex align-items-center"><i class="icon-folder-sync me-2"></i>Sync Data</a>
             <div class="dropdown">
                 <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -49,7 +49,7 @@
         </div>
     </div>
     <!-- End Page Header -->
- @if(strtolower($tenant->system_type) == "menu")
+ @if(strtolower($tenant->latestBilling->plan_for) == "menu")
     <div class="row">
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
@@ -119,7 +119,7 @@
     @endif
 
     
-    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
+    @if(strtolower($tenant->latestBilling->plan_for) == "pos" || strtolower($tenant->latestBilling->plan_for) == "pos-normal")
     <div class="row">
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
@@ -138,7 +138,7 @@
             </div> 
         </div> 
         @endif
-        @if(strtolower($tenant->system_type) == "pos")
+        @if(strtolower($tenant->latestBilling->plan_for) == "pos")
         <div class="col-xl-3 col-md-6 d-flex">
             <div class="card z-1 w-100 overflow-hidden">
                 <div class="card-body">
@@ -193,7 +193,7 @@
     @endif
     
 
-    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
+    @if(strtolower($tenant->latestBilling->plan_for) == "pos" || strtolower($tenant->latestBilling->plan_for) == "pos-normal")
     <div class="row">
 
         <div class="col-xxl-8 col-xl-7 col-lg-12 d-flex">
