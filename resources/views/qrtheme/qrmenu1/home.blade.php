@@ -1,4 +1,3 @@
-
 @extends('qrtheme.' . request()->tenant->qr_theme . '.layouts.app')
 
 
@@ -30,7 +29,7 @@
                         <div class="welcome-text-box">
                             <p>Welcome</p>
                             {{-- <h3>To, chaloonline</h3> --}}
-                            <h3>To, {{ request()->tenant->name }} hello  </h3>
+                            <h3>To, {{ request()->tenant->name }} hello </h3>
                         </div>
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
@@ -71,7 +70,7 @@
                 </div>
                 <div id="cartContainer"></div>
 
-               <div class="home01-search-box">
+                <div class="home01-search-box">
                     <h2>Hey Septa, <span> Good Afternoon!</span></h2>
                     {{-- <div class="search">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -85,7 +84,7 @@
 
                         <input placeholder="What will you like to eat?" id="search_all">
                     </div> --}}
-                </div> 
+                </div>
 
                 @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
 
@@ -112,9 +111,9 @@
                 {{-- ************all items components*********** --}}
 
 
-                <div id="items-section">
+                {{-- <div id="items-section">
 
-                
+
                     <div class="food-card-box">
                         <div class="itembx" id="items-load-section">
 
@@ -134,21 +133,41 @@
                         </div>
                     </div>
 
+                </div> --}}
+
+
+
+                <div class="swiper productslider">
+                    <div class="swiper-wrapper" >
+                        @foreach ($data['items'] as $item)
+                            <div class="swiper-slide" >
+                                @include(
+                                    'qrtheme.' . request()->tenant->qr_theme . '.components.itemCart',
+                                    [
+                                        'item' => $item,
+                                    ]
+                                )
+
+                            </div>
+                        @endforeach
+
+                    </div>
+
                 </div>
 
 
 
 
 
-                
-                 <div id="sendCardWrapper"></div>
+
+                <div id="sendCardWrapper"></div>
                 <div id="billContainer"></div>
-               
 
 
-        
 
-{{-- 
+
+
+                {{-- 
                 <div class="bottomnavboxbox_one">
                     <div class="bottom-nav-box">
                         <ul>
@@ -276,7 +295,8 @@
         flex-grow: 1;
     }
 </style>
-<div id="loadingScreen" style="
+<div id="loadingScreen"
+    style="
     position: fixed;
     top:0;
     left:0;
@@ -289,4 +309,3 @@
     flex-direction:column;
     z-index:9999;
 ">
-    
