@@ -26,11 +26,26 @@
 
 
                         </div> --}}
+                    
                         <div class="welcome-text-box">
-                            <p>Welcome</p>
-                            {{-- <h3>To, chaloonline</h3> --}}
-                            <h3>To, {{ request()->tenant->name }} hello </h3>
+
+                         
+                             <p>  Welcome
+                            
+
+                           
+                                <h3>To, {{ request()->tenant->name }}  </h3>
+                             </p>
+
+                            <p class="table-info">
+                                You are at <strong> {{ $tableNo }}</strong>
+                            </p>
+
                         </div>
+                        <?php $vegNonVeg='Veg'; ?>
+                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
+                            'vegNonVeg' => $vegNonVeg,
+                        ])
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
                                 <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
@@ -136,9 +151,9 @@
                 </div> --}}
 
                 {{-- ************home section dyanmic menu*************** --}}
-                @foreach($data['home_sections'] as $section)
+                {{-- @foreach($data['home_sections'] as $section)
 
-                    {{-- ✅ Title Dynamic --}}
+                   
                     <h5 style="margin:15px 0;">
                         {{ $section['title'] }}
                     </h5>
@@ -163,7 +178,7 @@
                     </div>
 
                 @endforeach
-                 {{-- ************home section dyanmic menu*************** --}}
+                
 
                   <h5 style="margin:15px 0;">
                       Recommended
@@ -186,9 +201,9 @@
 
                     </div>
 
-                </div>
+                </div> --}}
 
-
+              @include('qrtheme.' . request()->tenant->qr_theme . '.partials.items', ['data' => $data])
 
                 
 
@@ -275,24 +290,6 @@
 
 
 
-    <div class="search-trigger" id="openSearch">
-        <i class="fas fa-search"></i>
-    </div>
-
-
-
-    <!-- Full Page Overlay -->
-    <div class="search-overlay" id="overlay">
-        <div class="close-btn" id="closeSearch">&times;</div>
-        
-        <div class="input-container">
-            <input type="text" id="searchInput" placeholder="Type to search..." autocomplete="off">
-        </div>
-
-        <div class="results-area" id="resultsArea">
-            <!-- Products yahan aayenge -->
-        </div>
-    </div>
 
 {{-- <a href="" style="       width: 45px;
     height: 45px;
@@ -336,6 +333,7 @@
 
     </div>
 </div>
+
 
 
 

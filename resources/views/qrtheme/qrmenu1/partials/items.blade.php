@@ -28,3 +28,57 @@ $items = $data['items'] ?? collect();
     @endif
 
 </div> --}}
+
+<div id="items-load-section">
+
+    {{-- ************home section dyanmic menu*************** --}}
+    @foreach($data['home_sections'] as $section)
+
+        <h5 style="margin:15px 0;">
+            {{ $section['title'] }}
+        </h5>
+
+        <div class="swiper productslider">
+            <div class="swiper-wrapper">
+
+                @foreach ($section['items'] as $item)
+                    <div class="swiper-slide">
+                        @include(
+                            'qrtheme.' . request()->tenant->qr_theme . '.components.itemCart',
+                            ['item' => $item]
+                        )
+                    </div>
+                @endforeach
+
+            </div>
+        </div>
+
+    @endforeach
+    {{-- ************home section end*************** --}}
+
+
+    {{-- ✅ Recommended Section --}}
+    @if($data['items']->count() > 0)
+
+        <h5 style="margin:15px 0;">
+            Recommended
+        </h5>
+
+        <div class="swiper productslider">
+            <div class="swiper-wrapper">
+
+                @foreach ($data['items'] as $item)
+                    <div class="swiper-slide">
+                        @include(
+                            'qrtheme.' . request()->tenant->qr_theme . '.components.itemCart',
+                            ['item' => $item]
+                        )
+                    </div>
+                @endforeach
+
+            </div>
+        </div>
+
+    @endif
+
+</div>
