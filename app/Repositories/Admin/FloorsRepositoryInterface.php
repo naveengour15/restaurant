@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use Illuminate\Http\Request;
 
 interface FloorsRepositoryInterface
@@ -12,6 +11,4 @@ interface FloorsRepositoryInterface
     public function edit($id);
     public function update(Request $request, $id);
     public function destroy(Request $request, $id);
-   
-    
 }

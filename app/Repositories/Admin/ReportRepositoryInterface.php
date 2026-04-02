@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use Illuminate\Http\Request;
 
 interface ReportRepositoryInterface
@@ -11,6 +10,4 @@ interface ReportRepositoryInterface
     public function salesReport(Request $request);
     public function customerReport(Request $request);
     public function auditReport(Request $request);
-    // public function auditReport(Request $request);
-   
 }

@@ -1,11 +1,8 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\HomeBanner;
 use App\Models\CrCategory;
-use App\Models\CrSubCategory;
-use App\Models\CrItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -269,5 +266,5 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
             'msg' => 'Status updated successfully'
         ];
     }
-   
+    /**************************** END ****************************/    
 }

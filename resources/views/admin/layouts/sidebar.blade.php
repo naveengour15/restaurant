@@ -61,11 +61,11 @@
 								<ul>
 									
 								@if((strtolower($tenant->system_type) == "pos") )
-									@include('admin.layouts.components.pos');
+									@include('admin.layouts.components.pos')
 								@elseif(strtolower($tenant->system_type) == "pos-normal")
-									@include('admin.layouts.components.normalpos');
+									@include('admin.layouts.components.normalpos')
 								@elseif(strtolower($tenant->system_type) == "menu")
-										@include('admin.layouts.components.menu');
+										@include('admin.layouts.components.menu')
 								@endif
 									<li><a class="text-danger" href="{{ route('admin.logout') }}"> <i class="icon-log-out text-danger"></i> <span> Sign out</span></a></li>
 									
