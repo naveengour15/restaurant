@@ -13,7 +13,6 @@ class CrPlan extends Model
 
     protected $fillable = [
         'plan_name',
-        'plan_type',
         'plan_for',
         'monthly_plan_price',
         'monthly_offer_price',

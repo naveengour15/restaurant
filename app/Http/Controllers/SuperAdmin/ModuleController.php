@@ -29,4 +29,11 @@ class ModuleController extends Controller
     {
         return $this->moduleRepo->statusUpdate($request, $id);
     }
+
+    public function destroy($id)
+    {
+       
+        $data   = $this->moduleRepo->destroy($id);    
+        return redirect()->route('superadmin.module.index')->with($data['status'], $data['msg']);
+    }
 }

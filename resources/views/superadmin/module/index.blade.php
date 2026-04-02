@@ -2,7 +2,9 @@
 
 @section('content')
 <div class="container">
-
+<div class="col-md-12">
+            @include('superadmin.layouts.notification')
+        </div>
     <div id="ajaxMessage"></div>
 
     <h2>Modules</h2>
@@ -77,6 +79,7 @@
                             <div class="nk-tb-col"><span class="sub-text fw-bold">Name</span></div>
                             <div class="nk-tb-col"><span class="sub-text fw-bold">Slug</span></div>
                             <div class="nk-tb-col"><span class="sub-text fw-bold">Status</span></div>
+                            <div class="nk-tb-col"><span class="sub-text fw-bold">Action</span></div>
                             
                         </div>
 
@@ -109,6 +112,19 @@
                                         </span>
 
                                     </div>
+                                </div>
+
+                                <div class="nk-tb-col">
+                                    <form action="{{ route('superadmin.module.destroy', $module->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Are you sure you want to delete this module?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-icon btn-danger btn-sm"
+                                                style="margin-bottom:5px;">
+                                                <em class="icon ni ni-trash"></em>
+                                            </button>
+                                        </form>
                                 </div>
                             </div>
                         @empty

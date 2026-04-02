@@ -176,7 +176,7 @@
                                 <input type="text" name="name" class="form-control" required>
                             </div>
                               <div class="mb-3">
-                                <label class="form-label">Category Name<span class="text-danger"> *</span></label>
+                                <label class="form-label">Category Name<span class="text-danger"> </span></label>
                                 <select name="category_id" id="category_id" class="form-control mb-2">
                                 <option value="">Select Category</option>
                                 @foreach($data['categories'] as $cat)

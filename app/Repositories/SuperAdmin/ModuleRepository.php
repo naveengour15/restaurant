@@ -4,6 +4,7 @@ namespace App\Repositories\SuperAdmin;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Module;
 use Illuminate\Http\Request;
+use App\Models\Tenant;
 
 
 class ModuleRepository implements ModuleRepositoryInterface
@@ -54,7 +55,7 @@ class ModuleRepository implements ModuleRepositoryInterface
       public function statusUpdate(Request $request, $id)
     {
         $module = Module::find($id);
-// echo"<pre>"; print_r($module); die;
+
         if (!$module) {
             return [
                 'status' => 'error',
@@ -72,6 +73,25 @@ class ModuleRepository implements ModuleRepositoryInterface
         ];
     }
 
-   
-    
+
+    public function destroy($id)
+    {
+        $module = Module::find($id);
+
+        if (!$module) {
+            return [
+                'status' => 'error',
+                'msg' => 'Module not found'
+            ];
+        }
+
+        $module->delete(); 
+
+        return [
+            'status' => 'success',
+            'msg' => 'Module deleted successfully'
+        ];
+    }
+
+
 }
