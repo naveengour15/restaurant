@@ -73,8 +73,8 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         return $data;
     }
 
-    // STORE
-    public function store(Request $request)
+  
+        public function store(Request $request)
     {
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
@@ -92,13 +92,19 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ];
         }
 
+        // CREATE PO FIRST
         $po = CrPurchaseOrder::create([
             'tenant_id' => $tenantId,
             'supplier_id' => $request->supplier_id,
             'order_date' => $request->order_date,
             'status' => 'pending',
+            'tax' => $request->tax ?? 0,
+            'delivery_charges' => $request->delivery_charges ?? 0,
+            'other_charges' => $request->other_charges ?? 0,
+            'paid_amount' => $request->paid_amount ?? 0,
             'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name
+            'updated_by_name' => $authUser->name,
+            'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
         $subTotal = 0;
@@ -113,15 +119,33 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 'item_id' => $item['item_id'],
                 'price' => $item['price'],
                 'quantity' => $item['qty'],
-                'total_price' => $total
+                'total_price' => $total,
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
             ]);
 
             $subTotal += $total;
         }
 
+        // Charges
+        $tax = $request->tax ?? 0;
+        $delivery = $request->delivery_charges ?? 0;
+        $other = $request->other_charges ?? 0;
+        $paid = $request->paid_amount ?? 0;
+
+        // Final Total
+        $finalTotal = $subTotal + $tax + $delivery + $other;
+
+        // Due Amount
+        $finalTotal  = $finalTotal - $paid;
+
+        // UPDATE PO
         $po->update([
             'sub_total_amount' => $subTotal,
-            'total_amount' => $subTotal
+            'total_amount' => $finalTotal,
+            'paid_amount' => $paid,
+            
         ]);
 
         return [
@@ -130,8 +154,9 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         ];
     }
 
+ 
     // EDIT
-    public function edit($id)
+        public function edit($id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -140,20 +165,19 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ->find($id);
 
         if (!$po) {
-            return [
+            return response()->json([
                 'status' => 'error',
                 'msg' => 'Purchase Order not found'
-            ];
+            ]);
         }
 
-        return [
+        return response()->json([
             'status' => 'success',
             'data' => $po
-        ];
+        ]);
     }
 
-    // UPDATE
-    public function update(Request $request, $id)
+        public function update(Request $request, $id)
     {
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
@@ -167,15 +191,21 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ];
         }
 
+        // Update main PO
         $po->update([
             'supplier_id' => $request->supplier_id,
             'order_date' => $request->order_date,
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name
+            'tax' => $request->tax ?? 0,
+            'delivery_charges' => $request->delivery_charges ?? 0,
+            'other_charges' => $request->other_charges ?? 0,
+            'paid_amount' => $request->paid_amount ?? 0,
+        'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
         ]);
 
-        // delete old items
-        CrPurchaseOrderItem::where('purchase_order_id', $id)->delete();
+        // Delete old items
+        CrPurchaseOrderItem::where('purchase_order_id', $po->id)->delete();
 
         $subTotal = 0;
 
@@ -189,25 +219,38 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 'item_id' => $item['item_id'],
                 'price' => $item['price'],
                 'quantity' => $item['qty'],
-                'total_price' => $total
+                'total_price' => $total,
+                'updated_by_id' => $authUser->id,
+                'updated_by_name' => $authUser->name,
+                'updated_by_role_id' => $authUser->updated_by_role_id
             ]);
 
             $subTotal += $total;
         }
 
+        $tax = $request->tax ?? 0;
+        $delivery = $request->delivery_charges ?? 0;
+        $other = $request->other_charges ?? 0;
+        $paid = $request->paid_amount ?? 0;
+
+        $finalTotal = $subTotal + $tax + $delivery + $other;
+        $finalTotal= $finalTotal - $paid;
+
         $po->update([
             'sub_total_amount' => $subTotal,
-            'total_amount' => $subTotal
+            'total_amount' => $finalTotal,
+            'paid_amount' => $paid
         ]);
 
         return [
             'status' => 'success',
-            'msg' => 'Updated Successfully'
+            'msg' => 'Purchase Order Updated Successfully'
         ];
     }
 
-    // DELETE
-    public function destroy(Request $request, $id)
+   
+
+        public function destroy(Request $request, $id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -220,6 +263,10 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ];
         }
 
+        //  FIRST delete items
+        CrPurchaseOrderItem::where('purchase_order_id', $po->id)->delete();
+
+        //  THEN delete PO
         $po->delete();
 
         return [
@@ -231,6 +278,10 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     // STATUS UPDATE
     public function statusUpdate(Request $request, $id)
     {
+        $request->validate([
+            'status' => 'required|in:pending,received,paid,cancelled'
+        ]);
+
         $tenantId = Auth::user()->tenant->id ?? null;
 
         $po = CrPurchaseOrder::where('tenant_id', $tenantId)->find($id);
