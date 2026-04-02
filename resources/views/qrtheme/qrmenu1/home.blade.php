@@ -273,6 +273,27 @@
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
 
+
+
+    <div class="search-trigger" id="openSearch">
+        <i class="fas fa-search"></i>
+    </div>
+
+
+
+    <!-- Full Page Overlay -->
+    <div class="search-overlay" id="overlay">
+        <div class="close-btn" id="closeSearch">&times;</div>
+        
+        <div class="input-container">
+            <input type="text" id="searchInput" placeholder="Type to search..." autocomplete="off">
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- Products yahan aayenge -->
+        </div>
+    </div>
+
 {{-- <a href="" style="       width: 45px;
     height: 45px;
     display: flex;
