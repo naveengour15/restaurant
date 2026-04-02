@@ -72,10 +72,13 @@ use App\Repositories\Admin\SupplierRepositoryInterface;
 use App\Repositories\Admin\InventoryStockRepositoryInterface;
 use App\Repositories\Admin\InventoryStockRepository;
 
+use App\Repositories\Admin\PurchaseOrderRepositoryInterface;
+use App\Repositories\Admin\PurchaseOrderRepository;
 use App\Repositories\SuperAdmin\ModuleRepository;
 use App\Repositories\SuperAdmin\ModuleRepositoryInterface;
 
-
+use App\Repositories\Admin\HomeSectionRepositoryInterface;
+use App\Repositories\Admin\HomeSectionRepository;
 
 
 
@@ -225,10 +228,20 @@ class AppServiceProvider extends ServiceProvider
             InventoryStockRepository::class
         );
 
+          $this->app->bind(
+            PurchaseOrderRepositoryInterface::class,
+            PurchaseOrderRepository::class
+        );
+
 
          $this->app->bind(
             ModuleRepositoryInterface::class,
             ModuleRepository::class
+        );
+
+        $this->app->bind(
+            HomeSectionRepositoryInterface::class,
+            HomeSectionRepository::class
         );
     }
 

@@ -23,7 +23,7 @@
 										@endif
 										
 										
-										
+										<li><a href="{{ route('admin.home-sections.index') }}" class="{{ request()->routeIs('admin.home-sections.index') ? 'active' : '' }}"><i class="icon-text-select"></i><span>Home Sections</span></a></li>
 									@endif
 									
 									@if(hasPermission('Tables') || hasPermission('Customers')|| hasPermission('Invoices') )

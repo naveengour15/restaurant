@@ -33,6 +33,8 @@
 										@if(hasPermission('Coupons'))
 										<li><a href="{{ route('admin.coupons.index') }}" class="{{ request()->routeIs('admin.coupons.index') ? 'active' : '' }}"><i class="icon-badge-percent"></i><span>Coupons</span></a></li>
 										@endif
+
+										<li><a href="{{ route('admin.home-sections.index') }}" class="{{ request()->routeIs('admin.home-sections.index') ? 'active' : '' }}"><i class="icon-text-select"></i><span>Home Sections</span></a></li>
 										
 									@endif
 									
@@ -75,6 +77,7 @@
 
 										<li><a href="{{ route('admin.stock.index') }}" class="{{ request()->routeIs('admin.stock.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Stock</span></a></li>
 										
+										<li><a href="{{ route('admin.purchase.index') }}" class="{{ request()->routeIs('admin.purchase.index') ? 'active' : '' }}"><i class="icon-users"></i><span>Purchase Order</span></a></li>
 
 									{{-- @endif --}}
 
