@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use Illuminate\Http\Request;
 
 interface TableRepositoryInterface
@@ -11,6 +10,5 @@ interface TableRepositoryInterface
     public function edit($id);
     public function update(Request $request, $id);
     public function destroy(Request $request, $id);
-    public function downloadQr($id);
-    
+    public function downloadQr($id); 
 }

@@ -5,7 +5,6 @@ namespace App\Repositories\Admin;
 use App\Models\PosCart;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 
 class KitchenRepository implements KitchenRepositoryInterface
@@ -138,4 +137,5 @@ class KitchenRepository implements KitchenRepositoryInterface
         return $data;
     }
     
+    /**************************** END ****************************/ 
 }

@@ -1,8 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
-use App\Models\CrItem;
 use App\Models\CrHomeSection;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
@@ -58,39 +56,6 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
         ];
 
         $data['sort_label'] = ucfirst($sort);
-
-        // $data['items'] = CrItem::whereNull('deleted_at')
-        //     ->where('tenant_id', $tenantId)
-        //     ->orderBy('item_name','asc')
-        //     ->get(['id','item_name','image']);
-
-        // $data['list'] = $query->select('cr_home_sections.*')->get();
-
-        // $addonRecords = CrHomeSection::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-        //     ->whereNull('cr_item_addons.deleted_at')
-        //     ->where('cr_items.tenant_id', $tenantId)
-        //     ->orderBy('cr_item_addons.name', 'asc')
-        //     ->get(['cr_item_addons.id', 'cr_item_addons.item_id', 'cr_item_addons.name']);
-
-        // $data['addons'] = $addonRecords->pluck('cr_item_addons.name')->unique()->values()->toArray();
-
-        // $data['addon_options'] = $addonRecords->pluck('cr_item_addons.name')
-        //     ->unique()
-        //     ->values()
-        //     ->map(function ($name) {
-        //         return ['name' => $name];
-        //     })->toArray();
-
-        // $data['addons_by_item'] = $addonRecords->groupBy('cr_item_addons.item_id')
-        //     ->map(function ($addons) {
-        //         return $addons->pluck('cr_item_addons.name')
-        //             ->unique()
-        //             ->values()
-        //             ->map(function ($name) {
-        //                 return ['name' => $name];
-        //             })->toArray();
-        //     })->toArray();
-
         return $data;
     }
 
@@ -392,24 +357,24 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
     }
 
     public function statusUpdate($id)
-{
-    $addon = CrHomeSection::find($id);
+    {
+        $addon = CrHomeSection::find($id);
 
-    if (!$addon) {
+        if (!$addon) {
+            return [
+                'status' => 'error',
+                'msg' => 'Addon not found'
+            ];
+        }
+
+        // toggle
+        $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
+        $addon->save();
+
         return [
-            'status' => 'error',
-            'msg' => 'Addon not found'
+            'status' => 'success',
+            'msg' => 'Status updated successfully'
         ];
     }
-
-    // toggle
-    $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
-    $addon->save();
-
-    return [
-        'status' => 'success',
-        'msg' => 'Status updated successfully'
-    ];
-}
-
+    /**************************** END ****************************/ 
 }

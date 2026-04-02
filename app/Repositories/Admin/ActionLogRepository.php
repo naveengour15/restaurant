@@ -5,8 +5,6 @@ namespace App\Repositories\Admin;
 use App\Repositories\Admin\ActionLogRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Models\ActionLog;
  
@@ -14,9 +12,7 @@ class ActionLogRepository implements ActionLogRepositoryInterface
 {
     public function storeActionLog(Request $request): ActionLog
     {
-     
         DB::beginTransaction();
- 
         try {
  
             $actionLogData = [
@@ -53,13 +49,10 @@ class ActionLogRepository implements ActionLogRepositoryInterface
         }
     }
 
-public function storeFloorActionLog(Request $request): ActionLog
+    public function storeFloorActionLog(Request $request): ActionLog
     {
-     
         DB::beginTransaction();
- 
         try {
- 
             $actionLogData = [
                 'tenant_id'      => isset($request->tenant_id) ? $request->tenant_id : null,
                 'floor_name'      => isset($request->floor_name) ? $request->floor_name : null,
@@ -94,7 +87,7 @@ public function storeFloorActionLog(Request $request): ActionLog
         }
     }
 
-       public function storeHomeBannerActionLog(Request $request): ActionLog
+    public function storeHomeBannerActionLog(Request $request): ActionLog
     {
         DB::beginTransaction();
 
@@ -132,5 +125,6 @@ public function storeFloorActionLog(Request $request): ActionLog
             throw $e;
         }
     }
+    /**************************** END ****************************/ 
 }
    

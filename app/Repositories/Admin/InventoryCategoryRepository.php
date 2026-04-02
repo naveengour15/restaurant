@@ -1,14 +1,10 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrInventoryCategory;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-
-use Illuminate\Support\Facades\Storage;
 
 class InventoryCategoryRepository implements InventoryCategoryRepositoryInterface
 {
@@ -208,7 +204,6 @@ class InventoryCategoryRepository implements InventoryCategoryRepositoryInterfac
             ];
         }
 
-       
         $category->status = ( $category->status == 'active') ? 'inactive' : 'active';
         $category->save();
 
@@ -218,6 +213,5 @@ class InventoryCategoryRepository implements InventoryCategoryRepositoryInterfac
         ];
     }
    
-
-   
+    /**************************** END ****************************/ 
 }

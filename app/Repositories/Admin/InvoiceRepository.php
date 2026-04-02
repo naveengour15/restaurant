@@ -1,13 +1,10 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\PosOrder;
 use App\Models\CrCustomer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class InvoiceRepository implements InvoiceRepositoryInterface
 {
@@ -124,5 +121,6 @@ class InvoiceRepository implements InvoiceRepositoryInterface
 
         return $data;
     }
-
+    
+    /**************************** END ****************************/ 
 }
