@@ -98,17 +98,17 @@
                                                 <form action="{{ route('admin.home-sections.status.update', $row->id) }}" method="POST">
                                                     @csrf
                                                     <div class="form-check form-switch">
-                                        <input 
-                                            class="form-check-input status-toggle" 
-                                            type="checkbox" 
-                                            data-id="{{ $row->id }}"
-                                            {{ $row->status == 'Active' ? 'checked' : '' }}
-                                        >
+                                                        <input 
+                                                            class="form-check-input status-toggle" 
+                                                            type="checkbox" 
+                                                            data-id="{{ $row->id }}"
+                                                            {{ $row->status == 'Active' ? 'checked' : '' }}
+                                                        >
 
-                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
-                                            {{ $row->status }}
-                                        </label>
-                                    </div>
+                                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                                            {{ $row->status }}
+                                                        </label>
+                                                    </div>
                                                 </form>
                                             </td>
 
@@ -527,7 +527,7 @@
             });
      });
 
-
+       
         
    
 </script>

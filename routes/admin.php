@@ -318,7 +318,7 @@ Route::middleware(['web'])->group(function () {
         Route::post('home-sections/store', [HomeSectionController::class, 'store'])->name('home-sections.store');
         Route::post('home-sections/update/{id}', [HomeSectionController::class, 'update'])->name('home-sections.update');
         Route::post('home-sections/delete/{id}', [HomeSectionController::class, 'destroy'])->name('home-sections.destroy');
-        Route::post('home-sections/status/{id}', [HomeSectionController::class, 'statusUpdate'])->name('home-sections.status.update');
+        Route::post('home-sections/status-update/{id}', [HomeSectionController::class, 'statusUpdate'])->name('home-sections.status.update');
     });
   });
   
