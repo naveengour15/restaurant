@@ -1760,6 +1760,7 @@
                                 //   var imageUrl = data.image_url 
                                 //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
                                 //     : 'adminAssests/img/items/food-01.jpg';
+                                location.reload();
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
