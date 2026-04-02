@@ -1500,4 +1500,6 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return Excel::download(new CustomerReportExport($request), 'customers.xlsx');
     }
+
+    /**************************** END ****************************/ 
 }

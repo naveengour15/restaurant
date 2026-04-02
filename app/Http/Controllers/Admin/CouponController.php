@@ -46,4 +46,6 @@ class CouponController extends Controller
     {
         return $this->couponRepository->statusUpdate($request, $id);
     }
+
+    /**************************** END ****************************/
 }

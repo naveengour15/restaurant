@@ -38,59 +38,113 @@ class HomeCtrl extends Controller
          return $table->table_name ?? "Table 0";               
     }
 
-    public function index(Request $request)
-    {     
+    // public function index(Request $request)
+    // {     
 
-     $tenantId = $request->tenant->id;   // middleware se aa raha
-        $tenantId  = $request->get('tenant_id');
-        $tableId  = $request->get('table_id');
+    //  $tenantId = $request->tenant->id;   // middleware se aa raha
+    //     $tenantId  = $request->get('tenant_id');
+    //     $tableId  = $request->get('table_id');
 
-        // ❌ agar table_id missing hai
-        if (!$tableId) {
-            abort(400, 'Table ID missing');
-        }
+    //     // ❌ agar table_id missing hai
+    //     if (!$tableId) {
+    //         abort(400, 'Table ID missing');
+    //     }
+        
+    //     $tableNo=$this->tableName($tableId,$tenantId);
+        
+
+    //     // ✅ tenant + table match check
+    //     $table = CrTable::where('tenant_id', $tenantId)
+    //                     ->where('id', $tableId)
+    //                     ->first();
+
+    //     // ❌ agar table nahi mila
+    //    if (!$table) {
+    //         return response()->view('errors.table_not_found', [
+    //             'message' => 'Table not found'
+    //         ], 404);
+    //     }
 
         
 
-        // ✅ tenant + table match check
-        $table = CrTable::where('tenant_id', $tenantId)
-                        ->where('id', $tableId)
-                        ->first();
+    //     $data = $this->qrRepository->index($request);
 
-        // ❌ agar table nahi mila
-       if (!$table) {
-            return response()->view('errors.table_not_found', [
-                'message' => 'Table not found'
-            ], 404);
-        }
-
-        
-
-        $data = $this->qrRepository->index($request);
-
-        // echo "<pre>";
-        // print_r($data);
-        // die;
+    //     // echo "<pre>";
+    //     // print_r($data);
+    //     // die;
         
 
         
     
-        // If it's an AJAX request (for category click), return partial
-        if ($request->ajax()) {
-            $itemHtml = view(
-                'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
-                compact('data')
-            )->render();
+    //     // If it's an AJAX request (for category click), return partial
+    //     if ($request->ajax()) {
+    //         $itemHtml = view(
+    //             'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
+    //             compact('data','tableNo')
+    //         )->render();
 
-            return response()->json(['itemHtml' => $itemHtml]);
-        }
+    //         return response()->json(['itemHtml' => $itemHtml]);
+    //     }
      
-        // Normal page load with filters
+    //     // Normal page load with filters
+    //     return view(
+    //         'qrtheme.' . $request->tenant->qr_theme . '.home',
+    //         compact('data','tableNo')
+    //     );
+    // }
+
+    public function index(Request $request)
+{     
+
+    $tenantId = $request->tenant->id;
+    $tenantId  = $request->get('tenant_id');
+    $tableId  = $request->get('table_id');
+
+    // ❌ table_id missing
+    if (!$tableId) {
+        abort(400, 'Table ID missing');
+    }
+
+    $tableNo = $this->tableName($tableId, $tenantId);
+
+    // ✅ check table
+    $table = CrTable::where('tenant_id', $tenantId)
+                    ->where('id', $tableId)
+                    ->first();
+
+    if (!$table) {
+        return response()->view('errors.table_not_found', [
+            'message' => 'Table not found'
+        ], 404);
+    }
+
+    // ✅ MAIN DATA
+    $data = $this->qrRepository->index($request);
+
+    // 🔥 AJAX RESPONSE (IMPORTANT - ye upar hi rahega)
+    if ($request->ajax()) {
+        $itemHtml = view(
+            'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
+            compact('data','tableNo')
+        )->render();
+
+        return response()->json(['itemHtml' => $itemHtml]);
+    }
+
+    // 🔥 ✅ SEARCH PAGE CONDITION (YAHI LAGANA HAI)
+    if ($request->has('search_page')) {
         return view(
-            'qrtheme.' . $request->tenant->qr_theme . '.home',
-            compact('data')
+            'qrtheme.' . $request->tenant->qr_theme . '.search',
+            compact('data','tableNo')
         );
     }
+
+    // 🔥 DEFAULT HOME PAGE
+    return view(
+        'qrtheme.' . $request->tenant->qr_theme . '.home',
+        compact('data','tableNo')
+    );
+}
 
     public function loadCart(Request $request)
     { 

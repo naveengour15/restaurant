@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Admin;
 use App\Models\CrMainCategory;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Laravel\Facades\Image;
-use Illuminate\Support\Facades\Auth;
 use App\Repositories\Admin\MainCategoryRepositoryInterface;
 
 class MainCategoryController extends Controller
@@ -45,6 +42,5 @@ class MainCategoryController extends Controller
         return $this->mainCategoryRepository->destroy($request,$id);
     }
     
-
-    //class end
+    /**************************** END ****************************/
 }

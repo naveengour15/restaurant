@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrItem;
 use App\Models\CrItemAddon;
 use Illuminate\Support\Facades\Validator;
@@ -392,24 +391,25 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
     }
 
     public function statusUpdate($id)
-{
-    $addon = CrItemAddon::find($id);
+    {
+        $addon = CrItemAddon::find($id);
 
-    if (!$addon) {
+        if (!$addon) {
+            return [
+                'status' => 'error',
+                'msg' => 'Addon not found'
+            ];
+        }
+
+        // toggle
+        $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
+        $addon->save();
+
         return [
-            'status' => 'error',
-            'msg' => 'Addon not found'
+            'status' => 'success',
+            'msg' => 'Status updated successfully'
         ];
     }
-
-    // toggle
-    $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
-    $addon->save();
-
-    return [
-        'status' => 'success',
-        'msg' => 'Status updated successfully'
-    ];
-}
-
+    
+    /**************************** END ****************************/ 
 }

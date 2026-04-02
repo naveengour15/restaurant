@@ -6,14 +6,8 @@ use App\Models\CrFloor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use Illuminate\Support\Facades\Storage;
-use BaconQrCode\Writer;
-use Illuminate\Support\Facades\File;
 
-class floorsRepository implements FloorsRepositoryInterface
+class FloorsRepository implements FloorsRepositoryInterface
 {
     protected $actionLogRepository;
 
@@ -22,7 +16,7 @@ class floorsRepository implements FloorsRepositoryInterface
         $this->actionLogRepository = $actionLogRepository;
     }
 
-        public function index(Request $request)
+    public function index(Request $request)
     {
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
@@ -261,5 +255,5 @@ class floorsRepository implements FloorsRepositoryInterface
         ];
     }
     
-    
+    /**************************** END ****************************/     
 }

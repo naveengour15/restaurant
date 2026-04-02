@@ -1,12 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\PosOrder;
-use Barryvdh\DomPDF\Facade\Pdf;
-
 use App\Repositories\Admin\ReportRepositoryInterface;
 
 class ReportController extends Controller
@@ -20,90 +15,87 @@ class ReportController extends Controller
         $this->reportRepository = $reportRepository;
     }
 
-        public function index(Request $request)
-        {
-            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+    public function index(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
 
-            if ($hasFilters && $request->get('reset')) {
-                return redirect()->route('admin.reports.index');
-            }
-
-            $data = $this->reportRepository->index($request);
-            $customers = $this->reportRepository->getCustomers(); 
-            $paymentMethods = $this->reportRepository->getPaymentMethods();
-
-            return view('admin.reports.index', compact('data', 'customers', 'paymentMethods'));
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.index');
         }
 
-        public function orderReport(Request $request)
-        {
-            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+        $data = $this->reportRepository->index($request);
+        $customers = $this->reportRepository->getCustomers(); 
+        $paymentMethods = $this->reportRepository->getPaymentMethods();
 
-            if ($hasFilters && $request->get('reset')) {
-                return redirect()->route('admin.reports.order-report');
-            }
+        return view('admin.reports.index', compact('data', 'customers', 'paymentMethods'));
+    }
 
-            $data = $this->reportRepository->orderReport($request);
-            $customers = $this->reportRepository->getCustomers(); 
-            $paymentMethods = $this->reportRepository->getPaymentMethods();
+    public function orderReport(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.order-report');
+        }
+
+        $data = $this->reportRepository->orderReport($request);
+        $customers = $this->reportRepository->getCustomers(); 
+        $paymentMethods = $this->reportRepository->getPaymentMethods();
 
 
-            return view('admin.reports.order-report', compact('data', 'customers', 'paymentMethods'));
+        return view('admin.reports.order-report', compact('data', 'customers', 'paymentMethods'));
+    
+
+    }
+
+     public function salesReport(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.sales-report');
+        }
+
+        $data = $this->reportRepository->salesReport($request);
+        // echo "<pre>";
+        // print_r($data);
+        // die;
+        $categories = $this->reportRepository->getCategories();
+
+        return view('admin.reports.sales-report', compact('data', 'categories'));
+    
+
+    }
+
+    public function customerReport(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.customer-report');
+        }
+
+        $data = $this->reportRepository->customerReport($request);
+        $customers = $this->reportRepository->getCustomers(); 
         
+
+        return view('admin.reports.customer-report', compact('data', 'customers'));
     
+
+    }
+
+    public function auditReport(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.audit-report');
         }
-    
-         public function salesReport(Request $request)
-        {
-            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
 
-            if ($hasFilters && $request->get('reset')) {
-                return redirect()->route('admin.reports.sales-report');
-            }
-
-            $data = $this->reportRepository->salesReport($request);
-            // echo "<pre>";
-            // print_r($data);
-            // die;
-            $categories = $this->reportRepository->getCategories();
-
-            return view('admin.reports.sales-report', compact('data', 'categories'));
+        $data = $this->reportRepository->auditReport($request);
         
-    
-        }
-
-         public function customerReport(Request $request)
-        {
-            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
-
-            if ($hasFilters && $request->get('reset')) {
-                return redirect()->route('admin.reports.customer-report');
-            }
-
-            $data = $this->reportRepository->customerReport($request);
-            $customers = $this->reportRepository->getCustomers(); 
-            
-
-            return view('admin.reports.customer-report', compact('data', 'customers'));
-        
-    
-        }
-    
-          public function auditReport(Request $request)
-        {
-            $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
-
-            if ($hasFilters && $request->get('reset')) {
-                return redirect()->route('admin.reports.audit-report');
-            }
-
-            $data = $this->reportRepository->auditReport($request);
-           
-            return view('admin.reports.audit-report', compact('data'));
-        
-    
-        }
-
+        return view('admin.reports.audit-report', compact('data'));
+    }
    
-   
+    /**************************** END ****************************/
 }

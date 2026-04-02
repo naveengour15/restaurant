@@ -255,7 +255,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('floors/store', [FloorsController::class, 'store'])->name('floors.store');
       Route::post('floors/update/{id}', [FloorsController::class, 'update'])->name('floors.update');
       Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
-      Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
+      Route::get('admin/floors/show/{id}', [FloorsController::class, 'show'])->name('floors.show');
 
       Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
       Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');

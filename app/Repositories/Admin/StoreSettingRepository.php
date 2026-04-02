@@ -1,10 +1,10 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\Tenant;
 use App\Models\State;
 use App\Models\City;
+use App\Models\CrTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
@@ -135,15 +135,6 @@ class StoreSettingRepository implements StoreSettingRepositoryInterface
             $updateData['qr_code'] = $qrCodePath;
         }
 
-
-        // if($request->dark_logo)
-        // {
-        //     $this->uploadStoreImage($request->dark_logo, 'dark_logo', 'logo', $tenantUpdate->logo);
-        //     uploadStoreImage
-        //     $file,$location,$tenantId
-          
-        // }
-
         $tenantUpdate->update($updateData);
 
         $request->merge([
@@ -230,7 +221,7 @@ class StoreSettingRepository implements StoreSettingRepositoryInterface
 
     public function downloadQr($id)
     {
-        $table = Table::findOrFail($id);
+        $table = CrTable::findOrFail($id);
 
         if (!$table->qrcode) {
             return back()->with('error', 'QR not found');
@@ -240,5 +231,6 @@ class StoreSettingRepository implements StoreSettingRepositoryInterface
 
         return response()->download($path);
     }
-    
+
+    /**************************** END ****************************/ 
 }

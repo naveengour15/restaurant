@@ -91,9 +91,6 @@ class InvoiceController extends Controller
 
         return $pdf->download('order-print.pdf');
     }
-
-
-    
-
    
+    /**************************** END ****************************/
 }

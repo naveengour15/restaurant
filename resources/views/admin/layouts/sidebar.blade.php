@@ -59,15 +59,14 @@
 						<div class="tab-content" id="tab-content">
 							<div class="tab-pane fade show active" id="dashboard">
 								<ul>
-									
-								@if((strtolower($tenant->system_type) == "pos") )
-									@include('admin.layouts.components.pos');
-								@elseif(strtolower($tenant->system_type) == "pos-normal")
-									@include('admin.layouts.components.normalpos');
-								@elseif(strtolower($tenant->system_type) == "menu")
-										@include('admin.layouts.components.menu');
+								@if((strtolower($tenant->latestBilling->plan_for) == "pos") )
+									@include('admin.layouts.components.pos')
+								@elseif((strtolower($tenant->latestBilling->plan_for) == "pos-normal") )
+									@include('admin.layouts.components.normalpos')
+								@elseif((strtolower($tenant->latestBilling->plan_for) == "menu") )
+										@include('admin.layouts.components.menu')
 								@endif
-									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
+									<li><a class="text-danger" href="{{ route('admin.logout') }}"> <i class="icon-log-out text-danger"></i> <span> Sign out</span></a></li>
 									
 								</ul>
 							</div>

@@ -177,7 +177,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         ]);
     }
 
-        public function update(Request $request, $id)
+    public function update(Request $request, $id)
     {
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
@@ -250,7 +250,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
    
 
-        public function destroy(Request $request, $id)
+    public function destroy(Request $request, $id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -301,4 +301,6 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             'msg' => 'Status Updated'
         ];
     }
+
+    /**************************** END ****************************/ 
 }

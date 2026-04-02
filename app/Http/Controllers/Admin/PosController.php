@@ -3,22 +3,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\PosRepositoryInterface;
 use App\Models\CrItem;
 use App\Models\CrItemVariation;
 use App\Models\CrItemAddon;
 use Illuminate\Support\Facades\Auth;
-use App\Models\PosOrder;
-use App\Models\PosOrderItemDetail;
 use App\Models\PosCart;
 use App\Models\PosSubCart;
 use App\Models\PosCartItemsDetail;
 use App\Models\CrTable;
-use App\Models\CrCustomer;
 use App\Models\Notification;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Str;
@@ -196,13 +191,7 @@ class PosController extends Controller
         |--------------------------------------------------------------------------
         */
         if ($orderType === 'Table') {
-            // if (!$request->filled('table_id')) {
-            //     return response()->json([
-            //         'status' => 'error',
-            //         'msg' => 'Please select a table to start a new order.'
-            //     ], 422);
-            // }
-
+           
             $tableMeta = $this->resolveTableMeta($request, $tenantId);
             $tableNo = (string) ($tableMeta['table_no'] ?? '');
 
@@ -917,22 +906,6 @@ class PosController extends Controller
                     continue;
                 }
 
-                /* 
-                //same item addon increase qty
-                    $row = PosCartItemsDetail::where('cart_id', $cart->id)
-                        ->where('cart_key', $cartKey)
-                        ->first();
-
-                    if ($row) {
-                        $row->item_qty = (int) ($row->item_qty ?? 0) + $qty;
-                        } else {
-                            $row = new PosCartItemsDetail();
-                            $row->cart_id = $cart->id;
-                            $row->cart_key = $cartKey;
-                            $row->item_qty = $qty;
-                    } 
-                */
-
                 $row = new PosCartItemsDetail();
                 $row->cart_id = $cart->id;
                 $row->cart_key = $cartKey; 
@@ -1462,5 +1435,6 @@ class PosController extends Controller
             'status' => 'sent',
         ]);
     }
-   
+    
+    /**************************** END ****************************/
 }

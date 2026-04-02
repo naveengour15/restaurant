@@ -5,8 +5,6 @@ namespace App\Repositories\Admin;
 use App\Repositories\Admin\ActionLogRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Models\ActionLog;
  
@@ -14,9 +12,7 @@ class ActionLogRepository implements ActionLogRepositoryInterface
 {
     public function storeActionLog(Request $request): ActionLog
     {
-     
         DB::beginTransaction();
- 
         try {
  
             $actionLogData = [
@@ -53,13 +49,10 @@ class ActionLogRepository implements ActionLogRepositoryInterface
         }
     }
 
-public function storeFloorActionLog(Request $request): ActionLog
+    public function storeFloorActionLog(Request $request): ActionLog
     {
-     
         DB::beginTransaction();
- 
         try {
- 
             $actionLogData = [
                 'tenant_id'      => isset($request->tenant_id) ? $request->tenant_id : null,
                 'floor_name'      => isset($request->floor_name) ? $request->floor_name : null,
@@ -94,7 +87,7 @@ public function storeFloorActionLog(Request $request): ActionLog
         }
     }
 
-       public function storeHomeBannerActionLog(Request $request): ActionLog
+    public function storeHomeBannerActionLog(Request $request): ActionLog
     {
         DB::beginTransaction();
 
@@ -132,5 +125,45 @@ public function storeFloorActionLog(Request $request): ActionLog
             throw $e;
         }
     }
+
+    public function storeHomeSectionActionLog(Request $request): ActionLog
+    {
+        DB::beginTransaction();
+
+        try {
+            $actionLogData = [
+                'tenant_id'        => $request->tenant_id ?? null,
+                'home_section_id'  => $request->home_section_id ?? null,
+                'name'             => $request->name ?? null,
+                'action'           => $request->action ?? null, // e.g., 'create', 'update', 'delete'
+                'detail'           => json_encode($request->all()), // store all request data
+                'updated_by_id'    => $request->updated_by_id ?? null,
+                'updated_by_name'  => $request->updated_by_name ?? null,
+                'updated_by_role_id' => $request->updated_by_role_id ?? null,
+            ];
+
+            // Create the action log
+            $actionLog = ActionLog::create($actionLogData);
+
+            if (!$actionLog) {
+                throw new \Exception('Failed to create Home Banner action log');
+            }
+
+            DB::commit();
+
+            return $actionLog;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            Log::error('Home Banner action log creation failed', [
+                'message' => $e->getMessage(),
+                'line'    => $e->getLine(),
+                'file'    => $e->getFile(),
+            ]);
+
+            throw $e;
+        }
+    }
+    /**************************** END ****************************/ 
 }
    
