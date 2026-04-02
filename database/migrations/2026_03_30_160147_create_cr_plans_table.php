@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('cr_plans', function (Blueprint $table) {
             $table->id();
             $table->string('plan_name');
-            $table->enum('plan_type', ['Monthly', 'Quarterly', 'Yearly']);
             $table->enum('plan_for', ['website','menu','pos','pos-normal']);
             $table->decimal('monthly_plan_price', 10, 2);
             $table->decimal('monthly_offer_price', 10, 2);

@@ -5,6 +5,8 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use App\Models\Billing;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
 
 class CheckSystemAccess
 {
@@ -16,38 +18,36 @@ class CheckSystemAccess
             abort(403, 'Tenant not found');
         }
 
-         $billing = Billing::where('tenant_id', $tenant->id)
+        $billing = Billing::where('tenant_id', $tenant->id)
             ->where('payment_status', 'paid')
             ->latest('plan_end_date')
             ->first();
 
         //plan expiry date check
         $currentController = class_basename($request->route()->getController());
-       /* if (!$billing || today()->gt($billing->plan_end_date)) {
+         $module = Str::replaceLast('Controller', '', $currentController);
+
+     $module = Str::replaceLast('Controller', '', $currentController);
+        $module = Str::replaceLast('Ctrl', '', $module);
+
+        print_r($module);die;
+
+
+       if (!$billing || $billing->plan_end_date < Carbon::today()) {
 
             // $allowedControllers = ['PriceController'];
-
             // if (in_array($currentController, $allowedControllers)) {
             //     return $next($request);
             // }
             return redirect()->route('admin.login')->withErrors(['credential_error' => 'Your plan has expired or you have no any plan']);
-        } */
+        }
 
-        // Allow dashboard
-        if ($request->routeIs('dashboard')) {
+        if ($billing->plan_for=='pos') 
+        {
             return $next($request);
         }
 
-        $systemType = trim(strtolower($tenant->system_type));
-
-        // POS → allow all
-        if ($systemType === 'pos') {
-            return $next($request);
-        }
-
-        // MENU → allow only specific controllers
-        if ($systemType === 'pos-normal') {
-            //$currentController = class_basename($request->route()->getController());
+        elseif ($billing->plan_for=='pos-normal') {
             $allowedControllers = [
                 'AuthController',
                 'DashboardCtrl',
@@ -61,14 +61,13 @@ class CheckSystemAccess
                 'CustomerController'
             ];
 
-
             if (in_array($currentController, $allowedControllers)) {
                 return $next($request);
             }else{
                 return back()->with('error', 'Access denied for pos normal system');
             }
 
-        }elseif($systemType === 'menu') {
+        }elseif($billing->plan_for=='menu') {
             $currentController = class_basename($request->route()->getController());
             $allowedControllers = [
                 'AuthController',
@@ -80,7 +79,6 @@ class CheckSystemAccess
                 'StoreSettingController'
             ];
 
-
             if (in_array($currentController, $allowedControllers)) {
                 return $next($request);
             }else{
@@ -89,6 +87,10 @@ class CheckSystemAccess
 
         }
 
-        return $next($request);
+        return redirect()->route('admin.login')->withErrors(['credential_error' => 'Your plan has expired or you have no any plan']);
+
+        
+
+        //return $next($request);
     }
 }

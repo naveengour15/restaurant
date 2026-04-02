@@ -2,12 +2,13 @@
  
 @section('content')
     <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                @include('superadmin.layouts.notification')
+            </div>
+        </div>
         <h2>Plans</h2>
-        <a href="{{ route('superadmin.plan.create') }}" class="btn btn-primary mb-3">Add Plan</a>
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
- 
+        {{-- <a href="{{ route('superadmin.plan.create') }}" class="btn btn-primary mb-3">Add Plan</a> --}}
         <table class="table table-bordered">
             <thead>
                 <tr>
