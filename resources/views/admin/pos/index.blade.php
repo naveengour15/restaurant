@@ -1017,8 +1017,13 @@
                                             <select class="select2" data-pos-customer-select="1">
                                                 <option value="">Select Customer</option>
                                                @foreach(($data['customers']) as $customer)
-                                                    {{-- data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}" --}}
-                                                        <option value="{{ $table->id }}">{{$customer->name}}</option>
+                                                    @php
+                                                        $customerLabel = $customer->name;
+                                                        if (!empty($customer->mobile_number)) {
+                                                            $customerLabel .= ' - ' . $customer->mobile_number;
+                                                        }
+                                                    @endphp
+                                                    <option value="{{ $customer->id }}" data-customer-name="{{ $customer->name }}" data-customer-mobile="{{ $customer->mobile_number }}">{{ $customerLabel }}</option>
                                                 @endforeach
                                             </select>
                                             <button type="button" class="btn btn-primary btn-icon" data-bs-toggle="modal" data-bs-target="#add_customer"><i class="icon-plus"></i></button>

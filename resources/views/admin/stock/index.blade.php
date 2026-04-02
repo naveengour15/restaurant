@@ -9,7 +9,7 @@
                 <!-- Page Header -->
                 <div class="d-flex align-items-sm-center flex-sm-row flex-column gap-3 mb-4">
                     <div class="flex-grow-1">
-                        <h3 class="mb-0">Stocks <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
+                        <h3 class="mb-0">Stocks <a href="{{ route('admin.stock.index') }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
                     </div>
                     <div class="gap-2 d-flex align-items-center flex-wrap">
                         <div class="dropdown">
@@ -109,7 +109,7 @@
                                             <td>{{ date('d M Y', strtotime($row->date)) }}</td>
 
                                             <td>{{ $row->quantity }}</td>
-                                            <td>{{ $row->unit_id }}</td>
+                                            <td>{{ $row->unit->name ?? '-' }}</td>
 
                                             <td>{{ $row->price }}</td>
 
@@ -119,7 +119,7 @@
 
                                             <td>{{ $row->quantity_used ?? '-' }}</td>
 
-                                            <td>{{ $row->used_unit_id ?? '-' }}</td>
+                                            <td>{{ $row->usedUnit->name ?? '-' }}</td>
                                             
                                             <td>{{ strtoupper($row->status) }}</td>
                                         </tr>
@@ -145,7 +145,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Add Stock</h4>
+                        <h4 class="modal-title">Stock In</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
                         <form method="post" action="{{ route('admin.stock.store') }}" class="save-form" id="save-inventory-form" enctype="multipart/form-data">                             
@@ -222,7 +222,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header border-0 p-4 pb-3">
-                        <h4 class="modal-title">Out Stock</h4>
+                        <h4 class="modal-title">Stock Out</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
                         <form method="post" action="{{ route('admin.outstock.store') }}" class="save-form" id="save-outstock-form" enctype="multipart/form-data">                             
@@ -297,19 +297,45 @@
                     <div>
                         <div class="mb-3">
                             <label class="form-label">Item Name</label>
-                            <select class="select"  name="item_name">
+                            <select class="select"  name="item_id">
                                 <option value="">Select Item Name</option>
                                @foreach($data['filter_inventoryItems'] as $item)
-                            <option value="{{ $item->item_name }}" 
-                                {{ ($data['filters']['item_name'] ?? '') === $item->item_name ? 'selected' : '' }}>
+                            <option value="{{ $item->id }}" 
+                                {{ ($data['filters']['item_id'] ?? '') == $item->id ? 'selected' : '' }}>
                                 {{ $item->item_name }}
                             </option>
-                        @endforeach
+                              @endforeach
                             </select>
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Used Unit</label>
+                            <select class="select"  name="used_unit_id">
+                                <option value="">Select Used Unit</option>
+                               @foreach($data['units'] as $unit)
+                                <option value="{{ $unit->id }}" 
+                                    {{ old('used_unit_id', $data['filters']['used_unit_id'] ?? '') == $unit->id ? 'selected' : '' }}>
+                                    {{ $unit->name }}
+                                </option>
+                              @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Used For</label>
+                           <select name="used_for" class="form-control">
+                            <option value="">Select Used For</option>
+                            <option value="recipe" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'recipe' ? 'selected' : '' }}>Recipe</option>
+                            <option value="wastage" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'wastage' ? 'selected' : '' }}>Wastage</option>
+                            <option value="other" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'other' ? 'selected' : '' }}>Other</option>
+                        </select>
+                        </div>
+
+                        
+
                         <div class="mb-3">
                             <label class="form-label">Status</label>
-                            <select class="select" item_name="status">
+                            <select class="select" name="status">
                                 <option value="">All Status</option>
                                 <option value="in" {{ ($data['filters']['status'] ?? '') === 'in' ? 'selected' : '' }}>IN</option>
                                 <option value="out" {{ ($data['filters']['status'] ?? '') === 'out' ? 'selected' : '' }}>OUT</option>

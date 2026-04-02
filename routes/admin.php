@@ -74,6 +74,7 @@ Route::middleware(['web'])->group(function () {
         Route::post('items/{item}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
         Route::post('items/{item}/hide', [ItemController::class, 'hide'])->name('items.hide');
         Route::post('items/{item}/show', [ItemController::class, 'showItem'])->name('items.showItem');
+        Route::post('items/status-update/{id}', [ItemController::class, 'statusUpdate'])->name('items.status.update');
 
         //Item Addons
         Route::get('addons', [ItemAddonController::class, 'index'])->name('addons.index');
@@ -125,6 +126,9 @@ Route::middleware(['web'])->group(function () {
         Route::post('role-permissions', [RolePermissionController::class, 'update'])->name('role-permissions.update');
         Route::post('role-permissions/roles', [RolePermissionController::class, 'storeRole'])->name('role-permissions.roles.store');
         Route::post('role-permissions/roles/delete/{id}', [RolePermissionController::class, 'destroyRole'])->name('role-permissions.roles.destroy');
+        Route::post('staff-role', [RolePermissionController::class, 'staffStore'])->name('role-permissions.staff-role.staffStore');
+
+        
 
 
         Route::get('pos', [PosController::class, 'index'])->name('pos.index');

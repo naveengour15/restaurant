@@ -1234,7 +1234,15 @@ class OrderRepository implements OrderRepositoryInterface
         });
 
         // 18% Tax Calculation
-        $taxRate = 18;
+
+        $gstTax = getGstTax();
+
+        $taxRate = 0;
+
+        if (!empty($gstTax)) {
+            $taxRate = $gstTax->percentage ?? 0;
+        }
+
         $taxAmount = round(($subtotal * $taxRate) / 100, 2);
         $totalAmount = round($subtotal + $taxAmount, 2);
 

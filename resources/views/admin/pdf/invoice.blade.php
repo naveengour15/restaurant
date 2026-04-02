@@ -190,14 +190,30 @@
                         <td>Subtotal</td>
                         <td class="text-right">&#8377; {{ number_format($subtotal, 2) }}</td>
                     </tr>
+                    @php 
+                    $gstTax =  getGstTax();
+                    $taxName = null;
+                    $taxPercentage = null;
+
+                    if(!empty($gstTax))
+                    {
+                    $taxName = $gstTax->name;
+                    $taxPercentage = $gstTax->percentage;
+                    }
+
+                    @endphp
+                    @if(!empty($gstTax) && $fulltax>0)
                     <tr>
-                        <td>CGST (9%)</td>
-                        <td class="text-right">&#8377; {{ number_format($taxHalf, 2) }}</td>
+                        <td>{{$taxName}} ({{$taxPercentage}}%)</td>
+                        <td class="text-right">&#8377; {{ number_format($fulltax, 2) }}</td>
                     </tr>
+                    @else
                     <tr>
-                        <td>SGST (9%)</td>
-                        <td class="text-right">&#8377; {{ number_format($taxHalf, 2) }}</td>
+                        <td>Tax</td>
+                        <td class="text-right">&#8377; {{ number_format($fulltax, 2) }}</td>
                     </tr>
+                    @endif
+
                     <tr>
                         <td class="bold">Total</td>
                         <td class="text-right bold">&#8377; {{ number_format($total, 2) }}</td>

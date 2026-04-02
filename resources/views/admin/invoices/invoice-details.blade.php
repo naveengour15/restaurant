@@ -16,6 +16,16 @@
         $tax = $order ? (float) ($order->tax ?? 0) : 0;
         $total = $order ? (float) ($order->total ?? 0) : 0;
         $taxHalf = $tax > 0 ? ($tax / 2) : 0;
+
+        $gstTax =  getGstTax();
+        $taxName = null;
+        $taxPercentage = null;
+
+        if(!empty($gstTax))
+        {
+        $taxName = $gstTax->name;
+        $taxPercentage = $gstTax->percentage;
+        }
     @endphp
 
 
@@ -169,13 +179,15 @@
                             <div class="row align-items-center pb-3 border-bottom">
                                 <div class="col-6">
                                     <p class="text-dark fw-semibold mb-3">Amount</p>
-                                    <p class="text-dark fw-semibold mb-3">CGST (9%)</p>
-                                    <p class="text-dark fw-semibold mb-3">SGST (9%)</p>
+                                    @if(!empty($gstTax) && $tax>0)
+                                    <p class="text-dark fw-semibold mb-3">{{$taxName}} ({{$taxPercentage}}%)</p>
+                                    @endif
                                 </div>
                                 <div class="col-6 text-end">
                                     <p class="text-dark fw-semibold mb-3">&#8377; {{ number_format($subtotal, 2) }}</p>
-                                    <p class="text-dark fw-semibold mb-3">&#8377; {{ number_format($taxHalf, 2) }}</p>
-                                    <p class="text-dark fw-semibold mb-3">&#8377; {{ number_format($taxHalf, 2) }}</p>
+                                    @if($tax>0)
+                                    <p class="text-dark fw-semibold mb-3">&#8377; {{ number_format($tax, 2) }}</p>
+                                    @endif
                                 </div>
                             </div>
                         </div>
