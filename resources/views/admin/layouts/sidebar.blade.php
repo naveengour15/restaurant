@@ -67,7 +67,7 @@
 								@elseif(strtolower($tenant->system_type) == "menu")
 										@include('admin.layouts.components.menu');
 								@endif
-									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
+									<li><a class="text-danger" href="{{ route('admin.logout') }}"> <i class="icon-log-out text-danger"></i> <span> Sign out</span></a></li>
 									
 								</ul>
 							</div>
