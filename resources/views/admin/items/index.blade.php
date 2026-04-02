@@ -177,31 +177,6 @@
                         </div>
                         <!-- table end -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             <!-- Row start -->
             {{-- <div class="row" id="itemsGrid">
                 @forelse ($items as $item)
@@ -376,7 +351,26 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+
+                                         </div>
+                                         <div>
+                                             <label class="form-label">chief</label>
+                                            
+                                            <select name="chief_special" class="form-control">
+                                                <option value="inactive" selected>Inactive</option>
+                                                <option value="active">Active</option>
+                                            </select>
+                                             <label class="form-label">TODAY Special</label>
+                                            <select name="today_special" class="form-control">
+                                                <option value="inactive" selected>Inactive</option>
+                                                <option value="active">Active</option>
+                                            </select>
+                                         <label class="form-label">UPCOMING</label>
+                                            <select name="upcomeing" class="form-control">
+                                                <option value="inactive" selected>Inactive</option>
+                                                <option value="active">Active</option>
+                                            </select>
+                                        </div>
                                     <div class="col-lg-12">
                                         <div class="mb-3">
                                             <label class="form-label">Item Name<span class="text-danger"> *</span></label>
@@ -700,7 +694,29 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
-                                                
+                                                <div class="col-lg-4">
+                                                    <label class="form-label">Chef Special</label>
+                                                    <select id="itemEditChef" name="chief_special" class="form-control">
+                                                        <option value="inactive">Inactive</option>
+                                                        <option value="active">Active</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="col-lg-4">
+                                                    <label class="form-label">Today Special</label>
+                                                    <select id="itemEditToday" name="today_special" class="form-control">
+                                                        <option value="inactive">Inactive</option>
+                                                        <option value="active">Active</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="col-lg-4">
+                                                    <label class="form-label">Upcoming</label>
+                                                    <select id="itemEditUpcoming" name="upcomeing" class="form-control">
+                                                        <option value="inactive">Inactive</option>
+                                                        <option value="active">Active</option>
+                                                    </select>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1463,7 +1479,8 @@
                         loadCreateSubCategories($(this).val());
                     });
                     $('#add_item').on('shown.bs.modal', function() {
-                        loadCreateSubCategories($createCategory.val());
+                        loadCreateSubCate
+                        gories($createCategory.val());
                     });
                     loadCreateSubCategories($createCategory.val());
 
@@ -1773,6 +1790,7 @@
                                 }
                                 $('#itemEditName').val(data.item_name || '');
                                 $('#itemEditDescription').val(data.description || '');
+                            
                                 $('#itemEditPrice').val(data.price || 0);
                                 $('#itemEditNetPrice').val(data.offer_price || 0);
                                 $('#itemEditCookingTime').val(data.cooking_time || 0);
@@ -2005,6 +2023,8 @@
                         );
 
                         var formData = new FormData(this);
+                   
+
                         reenableFields(disabledEditAddonFields);
 
                         $.ajax({
