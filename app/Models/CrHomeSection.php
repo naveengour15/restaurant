@@ -12,7 +12,6 @@ class CrHomeSection extends Model
 
     protected $fillable = [
         'tenant_id',
-        'home_section_id',
         'title',
         'type',
         'display',
