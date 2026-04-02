@@ -34,9 +34,17 @@ $items = $data['items'] ?? collect();
     {{-- ************home section dyanmic menu*************** --}}
     @foreach($data['home_sections'] as $section)
 
-        <h5 style="margin:15px 0;">
-            {{ $section['title'] }}
-        </h5>
+
+         <div class="alltitle">
+            <div class="alltitle_left">
+                {{ $section['title'] }}
+        </div>
+         <div class="alltitle_right">
+            {{-- <a href="">
+                View All
+            </a> --}}
+        </div>
+        </div>
 
         <div class="swiper productslider">
             <div class="swiper-wrapper">
@@ -66,9 +74,9 @@ $items = $data['items'] ?? collect();
                 Recommended
         </div>
          <div class="alltitle_right">
-            <a href="">
+            {{-- <a href="">
                 View All
-            </a>
+            </a> --}}
         </div>
         </div>
 
