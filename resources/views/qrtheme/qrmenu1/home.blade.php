@@ -1,5 +1,5 @@
 @extends('qrtheme.' . request()->tenant->qr_theme . '.layouts.app')
-
+ @include('qrtheme.' . request()->tenant->qr_theme . '.layouts.searchbar')
 
 <div class="home01-section">
     <div class="">

@@ -53,4 +53,5 @@ class InventoryItemController extends Controller
        return back();
     }
    
+    /**************************** END ****************************/
 }

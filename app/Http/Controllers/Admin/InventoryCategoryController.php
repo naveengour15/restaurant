@@ -8,7 +8,7 @@ use App\Repositories\Admin\InventoryCategoryRepositoryInterface;
 
 class InventoryCategoryController extends Controller
 {
-protected $inventorycategoryRepository;
+    protected $inventorycategoryRepository;
 
     public function __construct(InventoryCategoryRepositoryInterface $inventorycategoryRepository)
     {
@@ -48,4 +48,6 @@ protected $inventorycategoryRepository;
         $this->inventorycategoryRepository->statusUpdate($request, $id);
         return back();
     }
+
+    /**************************** END ****************************/
 }
