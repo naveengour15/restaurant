@@ -135,7 +135,7 @@
                                     <h6 class="fs-14 fw-semibold text-truncate mb-2">
                                         <a href="#" class="js-item-details" data-item-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#items_details">{{ $item->item_name }}</a>
                                     </h6>
-                                    <div class="d-flex align-items-center justify-content-between flex gap-2">
+                                    <div class=" align-items-center justify-content-between flex gap-2">
                                         <p class="mb-0 text-dark">
                                             @if ($netPrice < $price)
                                                 <span class="text-body text-decoration-line-through">&#8377; {{ number_format($price, 2) }}</span>
@@ -146,9 +146,9 @@
                                         </p>
 
                                     @if(!empty($item->variations[0]))
-                                        <a href="#" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1" style="margin-left: 50px;">
+                                        <a href="#" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-item-quick-add mt-2" data-item-id="{{ $item->id }}" data-delta="-1" >
                                             <i class="icon-shopping-bag"></i> 
-                                             AddtoCart
+                                             Add to Cart
                                         </a>
                                     @else
 

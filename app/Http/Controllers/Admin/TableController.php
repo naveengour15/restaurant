@@ -46,6 +46,6 @@ class TableController extends Controller
         return $this->tableRepository->downloadQr($id);
     }
     
-
-
+        
+    /**************************** END ****************************/
 }

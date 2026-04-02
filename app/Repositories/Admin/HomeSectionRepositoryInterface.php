@@ -12,6 +12,7 @@ interface HomeSectionRepositoryInterface
     public function update(Request $request, $id);
     public function destroy(Request $request, $id);
     public function statusUpdate(Request $request, $id);
+    
 }
 
 

@@ -29,7 +29,7 @@
                     @endphp
 					
                     <!-- Search -->
-                    @if(strtolower($tenant->system_type) == "pos")
+                    @if(strtolower($tenant->latestBilling->plan_for) == "pos")
                         <div class="header-links d-lg-flex d-none">
                             @if(hasPermission('POS'))
                             <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center"><i class="icon-hand-platter me-1"></i>POS</a>
@@ -46,7 +46,7 @@
                             @endif
                            
                         </div>
-                    @elseif(strtolower($tenant->system_type) == "pos-normal")
+                    @elseif(strtolower($tenant->latestBilling->plan_for) == "pos-normal")
                         <div class="header-links d-lg-flex d-none">
                             <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
                             <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
@@ -65,8 +65,7 @@
                                     Plan: {{ $billing->plan_name }}
                                 @else
                                 @if (optional($tenant)->id)
-                                    <a href=""
-                                        class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
+                                    <a href="" class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
                                 @endif
                                 @endif
                         </a>
@@ -74,7 +73,7 @@
                     </div>
                   
                     <!-- Report Button -->
-                    @if(strtolower($tenant->system_type) == "pos" || strtolower($tenant->system_type) == "pos-normal")
+                    @if(strtolower($tenant->latestBilling->plan_for) == "pos" || strtolower($tenant->latestBilling->plan_for) == "pos-normal")
                         @if(hasPermission('Reports'))
                         <div class="header-item d-none d-sm-flex">
                             <a href="earning-report" class="topbar-link btn btn-icon" aria-label="report" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report">
@@ -116,14 +115,14 @@
 
                                 <!-- Item-->
                                 
-                                @if(strtolower($tenant->system_type) == "pos" && hasPermission('Store Settings'))
+                                @if(strtolower($tenant->latestBilling->plan_for) == "pos" && hasPermission('Store Settings'))
                                     <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
                                         <i class="icon-warehouse me-2 fs-16 align-middle"></i>
                                         <span class="align-middle">Store Settings</span>
                                     </a>
                                 @endif
                                 <!-- Item-->
-                                @if((strtolower($tenant->system_type) == "pos") && (hasPermission('POS'))) 
+                                @if((strtolower($tenant->latestBilling->plan_for) == "pos") && (hasPermission('POS'))) 
                                 
                                     <a href="{{ route('admin.role-permissions.index') }}" class="dropdown-item">
                                         <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>

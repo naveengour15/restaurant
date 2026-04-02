@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 
-
 class BannerRepository  implements BannerRepositoryInterface
 {
 
@@ -35,7 +34,7 @@ class BannerRepository  implements BannerRepositoryInterface
     public function index(Request $request)
     {
        
-         $authUser = Auth::user();
+        $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
         // Base query
@@ -117,7 +116,7 @@ class BannerRepository  implements BannerRepositoryInterface
 
   
 
-        public function store(Request $request)
+    public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
@@ -285,5 +284,5 @@ class BannerRepository  implements BannerRepositoryInterface
             'msg' => 'Status updated successfully'
         ];
     }
- 
+    /**************************** END ****************************/  
 }

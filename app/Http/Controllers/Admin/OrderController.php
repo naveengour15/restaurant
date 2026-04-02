@@ -1,16 +1,8 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\OrderRepositoryInterface;
-use App\Exports\OrderReportExport;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\EarningReportExport;
-use App\Exports\SalesReportExport;
-use App\Exports\CustomerReportExport;
-
 
 class OrderController extends Controller
 {
@@ -67,6 +59,8 @@ class OrderController extends Controller
     {
         return $this->orderRepository->exportCustomerReport($request);
     }
+
+    /**************************** END ****************************/
 }
 
 

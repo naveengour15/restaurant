@@ -1,9 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\SubCategoryRepositoryInterface;
 
 class SubCategoryController extends Controller
@@ -44,11 +42,6 @@ class SubCategoryController extends Controller
     {
         return $this->subCategoryRepository->destroy($request,$id);
     }
-
-    public function getByItem(Request $request)
-    {
-        $response = $this->subCategoryRepository->getByItem($request);
-        return response()->json($response);
-    }
-
+    
+    /**************************** END ****************************/
 }

@@ -1642,7 +1642,7 @@ function populateOrderMoreModal(info, items) {
                 return `
                     <div class="d-flex align-items-start justify-content-between gap-2 ${idx === items.length - 1 ? '' : 'pb-2 border-bottom'}">
                         <div class="flex-grow-1">
-                            <div class="fs-14 fw-normal">${escapeHtml(item.name || 'Item')} &times;${escapeHtml(String(item.qty || 0))}</div>
+                            <div class="fs-14 fw-normal">${escapeHtml(item.name || 'Item')}</div>
                             ${detailHtml}
                         </div>
                     </div>

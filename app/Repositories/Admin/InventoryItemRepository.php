@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrInventoryItem;
 use App\Models\CrInventoryCategory;
 use App\Models\CrSupplier;
@@ -255,4 +254,6 @@ class InventoryItemRepository implements InventoryItemRepositoryInterface
             'msg' => 'Status Updated'
         ];
     }
+
+    /**************************** END ****************************/ 
 }

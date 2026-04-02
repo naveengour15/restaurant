@@ -1,28 +1,15 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\PosOrder;
-use App\Models\PosOrderItemDetail;
-use App\Models\OrderTransaction;
-use App\Models\CrStaff;
-use App\Models\CrRole;
 use App\Models\CrCategory;
-use App\Models\CrItem;
-use App\Models\User;
 use App\Models\ActionLog;
-use App\Models\CrMainCategory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Intervention\Image\Laravel\Facades\Image;
 use Carbon\Carbon;
 
 class ReportRepository implements ReportRepositoryInterface
 {
-    
 
     public function index(Request $request)
     {
@@ -184,7 +171,7 @@ class ReportRepository implements ReportRepositoryInterface
         ];
     }
     
-        public function salesReport(Request $request)
+    public function salesReport(Request $request)
     {
         $authUser = Auth::user();
         $tenantId = optional($authUser->tenant)->id;
@@ -289,7 +276,7 @@ class ReportRepository implements ReportRepositoryInterface
     }
     
     
-        public function customerReport(Request $request)
+    public function customerReport(Request $request)
     {
         $authUser = Auth::user();
         $tenantId = optional($authUser->tenant)->id;
@@ -360,7 +347,7 @@ class ReportRepository implements ReportRepositoryInterface
         ];
     }
     
-        public function auditReport(Request $request)
+    public function auditReport(Request $request)
     {
         $authUser = Auth::user();
         $tenantId = optional($authUser->tenant)->id;
@@ -380,7 +367,7 @@ class ReportRepository implements ReportRepositoryInterface
             ->unique();
     }
 
-      public function getPaymentMethods()
+    public function getPaymentMethods()
     {
         $tenantId = optional(Auth::user()->tenant)->id;
 
@@ -392,12 +379,13 @@ class ReportRepository implements ReportRepositoryInterface
     }
 
     public function getCategories()
-        {
-            $tenantId = optional(Auth::user()->tenant)->id;
+    {
+        $tenantId = optional(Auth::user()->tenant)->id;
 
-            return CrCategory::where('tenant_id', $tenantId)
-                ->pluck('category_name', 'category_name')
-                ->unique();
-        }
-        
+        return CrCategory::where('tenant_id', $tenantId)
+            ->pluck('category_name', 'category_name')
+            ->unique();
+    }
+       
+    /**************************** END ****************************/ 
 }

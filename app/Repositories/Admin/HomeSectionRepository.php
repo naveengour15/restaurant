@@ -1,8 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
-use App\Models\CrItem;
 use App\Models\CrHomeSection;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
@@ -27,9 +25,41 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
     $query = CrHomeSection::query()
         ->whereNull('deleted_at');
 
+<<<<<<< HEAD
     // 🔍 Filters
     if ($request->filled('title')) {
         $query->where('title', 'like', '%' . $request->title . '%');
+=======
+        if ($request->filled('addon_name')) {
+            $query->where('cr_item_addons.name', $request->addon_name);
+        }
+
+        if ($request->filled('status') && in_array($request->status, ['Active','InActive'])) {
+            $query->where('cr_item_addons.status', $request->status);
+        }
+
+        $sort = $request->get('cr_item_addons.sort', 'newest');
+
+        if ($sort == 'newest') {
+            $query->orderBy('cr_item_addons.created_at', 'desc');
+        } elseif ($sort == 'oldest') {
+            $query->orderBy('cr_item_addons.created_at', 'asc');
+        } elseif ($sort == 'ascending') {
+            $query->orderBy('cr_item_addons.name', 'asc');
+        } elseif ($sort == 'descending') {
+            $query->orderBy('cr_item_addons.name', 'desc');
+        }
+
+        $data['filters'] = [
+            'item_id' => $request->item_id,
+            'addon_name' => $request->addon_name,
+            'status' => $request->status,
+            'sort' => $sort,
+        ];
+
+        $data['sort_label'] = ucfirst($sort);
+        return $data;
+>>>>>>> bfd04d9ece48f856ea041c7be3bcb9ab1a22c49e
     }
 
     if ($request->filled('type')) {
@@ -335,23 +365,23 @@ public function store($request)
 
     public function statusUpdate(Request $request, $id)
     {
-        $homeSection = CrHomeSection::find($id);
+        $addon = CrHomeSection::find($id);
 
-        if (!$homeSection) {
+        if (!$addon) {
             return [
                 'status' => 'error',
-                'msg' => 'Home Section not found'
+                'msg' => 'Addon not found'
             ];
         }
 
-        // Toggle status
-        $homeSection->status = ($homeSection->status == 'Active') ? 'Inactive' : 'Active';
-        $homeSection->save();
+        // toggle
+        $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
+        $addon->save();
 
         return [
             'status' => 'success',
             'msg' => 'Status updated successfully'
         ];
     }
-
+    /**************************** END ****************************/ 
 }

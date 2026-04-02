@@ -3,8 +3,6 @@
 @section('content')
     <div class="container">
         <h2>Add New Plan</h2>
-
-
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
@@ -97,45 +95,14 @@
                 @enderror
             </div>
 
-
-
-            <div class="form-group">
-                <label>Plan Type</label>
-                <select name="plan_type" class="form-control" required>
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="yearly">Yearly</option>
-                </select>
-            </div>
-
             <div class="form-group">
                 <label>Plan For</label>
                 <select name="plan_for" class="form-control" required>
-                    <option value="website">Website</option>
-                    <option value="menu">Menu</option>
-                    <option value="pos">Pos</option>
-                    <option value="pos-normal">Pos-Normal</option>
-
+                    <option value="menu">menu</option>
+                    <option value="pos-normal">pos-normal</option>
+                    <option value="pos">pos</option>
                 </select>
             </div>
-
-
-            {{-- <div class="form-group">
-                <label class="form-label">Plan Services</label>
-                @php
-                    $planServices = old('plan_services', $plan->plan_services ?? []);
-                @endphp
-                <div id="plan-services-container">
-                    @foreach ($planServices as $service)
-                        <div class="input-group my-2">
-                            <input type="text" name="plan_services[]" class="form-control" value="{{ $service }}">
-                            <button type="button" class="btn btn-outline-danger"
-                                onclick="removePlanService(this)">Remove</button>
-                        </div>
-                    @endforeach
-                </div>
-                <button type="button" onclick="addPlanService()" class="btn btn-sm btn-primary mt-2">+ Add Service</button>
-            </div> --}}
 
             <div class="form-group">
                 <label>SMS Limit</label>
