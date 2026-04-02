@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use BaconQrCode\Writer;
 use Illuminate\Support\Facades\File;
 
-class floorsRepository implements FloorsRepositoryInterface
+class FloorsRepository implements FloorsRepositoryInterface
 {
     protected $actionLogRepository;
 

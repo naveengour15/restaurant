@@ -57,11 +57,6 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
             $collection = $collection->where('category_id', $request->category_id);
         }
 
-        //  TIME FILTER (optional)
-        // if ($request->filled('start_time')) {
-        //     $collection = $collection->where('start_time', $request->start_time);
-        // }
-
         if ($request->filled('end_time')) {
             $collection = $collection->where('end_time', $request->end_time);
         }
@@ -113,7 +108,6 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'category_id' => 'required',
             'image' => 'required|image'
         ]);
 
@@ -139,8 +133,7 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
         $data = [];
         $data['name'] = $request->name;
         $data['category_id'] = $request->category_id;
-        // $data['start_time'] = $request->start_time;
-        // $data['end_time'] = $request->end_time;
+       
 
         // FIXED
         $data['tenant_id'] = $tenantId;
