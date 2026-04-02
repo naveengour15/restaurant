@@ -1,4 +1,3 @@
-
 @extends('qrtheme.' . request()->tenant->qr_theme . '.layouts.app')
 
 
@@ -30,7 +29,7 @@
                         <div class="welcome-text-box">
                             <p>Welcome</p>
                             {{-- <h3>To, chaloonline</h3> --}}
-                            <h3>To, {{ request()->tenant->name }} hello  </h3>
+                            <h3>To, {{ request()->tenant->name }} hello </h3>
                         </div>
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
@@ -71,7 +70,7 @@
                 </div>
                 <div id="cartContainer"></div>
 
-               <div class="home01-search-box">
+                <div class="home01-search-box">
                     <h2>Hey Septa, <span> Good Afternoon!</span></h2>
                     {{-- <div class="search">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -85,7 +84,9 @@
 
                         <input placeholder="What will you like to eat?" id="search_all">
                     </div> --}}
-                </div> 
+                </div>
+
+                @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
 
 
                 {{-- ************category components*********** --}}
@@ -110,9 +111,9 @@
                 {{-- ************all items components*********** --}}
 
 
-                <div id="items-section">
+                {{-- <div id="items-section">
 
-                
+
                     <div class="food-card-box">
                         <div class="itembx" id="items-load-section">
 
@@ -132,21 +133,78 @@
                         </div>
                     </div>
 
+                </div> --}}
+
+                {{-- ************home section dyanmic menu*************** --}}
+                @foreach($data['home_sections'] as $section)
+
+                    {{-- ✅ Title Dynamic --}}
+                    <h5 style="margin:15px 0;">
+                        {{ $section['title'] }}
+                    </h5>
+
+                    <div class="swiper productslider">
+                        <div class="swiper-wrapper">
+
+                            @foreach ($section['items'] as $item)
+                                <div class="swiper-slide">
+
+                                    @include(
+                                        'qrtheme.' . request()->tenant->qr_theme . '.components.itemCart',
+                                        [
+                                            'item' => $item,
+                                        ]
+                                    )
+
+                                </div>
+                            @endforeach
+
+                        </div>
+                    </div>
+
+                @endforeach
+                 {{-- ************home section dyanmic menu*************** --}}
+
+                  <h5 style="margin:15px 0;">
+                      Recommended
+                    </h5>
+
+
+                <div class="swiper productslider">
+                    <div class="swiper-wrapper" >
+                        @foreach ($data['items'] as $item)
+                            <div class="swiper-slide" >
+                                @include(
+                                    'qrtheme.' . request()->tenant->qr_theme . '.components.itemCart',
+                                    [
+                                        'item' => $item,
+                                    ]
+                                )
+
+                            </div>
+                        @endforeach
+
+                    </div>
+
                 </div>
 
 
 
-
-
                 
-                 <div id="sendCardWrapper"></div>
+
+
+
+
+
+
+                <div id="sendCardWrapper"></div>
                 <div id="billContainer"></div>
-               
 
 
-        
 
-{{-- 
+
+
+                {{-- 
                 <div class="bottomnavboxbox_one">
                     <div class="bottom-nav-box">
                         <ul>
@@ -217,6 +275,39 @@
 
 
 
+    <div class="search-trigger" id="openSearch">
+        <i class="fas fa-search"></i>
+    </div>
+
+
+
+    <!-- Full Page Overlay -->
+    <div class="search-overlay" id="overlay">
+        <div class="close-btn" id="closeSearch">&times;</div>
+        
+        <div class="input-container">
+            <input type="text" id="searchInput" placeholder="Type to search..." autocomplete="off">
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- Products yahan aayenge -->
+        </div>
+    </div>
+
+{{-- <a href="" style="       width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #000;
+    border-radius: 50%;
+    position: relative;" class="search_icon">
+<svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="9" cy="9" r="7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle>
+  <line x1="14.5" y1="14.5" x2="19" y2="19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></line>
+</svg>
+</a> --}}
+
 <!-- ++++++++++++ home cart section start +++++++++++++ -->
 
 {{-- @include('qrtheme.'.request()->tenant->qr_theme.'.components.cartHome',[
@@ -262,7 +353,8 @@
         flex-grow: 1;
     }
 </style>
-<div id="loadingScreen" style="
+<div id="loadingScreen"
+    style="
     position: fixed;
     top:0;
     left:0;
@@ -275,4 +367,3 @@
     flex-direction:column;
     z-index:9999;
 ">
-    
