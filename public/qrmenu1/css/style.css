@@ -349,7 +349,7 @@ padding: 15px 18px 30px 18px;
 .home01-section .home01-wrapper .home01-content-box .food-card-box {
     display: flex;
     gap: 10px;
-    margin-top: 15px;
+    margin-top: 3px;
 }
 
 .food-card {
@@ -1397,7 +1397,7 @@ width: 100%;
         gap: 10px;
 }
 .itembx_box{
-    width: calc(50% - 5px);
+    /* width: calc(50% - 5px); */
   box-sizing: border-box; 
       margin-bottom:2px;
 }

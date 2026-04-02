@@ -21,6 +21,30 @@
     <link rel="stylesheet" href="css/style.css"> --}}
     <link rel="stylesheet" href="{{ asset('qrmenu1/css/responsive.css') }}">
     <link rel="stylesheet" href="{{ asset('qrmenu1/css/style.css') }}">
+
+
+  <style>
+
+    .swiper {
+      width: 100%;
+    }
+.swiper-wrapper{
+    height: auto !important;
+}
+    .swiper-slide {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height:auto !important; 
+    }
+
+    .swiper-slide img {
+      width: 100%;
+      height: auto; /* 🔥 auto height */
+      display: block;
+    }
+  </style>
+
 </head>
 
 <body>
