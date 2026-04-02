@@ -675,32 +675,27 @@
                                 <div class="row">
                                     <div class="col-lg-12">
                                         <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
-                                            <div class="col-md-6">
-                                                <div class="avatar avatar-3xl border bg-light mb-3">
-                                                    <img id="itemEditImagePreview" src="assets/img/items/food-10.jpg" alt="item" class="img-fluid rounded">
-                                                </div>
-                                                <div>
-                                                    <label class="form-label">Item Image<span class="text-danger">
-                                                            *</span></label>
-                                                    <p class="fs-13 mb-3">Image should be with in 5 MB</p>
-                                                    <div class="d-flex align-items-center">
-                                                        <div
-                                                            class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
-                                                            <input type="file" id="itemEditImageInput" name="image"
-                                                                accept="image/*"
-                                                                class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0"
-                                                                onchange="window.previewEditItemImage(this)">
-                                                            <i class="icon-pencil-line"></i>
-                                                        </div>
-                                                        <button type="button" id="itemEditImageRemove"
-                                                            class="btn btn-icon btn-sm btn-white rounded-circle text-danger"
-                                                            onclick="window.removeEditItemImage()"><i
-                                                                class="icon-trash-2"></i></button>
-                                                    </div>
-                                                </div>
+                                            <div class="avatar avatar-3xl border bg-light mb-3">
+                                                 <img id="itemEditImagePreview" src="assets/img/items/food-10.jpg" alt="item" class="img-fluid rounded">
                                             </div>
-                                            <div class="col-md-6">
-                                                
+                                            <div>
+                                                <label class="form-label">Item Image<span class="text-danger">
+                                                        *</span></label>
+                                                <p class="fs-13 mb-3">Image should be with in 5 MB</p>
+                                                <div class="d-flex align-items-center">
+                                                    <div
+                                                        class="btn btn-icon btn-sm btn-white rounded-circle position-relative me-2">
+                                                        <input type="file" id="itemEditImageInput" name="image"
+                                                            accept="image/*"
+                                                            class="form-control position-absolute w-100 h-100 top-0 start-0 opacity-0"
+                                                            onchange="window.previewEditItemImage(this)">
+                                                        <i class="icon-pencil-line"></i>
+                                                    </div>
+                                                    <button type="button" id="itemEditImageRemove"
+                                                        class="btn btn-icon btn-sm btn-white rounded-circle text-danger"
+                                                        onclick="window.removeEditItemImage()"><i
+                                                            class="icon-trash-2"></i></button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -1760,7 +1755,6 @@
                                 //   var imageUrl = data.image_url 
                                 //     ? 'https://chaloonline.s3.ap-south-1.amazonaws.com/' + data.image_url 
                                 //     : 'adminAssests/img/items/food-01.jpg';
-                              
                                 var displayPrice = data.price;
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
