@@ -1,7 +1,7 @@
 ﻿@extends('admin.layouts.app')
 @section('content')
     <div class="page-wrapper">
-
+ 
         <!-- Start Content -->
         <div class="content">
             @if (session('success'))
