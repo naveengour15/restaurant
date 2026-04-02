@@ -71,6 +71,7 @@ class HomeCtrl extends Controller
         // echo "<pre>";
         // print_r($data);
         // die;
+        
 
         
     
