@@ -29,11 +29,13 @@ class PurchaseOrderController extends Controller
     public function edit($id)
     {
         return response()->json($this->repo->edit($id));
+          
     }
 
     public function update(Request $request, $id)
     {
         return response()->json($this->repo->update($request, $id));
+      
     }
 
     public function destroy(Request $request, $id)

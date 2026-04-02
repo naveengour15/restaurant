@@ -26,10 +26,10 @@ class CrPurchaseOrder extends Model
     ];
 
     // Relationships
-    public function items()
-    {
-        return $this->hasMany(CrInventoryItem::class);
-    }
+  public function items()
+{
+    return $this->hasMany(CrPurchaseOrderItem::class, 'purchase_order_id');
+}
 
   
     public function supplier()
@@ -40,16 +40,16 @@ class CrPurchaseOrder extends Model
 
 
     // Auto calculate total_cost
-    protected static function boot()
-    {
-        parent::boot();
+    // protected static function boot()
+    // {
+    //     parent::boot();
 
-        static::saving(function ($model) {
-            $model->total_cost =
-                $model->sub_total_cost +
-                $model->tax +
-                $model->delivery_charges +
-                $model->other_charges;
-        });
-    }
+    //     static::saving(function ($model) {
+    //         $model->total_cost =
+    //             $model->sub_total_cost +
+    //             $model->tax +
+    //             $model->delivery_charges +
+    //             $model->other_charges;
+    //     });
+    // }
 }
