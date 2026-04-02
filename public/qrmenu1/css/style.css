@@ -1407,6 +1407,22 @@ width: 100%;
 }
 
 
+.alltitle{
 
+    display: flex  ;
+        justify-content: space-between;
+            padding: 7px 0;
+    font-weight: 500;
+}
+.alltitle_left{
+    font-size: 14px;
+    color: #000;
+}
+.alltitle_right a{
+color: var(--primary);
+    font-size: 13px;
+    font-weight: 400;
+
+}
 
 

@@ -42,10 +42,7 @@
                             </p>
 
                         </div>
-                        <?php $vegNonVeg='Veg'; ?>
-                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
-                            'vegNonVeg' => $vegNonVeg,
-                        ])
+                        
                     </div>
                     {{-- <a href="#" class="home01-cart-box">
                                 <svg width="20" height="22" viewBox="0 0 20 22" fill="none"
@@ -102,8 +99,12 @@
                 </div>
 
                 @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
-
-
+<div style="justify-content: center; display: flex; ">
+<?php $vegNonVeg='Veg'; ?>
+                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
+                            'vegNonVeg' => $vegNonVeg,
+                        ])
+                        </div>
                 {{-- ************category components*********** --}}
                 {{-- <div class="home01-categories-box" id="category-section">
                     <a href="javascript:void(0)" class="categoryBox category-filter active" data-category="all">
