@@ -1,3 +1,5 @@
+
+
 @php
     use Illuminate\Support\Facades\Storage;
     use Illuminate\Support\Facades\DB;
@@ -13,60 +15,27 @@
 
 @if($banners->count() > 0)
 
-<div id="bannerSlider" style="
-    width:100%;
-    height:15vh;
-    overflow:hidden;
-    position:relative;
-">
+<!-- Swiper -->
+<div class="swiper banner" style="padding: 10px 0;">
+  <div class="swiper-wrapper">
 
-    @foreach($banners as $index => $banner)
+    @foreach($banners as $banner)
 
         @php
-            $bgImage = '';
-
-            // ✅ proper comment use karo
-             
-            if (!empty($banner->image)) {
-                $bgImage = Storage::disk('s3')->url($banner->image);
-            } else {
-                // $bgImage = asset('qrmenu/images/splash.gif'); // fallback
-            }
-            // $bgImage = asset('qrmenu/images/newlunch.gif');
-            
+            $image = !empty($banner->image) 
+                ? Storage::disk('s3')->url($banner->image) 
+                : '';
         @endphp
 
-        <div class="slide" style="
-            background:url('{{ $bgImage }}') no-repeat center;
-            background-size: cover;
-            width:100%;
-            height:100%;
-            position:absolute;
-            top:0;
-            left:0;
-            opacity: {{ $index == 0 ? '1' : '0' }};
-            transition: opacity 1s ease;
-        ">
+        <div class="swiper-slide">
+          <img src="{{ $image }}" alt="banner">
         </div>
 
     @endforeach
 
+  </div>
+
+  {{-- <div class="swiper-pagination"></div> --}}
 </div>
 
 @endif
-<script>
-    let slides = document.querySelectorAll('#bannerSlider .slide');
-    let current = 0;
-
-    if(slides.length > 1){
-
-        setInterval(() => {
-            slides[current].style.opacity = 0;
-
-            current = (current + 1) % slides.length;
-
-            slides[current].style.opacity = 1;
-        }, 3000); // 3 sec change
-
-    }
-</script>

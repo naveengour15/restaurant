@@ -1,4 +1,4 @@
-
+{{-- 
 @php
 $items = $data['items'] ?? collect();
 
@@ -8,7 +8,6 @@ $items = $data['items'] ?? collect();
 
     @if($items->count() >= 1)
 
-        {{-- Slider when more than 1 item --}}
         <div class="itembx">
             @foreach($items as $item)
                 <div class="itembx_box">
@@ -22,10 +21,10 @@ $items = $data['items'] ?? collect();
         </div>
         
     @else
-        {{-- No items found --}}
+    
         <div class="no-items-text" style="padding:20px; text-align:center; color:#888;">
             No items found
         </div>
     @endif
 
-</div>
+</div> --}}

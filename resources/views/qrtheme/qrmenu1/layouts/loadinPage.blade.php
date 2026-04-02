@@ -41,7 +41,7 @@
     </div>
 
 <div id="mainContent" style="display:none;">
-    {{-- 👉 your existing page content --}}
+ 
 </div>
 <script>
     let timeLeft = 2;
@@ -49,7 +49,7 @@
 
     const countdown = setInterval(() => {
         timeLeft--;
-        timerEl.innerText = timeLeft;
+        //timerEl.innerText = timeLeft;
 
         if (timeLeft <= 0) {
             clearInterval(countdown);

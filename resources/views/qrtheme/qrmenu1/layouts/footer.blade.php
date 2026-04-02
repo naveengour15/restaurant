@@ -8,6 +8,34 @@
     {{-- <script src="js/custom.js"></script> --}}
     <script src="{{ asset('qrmenu/js/custom.js') }}"></script>
 
+<script>
+  var swiper = new Swiper(".banner", {
+    loop: true,
+    autoHeight: true, // 🔥 free height
+    spaceBetween: 10,
+
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    },
+
+    pagination: {
+      el: ".swiper-pagination",
+      clickable: true,
+    },
+  });
+
+
+   var swiper = new Swiper(".productslider", {
+      slidesPerView: 2,
+      spaceBetween: 10,
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+    });
+</script>
+
     <!-- sidebar js start  -->
     <script>
         const menu = document.getElementById("menuBtn")
