@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('display');
             $table->enum('status',['active','inactive'])->default('inactive');
             $table->integer('order_number')->default(1); 
-            $table->enum('status', ['active', 'inactive'])->default('active');
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();            
