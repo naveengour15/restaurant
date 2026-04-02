@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use Illuminate\Http\Request;
 
 interface  InventoryStockRepositoryInterface
@@ -11,5 +10,4 @@ interface  InventoryStockRepositoryInterface
     public function outStockindex(Request $request);
     public function outStockstore(Request $request);
     public function statusUpdate(Request $request, $id); 
-
 }

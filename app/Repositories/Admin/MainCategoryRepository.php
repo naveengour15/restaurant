@@ -67,108 +67,6 @@ class MainCategoryRepository implements MainCategoryRepositoryInterface
         return $data;
     }
 
-     /* public function store(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required'
-        ]);
-
-        $response = array();
-        if ($validator->fails()) {
-            $valErrors = '';
-            foreach ($validator->messages()->getMessages() as $field_name => $messages)
-            {
-                foreach($messages AS $message) {
-                    $valErrors .= $message.', ';
-                }
-            }
-
-            $response['status']='error';
-            $response['msg']=rtrim($valErrors,', ');
-            return $response;
-        }
-
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-
-        $checkUnique = CrMainCategory::where(['name'=>$request['name'],'status'=>'active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
-
-        if(!empty($checkUnique)){
-            $response['status']='error';
-            $response['msg']='Category already exist';
-            return $response;
-        }
-
-        // Prepare data array
-        $data = [];
-        $data['name'] = $request->input('name');
-        $data['tenant_id'] = $tenantId;
-        $data['updated_by_id'] = $authUser->id;
-        $data['updated_by_name'] = $authUser->name;
-        $data['updated_by_role_id'] = $authUser->updated_by_role_id;
-        $data['start_time'] = $request->start_time ?? null;
-        $data[ 'end_time'] = $request->end_time ?? null;
-
-        if($request->hasFile('image'))
-        {
-            $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120'
-            ],[
-                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB'
-            ]);
-
-            if($validator->fails()){
-                $response['status'] = 'error';
-                $response['msg'] = $validator->errors()->first();
-                return $response;
-            }
-
-            $file = $request->file('image');
-            $destinationPath = public_path('main_category');
-            if(!file_exists($destinationPath)){
-                mkdir($destinationPath, 0755, true);
-            }
-            $extension = $file->getClientOriginalExtension();
-            $fileName = time().'.'.$extension;
-            $image_resize = Image::read($file->getRealPath());
-            $image_resize->save($destinationPath . '/' . $fileName);
-            $data['image'] = $fileName;
-        }
-
-        $category_id = CrMainCategory::create($data);
-
-        if (!$category_id) {
-            return [
-                'status' => 'error',
-                'msg' => 'Please try again'
-            ];
-        }
-
-        $request->merge([
-            'table_name' => 'main_category',
-            'table_id' => $category_id->id,
-            'action'     => 'Create',
-            'updated_by_id' => $authUser->id,
-            'updated_by_name' => $authUser->name,
-            'updated_by_role_id' => $authUser->updated_by_role_id,
-            'tenant_id'=> $tenantId
-        ]);
-
-        $this->actionLogRepository->storeActionLog($request);
-
-        if($category_id)
-        {
-            $response['status']='success';
-            $response['msg']='Category saved successfully';
-        }else{
-            $response['status']='error';
-            $response['msg']='Please try again';
-        }
-        return $response;
-    }*/
-
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -267,7 +165,6 @@ class MainCategoryRepository implements MainCategoryRepositoryInterface
 
         $request->merge([
             'table_name' => 'main_category',
-            // 'table_id' => $category_id->id,
             'table_id' => $category->id,
             'action' => 'Create',
             'updated_by_id' => $authUser->id,
@@ -310,119 +207,6 @@ class MainCategoryRepository implements MainCategoryRepositoryInterface
             ],
         ];
     }
-
-   /* public function update(Request $request, $id)
-    {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        $response = [];
-        if ($validator->fails()) {
-            $valErrors = '';
-            foreach ($validator->messages()->getMessages() as $field_name => $messages) {
-                foreach ($messages as $message) {
-                    $valErrors .= $message.', ';
-                }
-            }
-
-            $response['status'] = 'error';
-            $response['msg'] = rtrim($valErrors, ', ');
-
-            return $response;
-        }
-
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
-
-        $category = CrMainCategory::find($id);
-        if (empty($category)) {
-            $response['status'] = 'error';
-            $response['msg'] = 'Main Category not found';
-
-            return $response;
-        }
-
-        $checkUnique = CrMainCategory::where(['name' => $request['name'], 'status' => 'active'])->where('tenant_id', $tenantId)->whereNull('deleted_at')->first();
-
-        if (! empty($checkUnique) && $id != $checkUnique->id) {
-            $response['status'] = 'error';
-            $response['msg'] = 'Main Category already exist';
-
-            return $response;
-        }
-
-        $data = [];
-        $data['name'] = $request->input('name');
-        $data['status'] = $request->input('status');
-        $data['updated_by_id'] = $authUser->id;
-        $data['updated_by_name'] = $authUser->name;
-        $data['updated_by_role_id'] = $authUser->updated_by_role_id;
-        $data['tenant_id'] = $tenantId;
-        $data['start_time'] = $request->start_time ?? null;
-        $data['end_time'] = $request->end_time ?? null;
-
-        if ($request->hasFile('image')) {
-            $validator = Validator::make($request->all(), [
-                'image' => 'required|image|mimes:jpg,png,gif,jpeg|max:5120',
-            ], [
-                'image.mimes' => 'Images must have format (JPEG, PNG, JPG, GIF)',
-                'image.max' => 'Image size not greater than 5 MB',
-            ]);
-
-            if ($validator->fails()) {
-                $response['status'] = 'error';
-                $response['msg'] = $validator->errors()->first();
-
-                return $response;
-            }
-
-            $file = $request->file('image');
-            $destinationPath = public_path('main_category');
-            if (! file_exists($destinationPath)) {
-                mkdir($destinationPath, 0755, true);
-            }
-            $extension = $file->getClientOriginalExtension();
-            $fileName = time().'.'.$extension;
-            $image_resize = Image::read($file->getRealPath());
-            $image_resize->save($destinationPath.'/'.$fileName);
-            $data['image'] = $fileName;
-
-            if (! empty($category->image)) {
-                $oldImage = $destinationPath.'/'.$category->image;
-                if (file_exists($oldImage)) {
-                    @unlink($oldImage);
-                }
-            }
-        }
-
-        $update_data = $category->update($data);
-
-        if ($update_data) {
-            $request->merge([
-                'table_name' => 'main_category',
-                'table_id' => $id,
-                'action' => 'Update',
-                'updated_by_id' => $authUser->id,
-                'updated_by_name' => $authUser->name,
-                'updated_by_role_id' => $authUser->updated_by_role_id,
-                'tenant_id' => $tenantId,
-            ]);
-
-            // action log update
-            $this->actionLogRepository->storeActionLog($request);
-
-            $response['status'] = 'success';
-            $response['msg'] = 'Main Category updated successfully';
-        } else {
-            $response['status'] = 'error';
-            $response['msg'] = 'Please try again';
-        }
-
-        return $response;
-    }*/
 
     public function update(Request $request, $id)
     {
@@ -553,7 +337,6 @@ class MainCategoryRepository implements MainCategoryRepositoryInterface
 
     public function destroy(Request $request, $id)
     {
-
         $delete_data = CrMainCategory::destroy($id);
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
@@ -579,4 +362,6 @@ class MainCategoryRepository implements MainCategoryRepositoryInterface
             return back()->with('error', 'Please try again');
         }
     }
+
+    /**************************** END ****************************/ 
 }

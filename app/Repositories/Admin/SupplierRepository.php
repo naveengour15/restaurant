@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Validator;
 class SupplierRepository implements SupplierRepositoryInterface
 {
       
-
     public function index(Request $request)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
@@ -127,7 +126,7 @@ class SupplierRepository implements SupplierRepositoryInterface
     }
 
     
-        public function edit($id)
+    public function edit($id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -195,9 +194,7 @@ class SupplierRepository implements SupplierRepositoryInterface
         ];
     }
 
-  
-
-        public function destroy(Request $request, $id)
+    public function destroy(Request $request, $id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -210,8 +207,6 @@ class SupplierRepository implements SupplierRepositoryInterface
             ];
         }
 
-        //  detach all items (pivot delete)
-        // $supplier->items()->detach();
         CrSupplierItem::where('supplier_id',  $supplier->id)->delete();
 
         //  delete supplier
@@ -245,4 +240,6 @@ class SupplierRepository implements SupplierRepositoryInterface
             'msg' => 'Status Updated'
         ];
     }
+
+    /**************************** END ****************************/ 
 }

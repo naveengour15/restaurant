@@ -223,12 +223,6 @@ class CouponRepository implements CouponRepositoryInterface
         $startDate = $this->normalizeDate($request->start_date);
         $expiryDate = $this->normalizeDate($request->expiry_date);
 
-        // if($expiryDate < date('Y-m-d')){
-        //    $status = 'Expired';
-        // }else{
-        //    $status = $request->status;
-        // }
-
         $coupon->update([
             'coupon_code' => $request->coupon_code,
             'category_id' => $request->category_id,
@@ -236,7 +230,6 @@ class CouponRepository implements CouponRepositoryInterface
             'discount_amount' => $request->discount_amount,
             'start_date' => $startDate,
             'expiry_date' => $expiryDate,
-            // 'status' => $status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -314,31 +307,33 @@ class CouponRepository implements CouponRepositoryInterface
     }
 
     public function statusUpdate(Request $request, $id)
-{
-    $coupon = CrCoupon::find($id);
+    {
+        $coupon = CrCoupon::find($id);
 
-    if (!$coupon) {
+        if (!$coupon) {
+            return [
+                'status' => 'error',
+                'msg' => 'Coupon not found'
+            ];
+        }
+
+        // Agar expired hai to change allow nahi
+        if ($coupon->status === 'Expired') {
+            return [
+                'status' => 'error',
+                'msg' => 'Expired coupon cannot be updated'
+            ];
+        }
+
+        // Toggle Active <-> InActive
+        $coupon->status = $coupon->status === 'Active' ? 'InActive' : 'Active';
+        $coupon->save();
+
         return [
-            'status' => 'error',
-            'msg' => 'Coupon not found'
+            'status' => 'success',
+            'msg' => 'Status updated successfully'
         ];
     }
 
-    // Agar expired hai to change allow nahi
-    if ($coupon->status === 'Expired') {
-        return [
-            'status' => 'error',
-            'msg' => 'Expired coupon cannot be updated'
-        ];
-    }
-
-    // Toggle Active <-> InActive
-    $coupon->status = $coupon->status === 'Active' ? 'InActive' : 'Active';
-    $coupon->save();
-
-    return [
-        'status' => 'success',
-        'msg' => 'Status updated successfully'
-    ];
-}
+    /**************************** END ****************************/ 
 }
