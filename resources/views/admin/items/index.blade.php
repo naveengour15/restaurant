@@ -1388,6 +1388,7 @@
                     var $createSubCategory = $('#itemCreateSubCategory');
                     var $editCategory = $('#itemEditCategory');
                     var $editSubCategory = $('#itemEditSubCategory');
+                    var useAjaxSubmit = false;
 
                     autoHideAlert($('.content > .alert.alert-success, .content > .alert.alert-danger'));
 
@@ -1528,7 +1529,6 @@
                     });
 
                     $form.on('submit', function(e) {
-                        e.preventDefault();
                         $error.addClass('d-none').empty();
                         $success.addClass('d-none').empty();
                         $form.find('.is-invalid').removeClass('is-invalid');
@@ -1578,6 +1578,7 @@
                         );
                         if (!variationsUnique || !addonsUnique) {
                             showAjaxMessage('error', 'Please fix duplicate values before saving.');
+                            e.preventDefault();
                             return;
                         }
 
@@ -1587,6 +1588,12 @@
                             ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
                         );
 
+                        if (!useAjaxSubmit) {
+                            reenableFields(disabledAddonFields);
+                            return;
+                        }
+
+                        e.preventDefault();
                         var formData = new FormData(this);
                         reenableFields(disabledAddonFields);
 
@@ -1968,7 +1975,6 @@
                     });
 
                     $('#itemEditForm').on('submit', function(e) {
-                        e.preventDefault();
                         var $editForm = $(this);
                         $('#itemEditError').addClass('d-none').empty();
                         $('#itemEditSuccess').addClass('d-none').empty();
@@ -1996,6 +2002,7 @@
                         );
                         if (!editVariationsUnique || !editAddonsUnique) {
                             showAjaxMessage('error', 'Please fix duplicate values before saving.');
+                            e.preventDefault();
                             return;
                         }
 
@@ -2005,6 +2012,12 @@
                             ['input[name*="[name]"]', 'input[name*="[price]"]', 'input[name*="[offer_price]"]']
                         );
 
+                        if (!useAjaxSubmit) {
+                            reenableFields(disabledEditAddonFields);
+                            return;
+                        }
+
+                        e.preventDefault();
                         var formData = new FormData(this);
                         reenableFields(disabledEditAddonFields);
 
@@ -2336,4 +2349,3 @@
                 // });
             </script>
         @endpush
-
