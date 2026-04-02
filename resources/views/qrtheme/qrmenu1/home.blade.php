@@ -8,7 +8,7 @@
             <div class="overlay" id="overlay"></div>
             <div class="home01-content-box boxpaddingbottm">
                 <!-- HEADER -->
-                <div class="home01-header-box">
+                <div class="home01-header-box" style="margin-bottom: 20px;">
                     <div class="home01-title-info">
                         {{-- <div class="menu-icon">
                             <a href="#" id="menuBtn">
@@ -31,7 +31,7 @@
 
                          
                              <p style="    font-size: 25px; color: #000000; margin-bottom: 5px;
-    font-weight: bold;">  Welcome To, <br>{{ request()->tenant->name }}
+    font-weight: bold;">  <span>{{ request()->tenant->name }}</span>
                              </p>
 
                            
@@ -92,7 +92,7 @@
     max-width: 258px;
     margin: 5px auto;
 ">
-                                You are at <strong> {{ $tableNo }}</strong>
+                                Welcome! | <strong> {{ $tableNo }}</strong>
                             </p>
                 <div class="home01-search-box" style="text-align: center;">
                     @php
