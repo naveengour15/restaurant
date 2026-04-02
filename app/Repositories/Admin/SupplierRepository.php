@@ -4,6 +4,7 @@ namespace App\Repositories\Admin;
 
 use App\Models\CrSupplier;
 use App\Models\CrInventoryItem;
+use App\Models\CrSupplierItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -11,7 +12,6 @@ use Illuminate\Support\Facades\Validator;
 class SupplierRepository implements SupplierRepositoryInterface
 {
       
-
     public function index(Request $request)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
@@ -125,52 +125,27 @@ class SupplierRepository implements SupplierRepositoryInterface
         ];
     }
 
-    // EDIT
-    // public function edit($id)
-    // {
-    //     $tenantId = Auth::user()->tenant->id ?? null;
-
-    //     $supplier = CrSupplier::where('tenant_id', $tenantId)->find($id);
-
-    //     if (!$supplier) {
-    //         return [
-    //             'status' => 'error',
-    //             'msg' => 'Supplier not found'
-    //         ];
-    //     }
-
-    //     return [
-    //         'status' => 'success',
-    //       'data' => [
-    //     'id' => $supplier->id,
-    //     'name' => $supplier->name,
-    //     'contact_number' => $supplier->contact_number,
-    //     'address' => $supplier->address,
-    //     'items_supplied' => $supplier->items->pluck('id') // 🔥 IMPORTANT
-    //   ]
-    //     ];
-    // }
-
+    
     public function edit($id)
-{
-    $tenantId = Auth::user()->tenant->id ?? null;
+    {
+        $tenantId = Auth::user()->tenant->id ?? null;
 
-    $supplier = CrSupplier::with('items')
-        ->where('tenant_id', $tenantId)
-        ->find($id);
+        $supplier = CrSupplier::with('items')
+            ->where('tenant_id', $tenantId)
+            ->find($id);
 
-    if (!$supplier) {
+        if (!$supplier) {
+            return [
+                'status' => 'error',
+                'msg' => 'Supplier not found'
+            ];
+        }
+
         return [
-            'status' => 'error',
-            'msg' => 'Supplier not found'
+            'status' => 'success',
+            'data' => $supplier
         ];
     }
-
-    return [
-        'status' => 'success',
-        'data' => $supplier
-    ];
-}
 
     // UPDATE
     public function update(Request $request, $id)
@@ -219,7 +194,6 @@ class SupplierRepository implements SupplierRepositoryInterface
         ];
     }
 
-    // DELETE
     public function destroy(Request $request, $id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
@@ -233,6 +207,9 @@ class SupplierRepository implements SupplierRepositoryInterface
             ];
         }
 
+        CrSupplierItem::where('supplier_id',  $supplier->id)->delete();
+
+        //  delete supplier
         $supplier->delete();
 
         return [
@@ -263,4 +240,6 @@ class SupplierRepository implements SupplierRepositoryInterface
             'msg' => 'Status Updated'
         ];
     }
+
+    /**************************** END ****************************/ 
 }

@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\InventoryStockCtrl;
 use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\HomeSectionController;
 
 
 use App\Http\Middleware\TenantVerify;
@@ -254,7 +255,7 @@ Route::middleware(['web'])->group(function () {
       Route::post('floors/store', [FloorsController::class, 'store'])->name('floors.store');
       Route::post('floors/update/{id}', [FloorsController::class, 'update'])->name('floors.update');
       Route::post('floors/delete/{id}', [FloorsController::class, 'destroy'])->name('floors.destroy');
-      Route::get('admin/floors/show/{id}', [FloorController::class, 'show'])->name('floors.show');
+      Route::get('admin/floors/show/{id}', [FloorsController::class, 'show'])->name('floors.show');
 
       Route::get('/home-banners', [HomeBannerController::class, 'index'])->name('home_banners.index');
       Route::post('/home-banners/store', [HomeBannerController::class, 'store'])->name('home_banners.store');
@@ -311,6 +312,13 @@ Route::middleware(['web'])->group(function () {
     Route::post('purchase-order/delete/{id}', [PurchaseOrderController::class, 'destroy'])->name('purchase.destroy');
     Route::post('purchase-order/status/{id}', [PurchaseOrderController::class, 'statusUpdate'])->name('purchase.status.update');
         
+  // Home Sections Routes
+        Route::get('home-sections', [HomeSectionController::class, 'index'])->name('home-sections.index');
+        Route::get('home-sections/edit/{id}', [HomeSectionController::class, 'edit'])->name('home-sections.edit');
+        Route::post('home-sections/store', [HomeSectionController::class, 'store'])->name('home-sections.store');
+        Route::post('home-sections/update/{id}', [HomeSectionController::class, 'update'])->name('home-sections.update');
+        Route::post('home-sections/delete/{id}', [HomeSectionController::class, 'destroy'])->name('home-sections.destroy');
+        Route::post('home-sections/status/{id}', [HomeSectionController::class, 'statusUpdate'])->name('home-sections.status.update');
     });
   });
   

@@ -49,7 +49,8 @@ class HomeCtrl extends Controller
         if (!$tableId) {
             abort(400, 'Table ID missing');
         }
-
+        
+        $tableNo=$this->tableName($tableId,$tenantId);
         
 
         // ✅ tenant + table match check
@@ -79,7 +80,7 @@ class HomeCtrl extends Controller
         if ($request->ajax()) {
             $itemHtml = view(
                 'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
-                compact('data')
+                compact('data','tableNo')
             )->render();
 
             return response()->json(['itemHtml' => $itemHtml]);
@@ -88,7 +89,7 @@ class HomeCtrl extends Controller
         // Normal page load with filters
         return view(
             'qrtheme.' . $request->tenant->qr_theme . '.home',
-            compact('data')
+            compact('data','tableNo')
         );
     }
 

@@ -1,14 +1,11 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Laravel\Facades\Image;
 
 class SubCategoryRepository implements SubCategoryRepositoryInterface
 {
@@ -253,7 +250,6 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
 
     public function destroy(Request $request, $id)
     {
-
         $delete_data = CrSubCategory::destroy($id);
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
@@ -279,4 +275,6 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
             return back()->with('error', 'Please try again');
         }
     }
+
+    /**************************** END ****************************/ 
 }

@@ -1,9 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\TableReservationRepositoryInterface;
 
 class TableReservationController extends Controller
@@ -43,4 +41,6 @@ class TableReservationController extends Controller
         return $this->tableReservation->destroy($request,$id);
     }
 
+        
+    /**************************** END ****************************/
 }

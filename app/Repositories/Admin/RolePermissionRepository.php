@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrRolePermission;
 use App\Models\CrRole;
 use App\Models\CrStaffRole;
@@ -9,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-use Intervention\Image\Laravel\Facades\Image;
 
 class RolePermissionRepository implements RolePermissionRepositoryInterface
 {
@@ -245,13 +243,6 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
             ];
         }
 
-        // if ($role->permissions()->exists()) {
-        //     return [
-        //         'status' => 'error',
-        //         'message' => 'This role is assigned to staff. Please reassign staff before deleting the role.',
-        //     ];
-        // }
-
         DB::transaction(function () use ($tenantId, $role) {
             CrRolePermission::where('tenant_id', $tenantId)
                 ->where('role_id', $role->id)
@@ -328,6 +319,5 @@ class RolePermissionRepository implements RolePermissionRepositoryInterface
         return redirect()->back()->with('success', 'Staff Role created successfully');
     }
 
-   
-    
+    /**************************** END ****************************/ 
 }

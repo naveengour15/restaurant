@@ -66,7 +66,7 @@
 								@elseif((strtolower($tenant->latestBilling->plan_for) == "menu") )
 										@include('admin.layouts.components.menu')
 								@endif
-									<li><a href="{{ route('admin.logout') }}"> <i class="icon-log-out"></i> <span> Sign out</span></a></li>
+									<li><a class="text-danger" href="{{ route('admin.logout') }}"> <i class="icon-log-out text-danger"></i> <span> Sign out</span></a></li>
 									
 								</ul>
 							</div>

@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrCustomer;
 use App\Models\CrTable;
 use App\Models\CrTableReservation;
@@ -346,4 +345,6 @@ class TableReservationRepository implements TableReservationRepositoryInterface
             'msg' => 'Table reservation deleted successfully'
         ];
     }
+
+    /**************************** END ****************************/ 
 }

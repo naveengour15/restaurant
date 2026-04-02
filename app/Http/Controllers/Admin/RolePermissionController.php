@@ -3,8 +3,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\CrStaffRole;
-use Illuminate\Support\Facades\Auth;
 
 use App\Repositories\Admin\RolePermissionRepositoryInterface;
 
@@ -52,5 +50,6 @@ class RolePermissionController extends Controller
     {
         return $this->rolePermissionRepository->staffStore($request);
     }
-   
+
+    /**************************** END ****************************/
 }

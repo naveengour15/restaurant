@@ -1,9 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\StaffRepositoryInterface;
 
 class StaffController extends Controller
@@ -43,8 +41,9 @@ class StaffController extends Controller
     }
 
     public function statusUpdate(Request $request, $id)
-{
-    return $this->staffRepository->statusUpdate($request, $id);
-}
+    {
+        return $this->staffRepository->statusUpdate($request, $id);
+    }
    
+    /**************************** END ****************************/ 
 }

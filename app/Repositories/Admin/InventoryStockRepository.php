@@ -1,17 +1,12 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use App\Models\CrInventoryStock;
 use App\Models\CrSupplier;
 use App\Models\CrInventoryItem;
 use App\Models\Unit;
-
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
-
-use Illuminate\Support\Facades\Storage;
 
 class InventoryStockRepository implements InventoryStockRepositoryInterface
 {
@@ -92,35 +87,30 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
             'sort' => $sort,
         ];
 
-         $data['sort_label'] = ucfirst($sort);
-         $data['list'] = $collection->values();
-         $data['suppliers'] = $suppliers;
-         $data['inventoryItems'] = $inventoryItems;
-        
-         $data['filter_inventoryItems'] =  CrInventoryItem::get();
-      
+        $data['sort_label'] = ucfirst($sort);
+        $data['list'] = $collection->values();
+        $data['suppliers'] = $suppliers;
+        $data['inventoryItems'] = $inventoryItems;
+    
+        $data['filter_inventoryItems'] =  CrInventoryItem::get();
+    
 
-            $data['stock'] = CrInventoryStock::with(['supplier', 'item'])
-            ->where('tenant_id', $tenantId)
-            ->whereNull('deleted_at')
-            ->get();
+        $data['stock'] = CrInventoryStock::with(['supplier', 'item'])
+        ->where('tenant_id', $tenantId)
+        ->whereNull('deleted_at')
+        ->get();
 
-            
-
-           $data['units'] = Unit::select('id', 'name')->get();
-                     
-
-            return $data;
+        $data['units'] = Unit::select('id', 'name')->get();
+                    
+        return $data;
     }
 
 
      //  STORE
-     public function store(Request $request)
+    public function store(Request $request)
     {
-       
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
-
 
         CrInventoryStock::create([
             'tenant_id' => $tenantId,
@@ -144,9 +134,7 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
         ];
     }
 
-
-
-     public function outStockindex(Request $request)
+    public function outStockindex(Request $request)
     {
         $authUser = Auth::user();
         $tenant   = $authUser->tenant;
@@ -159,7 +147,6 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
             ->whereNull('deleted_at')
             ->get();
 
-            // echo"<pre>";print_r($suppliers);echo"</pre>";die;
         $inventoryItems = CrInventoryItem::where('tenant_id', $tenantId)
                     ->whereNull('deleted_at')
                     ->get();
@@ -204,30 +191,29 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
             'sort' => $sort,
         ];
 
-         $data['sort_label'] = ucfirst($sort);
-         $data['list'] = $collection->values();
-         $data['suppliers'] = $suppliers;
-         $data['inventoryItems'] = $inventoryItems;
-       
-         $data['filter_stock'] =  CrInventoryStock::where('tenant_id', $tenantId)
-            ->where('status', 'active')
-            ->get();
+        $data['sort_label'] = ucfirst($sort);
+        $data['list'] = $collection->values();
+        $data['suppliers'] = $suppliers;
+        $data['inventoryItems'] = $inventoryItems;
+    
+        $data['filter_stock'] =  CrInventoryStock::where('tenant_id', $tenantId)
+        ->where('status', 'active')
+        ->get();
 
-            $stock = CrInventoryStock::with(['supplier', 'item'])
+        $stock = CrInventoryStock::with(['supplier', 'item'])
             ->where('tenant_id', $tenantId)
             ->whereNull('deleted_at')
             ->get();
 
-            return $data;
+        return $data;
     }
 
 
-      public function outStockstore(Request $request)
+    public function outStockstore(Request $request)
     {
      
         $authUser = Auth::user();
         $tenantId = $authUser->tenant->id ?? null;
-
 
         CrInventoryStock::create([
             'tenant_id' => $tenantId,
@@ -248,7 +234,7 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
         ];
     }
 
-     public function statusUpdate(Request $request, $id)
+    public function statusUpdate(Request $request, $id)
     {
         $tenantId = Auth::user()->tenant->id ?? null;
 
@@ -261,7 +247,6 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
             ];
         }
 
-       
         $stock->status = ( $stock->status == 'active') ? 'inactive' : 'active';
         $stock->save();
 
@@ -271,5 +256,5 @@ class InventoryStockRepository implements InventoryStockRepositoryInterface
         ];
     }
 
-    /****************** END ****************/ 
+    /**************************** END ****************************/ 
 }

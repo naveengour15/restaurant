@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Repositories\Admin;
-
 use Illuminate\Http\Request;
 
 interface OrderRepositoryInterface
@@ -18,5 +17,4 @@ interface OrderRepositoryInterface
     public function exportEarningReport(Request $request); 
     public function exportSalesReport(Request $request); 
     public function exportCustomerReport(Request $request);
-
 }

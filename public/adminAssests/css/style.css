@@ -1360,9 +1360,10 @@ html[data-bs-theme=dark] #light-dark-mode .ti-moon::before {
   /* text-transform: uppercase; */
   font-weight: bold;
   color:#000;
-  /* background: #0000000b; */
+  background: #0000000b;
   padding: 5px 10px;
   border-radius: 5px;
+      margin-bottom: 7px;
 }
 .sidebar-twocol.sidebar .sidebar-right .sidebar-scroll ul li {
   margin-bottom: 8px;
