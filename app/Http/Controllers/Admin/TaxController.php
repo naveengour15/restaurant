@@ -1,9 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Repositories\Admin\TaxRepositoryInterface;
 
 class TaxController extends Controller
@@ -44,13 +42,6 @@ class TaxController extends Controller
         return $this->taxRepository->destroy($request,$id);
     }
 
-    public function getByItem(Request $request)
-    {
-        $response = $this->taxRepository->getByItem($request);
-        return response()->json($response);
-    }
-
-
     public function statusUpdate(Request $request, $id)
     {
         $details = $this->taxRepository->toggleStatus($id);
@@ -61,5 +52,6 @@ class TaxController extends Controller
 
         return back()->with('success', 'Status updated successfully');
     }
-
+        
+    /**************************** END ****************************/
 }

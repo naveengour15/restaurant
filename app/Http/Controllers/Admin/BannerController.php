@@ -1,10 +1,8 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\CrCategory;
 
 use App\Repositories\Admin\BannerRepositoryInterface;
 
@@ -17,7 +15,6 @@ class BannerController extends Controller
         $this->bannerRepository = $bannerRepository;
     }
 
-    
     public function index(Request $request)
     {
         $data = $this->bannerRepository->index($request);
@@ -39,8 +36,7 @@ class BannerController extends Controller
         return $this->bannerRepository->update($request, $id);
     }
 
-   
-     public function delete(Request $request,$id)
+    public function delete(Request $request,$id)
     {
         return $this->bannerRepository->delete($request,$id);
     }
@@ -50,11 +46,10 @@ class BannerController extends Controller
         return $this->bannerRepository->statusUpdate($request, $id);
     }
 
-   
-
-     public function getCategoryTime(Request $request, $id)
+    public function getCategoryTime(Request $request, $id)
     {
         return $this->bannerRepository->getCategoryTime($request, $id);
     }
   
+    /**************************** END ****************************/
 }

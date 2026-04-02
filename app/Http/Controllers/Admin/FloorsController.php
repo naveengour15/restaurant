@@ -1,6 +1,5 @@
 <?php
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Repositories\Admin\FloorsRepositoryInterface;
@@ -8,7 +7,7 @@ use App\Repositories\Admin\FloorsRepositoryInterface;
 class FloorsController extends Controller
 {
     
- protected $floorsRepository;
+    protected $floorsRepository;
  
     public function __construct(FloorsRepositoryInterface $floorsRepository)
     {
@@ -47,6 +46,5 @@ class FloorsController extends Controller
         return $this->floorsRepository->show($id);
     }
     
-
-   
+    /**************************** END ****************************/
 }

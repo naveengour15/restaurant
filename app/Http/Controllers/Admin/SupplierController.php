@@ -48,7 +48,9 @@ class SupplierController extends Controller
     public function statusUpdate(Request $request, $id)
     {
 
-            $this->supplierRepo->statusUpdate($request, $id);
-       return back();
+        $this->supplierRepo->statusUpdate($request, $id);
+        return back();
     }
+
+    /**************************** END ****************************/
 }

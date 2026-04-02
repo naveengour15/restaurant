@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Repositories\Admin\KitchenRepositoryInterface;
 use App\Models\PosCart;
 use App\Models\PosCartItemsDetail;
-use App\Models\PosOrder;
 use App\Models\PosSubCart;
 use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
@@ -285,7 +284,6 @@ class KitchenController extends Controller
                     'pos_cart_id' => $cart->id,
                     'pos_sub_cart_id' => $subCart->id,
 
-                    // 'table_id' => $cart->table_id,
                     'table_name' => $cart->table_no,
 
                     // 🔹 kitchen → user
@@ -468,8 +466,6 @@ class KitchenController extends Controller
     {
         try {
             $authUser = Auth::user();
-            // echo "<pre>";
-            // print_r($authUser);
 
             if (!$authUser) {
                 return response()->json([
@@ -492,7 +488,6 @@ class KitchenController extends Controller
 
             // 🔥 Get latest notification
             $notification = Notification::where('tenant_id', $tenantId)
-                // ->where('receiver_type', 'kitchen')
                 ->whereIn('receiver_type', ['kichen','pos'])
                 ->whereIn('notification_type', ['order_send','order_request','order_start','order_done'])
                 ->where('id', '>', $lastId)
@@ -564,4 +559,5 @@ class KitchenController extends Controller
         }
     }
     
+    /**************************** END ****************************/
 }

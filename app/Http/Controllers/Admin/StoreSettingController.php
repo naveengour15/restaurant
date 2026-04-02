@@ -43,7 +43,6 @@ class StoreSettingController extends Controller
 
         return response($options);
     }
-    
 
-
+    /**************************** END ****************************/
 }

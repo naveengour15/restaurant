@@ -50,4 +50,6 @@ class PurchaseOrderController extends Controller
         $this->repo->statusUpdate($request, $id);
        return back();
     }
+
+    /**************************** END ****************************/
 }

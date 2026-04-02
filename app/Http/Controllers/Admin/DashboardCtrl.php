@@ -1,20 +1,15 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 use App\Models\Tenant;
 use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use App\Models\CrItem;
 use App\Models\CrItemAddon;
-
 use App\Repositories\Admin\OrderRepositoryInterface;
-
 
 class DashboardCtrl extends Controller
 {
@@ -23,17 +18,12 @@ class DashboardCtrl extends Controller
     {
         $this->middleware('check.permission:Dashboard,view')->only(['index']);
         $this->orderRepository = $orderRepository;
- 
     }
 
-    
     public function index()
-    {
-        
-       $authUser = Auth::user();
-       $tenant = $authUser->tenant;
-
-
+    { 
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
         
         $data['totalProducts'] = 1000;
@@ -41,8 +31,6 @@ class DashboardCtrl extends Controller
 
         $startDate = now()->subDays(6)->startOfDay();
         $endDate = now()->endOfDay();
-
-   
 
         $data['startDate'] = $startDate->toDateString();
         $data['endDate'] = $endDate->toDateString();
@@ -61,7 +49,6 @@ class DashboardCtrl extends Controller
         return view('admin.dashboard.index', $data );
     }
 
-    
     public function updateOnlineStatus(Request $request)
     {
         if ($request->ajax()) {

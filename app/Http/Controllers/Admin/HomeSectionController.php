@@ -51,14 +51,15 @@ class HomeSectionController extends Controller
     }
 
     public function statusUpdate(Request $request, $id)
-{
-    $response = $this->homeSectionRepository->statusUpdate($id);
+    {
+        $response = $this->homeSectionRepository->statusUpdate($id);
 
-    if ($response['status'] == 'error') {
-        return back()->with('error', $response['msg']);
+        if ($response['status'] == 'error') {
+            return back()->with('error', $response['msg']);
+        }
+
+        return back()->with('success', $response['msg']);
     }
 
-    return back()->with('success', $response['msg']);
-}
-
+    /**************************** END ****************************/
 }
