@@ -27,7 +27,6 @@ class PlanCtrl extends Controller
     {
         $request->validate([
             'plan_name' => 'required|string|max:255',
-            'plan_type' => 'required|in:monthly,quarterly,yearly',
             'plan_for' => 'required|in:website,menu,pos,pos-normal',
             'monthly_plan_price' => 'required|numeric',
             'monthly_offer_price' => 'required|numeric',
@@ -43,7 +42,6 @@ class PlanCtrl extends Controller
 
         CrPlan::create([
             'plan_name' => $request->plan_name,
-            'plan_type' => $request->plan_type,
             'plan_for' => $request->plan_for,
             'monthly_plan_price' => $request->monthly_plan_price,
             'monthly_offer_price' => $request->monthly_offer_price,
@@ -73,7 +71,6 @@ class PlanCtrl extends Controller
     {
         $request->validate([
             'plan_name' => 'required|string|max:255',
-            'plan_type' => 'required|in:monthly,quarterly,yearly',
             'plan_for' => 'required|in:website,menu,pos,pos-normal',
             'monthly_plan_price' => 'required|numeric',
             'monthly_offer_price' => 'required|numeric',
@@ -83,15 +80,12 @@ class PlanCtrl extends Controller
             'annually_offer_price' => 'required|numeric',
             'sms' => 'nullable|integer|min:0',
             'email' => 'nullable|integer|min:0',
-           'whatsapp' => 'nullable|integer|min:0',
-
-            // 'plan_services'          => 'required|array',
+            'whatsapp' => 'nullable|integer|min:0'
         ]);
 
         $plan = CrPlan::findOrFail($id);
         $plan->update([
             'plan_name' => $request->plan_name,
-            'plan_type' => $request->plan_type,
             'plan_for' => $request->plan_for,
             'monthly_plan_price' => $request->monthly_plan_price,
             'monthly_offer_price' => $request->monthly_offer_price,
@@ -101,9 +95,7 @@ class PlanCtrl extends Controller
             'annually_offer_price' => $request->annually_offer_price,
             'sms' => $request->sms ?? 0,
             'email' => $request->email ?? 0,
-            'whatsapp' => $request->whatsapp ?? 0,
-            // 'plan_services'         => $request->plan_services,
-            // 'plan_amount'           => $request->monthly_plan_price, // fallback
+            'whatsapp' => $request->whatsapp ?? 0
         ]);
 
         return redirect()->route('superadmin.plan.index')->with('success', 'Plan updated successfully');

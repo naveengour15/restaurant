@@ -4,11 +4,6 @@
     <div class="container">
         <h2>Plans</h2>
         <a href="{{ route('superadmin.plan.create') }}" class="btn btn-primary mb-3">Add Plan</a>
-       
-
-
-
- 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
@@ -17,10 +12,11 @@
             <thead>
                 <tr>
                     <th>Plan Name</th>
-                    <th>Amount</th>
-                    <th>Type</th>
+                    <th>Monthly</th>
+                    <th>Quarterly</th>
+                    <th>Annually</th>
+                    <th>Services</th>
                     <th>For</th>
-                    {{-- <th>Services</th> --}}
                     <th>Action</th>
                 </tr>
             </thead>
@@ -28,37 +24,29 @@
                 @foreach ($plans as $plan)
                     <tr>
                         <td>{{ $plan->plan_name }}</td>
-                        {{-- <td>{{ $plan->plan_amount }}</td> --}}
- 
-                        <td>
+                        <td> 
                             Monthly - {{ $plan->monthly_plan_price }}
                             <br>
                             Monthly Offer Price - {{ $plan->monthly_offer_price }}
-                            <br>
-                             Quarterly - {{ $plan->quarterly_plan_price }}
+                        </td>
+                        <td>
+                            Quarterly - {{ $plan->quarterly_plan_price }}
                             <br>
                             Quarterly Offer Price - {{ $plan->quarterly_offer_price }}
-                            <br>
+                        </td>
+                        <td>
                             Annually - {{ $plan->annually_plan_price }}
                             <br>
                             Annually Offer Price - {{ $plan->annually_offer_price }}
-                            <br>
+                        </td>
+                        <td>
                             SMS - {{ $plan->sms }}
                             <br>
                             Email - {{ $plan->email }}
                             <br>
                             Whatsapp - {{ $plan->whatsapp }}
                         </td>
- 
-                        <td>{{ ucfirst($plan->plan_type) }}</td>
-                        <td>{{ ucfirst($plan->plan_for) }}</td>
-                        {{-- <td>
-                            <ul>
-                                @foreach ($plan->plan_services as $service)
-                                    <li>{{ $service }}</li>
-                                @endforeach
-                            </ul>
-                        </td> --}}
+                        <td>{{ $plan->plan_for }}</td>
                         <td>
                             <a href="{{ route('superadmin.plan.edit', $plan->id) }}" class="btn btn-sm btn-warning">Edit</a>
                             {{-- <form action="{{ route('superadmin.plan.destroy', $plan->id) }}" method="POST"
