@@ -12,6 +12,7 @@ class PlanAccessModuleSeeder extends Seeder
     {
         DB::table('plan_access_modules')->insert([
             [
+                'id' => 1,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -22,6 +23,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 2,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -32,6 +34,7 @@ class PlanAccessModuleSeeder extends Seeder
                  'updated_at' => null,
             ],
             [
+                'id' => 3,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -42,6 +45,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 4,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -52,6 +56,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 5,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -62,6 +67,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 6,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'menu',
@@ -72,6 +78,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 7,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -82,6 +89,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 8,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -92,6 +100,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 9,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -102,6 +111,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 10,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -112,6 +122,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 11,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -122,6 +133,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 12,
                'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -132,6 +144,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 13,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -142,6 +155,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 14,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -152,6 +166,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 15,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
@@ -162,6 +177,7 @@ class PlanAccessModuleSeeder extends Seeder
                 'updated_at' => null,
             ],
             [
+                'id' => 16,
                 'plan_id' => null,
                 'plan_name' => null,
                 'plan_for' => 'pos-normal',
