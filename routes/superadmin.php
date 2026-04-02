@@ -7,6 +7,7 @@ use App\Http\Controllers\SuperAdmin\WebEnquiryController;
 use App\Http\Controllers\SuperAdmin\UserCtrl;
 use App\Http\Controllers\SuperAdmin\PlanCtrl;
 use App\Http\Controllers\SuperAdmin\ThemeController;
+use App\Http\Controllers\SuperAdmin\ModuleController;
 use App\Http\Controllers\SuperAdmin\BillingController;
 
 
@@ -45,6 +46,7 @@ Route::middleware(['web'])->group(function () {
      Route::get('billing/create', [BillingController::class, 'createBilling'])->name('billing.create');
      Route::post('billing/store', [BillingController::class, 'storeBilling'])->name('billing.store');
 
-
+     Route::resource('module', ModuleController::class);
+     Route::post('module/status-update/{id}', [ModuleController::class, 'statusUpdate'])->name('module.status.update');
     });
 });

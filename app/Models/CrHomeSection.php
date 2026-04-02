@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class CrHomeSection extends Model
 {
      use HasFactory ;
-    protected $table = 'ecom_home_sections';
+    protected $table = 'cr_home_sections';
 
     protected $fillable = [
         'tenant_id',
