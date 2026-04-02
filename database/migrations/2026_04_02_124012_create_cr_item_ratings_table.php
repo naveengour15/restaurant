@@ -28,7 +28,6 @@ class CreateCrItemRatingsTable extends Migration
 
             // Foreign Keys
             $table->foreign('item_id')->references('id')->on('cr_items')->onDelete('cascade');
-            $table->foreign('order_rating_id')->references('id')->on('cr_order_rating')->onDelete('cascade');
         });
     }
 
