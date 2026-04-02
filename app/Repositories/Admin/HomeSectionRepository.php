@@ -25,11 +25,9 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
     $query = CrHomeSection::query()
         ->whereNull('deleted_at');
 
-<<<<<<< HEAD
     // 🔍 Filters
     if ($request->filled('title')) {
         $query->where('title', 'like', '%' . $request->title . '%');
-=======
         if ($request->filled('addon_name')) {
             $query->where('cr_item_addons.name', $request->addon_name);
         }
@@ -59,7 +57,6 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
         $data['sort_label'] = ucfirst($sort);
         return $data;
->>>>>>> bfd04d9ece48f856ea041c7be3bcb9ab1a22c49e
     }
 
     if ($request->filled('type')) {
