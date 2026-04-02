@@ -1175,6 +1175,7 @@ class HomeCtrl extends Controller
         // ✅ GET CART ITEM
         $cartItem = PosCartItemsDetail::where('cart_id', $cart->id)
             ->where('item_id', $request->item_id)
+            ->where('status', 'pending')
             ->where('variation_id', $request->variant_id)
             ->first();
 
