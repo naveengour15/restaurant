@@ -101,11 +101,11 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
 
   
 
-        public function store(Request $request)
+    public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'image' => 'required|image'
+            'image' => 'image'
         ]);
 
         if ($validator->fails()) {
@@ -143,25 +143,48 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
         $data['status'] = 'active';
 
         // Image Upload
+        // if ($request->hasFile('image')) {
+        //     $file = $request->file('image');
+
+        //     $imageName = uniqid().'.webp';
+
+        //     $img = Image::read($file);
+        //     $img->resize(300, 200, function ($constraint) {
+        //         $constraint->aspectRatio();
+        //     });
+
+        //     $img->toWebp(90);
+
+        //     $path = "chalorestaurant/banners/".$imageName;
+
+        //     Storage::disk('s3')->put($path, (string) $img->encode(), [
+        //         'visibility' => 'public',
+        //         'ContentType' => 'image/webp',
+        //     ]);
+
+        //     $data['image'] = $path;
+        // }
         if ($request->hasFile('image')) {
             $file = $request->file('image');
 
-            $imageName = uniqid().'.webp';
+            // Generate a unique file name with the original extension
+            $imageName = uniqid() . '.' . $file->getClientOriginalExtension();
 
-            $img = Image::read($file);
-            $img->resize(300, 200, function ($constraint) {
-                $constraint->aspectRatio();
-            });
+            // Define path where the file will be stored
+            $path = "chalorestaurant/banners/" . $imageName;
 
-            $img->toWebp(90);
+            // Upload the file to S3 as-is
+            Storage::disk('s3')->putFileAs(
+                'chalorestaurant/banners',
+                $file,
+                $imageName,
+                [
+                    'visibility' => 'public',
+                    'ContentType' => $file->getMimeType(),
+                ]
+            );
 
-            $path = "chalorestaurant/banners/".$imageName;
-
-            Storage::disk('s3')->put($path, (string) $img->encode(), [
-                'visibility' => 'public',
-                'ContentType' => 'image/webp',
-            ]);
-
+            // Save the path to the database
             $data['image'] = $path;
         }
 

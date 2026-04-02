@@ -125,9 +125,8 @@ class ActionLogRepository implements ActionLogRepositoryInterface
             throw $e;
         }
     }
-<<<<<<< HEAD
 
-        public function storeHomeSectionActionLog(Request $request): ActionLog
+    public function storeHomeSectionActionLog(Request $request): ActionLog
     {
         DB::beginTransaction();
 
@@ -165,8 +164,6 @@ class ActionLogRepository implements ActionLogRepositoryInterface
             throw $e;
         }
     }
-=======
     /**************************** END ****************************/ 
->>>>>>> bfd04d9ece48f856ea041c7be3bcb9ab1a22c49e
 }
    
