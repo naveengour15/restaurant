@@ -215,7 +215,19 @@
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
 
-
+{{-- <a href="" style="       width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #000;
+    border-radius: 50%;
+    position: relative;" class="search_icon">
+<svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="9" cy="9" r="7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle>
+  <line x1="14.5" y1="14.5" x2="19" y2="19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></line>
+</svg>
+</a> --}}
 
 <!-- ++++++++++++ home cart section start +++++++++++++ -->
 

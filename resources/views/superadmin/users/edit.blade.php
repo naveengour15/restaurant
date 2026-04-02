@@ -594,6 +594,8 @@
                                                         {{ old('qr_theme', $tenant->qr_theme ?? '') == $labelName ? 'selected' : '' }}>
                                                         {{ ucfirst($labelName) }}
                                                     </option>
+
+                                                    
                                                 @endforeach      
                                             </select>
                                         </div>
