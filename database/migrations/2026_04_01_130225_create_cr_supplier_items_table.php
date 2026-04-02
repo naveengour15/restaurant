@@ -18,7 +18,8 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->integer('updated_by_role_id')->nullable();
-            $table->timestamps();
+            $table->timestamps(); 
+            $table->softDeletes();
         });
     }
 

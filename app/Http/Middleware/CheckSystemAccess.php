@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use App\Models\Billing;
+use App\Models\PlanAccessModule;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 
@@ -25,12 +26,6 @@ class CheckSystemAccess
 
         //plan expiry date check
         $currentController = class_basename($request->route()->getController());
-         $module = Str::replaceLast('Controller', '', $currentController);
-
-     $module = Str::replaceLast('Controller', '', $currentController);
-        $module = Str::replaceLast('Ctrl', '', $module);
-
-        print_r($module);die;
 
 
        if (!$billing || $billing->plan_end_date < Carbon::today()) {
@@ -42,25 +37,22 @@ class CheckSystemAccess
             return redirect()->route('admin.login')->withErrors(['credential_error' => 'Your plan has expired or you have no any plan']);
         }
 
+
+        $allowedControllers = PlanAccessModule::where('plan_for', $billing->plan_for)
+                                ->where('status', 'active')
+                                ->orderBy('id', 'asc')
+                                ->pluck('controller')
+                                ->push('AuthController')
+                                ->unique()
+                                ->values()
+                                ->toArray();
+
         if ($billing->plan_for=='pos') 
         {
             return $next($request);
         }
 
         elseif ($billing->plan_for=='pos-normal') {
-            $allowedControllers = [
-                'AuthController',
-                'DashboardCtrl',
-                'CategoryController',
-                'SubCategoryController',
-                'ItemController',
-                'ReportController',
-                'OrderController',
-                'KitchenController',
-                'StoreSettingController',
-                'CustomerController'
-            ];
-
             if (in_array($currentController, $allowedControllers)) {
                 return $next($request);
             }else{
@@ -69,16 +61,6 @@ class CheckSystemAccess
 
         }elseif($billing->plan_for=='menu') {
             $currentController = class_basename($request->route()->getController());
-            $allowedControllers = [
-                'AuthController',
-                'DashboardCtrl',
-                'CategoryController',
-                'SubCategoryController',
-                'ItemController',
-                'ItemAddonController',
-                'StoreSettingController'
-            ];
-
             if (in_array($currentController, $allowedControllers)) {
                 return $next($request);
             }else{

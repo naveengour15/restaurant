@@ -5,7 +5,7 @@
     // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
 @endphp
 
-<div>
+<div style="width:100%;">
 
     <div class="food-card">
 

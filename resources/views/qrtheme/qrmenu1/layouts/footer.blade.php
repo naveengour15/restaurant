@@ -8,37 +8,70 @@
     {{-- <script src="js/custom.js"></script> --}}
     <script src="{{ asset('qrmenu/js/custom.js') }}"></script>
 
-    <!-- sidebar js start  -->
+<script>
+  var swiper = new Swiper(".banner", {
+    loop: true,
+    autoHeight: true, // 🔥 free height
+    spaceBetween: 10,
+
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    },
+
+    pagination: {
+      el: ".swiper-pagination",
+      clickable: true,
+    },
+  });
+
+
+   var swiper = new Swiper(".productslider", {
+      slidesPerView: 2,
+      spaceBetween: 10,
+       autoplay: {
+        delay: 2500,
+        disableOnInteraction: false,
+      },
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true,
+      },
+    });
+</script>
+
+
+
     <script>
-        const menu = document.getElementById("menuBtn")
-        const sidebar = document.getElementById("sidebar")
-        const overlay = document.getElementById("overlay")
-        const closeBtn = document.getElementById("closeBtn")
+        const openBtn = document.getElementById('openSearch');
+        const closeBtn = document.getElementById('closeSearch');
+        const overlay = document.getElementById('overlay');
+        const searchInput = document.getElementById('searchInput');
+        const resultsArea = document.getElementById('resultsArea');
 
-        menu.onclick = () => {
+      
+        // Open Function
+        openBtn.addEventListener('click', () => {
+            overlay.classList.add('active');
+            setTimeout(() => {
+                searchInput.focus();
+            }, 500); // Wait for animation
+        });
 
-            sidebar.style.left = "0"
-            overlay.style.opacity = "1"
-            overlay.style.visibility = "visible"
+        // Close Function
+        closeBtn.addEventListener('click', () => {
+            overlay.classList.remove('active');
+            searchInput.value = '';
+            resultsArea.innerHTML = ''; // Clear results
+        });
 
-        }
-
-        closeBtn.onclick = () => {
-
-            sidebar.style.left = "-260px"
-            overlay.style.opacity = "0"
-            overlay.style.visibility = "hidden"
-
-        }
-
-        overlay.onclick = () => {
-
-            sidebar.style.left = "-260px"
-            overlay.style.opacity = "0"
-            overlay.style.visibility = "hidden"
-
-        }
+      
+        // Close on Escape Key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeBtn.click();
+        });
     </script>
+
 
     <!-- add button js  -->
     <script>

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Intervention\Image\Laravel\Facades\Image;
 use App\Models\CrCategory;
 use App\Models\CrItem;
+use App\Models\CrHomeSection;
 use App\Models\CrTable;
 use App\Models\CrCustomer;
 use App\Models\PosOrder;
@@ -107,6 +108,48 @@ class QrRepository implements QrRepositoryInterface
             'q' => $search,
             'food_type' => $foodType,
         ];
+
+
+
+        // ************home section dyanamic***********
+        // ✅ Home Sections (Dynamic)
+        $sections = CrHomeSection::where('tenant_id', $tenantId)
+            ->where('status', 'active')
+            ->orderBy('order_number', 'asc')
+            ->get();
+
+        $data['home_sections'] = [];
+
+        foreach ($sections as $section) {
+
+            $sectionItemsQuery = CrItem::with('category','variations')
+                ->where('tenant_id', $tenantId)
+                ->whereNull('deleted_at')
+                ->where('status', 'Active')
+                ->where('home_section_id', $section->id);
+
+            // ✅ SAME FILTER APPLY (important)
+            if ($request->filled('category') && $request->category != 'all') {
+                $sectionItemsQuery->where('category_id', $request->category);
+            }
+
+            if ($search !== '') {
+                $sectionItemsQuery->where('item_name', 'like', '%' . $search . '%');
+            }
+
+            $sectionItemsQuery->where('food_type', $foodType);
+
+            $sectionItems = $sectionItemsQuery->get();
+
+            // ✅ only push if data exist
+            if ($sectionItems->count() > 0) {
+                $data['home_sections'][] = [
+                    'id' => $section->id,
+                    'title' => $section->title,
+                    'items' => $sectionItems
+                ];
+            }
+        }
 
       
         return $data;

@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('plan_access_modules', function (Blueprint $table) {
             $table->id();
-            $table->string('module_name');
+            $table->string('plan_id')->nullable();
+            $table->string('plan_name')->nullable();
+            $table->string('module_name')->nullable();
+            $table->string('plan_for')->nullable();
+            $table->string('controller')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->unsignedBigInteger('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();

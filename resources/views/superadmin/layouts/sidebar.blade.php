@@ -79,6 +79,14 @@
                             <span class="nk-menu-text">Theme</span>
                         </a>
                     </li>
+
+                        <li class="nk-menu-item">
+                            <a href="{{ route('superadmin.module.index') }}" class="nk-menu-link">
+                                <span class="nk-menu-icon"><em class="icon ni ni-grid-fill"></em></span>
+                                <span class="nk-menu-text">Module</span>
+                            </a>
+                        </li>
+
                 </ul>
                 <!-- .nk-menu -->
             </div>

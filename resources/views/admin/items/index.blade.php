@@ -96,9 +96,9 @@
                                             @endphp
 
                                             @foreach($variationsDetails as $variations)
-                                                <div>
-                                                    {{ $variations->size }} | Price: ₹{{ $variations->price }} | Offer Price: ₹{{ $variations->offer_price }}<br>
-                                                </div>
+                                                <p style="margin-bottom: 2px;">
+                                                     {{ $variations->size }}:-  <del style="color:#a2a2a2; margin-right: 5px;">₹{{ $variations->price }}</del>  ₹{{ $variations->offer_price }}
+                                                </p>
                                             @endforeach
                                         </th>
                                         <th> 
@@ -107,10 +107,11 @@
                                             @endphp
 
                                             @foreach($item->addons as $value)
-                                                <div>
-                                                    {{ $value->name }} | Price: ₹{{ $value->price }} | Offer Price: ₹{{ $value->offer_price }}<br>
-                                                </div>
+                                                <p  style="margin-bottom: 2px;">
+                                                    {{ $value->name }} :-  <del style="color:#a2a2a2; margin-right: 5px;"> ₹{{ $value->price }}</del>   Offer Price: ₹{{ $value->offer_price }}
+                                                </p>
                                             @endforeach
+                                            
                                         </th>
                                         <td>{{$item->cooking_time}} Min</td>
                                       
