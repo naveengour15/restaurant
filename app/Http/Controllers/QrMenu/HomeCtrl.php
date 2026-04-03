@@ -1453,7 +1453,8 @@ public function downloadCartPrint(Request $request, $id)
         'total' => $total
     ]);
     
-    return $pdf->download('cart-bill.pdf');
+    // return $pdf->download('cart-bill.pdf');
+    return $pdf->download('cart-bill-' . now()->format('Ymd_His') . '.pdf');
 }
   
 }
