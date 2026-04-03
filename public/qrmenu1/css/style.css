@@ -8,7 +8,7 @@
     --black: #000000;
     --gray: #475569;
     --cardbg: #ffffff66;
-    --bodybg: #e0cfc5;
+    --bodybg: #ffffff;
 }
 
 /* ++++++++++++++++ common css start ++++++++++++ */
@@ -358,6 +358,7 @@ padding: 15px 18px 30px 18px;
     background: var(--cardbg);
     border-radius: 20px;
     overflow: hidden;
+    box-shadow: 2px 4px 7px #66666640;
     /* border: 1px solid var(--primary); */
 }
 .food-img{
@@ -1411,7 +1412,7 @@ width: 100%;
 .alltitle{
     display: flex;
     justify-content: space-between;
-    padding: 10px 0;
+    padding: 5px 0;
     font-weight: 500;
     /* background: #e0cfc5; */
     /* box-shadow: 0px -6px 11px #00000012; */

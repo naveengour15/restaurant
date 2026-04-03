@@ -254,16 +254,33 @@
             document.querySelectorAll('.productslider').forEach((el) => {
 
                 let swiper = new Swiper(el, {
-                    slidesPerView: 2,   // ✅ always 2
-                    spaceBetween: 10,
-                    loop: false,
+                    // slidesPerView: 2,   // ✅ always 2
+                    // spaceBetween: 10,
+                    // loop: false,
 
-                    // ❌ pagination optional (safe)
-                    pagination: {
-                        el: el.querySelector('.swiper-pagination'),
-                        clickable: true,
-                    },
+                    // // ❌ pagination optional (safe)
+                    // pagination: {
+                    //     el: el.querySelector('.swiper-pagination'),
+                    //     clickable: true,
+                    // },
+slidesPerView: 2,
+            spaceBetween: 10,
+            loop: true, // ✅ loop ON karo smooth infinite scroll ke liye
 
+            speed: 2000, // ✅ smooth slow transition
+
+            autoplay: {
+                delay: 0, // ✅ continuous scroll (important)
+                disableOnInteraction: false,
+            },
+
+            freeMode: true, // ✅ smooth flowing effect
+            freeModeMomentum: false,
+
+            pagination: {
+                el: el.querySelector('.swiper-pagination'),
+                clickable: true,
+            },
                     
 
                 });
