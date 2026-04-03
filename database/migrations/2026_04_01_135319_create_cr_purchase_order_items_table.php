@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('cr_purchase_order_items', function (Blueprint $table) {
-              $table->id();
+            $table->id();
 
+            $table->unsignedBigInteger('tenant_id')->nullable();
             $table->unsignedBigInteger('purchase_order_id');
             $table->unsignedBigInteger('item_id');
 
