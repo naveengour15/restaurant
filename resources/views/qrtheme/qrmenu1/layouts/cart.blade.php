@@ -819,10 +819,10 @@ function loadCartQtyOnly() {
     $(document).ready(function(){
 
         // OPEN SIDEBAR
-        $(document).on('click', '.orderviewbtn', function(){
-            $('#billSection').addClass('active');
-            $('body').append('<div class="sidebar-overlay active"></div>');
-        });
+        // $(document).on('click', '.orderviewbtn', function(){
+        //     $('#billSection').addClass('active');
+        //     $('body').append('<div class="sidebar-overlay active"></div>');
+        // });
 
         // CLOSE SIDEBAR
         $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
