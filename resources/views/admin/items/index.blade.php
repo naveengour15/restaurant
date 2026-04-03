@@ -21,20 +21,12 @@
                     </h3>
                 </div>
                 <div class="gap-2 d-flex align-items-center flex-wrap">
-                    {{-- <div class="input-group input-group-flat w-auto">
-                        <input type="text" id="itemSearchInput" class="form-control" placeholder="Search">
-                        <span class="input-group-text">
-                            <i class="icon-search text-dark"></i>
-                        </span>
-                    </div> --}}
                     <a href="#" class="btn btn-primary d-inline-flex align-items-center" data-bs-toggle="modal"
                         data-bs-target="#add_item"><i class="icon-circle-plus me-1"></i>Add New</a>
                 </div>
             </div>
             <!-- End Page Header -->
             
-
-
   <!-- table start -->
                     <div class="table-responsive table-nowrap">
                             <table class="table mb-0 border datatable">
@@ -42,13 +34,11 @@
                                     <tr>
                                         <th>Photo</th>
                                         <th>Item Name</th>
-                                        {{-- <th>Price</th> --}}
                                         <th>Category</th>
                                         <th>Sub Category</th>
                                         <th>Food Type</th>
                                         <th>Variations</th>
                                         <th>Addons</th>
-                                        {{-- <th>Tax</th> --}}
                                         <th>Cooking Time</th>
                                         <th>Status</th>
                                         <th>Actions</th>
@@ -72,17 +62,6 @@
                                         </div>
                                         </td>
                                         <td>{{ $item->item_name }}</td>
-                                        {{-- <td>
-                                        @php
-                                            $firstVariation = $item->variations->first() ?? null;
-                                            $displayPrice = $item->price;
-                                            if ($firstVariation) {
-                                                $displayPrice = ($firstVariation->offer_price > 0)
-                                                    ? $firstVariation->offer_price
-                                                    : $firstVariation->price;
-                                            }
-                                        @endphp
-                                            &#8377; {{ $displayPrice }}</td> --}}
                                         <td>{{$item->category_name}}</td>
                                         <td>{{$item->sub_category_name}}</td>
                                         <td>
@@ -151,141 +130,16 @@
                                        <a href="#" class="dropdown-item js-delete-item btn btn-icon btn-sm btn-white rounded-circle me-2"
                                                 data-id="{{ $item->id }}" data-bs-toggle="modal"
                                                 data-bs-target="#delete_item"><i class="icon-trash-2 text-danger"></i></a>
-                                       
-                                        {{-- <a href="#"
-                                                class="dropdown-item js-hide-item {{ ($item->status ?? 'Active') === 'InActive' ? 'd-none' : '' }}"
-                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
-                                                data-bs-toggle="modal" data-bs-target="#hide_item"><i
-                                                    class="icon-eye-off me-2"></i>Hide Item</a>
-                                       <a href="#"
-                                                class="dropdown-item js-show-item {{ ($item->status ?? 'Active') === 'InActive' ? '' : 'd-none' }}"
-                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
-                                                data-bs-toggle="modal" data-bs-target="#show_item"><i
-                                                    class="icon-eye me-2"></i>Show Item</a> --}}
                                         </td>
                                         </tr>
                                 @empty
-                                <tr>
-                                            <td colspan="10" class="text-center">No items found.</td>
-                                        </tr>
-                
-                @endforelse             
+                                  @endforelse             
                                     
                                    
                                 </tbody>
                             </table>
                         </div>
                         <!-- table end -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            <!-- Row start -->
-            {{-- <div class="row" id="itemsGrid">
-                @forelse ($items as $item)
-                    <div
-                        class="col-lg-3 col-md-4 col-sm-6 {{ ($item->status ?? 'Active') === 'InActive' ? 'opacity-50' : '' }}">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="food-items">
-                                    <a href="#" class="js-view-item" data-id="{{ $item->id }}"
-                                        data-bs-toggle="modal" data-bs-target="#items_details">
-                                        @if ($item->image)
-                                           
-                                            <img src="{{ Storage::disk('s3')->url($item->image) }}" alt="item"
-                                                class="img-fluid mb-3 w-100 rounded">
-                                        @else
-                                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="item"
-                                                class="img-fluid mb-3 w-100 rounded">
-                                        @endif
-                                    </a>
-                                    <a class="food-items-menu" href="#" data-bs-toggle="dropdown">
-                                        <i class="icon-ellipsis-vertical"></i>
-                                    </a>
-                                    <ul class="dropdown-menu dropdown-menu-split">
-                                        <li><a href="#" class="dropdown-item js-view-item"
-                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
-                                                data-bs-target="#items_details"><i class="icon-eye me-2"></i>View
-                                                Details</a></li>
-                                        <li><a href="#" class="dropdown-item js-edit-item"
-                                                data-id="{{ $item->id }}" data-name="{{ $item->item_name }}"
-                                                data-price="{{ $item->price }}" data-net="{{ $item->offer_price }}"
-                                                data-category="{{ $item->category_id }}" data-sub-category="{{ $item->sub_category_id }}" data-status="{{ $item->status }}"
-                                                data-food-type="{{ $item->food_type }}"
-                                                data-image="{{ $item->image ? asset($item->image) : asset('assets/img/items/food-01.jpg') }}"
-                                                data-description="{{ $item->description }}" data-bs-toggle="modal"
-                                                data-bs-target="#edit_item"><i class="icon-pencil-line me-2"></i>Edit
-                                                Item</a></li>
-                                        <li><a href="#" class="dropdown-item js-delete-item"
-                                                data-id="{{ $item->id }}" data-bs-toggle="modal"
-                                                data-bs-target="#delete_item"><i class="icon-trash-2 me-2"></i>Delete</a>
-                                        </li>
-                                        <li><a href="#"
-                                                class="dropdown-item js-hide-item {{ ($item->status ?? 'Active') === 'InActive' ? 'd-none' : '' }}"
-                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
-                                                data-bs-toggle="modal" data-bs-target="#hide_item"><i
-                                                    class="icon-eye-off me-2"></i>Hide Item</a></li>
-                                        <li><a href="#"
-                                                class="dropdown-item js-show-item {{ ($item->status ?? 'Active') === 'InActive' ? '' : 'd-none' }}"
-                                                data-id="{{ $item->id }}" data-status="{{ $item->status }}"
-                                                data-bs-toggle="modal" data-bs-target="#show_item"><i
-                                                    class="icon-eye me-2"></i>Show Item</a></li>
-                                    </ul>
-                                </div>
-                                <h6 class="fs-14 fw-semibold">{{ $item->item_name }}</h6>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    @php
-                                        $firstVariation = $item->variations->first() ?? null;
-                                        $displayPrice = $item->price;
-                                        if ($firstVariation) {
-                                            $displayPrice = ($firstVariation->offer_price > 0)
-                                                ? $firstVariation->offer_price
-                                                : $firstVariation->price;
-                                        }
-                                    @endphp
-                                    <p class="mb-0">&#8377; {{ $displayPrice }}</p>
-                                    <div>
-                                        <span class="d-flex align-items-center">
-                                            <i
-                                                class="icon-square-dot {{ ($item->food_type ?? 'Veg') === 'Non-Veg' ? 'text-danger' : 'text-success' }} me-1"></i>{{ $item->food_type ?? 'Veg' }}
-                                        </span>
-                                        <?php /* <span class="badge ms-2 {{ ($item->status ?? 'Active') === 'Active' ? 'badge-soft-success' : 'badge-soft-danger' }}" data-item-status>
-                                                {{ $item->status ?? 'Active' }}
-                                            </span> */
-                                        ?>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-12">
-                        <div class="alert alert-light border">No items found.</div>
-                    </div>
-                @endforelse
-            </div> --}}
 
             <!-- Items Details -->
             <div class="modal fade" id="items_details">
@@ -391,21 +245,6 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    {{-- <div class="col-lg-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Price<span class="text-danger"> *</span></label>
-                                            <input type="number" step="0.01" name="price" class="form-control"
-                                                required>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Offer Price<span class="text-danger">
-                                                    *</span></label>
-                                            <input type="number" step="0.01" name="offer_price" class="form-control"
-                                                required>
-                                        </div>
-                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
@@ -714,21 +553,6 @@
                                             <span>Add Minimum 200 Characters</span>
                                         </div>
                                     </div>
-                                    {{-- <div class="col-lg-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Price<span class="text-danger"> *</span></label>
-                                            <input type="number" step="0.01" id="itemEditPrice" name="price"
-                                                class="form-control" value="" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Offer Price<span class="text-danger">
-                                                    *</span></label>
-                                            <input type="number" step="0.01" id="itemEditNetPrice"
-                                                name="offer_price" class="form-control" value="" required>
-                                        </div>
-                                    </div> --}}
                                     <div class="col-lg-6">
                                         <div class="mb-3">
                                             <label class="form-label">
@@ -960,7 +784,6 @@
                 </div>
             </div>
             <!-- End Modal  -->
-
             <!-- End Modal  -->
 
             <!-- Start Modal  -->
@@ -2096,26 +1919,32 @@
                                 'X-CSRF-TOKEN': csrfToken,
                                 'Accept': 'application/json'
                             },
-                            success: function(data) {
+                           success: function(data) {
+
                                 var displayPrice = data.price;
+
                                 if (data.variations && data.variations.length) {
                                     var firstVariation = data.variations[0] || {};
                                     var offerPrice = parseFloat(firstVariation.offer_price);
                                     var basePrice = parseFloat(firstVariation.price);
+
                                     if (!isNaN(offerPrice) && offerPrice > 0) {
                                         displayPrice = offerPrice;
                                     } else if (!isNaN(basePrice)) {
                                         displayPrice = basePrice;
                                     }
                                 }
-                                var $card = $grid.find('.js-delete-item[data-id=\"' + data.id + '\"]')
-                                    .closest('.col-lg-3');
-                                $card.remove();
-                                deleteItemId = null;
-                                $('#deleteItemId').val('');
+
+                                // Close modal
                                 $('#delete_item').modal('hide');
-                                $('#itemDeleteSuccess').addClass('d-none').empty();
+
+                                // Optional: show message before reload
                                 showAjaxMessage('success', 'Item deleted successfully.');
+
+                                // Reload page after short delay
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 800); // delay for better UX
                             },
                             error: function(xhr) {
                                 var message = 'Unable to delete item.';
@@ -2232,16 +2061,5 @@
                         });
                     });
                 });
-                // flatpickr("#cooking_time", {
-                //     enableTime: true,
-                //     noCalendar: true,
-                //     dateFormat: "H:i",
-                // });
-
-                // flatpickr("#itemEditCookingTime", {
-                //     enableTime: true,
-                //     noCalendar: true,
-                //     dateFormat: "H:i",
-                // });
             </script>
         @endpush

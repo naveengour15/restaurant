@@ -193,7 +193,7 @@
 
         <div class="home01-price-box">
 
-            @if ($cart)
+            @if ($cartQty>=1)
                 <div class="price-row total">
                     <span id="cartTotalQty">
                          Total ({{ $cartQty ?? 0 }} items)
@@ -205,9 +205,12 @@
             @endif
 
         </div>
-
+  
        <div class="home01-checkout-btn">
+        @if ($cartQty>=1)
             <button class="checkout-btn sendToKitchen">Order Now</button>
+        @endif
         </div>
+        
     </div>
 </div>
