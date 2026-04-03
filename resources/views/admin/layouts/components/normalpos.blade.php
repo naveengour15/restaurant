@@ -39,4 +39,9 @@
 	<li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store Settings</span></a></li>
 	@endif
 @endif
+<li>
+	<a href="{{ route('admin.billing.billing-history') }}"
+		class="{{ request()->routeIs('admin.billing.billing-history') ? 'active' : '' }}"><i
+		class="icon-users"></i><span>Billing History</span></a>
+</li>
 

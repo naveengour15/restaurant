@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Models\Billing;
 use App\Models\PlanAccessModule;
 use Carbon\Carbon;
-use Illuminate\Support\Str;
 
 class CheckSystemAccess
 {
@@ -29,14 +28,12 @@ class CheckSystemAccess
 
 
        if (!$billing || $billing->plan_end_date < Carbon::today()) {
-
-            // $allowedControllers = ['PriceController'];
-            // if (in_array($currentController, $allowedControllers)) {
-            //     return $next($request);
-            // }
-            return redirect()->route('admin.login')->withErrors(['credential_error' => 'Your plan has expired or you have no any plan']);
+           $allowedPlanExpired = ['PlanBillingController', 'AuthController'];
+            if (in_array($currentController, $allowedPlanExpired)) {
+                return $next($request);
+            }
+            return redirect()->route('admin.billing.billing-history')->withErrors(['credential_error' => 'Your plan has expired or you do not have any active plan']);
         }
-
 
         $allowedControllers = PlanAccessModule::where('plan_for', $billing->plan_for)
                                 ->where('status', 'active')
