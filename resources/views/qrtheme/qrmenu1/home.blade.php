@@ -8,7 +8,7 @@
             <div class="overlay" id="overlay"></div>
             <div class="home01-content-box boxpaddingbottm">
                 <!-- HEADER -->
-                <div class="home01-header-box">
+                <div class="home01-header-box" style="margin-bottom: 20px;">
                     <div class="home01-title-info">
                         {{-- <div class="menu-icon">
                             <a href="#" id="menuBtn">
@@ -30,18 +30,14 @@
                         <div class="welcome-text-box">
 
                          
-                             <p>  Welcome
-                            
-
-                           
-                                <h3>To, {{ request()->tenant->name }}  </h3>
+                             <p style="    font-size: 25px; color: #000000; margin-bottom: 5px;
+    font-weight: bold;">  <span>{{ request()->tenant->name }}</span>
                              </p>
 
-                            <p class="table-info">
-                                You are at <strong> {{ $tableNo }}</strong>
-                            </p>
+                           
 
                         </div>
+                         
                         
                     </div>
 
@@ -87,9 +83,34 @@
 
                 </div>
                 <div id="cartContainer"></div>
-
-                <div class="home01-search-box">
-                    <h2>Hey Septa, <span> Good Afternoon!</span></h2>
+<p class="table-info" style="    background: #000;
+    color: #fff;
+    text-align: center;
+    padding: 5px 0;
+    border-radius: 35px;
+    font-size: 13px;
+    max-width: 258px;
+    margin: 5px auto;
+">
+                                Welcome! | <strong> {{ $tableNo }}</strong>
+                            </p>
+                <div class="home01-search-box" style="text-align: center;">
+                    @php
+                        date_default_timezone_set('Asia/Kolkata'); // ✅ set your timezone
+ 
+                        $hour = date('H');
+ 
+                        if ($hour >= 1 && $hour < 12) {
+                            $greeting = "Good Morning";
+                        } elseif ($hour >= 12 && $hour < 17) {
+                            $greeting = "Good Afternoon";
+                        } elseif ($hour >= 17 && $hour < 23) {
+                            $greeting = "Good Evening";
+                        } else {
+                            $greeting = "Good Evening";
+                        }
+                    @endphp
+                    <h2>Hey , <span> {{ $greeting }}!</span></h2>
                     {{-- <div class="search">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
                             xmlns="http://www.w3.org/2000/svg">
