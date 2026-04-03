@@ -8,7 +8,7 @@
             <div class="overlay" id="overlay"></div>
             <div class="home01-content-box boxpaddingbottm">
                 <!-- HEADER -->
-                <div class="home01-header-box" style="margin-bottom: 20px;">
+                <div class="home01-header-box" style="margin-bottom: 10px;">
                     <div class="home01-title-info">
                         {{-- <div class="menu-icon">
                             <a href="#" id="menuBtn">
@@ -30,8 +30,22 @@
                         <div class="welcome-text-box">
 
                          
-                             <p style="    font-size: 25px; color: #000000; margin-bottom: 5px;
-    font-weight: bold;">  <span>{{ request()->tenant->name }}</span>
+                             <p style="  "> 
+     <div id="cartContainer"></div>
+<p class="table-info" style="    background: #000;
+    color: #fff;
+    text-align: center;
+    padding: 1px 0;
+    border-radius: 35px;
+    font-size: 12px;
+    max-width: 147px;
+    //margin: 5px auto;
+">
+                                Welcome! | <strong> {{ $tableNo }}</strong>
+                            </p>
+    <span style="  font-size: 22px; color: #000000; margin-bottom: 5px;
+    font-weight: bold;">{{ request()->tenant->name }}</span>
+                                  
                              </p>
 
                            
@@ -82,7 +96,7 @@
 
 
                 </div>
-                <div id="cartContainer"></div>
+                {{-- <div id="cartContainer"></div>
 <p class="table-info" style="    background: #000;
     color: #fff;
     text-align: center;
@@ -93,8 +107,8 @@
     margin: 5px auto;
 ">
                                 Welcome! | <strong> {{ $tableNo }}</strong>
-                            </p>
-                <div class="home01-search-box" style="text-align: center;">
+                            </p> --}}
+                {{-- <div class="home01-search-box" style="text-align: center;">
                     @php
                         date_default_timezone_set('Asia/Kolkata'); // ✅ set your timezone
  
@@ -111,19 +125,8 @@
                         }
                     @endphp
                     <h2>Hey , <span> {{ $greeting }}!</span></h2>
-                    {{-- <div class="search">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M11.5 21C16.7467 21 21 16.7467 21 11.5C21 6.25329 16.7467 2 11.5 2C6.25329 2 2 6.25329 2 11.5C2 16.7467 6.25329 21 11.5 21Z"
-                                stroke="#403F3E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M22 22L20 20" stroke="#403F3E" stroke-width="1.5" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                        </svg>
-
-                        <input placeholder="What will you like to eat?" id="search_all">
-                    </div> --}}
-                </div>
+                
+                </div> --}}
 
                 @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
 <div style="justify-content: center; display: flex; ">
