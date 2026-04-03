@@ -43,6 +43,32 @@
       height: auto; /* 🔥 auto height */
       display: block;
     }
+
+    /* *************success msg cart add upate******* */
+    .cart-toast {
+      position: fixed;
+      top: 20px; /* 🔥 bottom ki jagah top */
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px); /* upar hidden */
+      background: #222;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 30px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 99999999999;
+      opacity: 0;
+      transition: all 0.4s ease;
+  }
+
+  /* show animation */
+  .cart-toast.show {
+      transform: translateX(-50%) translateY(0); /* slide down */
+      opacity: 1;
+  }
+  /* *************success msg cart add end******* */
   </style>
 
 </head>
