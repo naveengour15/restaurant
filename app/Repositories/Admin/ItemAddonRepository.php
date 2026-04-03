@@ -18,6 +18,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
 
     public function index($request)
     {
+       
         $authUser = Auth::user();
         $tenant = $authUser->tenant;
         $tenantId = $tenant ? $tenant->id : null;
@@ -37,7 +38,9 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             $query->where('cr_item_addons.status', $request->status);
         }
 
-        $sort = $request->get('cr_item_addons.sort', 'newest');
+        // $sort = $request->get('cr_item_addons.sort', 'newest');
+
+          $sort = $request->get('sort', 'newest');
 
         if ($sort == 'newest') {
             $query->orderBy('cr_item_addons.created_at', 'desc');

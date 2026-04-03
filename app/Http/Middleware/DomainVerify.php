@@ -15,12 +15,13 @@ class DomainVerify
         $qrmenu  = $generalmenu  = null;
         if(!empty($tenantId)){
             $tenant = Tenant::find($tenantId); 
+            
             if (request()->has('qrmenu')) {
            
-               $qrmenu  = $tenant->qrmenu;
+               $qrmenu  = $tenant->qr_theme;
             }
             if (request()->has('generalmenu')) {
-               $generalmenu  = $tenant->generalmenu;
+               $generalmenu  = $tenant->menu_theme;
             }
         } else{
 

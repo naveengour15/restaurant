@@ -80,6 +80,9 @@ use App\Repositories\SuperAdmin\ModuleRepositoryInterface;
 use App\Repositories\Admin\HomeSectionRepositoryInterface;
 use App\Repositories\Admin\HomeSectionRepository;
 
+use App\Repositories\Admin\PlanBillingRepositoryInterface;
+use App\Repositories\Admin\PlanBillingRepository;
+
 
 
 class AppServiceProvider extends ServiceProvider
@@ -242,6 +245,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             HomeSectionRepositoryInterface::class,
             HomeSectionRepository::class
+        );
+
+        $this->app->bind(
+            PlanBillingRepositoryInterface::class,
+            PlanBillingRepository::class
         );
     }
 
