@@ -245,7 +245,7 @@
 
         // ✅ INIT ALL PRODUCT SLIDERS
         function initSwiper() {
-
+           
             // 🔥 old destroy
             swipers.forEach(swiper => swiper.destroy(true, true));
             swipers = [];
@@ -253,38 +253,38 @@
             
             document.querySelectorAll('.productslider').forEach((el) => {
 
+                // let swiper = new Swiper(el, {
+                //     slidesPerView: 2,   // ✅ always 2
+                //     spaceBetween: 10,
+                //     loop: false,
+
+                //     // ❌ pagination optional (safe)
+                //     pagination: {
+                //         el: el.querySelector('.swiper-pagination'),
+                //         clickable: true,
+                //     },
+                // });
+
                 let swiper = new Swiper(el, {
-                    // slidesPerView: 2,   // ✅ always 2
-                    // spaceBetween: 10,
-                    // loop: false,
+                    slidesPerView: 2,
+                    spaceBetween: 10,
+                    loop: true,
 
-                    // // ❌ pagination optional (safe)
-                    // pagination: {
-                    //     el: el.querySelector('.swiper-pagination'),
-                    //     clickable: true,
-                    // },
-slidesPerView: 2,
-            spaceBetween: 10,
-            loop: true, // ✅ loop ON karo smooth infinite scroll ke liye
+                    speed: 5000, // slower movement
+                    autoplay: {
+                        delay: 0, // continuous movement
+                        disableOnInteraction: false,
+                    },
 
-            speed: 2000, // ✅ smooth slow transition
+                    freeMode: true,
+                    freeModeMomentum: false,
 
-            autoplay: {
-                delay: 0, // ✅ continuous scroll (important)
-                disableOnInteraction: false,
-            },
-
-            freeMode: true, // ✅ smooth flowing effect
-            freeModeMomentum: false,
-
-            pagination: {
-                el: el.querySelector('.swiper-pagination'),
-                clickable: true,
-            },
-                    
-
+                    pagination: {
+                        el: el.querySelector('.swiper-pagination'),
+                        clickable: true,
+                    },
                 });
-
+               
                 swipers.push(swiper);
             });
 

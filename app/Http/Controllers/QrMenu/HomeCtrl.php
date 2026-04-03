@@ -94,57 +94,57 @@ class HomeCtrl extends Controller
     // }
 
     public function index(Request $request)
-{     
+    {     
 
-    $tenantId = $request->tenant->id;
-    $tenantId  = $request->get('tenant_id');
-    $tableId  = $request->get('table_id');
+        $tenantId = $request->tenant->id;
+        $tenantId  = $request->get('tenant_id');
+        $tableId  = $request->get('table_id');
 
-    // ❌ table_id missing
-    if (!$tableId) {
-        abort(400, 'Table ID missing');
-    }
+        // ❌ table_id missing
+        if (!$tableId) {
+            abort(400, 'Table ID missing');
+        }
 
-    $tableNo = $this->tableName($tableId, $tenantId);
+        $tableNo = $this->tableName($tableId, $tenantId);
 
-    // ✅ check table
-    $table = CrTable::where('tenant_id', $tenantId)
-                    ->where('id', $tableId)
-                    ->first();
+        // ✅ check table
+        $table = CrTable::where('tenant_id', $tenantId)
+                        ->where('id', $tableId)
+                        ->first();
 
-    if (!$table) {
-        return response()->view('errors.table_not_found', [
-            'message' => 'Table not found'
-        ], 404);
-    }
+        if (!$table) {
+            return response()->view('errors.table_not_found', [
+                'message' => 'Table not found'
+            ], 404);
+        }
 
-    // ✅ MAIN DATA
-    $data = $this->qrRepository->index($request);
+        // ✅ MAIN DATA
+        $data = $this->qrRepository->index($request);
 
-    // 🔥 AJAX RESPONSE (IMPORTANT - ye upar hi rahega)
-    if ($request->ajax()) {
-        $itemHtml = view(
-            'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
-            compact('data','tableNo')
-        )->render();
+        // 🔥 AJAX RESPONSE (IMPORTANT - ye upar hi rahega)
+        if ($request->ajax()) {
+            $itemHtml = view(
+                'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
+                compact('data','tableNo')
+            )->render();
 
-        return response()->json(['itemHtml' => $itemHtml]);
-    }
+            return response()->json(['itemHtml' => $itemHtml]);
+        }
 
     // 🔥 ✅ SEARCH PAGE CONDITION (YAHI LAGANA HAI)
-    if ($request->has('search_page')) {
+        if ($request->has('search_page')) {
+            return view(
+                'qrtheme.' . $request->tenant->qr_theme . '.search',
+                compact('data','tableNo')
+            );
+        }
+
+        // 🔥 DEFAULT HOME PAGE
         return view(
-            'qrtheme.' . $request->tenant->qr_theme . '.search',
+            'qrtheme.' . $request->tenant->qr_theme . '.home',
             compact('data','tableNo')
         );
     }
-
-    // 🔥 DEFAULT HOME PAGE
-    return view(
-        'qrtheme.' . $request->tenant->qr_theme . '.home',
-        compact('data','tableNo')
-    );
-}
 
     public function loadCart(Request $request)
     { 
@@ -1453,7 +1453,8 @@ public function downloadCartPrint(Request $request, $id)
         'total' => $total
     ]);
     
-    return $pdf->download('cart-bill.pdf');
+    // return $pdf->download('cart-bill.pdf');
+    return $pdf->download('cart-bill-' . now()->format('Ymd_His') . '.pdf');
 }
   
 }
