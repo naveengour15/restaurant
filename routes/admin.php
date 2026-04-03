@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\HomeSectionController;
+use App\Http\Controllers\Admin\PlanBillingController;
 
 
 use App\Http\Middleware\TenantVerify;
@@ -320,6 +321,9 @@ Route::middleware(['web'])->group(function () {
         Route::post('home-sections/delete/{id}', [HomeSectionController::class, 'destroy'])->name('home-sections.destroy');
         Route::post('home-sections/status/{id}', [HomeSectionController::class, 'statusUpdate'])->name('home-sections.status.update');
     });
+
+    Route::get('billing-history', [PlanBillingController::class, 'billingHistory'])->name('billing.billing-history');
+
   });
   
 });
