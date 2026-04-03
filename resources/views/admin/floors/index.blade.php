@@ -111,12 +111,12 @@
                     <div class="d-flex align-items-center gap-2 flex-wrap">      
                         
                         <!-- filter -->
-                        <a href="#" class="btn btn-white d-inline-flex align-items-center" data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas" aria-controls="filter-offcanvas">
-                            <i class="icon-funnel me-2"></i>Filter
-                        </a>
+                        <a href="javascript:void(0);" class="btn btn-white d-inline-flex align-items-center"
+                                data-bs-toggle="offcanvas" data-bs-target="#filter-offcanvas"
+                                aria-controls="filter-offcanvas">
+                                <i class="icon-funnel me-2"></i>Filter
+                            </a>
 
-                        
-                        
                         <!-- sort by -->
                         <div class="dropdown">
                             <a href="#" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
@@ -183,6 +183,36 @@
             </div>
 
      </div>
+
+      <div class="offcanvas offcanvas-end" tabindex="-1" id="filter-offcanvas">
+        <div class="offcanvas-header pb-0">
+            <div class="border-bottom d-flex align-items-center justify-content-between w-100 pb-3">
+                <h4 class="offcanvas-title mb-0">Filter</h4>
+                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="offcanvas"
+                    aria-label="Close"><i class="icon-x"></i></button>
+            </div>
+        </div>
+        <div class="offcanvas-body d-flex flex-column pt-3">
+            <form method="get" action="{{ url('admin/floors') }}" class="d-flex flex-column h-100">
+                <div>
+
+                    
+
+                    <!-- Search by  Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Floor Name</label>
+                        <input type="text" name="floor_name" class="form-control"
+                            value="{{ $data['filters']['floor_name'] ?? '' }}" placeholder="Search floor name">
+                    </div>
+                   
+                </div>
+                <div class="d-flex align-items-center gap-2 mt-auto">
+                    <a href="{{ url('admin/floors') }}" class="btn btn-light w-100">Reset</a>
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection
 
