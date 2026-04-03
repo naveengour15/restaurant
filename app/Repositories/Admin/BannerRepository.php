@@ -105,10 +105,12 @@ class BannerRepository  implements BannerRepositoryInterface
        
         $data['categories'] = CrCategory::where('tenant_id', $tenantId)
             ->where('status', 'Active')
+            ->whereNull('deleted_at')
             ->get();
 
             $data['filter_categories'] = CrCategory::where('tenant_id', $tenantId)
             ->where('status', 'Active')
+            ->whereNull('deleted_at')
             ->get();
                     
         return $data;
