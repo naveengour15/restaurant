@@ -114,12 +114,13 @@
  <li><a href="{{ route('admin.inventory.index') }}"
  class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i
  class="icon-users"></i><span>Inv Category</span></a></li>
+  <li><a href="{{ route('admin.supplier.index') }}"
+ class="{{ request()->routeIs('admin.supplier.index') ? 'active' : '' }}"><i
+ class="icon-box"></i><span>Inv Supplier </span></a></li>
  <li><a href="{{ route('admin.inventory-items.index') }}"
  class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i
  class="icon-box"></i><span>Inv Items</span></a></li>
- <li><a href="{{ route('admin.supplier.index') }}"
- class="{{ request()->routeIs('admin.supplier.index') ? 'active' : '' }}"><i
- class="icon-box"></i><span>Inv Supplier </span></a></li>
+
  <li><a href="{{ route('admin.stock.index') }}"
  class="{{ request()->routeIs('admin.stock.index') ? 'active' : '' }}"><i
  class="icon-users"></i><span>Inv Stock</span></a></li>
