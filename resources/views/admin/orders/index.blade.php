@@ -560,7 +560,7 @@
                                                     {{-- <p><span class="dot"></span>{{ $itemName }}</p> --}}
                                                     <p>{{ $itemName }}</p>
                                                     <span class="line"></span>
-                                                    <p class="text-dark">x{{ $itemQty }}</p>
+                                                    {{-- <p class="text-dark">x{{ $itemQty }}</p> --}}
                                                 </div>
 
                                                 @if($variationName !== '' || $addonLabel !== '')
@@ -839,7 +839,7 @@
                                                     {{-- <p><span class="dot"></span>{{ $itemName }}</p> --}}
                                                     <p>{{ $itemName }}</p>
                                                     <span class="line"></span>
-                                                    <p class="text-dark">x{{ $itemQty }}</p>
+                                                    {{-- <p class="text-dark">x{{ $itemQty }}</p> --}}
                                                 </div>
 
                                                 @if($variationName !== '' || $addonLabel !== '')

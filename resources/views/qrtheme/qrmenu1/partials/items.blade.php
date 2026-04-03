@@ -29,12 +29,15 @@ $items = $data['items'] ?? collect();
 
 </div> --}}
 
-<div id="items-load-section">
+<div class="items-load-section">
 
     {{-- ************home section dyanmic menu*************** --}}
     @foreach($data['home_sections'] as $section)
 
-
+        @php
+            
+            $classProductSlider = ($loop->first) ? 'productslider' : 'productslider1';
+        @endphp
          <div class="alltitle">
             <div class="alltitle_left">
                 {{ $section['title'] }}
@@ -46,7 +49,7 @@ $items = $data['items'] ?? collect();
         </div>
         </div>
 
-        <div class="swiper productslider">
+        <div class="swiper {{ $classProductSlider }}">
             <div class="swiper-wrapper">
 
                 @foreach ($section['items'] as $item)
@@ -80,7 +83,7 @@ $items = $data['items'] ?? collect();
         </div>
         </div>
 
-        <div class="swiper productslider">
+        <div class="swiper productslider1">
             <div class="swiper-wrapper">
 
                 @foreach ($data['items'] as $item)

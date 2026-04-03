@@ -143,13 +143,8 @@ class ItemController extends Controller
             'category_id' => $validated['category_id'],
             'sub_category_id' => $validated['sub_category_id'],
             'status' => $validated['status'] ?? 'Active',
-             
             'tenant_id' => $tenant ? $tenant->id : null,
             'cooking_time' => $validated['cooking_time'] ?? null,
-            // ✅ ADD THESE
-            'chief_special' => $request->chief_special ?? 'inactive',
-            'today_special' => $request->today_special ?? 'inactive',
-            'upcomeing' => $request->upcomeing ?? 'inactive',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
@@ -334,9 +329,6 @@ class ItemController extends Controller
             'sub_category_id' => $validated['sub_category_id'],
             'tax_id' => $validated['tax_id'] ?? null,
             'cooking_time' => $validated['cooking_time'] ?? null,
-              'chief_special' => $request->chief_special,
-                'today_special' => $request->today_special,
-                'upcomeing' => $request->upcomeing,
             'status' => $validated['status'] ?? $item->status,
             'tenant_id' => $tenant ? $tenant->id : null,
             'updated_by_id' => $authUser->id,
@@ -572,8 +564,6 @@ class ItemController extends Controller
 
         return back()->with('success', 'Status updated successfully');
     }
-
-
     
     /**************************** END ****************************/
 }

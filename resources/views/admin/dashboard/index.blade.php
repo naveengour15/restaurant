@@ -284,13 +284,8 @@
                     </div>
                     @else
                     <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> {{$item->item->item_name }}</h6>
-                        <div class="d-flex align-items-center gap-4 w-50">
-                            <div class="progress-stacked progress-sm w-100">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{$item->total_qty }}%" aria-valuenow="{{$item->total_qty }}" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                            <p class="fs-14 text-dark fw-medium mb-0">{{$item->total_qty }}</p>
-                        </div>
+                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> No data found</h6>
+                       
                     </div>
                     @endif
 
