@@ -13,6 +13,7 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use Illuminate\Support\Facades\Storage;
 use BaconQrCode\Writer;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Crypt;
 
 class TableRepository implements TableRepositoryInterface
 {
@@ -322,11 +323,20 @@ class TableRepository implements TableRepositoryInterface
         $tenantId = $tenant?->id ?? 'guest';
 
         // Build URL safely
-        $url = url('/?' . http_build_query([
-            'tenant_id' => $tenantId,
-            'table_id'  => $tableId,
-            'qrmenu'    => 'true',
-        ]));
+        // $url = url('/?' . http_build_query([
+        //     'tenant_id' => $tenantId,
+        //     'table_id'  => $tableId,
+        //     'qrmenu'    => 'true',
+        // ]));
+
+        $data = [
+            'slug' => $tenant->slug,
+            'menu' => 'qrmenu', 
+            'table_id' => $tableId
+        ];
+ 
+        $encrypted = Crypt::encryptString(json_encode($data));
+        $url = url('/?data=' . urlencode($encrypted));
 
         // QR Renderer (SVG)
         $renderer = new ImageRenderer(
@@ -340,6 +350,7 @@ class TableRepository implements TableRepositoryInterface
         $qrCode = $writer->writeString($url);
 
         // S3 file path
+       
         $filePath = "chalorestaurant/qrcodes/tenant_{$tenantId}/table_{$tableId}.svg";
 
         $disk = Storage::disk('s3');
