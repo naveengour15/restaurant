@@ -57,7 +57,7 @@
 
 
 {{--  *************Table Setup **************************--}}
-		<li class="menu-title"><span>Table Setup </span></li>
+		{{-- <li class="menu-title"><span>Table Setup </span></li>
 
  @if (hasPermission('Floors')  || hasPermission('Tables') || hasPermission('Reservation'))
  <li><a href="{{ route('admin.floors.index') }}"
@@ -74,8 +74,34 @@
  <li><a href="{{ route('admin.table-reservations.index') }}"
  class="{{ request()->routeIs('admin.table-reservations') ? 'active' : '' }}"><i
  class="icon-file-clock"></i><span>Reservation</span></a></li>
- @endif
+ @endif --}}
 
+ <li class="menu-item">
+    <a href="javascript:void(0);" class="menu-toggle">
+        <i class="icon-concierge-bell"></i>
+        <span>Table Setup</span>
+    </a>
+
+    <ul class="submenu">
+        @if (hasPermission('Floors'))
+        <li>
+            <a href="{{ route('admin.floors.index') }}">Floor</a>
+        </li>
+        @endif
+
+        @if (hasPermission('Tables'))
+        <li>
+            <a href="{{ route('admin.tables.index') }}">Tables</a>
+        </li>
+        @endif
+
+        @if (hasPermission('Reservation'))
+        <li>
+            <a href="{{ route('admin.table-reservations.index') }}">Reservation</a>
+        </li>
+        @endif
+    </ul>
+</li>
 
 
 {{--  *************Offer Management**************************--}}

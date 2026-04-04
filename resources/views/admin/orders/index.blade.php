@@ -357,35 +357,6 @@
 
 
 
-   <!-- table start -->
-                        {{-- <div class="table-responsive table-nowrap">
-                            <table class="table mb-0 border datatable">
-                                <thead>
-                                    <tr>
-                                        <th>Order</th>
-            <th>Customer</th>
-            <th>Token</th>
-            <th>Time</th>
-            <th>Items</th>
-            <th>Payment</th>
-            <th>Status</th>
-            <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                @forelse($orders as $order)
-                                       
-                                    @include('admin.orders.components.allorders', ['order' => $order])
-                                     @empty
-                                        <tr>
-                                            <td colspan="6" class="text-center">No orders found.</td>
-                                        </tr>
-                                        @endforelse
-                                   
-                                </tbody>
-                            </table>
-                        </div> --}}
-                        <!-- table end -->
 
             </div>
 

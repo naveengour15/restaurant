@@ -85,6 +85,8 @@
     <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
     <script src="{{ asset('adminAssests/js/script.js') }}"></script>
 <script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+
+
     @stack('scripts')
 </body>
 
