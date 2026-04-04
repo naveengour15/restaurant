@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('cr_order_rating', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('tenant_id');
-            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('tenant_id');            
+            $table->string('order_id')->nullable();
+           
             $table->unsignedBigInteger('customer_id')->nullable();
 
             $table->tinyInteger('rating')->comment('1 to 5');
