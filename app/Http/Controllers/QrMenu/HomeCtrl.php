@@ -1475,6 +1475,15 @@ public function getQuestions(Request $request)
                 ->where('status', 'active')
                 ->get();
 
+   
+    if($data->isEmpty()){
+        return response()->json([
+            'status' => false,
+            'data' => []
+        ]);
+    }
+
+    
     return response()->json([
         'status' => true,
         'data' => $data

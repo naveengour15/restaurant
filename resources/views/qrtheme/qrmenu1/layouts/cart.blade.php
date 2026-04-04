@@ -445,8 +445,10 @@ $(document).ready(function() {
     $(document).on('click', '.orderviewbtn', function(e) {
         e.preventDefault(); // prevent default link behavior
 
-        const tableId = $(this).data('table');
-        const tenantId = $(this).data('tenant');
+        // const tableId = $(this).data('table');
+        // const tenantId = $(this).data('tenant');
+          const tenantId = "{{ request('tenant_id') }}";
+        const tableId  = "{{ request('table_id') }}";
         const qrmenu = true;
 
         const billContainer = $('#billContainer');
@@ -650,6 +652,8 @@ document.addEventListener('click', function(e){
 
         // ✅ BACKEND CALL
         const meta = getCartMeta();
+          const tenantId = "{{ request('tenant_id') }}";
+        const tableId  = "{{ request('table_id') }}";
 
         fetch(addonUpdateUrl,{
             method:'POST',
@@ -662,8 +666,8 @@ document.addEventListener('click', function(e){
                 item_id: itemId,
                 variant_id: variant,
                 addons: selectedAddons[variant] ? selectedAddons[variant] : [], // ✅ FIX
-                tenant_id: meta.tenantId,
-                table_id: meta.tableId,
+                tenant_id: tenantId,
+                table_id: tableId,
                 qrmenu: true,
             })
         })
@@ -1305,7 +1309,7 @@ $(document).on('click', '.printBillBtn', function(){
 
     let cartId = $(this).data('cart');
 
-    $('#reviewModal').addClass('active');
+    // $('#reviewModal').addClass('active');
     loadReviewQuestions(cartId);
      $('#billModal').removeClass('active');
 
@@ -1540,7 +1544,11 @@ $(document).on('click', '.printBillBtn', function(){
         .then(res => {
 
             if(res.status){
-                buildReviewSlider(res.data, cartId);
+                if(res.status === true && res.data && res.data.length > 0){
+                    buildReviewSlider(res.data, cartId);
+                     $('#reviewModal').addClass('active');
+                    
+                }
             }
 
         });
