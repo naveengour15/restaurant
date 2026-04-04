@@ -52,7 +52,6 @@ if (!$qrmenu && in_array($host, ['localhost', 'chalorestaurant.chaloonline.in'])
             $encrypted = request()->query('data');            
             
             $decrypted = json_decode(Crypt::decryptString($encrypted), true);
-            print_R($decrypted);die;
             $slug = $decrypted['slug'] ?? null;
             $menu = $decrypted['menu'] ?? null;
             

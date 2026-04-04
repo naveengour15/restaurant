@@ -23,9 +23,6 @@ class DomainVerify
                     Crypt::decryptString($request->query('data')),
                     true
                 );
-                
-                echo 'test';
-                print_R($decrypted);die;
 
                 $slug    = $decrypted['slug'] ?? null;
                 $menu    = $decrypted['menu'] ?? null;
