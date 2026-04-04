@@ -87,7 +87,6 @@ if (!$qrmenu && in_array($host, ['localhost', 'chalorestaurant.chaloonline.in'])
         // Fallback if tenant not found
         if (! $tenant) {
             
-            echo 'outside 404';die;
             abort(404, 'Tenant not found 2');
         }
 
