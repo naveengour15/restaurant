@@ -1450,7 +1450,6 @@ class OrderRepository implements OrderRepositoryInterface
             ];
         }
 
-        // ✅ CORRECT QUERY
         $query = PosOrder::where('tenant_id', $tenantId)
             ->where('status', 'Delivered')
             ->whereBetween('order_date', [$start, $end])

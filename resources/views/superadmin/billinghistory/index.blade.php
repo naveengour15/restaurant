@@ -8,8 +8,6 @@
                 <div class="nk-block-des text-soft">
                     <p>Total Records: {{ $billinghistory->count() }}</p>
                 </div>
-                
-                
             </div>
             <div class="nk-block-head-content">
                 <div class="toggle-wrap nk-block-tools-toggle">
