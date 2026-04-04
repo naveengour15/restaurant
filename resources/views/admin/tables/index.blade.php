@@ -57,7 +57,10 @@
                                     <div class="d-flex align-items-center">
                                         <p class="mb-0">
                                             <span class="border-end pe-2">Floor : {{ optional($row->floor)->floor_name ?? 'N/A' }}</span>
-                                            <span class="ms-2">Capacity : {{ $row->table_capacity ?? 0 }}</span>
+                                            <span class="border-end pe-2 ms-2">Capacity : {{ $row->table_capacity ?? 0 }}</span>
+                                            @if($row->occupancy_minutes)
+                                                <span class="ms-2">Avg&nbsp;Alot&nbsp;Time : {{ $row->occupancy_minutes }} min</span>
+                                            @endif
                                         </p>
                                     </div>
                                 </div>
@@ -131,6 +134,10 @@
                             <input type="number" class="form-control" name="no_of_guests" min="1">
                         </div>
                         <div class="mb-3">
+                            <label class="form-label">Avg Alot Time (Minutes)</label>
+                            <input type="number" class="form-control" name="occupancy_minutes" min="1" placeholder="e.g. 120">
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Status<span class="text-danger"> *</span></label>
                             <select class="select" name="status" required>
                                 <option value="">Select</option>
@@ -179,6 +186,10 @@
                         <div class="mb-3">
                             <label class="form-label">No of Guests</label>
                             <input type="number" class="form-control" name="no_of_guests" id="edit-no-of-guests" min="1">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Avg Alot Time (Minutes)</label>
+                            <input type="number" class="form-control" name="occupancy_minutes" id="edit-occupancy-minutes" min="1" placeholder="e.g. 120">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status<span class="text-danger"> *</span></label>
@@ -334,6 +345,7 @@
                     $('#edit-floor-id').val(detail.floor_id || '').trigger('change');
                     $('#edit-table-capacity').val(detail.table_capacity || '');
                     $('#edit-no-of-guests').val(detail.no_of_guests || '');
+                    $('#edit-occupancy-minutes').val(detail.occupancy_minutes || '');
                     $('#edit-status').val(detail.status || 'Available').trigger('change');
                     $('#update-table-form').attr('action', tableUpdateBaseUrl + '/' + id);
                     $('#edit_table').modal('show');

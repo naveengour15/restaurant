@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('tenant_id')->nullable();
             $table->string('table_name');
+             $table->integer('occupancy_minutes')->nullable()->after('no_of_guests');
             $table->integer('floor_id')->nullable();
             $table->integer('table_capacity')->nullable();
             $table->integer('no_of_guests')->nullable();
