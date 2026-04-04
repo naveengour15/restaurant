@@ -60,13 +60,10 @@
         <!-- main @e -->
     </div>
     <!-- app-root @e -->
-    @php 
-    $Kitchens = 0;
-    @if(hasPermission('Kitchens'))
-    
-        $Kitchens = 1;
-    @endif
-   
+    @php
+    $Kitchens = hasPermission('Kitchens') ? 1 : 0;
+    @endphp
+ 
 
      
 
