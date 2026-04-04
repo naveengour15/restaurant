@@ -9,10 +9,11 @@ class CrOrderRating extends Model
 {
     use HasFactory;
 
-    protected $table = 'cr_item_ratings';
+    protected $table = 'cr_order_rating';
 
     protected $fillable = [
         'tenant_id',
+        'review_title_id', 
         'order_id',
         'customer_id',
         'rating',
@@ -33,5 +34,9 @@ class CrOrderRating extends Model
     public function customer()
     {
         return $this->belongsTo(CrCustomer::class, 'customer_id');
+    }
+    public function reviewTitle()
+    {
+        return $this->belongsTo(CrReviewTitle::class, 'review_title_id');
     }
 }
