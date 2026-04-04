@@ -65,6 +65,11 @@ class CrItem extends Model
     {
         return $this->hasMany(PosOrderItemDetail::class, 'item_id');
     }
+
+    public function subCategory()
+    {
+        return $this->belongsTo(CrSubCategory::class, 'sub_category_id');
+    }
     
 
     public static function getCrItemData($id = '', $tenantId = null)

@@ -18,10 +18,18 @@ class CrHomeSection extends Model
         'display',
         'order_number',
         'status',
+        'updated_by_id',
+        'updated_by_name',
+        'updated_by_role_id',
     ];
 
     public function item()
     {
         return $this->hasMany(CrItem::class, 'home_section_id', 'id');
+    }
+
+    public function items()
+    {
+        return $this->hasMany(CrItem::class, 'home_section_id');
     }
 }
