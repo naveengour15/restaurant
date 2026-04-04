@@ -220,6 +220,16 @@
             </div>
         </div>
 
+
+
+
+
+
+
+
+
+
+
         <div class="row orders-list-four">
 
             <div class="col-xxl-3 col-lg-4 col-md-4 col-sm-6">
@@ -344,6 +354,10 @@
                         </div>
                     @endforelse
                 </div>
+
+
+
+
             </div>
 
             <div class="tab-pane fade {{ $activeTab === 'kitchen' ? 'show active' : '' }}" id="order-tab2">

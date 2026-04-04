@@ -60,13 +60,10 @@
         <!-- main @e -->
     </div>
     <!-- app-root @e -->
-    @php 
-    $Kitchens = 0;
-    @if(hasPermission('Kitchens'))
-    
-        $Kitchens = 1;
-    @endif
-   
+    @php
+    $Kitchens = hasPermission('Kitchens') ? 1 : 0;
+    @endphp
+ 
 
      
 
@@ -88,6 +85,8 @@
     <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
     <script src="{{ asset('adminAssests/js/script.js') }}"></script>
 <script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+
+
     @stack('scripts')
 </body>
 
