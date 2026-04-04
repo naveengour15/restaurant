@@ -12,16 +12,15 @@ class DomainVerify
     public function handle(Request $request, Closure $next): Response
     {
         $tenantId = $request->input('tenant_id');
+        $slug = $request->input('tname');
         $qrmenu  = $generalmenu  = null;
         if(!empty($tenantId)){
-            $tenant = Tenant::find($tenantId); 
-            if (request()->has('qrmenu')) {
+
+            $tenant = $this->getTenantByTenant('id', $tenantId);
+          
+        } elseif(!empty($slug)){
+            $tenant = $this->getTenantByTenant('slug', $slug);
            
-               $qrmenu  = $tenant->qrmenu;
-            }
-            if (request()->has('generalmenu')) {
-               $generalmenu  = $tenant->generalmenu;
-            }
         } else{
 
             $host = request()->getHost();
@@ -30,12 +29,23 @@ class DomainVerify
             // Find tenant
             $tenant = Tenant::where('sub_domain', $subdomain_name)
                 ->orWhere('domain', $subdomain_name)
+                ->where('status', 'active')
+                ->where('store_status', 'active')
                 ->first();
                 
         } 
         // If tenant not found
         if (!$tenant) {
             abort(404, 'Subdomain not found');
+        }
+
+        if (request()->has('qrmenu')) {
+
+            $qrmenu  = $tenant->qr_theme;
+        }
+        if (request()->has('generalmenu')) {
+
+            $generalmenu  = $tenant->menu_theme;
         }
         
      // Get from URL
@@ -86,5 +96,13 @@ class DomainVerify
         }
        
         return $next($request);
+    }
+
+
+    function getTenantByTenant($column='id', $columnValue){
+
+        return Tenant::where($column, $columnValue)
+            ->where('status', 'active')
+            ->where('store_status', 'active')->first(); 
     }
 }

@@ -239,7 +239,8 @@ class ReportRepository implements ReportRepositoryInterface
 
             $mainCategories = $order->orderItems
                 ->map(function ($item) {
-                    return optional($item->item->category->main_category)->name;
+                    //return optional($item->item->category->main_category)->name;
+                    return data_get($item, 'item.category.main_category.name');
                 })
                 ->filter()
                 ->unique()

@@ -39,6 +39,9 @@ $(document).on('click', '.increase, .decrease', function(){
     if(type === 'decrease' && currentQty <= 1){
         return; // do nothing
     }
+    
+
+  
 
     const meta = getCartMeta(); // tenant_id, table_id
 
@@ -65,7 +68,34 @@ $(document).on('click', '.increase, .decrease', function(){
             row.find('.itemTotal').text(res.itemTotal);
 
             // Disable decrease button if qty = 1
-            row.find('.decrease').prop('disabled', res.qty <= 1);
+            // row.find('.decrease').prop('disabled', res.qty <= 1);
+
+            let qty = res.qty ?? 0;
+
+            row.find('.decrease').prop('disabled', qty <= 1);
+
+            // ✅ MESSAGE LOGIC
+            if (type === 'increase') {
+                
+                if (qty <= 1) {
+                    // first time add
+                    showCartToast("Item added to cart 🛒");
+                } else {
+                    // increase
+                    showCartToast("Item quantity updated");
+                }
+
+            } else {
+
+                if (qty <= 0) {
+                    // removed
+                    showCartToast("Item removed from cart");
+                } else {
+                    // decrease
+                    showCartToast("Item quantity updated");
+                }
+
+            }
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
             $('#cartTotalQty').text('Total ('+res.cartQty+' items)');
@@ -125,7 +155,7 @@ $(document).on('click','.remove-item',function(){
                 next = temp;
             }
             row.remove();
-
+            showCartToast("Item removed from cart");
             
 
             $('#cartTotalPrice').text('₹ '+res.cartTotal);
@@ -386,8 +416,9 @@ $(document).on('click', '.sendToKitchen', function(){
            loadSendCard(); 
 
            loadCartQtyOnly();
+           showCartToast("Order sent to kitchen 👨‍🍳");
           
- $('.home01-cart-sidebar').removeClass('active');
+            $('.home01-cart-sidebar').removeClass('active');
             // Button back to normal
             btn.prop('disabled', false).text('Order Now');
 
@@ -771,6 +802,7 @@ document.addEventListener('click', function(e){
 
 <script>
 function loadCartQtyOnly() {
+   
 
     const cartIcon = document.querySelector('.home01-cart-box');
 
@@ -785,7 +817,7 @@ function loadCartQtyOnly() {
     })
     .then(res => res.json())
     .then(data => {
-
+  
         const badge = document.getElementById('cartQtyBadge');
 
         if (!badge) return;
@@ -803,7 +835,41 @@ function loadCartQtyOnly() {
         }
 
     })
+    
     .catch(err => console.error('Cart qty error:', err));
+}
+</script>
+<script>
+let cartToastTimer;
+
+function showCartToast(message = "Cart updated successfully") {
+
+    const toast = document.getElementById('cartToast');
+    const msg   = document.getElementById('cartToastMsg');
+
+    if (!toast || !msg) return;
+
+    msg.innerText = message;
+
+    // show
+    toast.classList.add('show');
+
+    // clear old timer
+    if (cartToastTimer) {
+        clearTimeout(cartToastTimer);
+    }
+
+    // auto hide after 5 sec
+    cartToastTimer = setTimeout(() => {
+        closeCartToast();
+    }, 2000);
+}
+
+function closeCartToast() {
+    const toast = document.getElementById('cartToast');
+    if (toast) {
+        toast.classList.remove('show');
+    }
 }
 </script>
 <script>
@@ -816,89 +882,86 @@ function loadCartQtyOnly() {
 
 <script>
     
-    $(document).ready(function(){
+    // $(document).ready(function(){
 
-        // OPEN SIDEBAR
-        // $(document).on('click', '.orderviewbtn', function(){
-        //     $('#billSection').addClass('active');
-        //     $('body').append('<div class="sidebar-overlay active"></div>');
-        // });
+        
+    //     $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
+    //         $('#billSection').removeClass('active');
+    //         $('.sidebar-overlay').remove();
+    //     });
 
-        // CLOSE SIDEBAR
-        $(document).on('click', '.billCloseBtn, .sidebar-overlay', function(){
-            $('#billSection').removeClass('active');
-            $('.sidebar-overlay').remove();
-        });
+    //     // OPEN MODAL
+    //     $(document).on('click', '.generateBillBtn', function(){
 
-        // OPEN MODAL
-        $(document).on('click', '#generateBillBtn', function(){
+    //         let itemsHtml = '';
+    //          let cartId = $('#cart_id_hidden').val(); 
 
-            let itemsHtml = '';
-             let cartId = $('#cart_id_hidden').val(); 
+    //         $('#billSection .billorderpay_item').each(function(){
 
-            $('#billSection .billorderpay_item').each(function(){
-
-                let name = $(this).find('.billorderpay_item_text h4').text();
-                let qtyPrice = $(this).find('.pricebill').text();
-                let amount = $(this).find('.amountbx').text();
+    //             let name = $(this).find('.billorderpay_item_text h4').text();
+    //             let qtyPrice = $(this).find('.pricebill').text();
+    //             let amount = $(this).find('.amountbx').text();
                 
 
-                itemsHtml += `
-                    <div class="invoice-item">
-                        <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
-                        <div>${amount}</div>
-                    </div>
-                `;
-            });
+    //             itemsHtml += `
+    //                 <div class="invoice-item">
+    //                     <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+    //                     <div>${amount}</div>
+    //                 </div>
+    //             `;
+    //         });
 
-            let subtotal = $('#billSection .price-row').first().find('span:last').text();
-            let total = $('#billSection .price-row.total span:last').text();
+    //         let subtotal = $('#billSection .price-row').first().find('span:last').text();
+    //         let total = $('#billSection .price-row.total span:last').text();
 
-            let invoiceHtml = `
-                <div class="invoice-header">
-                    <h2>Your Restaurant</h2>
-                    <p>Table Bill Receipt</p>
-                </div>
+    //         let invoiceHtml = `
+    //             <div class="invoice-header">
+    //                 <h2>Your Restaurant</h2>
+    //                 <p>Table Bill Receipt</p>
+    //             </div>
 
-                ${itemsHtml}
+    //             ${itemsHtml}
 
-                <div class="invoice-summary">
-                    <div class="invoice-row">
-                        <span>Subtotal</span>
-                        <span>${subtotal}</span>
-                    </div>
+    //             <div class="invoice-summary">
+    //                 <div class="invoice-row">
+    //                     <span>Subtotal</span>
+    //                     <span>${subtotal}</span>
+    //                 </div>
 
-                    <div class="invoice-total">
-                        <span>Total </span>
-                        <span>${total}</span>
-                    </div>
-                </div>
-                <!-- ✅ BUTTON -->
-                <div style="display:flex; justify-content:flex-end; margin-top:15px;">
-                    <button class="printBillBtn"
-                       data-cart="${cartId}"
-                        style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
-                        Download
-                    </button>
-                </div>
-            `;
+    //                 <div class="invoice-total">
+    //                     <span>Total </span>
+    //                     <span>${total}</span>
+    //                 </div>
+    //             </div>
+    //             <!-- ✅ BUTTON -->
+    //             <div style="display:flex; justify-content:flex-end; margin-top:15px;">
+    //                 <button class="printBillBtn"
+    //                    data-cart="${cartId}"
+    //                     style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
+    //                     Download
+    //                 </button>
+    //             </div>
+    //         `;
 
-            $('#billModalContent').html(invoiceHtml);
-            $('#billModal').addClass('active');
-        });
+    //         $('#billModalContent').html(invoiceHtml);
+    //         $('#billModal').addClass('active');
 
-        // CLOSE MODAL
-        $(document).on('click', '#closeBillModal', function(){
-            $('#billModal').removeClass('active');
-        });
 
-        $(document).on('click', '#billModal', function(e){
-            if($(e.target).is('#billModal')){
-                $('#billModal').removeClass('active');
-            }
-        });
+    //         showCartToast("Bill generated 🧾");
+    //     });
 
-    });
+    //     // CLOSE MODAL
+    //     $(document).on('click', '#closeBillModal', function(){
+    //         $('#billModal').removeClass('active');
+    //     });
+
+    //     $(document).on('click', '#billModal', function(e){
+    //         if($(e.target).is('#billModal')){
+    //             $('#billModal').removeClass('active');
+    //         }
+    //     });
+
+    // });
 </script>
 
     <script>
@@ -1272,3 +1335,119 @@ $(document).on('click', '.printBillBtn', function(){
     window.open(finalUrl, '_blank');
 });
 </script>
+
+{{-- ********customer model script start************ --}}
+<script>
+    $(document).on('click', '#customerInformation', function(){
+        $('#customerModal').addClass('active');
+    });
+
+    $(document).on('click', '.closeCustomerModal', function(){
+        $('#customerModal').removeClass('active');
+         generateBillModal();
+    });
+
+    $(document).on('click', '.skipCustomer', function(){
+
+        $('#customerModal').removeClass('active');
+
+        // 👉 trigger bill generate
+         generateBillModal();
+    });
+
+    $(document).on('click', '.submitCustomer', function(){
+
+        let name   = $('#customerName').val().trim();
+        let mobile = $('#customerMobile').val().trim();
+
+        if(name === '' || mobile === ''){
+            showCartToast("Enter Name & Mobile ❗");
+            return;
+        }
+
+        // 👉 optional AJAX save (agar chaho)
+        /*
+        $.post('/save-customer-details', {
+            name: name,
+            mobile: mobile,
+            _token: "{{ csrf_token() }}"
+        });
+        */
+
+        $('#customerModal').removeClass('active');
+
+        // 👉 trigger bill generate
+         generateBillModal();
+    });
+</script>
+<script>
+    function generateBillModal(){
+
+    let itemsHtml = '';
+    let cartId = $('#cart_id_hidden').val(); 
+
+    $('#billSection .billorderpay_item').each(function(){
+
+        let name = $(this).find('.billorderpay_item_text h4').text();
+        let qtyPrice = $(this).find('.pricebill').text();
+        let amount = $(this).find('.amountbx').text();
+
+        itemsHtml += `
+            <div class="invoice-item">
+                <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+                <div>${amount}</div>
+            </div>
+        `;
+    });
+
+    let subtotal = $('#billSection .price-row').first().find('span:last').text();
+    let total = $('#billSection .price-row.total span:last').text();
+
+    let invoiceHtml = `
+        <div class="invoice-header">
+            <h2>Your Restaurant</h2>
+            <p>Table Bill Receipt</p>
+        </div>
+
+        ${itemsHtml}
+
+        <div class="invoice-summary">
+            <div class="invoice-row">
+                <span>Subtotal</span>
+                <span>${subtotal}</span>
+            </div>
+
+            <div class="invoice-total">
+                <span>Total </span>
+                <span>${total}</span>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:15px;">
+            <button class="printBillBtn"
+                data-cart="${cartId}"
+                style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
+                Download
+            </button>
+        </div>
+    `;
+
+    $('#billModalContent').html(invoiceHtml);
+    $('#billModal').addClass('active');
+
+    // showCartToast("Bill generated 🧾");
+}
+
+ $(document).on('click', '#closeBillModal', function(){
+            $('#billModal').removeClass('active');
+        });
+
+        $(document).on('click', '#billModal', function(e){
+            if($(e.target).is('#billModal')){
+                $('#billModal').removeClass('active');
+            }
+        });
+</script>
+
+
+{{-- ********customer model script END************ --}}

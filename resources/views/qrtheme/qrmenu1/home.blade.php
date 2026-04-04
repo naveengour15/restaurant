@@ -16,20 +16,20 @@
 
                          
                              <p style="  "> 
-     <div id="cartContainer"></div>
-<p class="table-info" style="    background: #000;
-    color: #fff;
-    text-align: center;
-    padding: 1px 0;
-    border-radius: 35px;
-    font-size: 12px;
-    max-width: 147px;
-    //margin: 5px auto;
-">
+                                    <div id="cartContainer"></div>
+                                <p class="table-info" style="    background: #000;
+                                    color: #fff;
+                                    text-align: center;
+                                    padding: 1px 0;
+                                    border-radius: 35px;
+                                    font-size: 12px;
+                                    max-width: 147px;
+                                    //margin: 5px auto;
+                                ">
                                 Welcome! | <strong> {{ $tableNo }}</strong>
                             </p>
-    <span style="  font-size: 22px; color: #000000; margin-bottom: 5px;
-    font-weight: bold;">{{ request()->tenant->name }}</span>
+                                <span style="  font-size: 22px; color: #000000; margin-bottom: 5px;
+                                font-weight: bold;">{{ request()->tenant->name }}</span>
                                   
                              </p>
 
@@ -63,37 +63,30 @@
                         <span id="cartQtyBadge" style="display:none;"></span>
                     </a>
 
+                    <div id="cartToast" class="cart-toast">
+                        <span id="cartToastMsg">Item added to cart</span>
+                        {{-- <button onclick="closeCartToast()">✖</button> --}}
+                    </div>
+
 
 
                 </div>
-               
-
-                @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
-<div style="justify-content: center; display: flex; ">
-<?php $vegNonVeg='Veg'; ?>
-                        @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
-                            'vegNonVeg' => $vegNonVeg,
-                        ])
-                        </div>
-               
-
-              @include('qrtheme.' . request()->tenant->qr_theme . '.partials.items', ['data' => $data])
-
                 
 
+                @include('qrtheme.' . request()->tenant->qr_theme . '.components.homebanner')
+                <div style="justify-content: center; display: flex; ">
+                <?php $vegNonVeg='Veg'; ?>
+                @include('qrtheme.' . request()->tenant->qr_theme . '.components.vegNonVeg', [
+                            'vegNonVeg' => $vegNonVeg,
+                        ])
+                </div>
+               
 
+                @include('qrtheme.' . request()->tenant->qr_theme . '.partials.items', ['data' => $data])
 
-
-
-
+                
                 <div id="sendCardWrapper"></div>
                 <div id="billContainer"></div>
-
-
-
-
-
-
 
             </div>
         </div>
@@ -103,26 +96,6 @@
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
 
-
-
-{{-- 
-<div class="offer-popoup-box">
-    <div class="offer-overlay" id="offerOverlayBtn">
-        <div class="offer-popup">
-            <div class="offer-close" id="closeOfferBtn">
-                ✕
-            </div>
-            <div class="offer-content">
-                <h2>Hurry Offers!</h2>
-                <h3 class="coupon">#1243CD2</h3>
-                <p>Use the coupon get 25% discount</p>
-                <button class="offer-btn">GOT IT</button>
-            </div>
-
-        </div>
-
-    </div>
-</div> --}}
 
 
 
