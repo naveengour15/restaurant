@@ -323,21 +323,20 @@ class TableRepository implements TableRepositoryInterface
         $tenantId = $tenant?->id ?? 'guest';
 
         // Build URL safely
-        // $url = url('/?' . http_build_query([
-        //     'tenant_id' => $tenantId,
-        //     'table_id'  => $tableId,
-        //     'qrmenu'    => 'true',
-        // ]));
+        $url = url('/?' . http_build_query([
+            'tenant_id' => $tenantId,
+            'table_id'  => $tableId,
+            'qrmenu'    => 'true',
+        ]));
 
-        $data = [
-            'slug' => $tenant->slug,
-            'menu' => 'qrmenu', 
-            'table_id' => $tableId
-        ];
- 
+        // $data = [
+        //     'slug' => $tenant->slug,
+        //     'menu' => 'qrmenu', 
+        //     'table_id' => $tableId
+        // ];
       
-        $encrypted = Crypt::encryptString(json_encode($data));
-        $url = url('/?data=' . urlencode($encrypted));
+        // $encrypted = Crypt::encryptString(json_encode($data));
+        // $url = url('/?data=' . urlencode($encrypted));
 
         
         // QR Renderer (SVG)
