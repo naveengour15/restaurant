@@ -99,8 +99,9 @@ class FloorsRepository implements FloorsRepositoryInterface
         
 
         $request->merge([
-            'floor_name' => 'cr_floors',
-            'floor_id' => $floor->id,
+            'tenant_id' => $tenant?->id,
+            'table_name' => 'cr_floors',
+            'table_id' => $floor->id,
             'action' => 'Create',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -108,7 +109,7 @@ class FloorsRepository implements FloorsRepositoryInterface
             'tenant_id' => $tenantId
         ]);
 
-        $this->actionLogRepository->storeFloorActionLog($request);
+        $this->actionLogRepository->storeActionLog($request);
 
         return [
             'status' => 'success',
@@ -184,8 +185,9 @@ class FloorsRepository implements FloorsRepositoryInterface
         ]);
 
         $request->merge([
-            'floor_name' => 'cr_floors',
-            'floor_id' => $id,
+            'tenant_id' => $tenant?->id,
+            'table_name' => 'cr_floors',
+            'table_id' => $floor->id,
             'action' => 'Update',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -193,7 +195,7 @@ class FloorsRepository implements FloorsRepositoryInterface
             'tenant_id' => $tenantId
         ]);
 
-        $this->actionLogRepository->storeFloorActionLog($request);
+        $this->actionLogRepository->storeActionLog($request);
 
         return [
             'status' => 'success',
@@ -219,8 +221,9 @@ class FloorsRepository implements FloorsRepositoryInterface
         $tenantId = $tenant ? $tenant->id : null;
 
         $request->merge([
-            'floor_name' => 'cr_floors',
-            'floor_id' => $id,
+            'tenant_id' => $tenant?->id,
+            'table_name' => 'cr_floors',
+            'table_id' => $id,
             'action' => 'Delete',
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
@@ -228,7 +231,7 @@ class FloorsRepository implements FloorsRepositoryInterface
             'tenant_id' => $tenantId
         ]);
 
-        $this->actionLogRepository->storeFloorActionLog($request);
+        $this->actionLogRepository->storeActionLog($request);
 
         return [
             'status' => 'success',
