@@ -335,9 +335,11 @@ class TableRepository implements TableRepositoryInterface
             'table_id' => $tableId
         ];
  
+      
         $encrypted = Crypt::encryptString(json_encode($data));
         $url = url('/?data=' . urlencode($encrypted));
 
+        
         // QR Renderer (SVG)
         $renderer = new ImageRenderer(
             new RendererStyle(300),

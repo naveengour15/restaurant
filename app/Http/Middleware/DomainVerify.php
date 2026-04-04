@@ -14,21 +14,6 @@ class DomainVerify
     {
         $qrmenu = $generalmenu = $tableId = $tenantId = $slug = null;
 
-        // $data = [
-        //     'slug' => 'sparshpalaza',
-        //     'menu' => 'qrmenu', 
-        //     'table_id' => 1
-        // ];
- 
-        // $data = [
-        //             'slug' => 'sparshpalaza',
-        //             'menu' =>  'generalmenu' ,
-        //         ];
- 
-        // $encrypted = Crypt::encryptString(json_encode($data));
-        // $url = url('/?data=' . urlencode($encrypted));
-        // print_R($url);die;
-
         /** =============================
          * 1. HANDLE ENCRYPTED DATA
          * ============================= */
@@ -63,7 +48,7 @@ class DomainVerify
         $tenant = $this->resolveTenant($tenantId, $slug, $request);
 
         if (!$tenant) {
-            abort(404, 'Tenant not found');
+            abort(404, 'Tenant not found 1');
         }
 
         $tenantId = $tenant->id;
