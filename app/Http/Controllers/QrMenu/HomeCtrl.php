@@ -12,8 +12,13 @@ use App\Models\CrItemAddon;
 use App\Models\PosSubCart;
 use App\Models\CrTable;
 use App\Models\Tenant;
+use App\Models\CrCustomer;
 use App\Models\Notification;
+use App\Models\CrReviewTitle;
+use App\Models\CrOrderRating;
+
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Response;
@@ -38,60 +43,26 @@ class HomeCtrl extends Controller
          return $table->table_name ?? "Table 0";               
     }
 
-    // public function index(Request $request)
-    // {     
-
-    //  $tenantId = $request->tenant->id;   // middleware se aa raha
-    //     $tenantId  = $request->get('tenant_id');
-    //     $tableId  = $request->get('table_id');
-
-    //     // ❌ agar table_id missing hai
-    //     if (!$tableId) {
-    //         abort(400, 'Table ID missing');
-    //     }
+    private function generateCartOrderId($tenantId, $tableNo )
+    {
+         $typeKey = 'TB';
+ 
         
-    //     $tableNo=$this->tableName($tableId,$tenantId);
-        
-
-    //     // ✅ tenant + table match check
-    //     $table = CrTable::where('tenant_id', $tenantId)
-    //                     ->where('id', $tableId)
-    //                     ->first();
-
-    //     // ❌ agar table nahi mila
-    //    if (!$table) {
-    //         return response()->view('errors.table_not_found', [
-    //             'message' => 'Table not found'
-    //         ], 404);
-    //     }
-
-        
-
-    //     $data = $this->qrRepository->index($request);
-
-    //     // echo "<pre>";
-    //     // print_r($data);
-    //     // die;
-        
-
-        
+ 
+        $uniqueId = strtoupper(Str::random(4));
+ 
     
-    //     // If it's an AJAX request (for category click), return partial
-    //     if ($request->ajax()) {
-    //         $itemHtml = view(
-    //             'qrtheme.' . $request->tenant->qr_theme . '.partials.items',
-    //             compact('data','tableNo')
-    //         )->render();
+        $tenant = Tenant::find($tenantId);
+ 
+        $storeName = $tenant->name;
+ 
+        // First 3 letters of store name
+        $storeCode = strtoupper(substr(preg_replace('/\s+/', '', $storeName), 0, 3));
+ 
+        return $storeCode . '-' . $typeKey . '-' . $uniqueId . '-' . date('YmdHis');
+    }
 
-    //         return response()->json(['itemHtml' => $itemHtml]);
-    //     }
-     
-    //     // Normal page load with filters
-    //     return view(
-    //         'qrtheme.' . $request->tenant->qr_theme . '.home',
-    //         compact('data','tableNo')
-    //     );
-    // }
+   
 
     public function index(Request $request)
     {     
@@ -504,6 +475,10 @@ class HomeCtrl extends Controller
             'order_from'=> 'QR',
             'order_type'=> 'Table',
             'status'    => 'Active'
+        ],
+        [
+            
+            'order_id' => $this->generateCartOrderId($tenantId, $tableNo)
         ]);
 
         // ✅ Find item
@@ -1442,7 +1417,7 @@ public function downloadCartPrint(Request $request, $id)
     $viewPath = 'qrtheme.' . $theme . '.pdf.bill-print';
 
     $pdf = Pdf::loadView($viewPath, [
-        'invoiceId' => 'CART-'.$cart->id,
+        'invoiceId' => $cart->order_id,
         'tenant' => $cart->tenant,
         'cart' => $cart,
         'items' => $items,
@@ -1456,5 +1431,89 @@ public function downloadCartPrint(Request $request, $id)
     // return $pdf->download('cart-bill.pdf');
     return $pdf->download('cart-bill-' . now()->format('Ymd_His') . '.pdf');
 }
+
+// ************customer information start***********
+
+public function saveCustomer(Request $request)
+{
+    // ✅ validation
+    $request->validate([
+        'name' => 'required',
+        'mobile' => ['required', 'digits:10'],
+        'cart_id' => 'required'
+    ]);
+
+    // ✅ customer find or create (duplicate avoid)
+    $customer = CrCustomer::firstOrCreate(
+        [
+            'mobile_number' => $request->mobile // 🔥 unique check
+        ],
+        [
+            'name' => $request->name,
+            'tenant_id' => $request->tenant_id ?? null
+        ]
+    );
+
+    // ✅ cart update with customer_id
+    PosCart::where('id', $request->cart_id)
+        ->update([
+            'customer_id' => $customer->id
+        ]);
+
+    return response()->json([
+        'status' => true,
+        'customer_id' => $customer->id
+    ]);
+}
+// ************customer information end***********
+// *********Review data tenat start***********
+public function getQuestions(Request $request)
+{
+    $tenantId = $request->tenant_id;
+
+    $data = CrReviewTitle::where('tenant_id', $tenantId)
+                ->where('status', 'active')
+                ->get();
+
+    return response()->json([
+        'status' => true,
+        'data' => $data
+    ]);
+}
+
+
+
+
+public function store(Request $request)
+{
+    $cart = PosCart::find($request->cart_id);
+
+   
+
+    if(!$cart){
+        return response()->json(['status' => false]);
+    }
+
+    foreach ($request->reviews as $item) {
+
+        CrOrderRating::create([
+            'tenant_id'        => $request->tenant_id,
+            'review_title_id'  => $item['review_title_id'],
+            'order_id'         => $cart->order_id ?? null,
+            'customer_id'      => $cart->customer_id ?? 0,
+            'rating'           => $item['rating'] ?? 5,
+            'review'           => $item['review'] ?? null,
+            'status'           => 'active',
+            'updated_by_id'    => null,
+            'updated_by_name'  => null,
+            'updated_by_role_id'=> null,
+        ]);
+    }
+
+    return response()->json([
+        'status' => true
+    ]);
+}
+// *********Review data tenat end***********
   
 }

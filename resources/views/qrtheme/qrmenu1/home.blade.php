@@ -95,6 +95,7 @@
 <!-- ++++++++++++ home01 section end +++++++++++++ -->
 
 @include('qrtheme.' . request()->tenant->qr_theme . '.components.itemVariant')
+@include('qrtheme.' . request()->tenant->qr_theme . '.components.reviewTitle')
 
 
 

@@ -184,11 +184,23 @@
             <a href="javascript:void(0)" class="checkout-btn generateBillBtn" id="customerInformation" >
                 Generate Bill
             </a>
-        </div> --}}
+        </div> --}} 
+
         <div class="home01-checkout-btn">
-            <a href="javascript:void(0)" class="checkout-btn " id="customerInformation" >
-                Generate Bill
-            </a>
+             @if(!empty($cartKichen->customer_id))
+                    {{-- ✅ Customer already hai → direct bill --}}
+                    <a href="javascript:void(0)" 
+                    class="checkout-btn generateBillBtn">
+                        Generate Bill
+                    </a>
+                @else
+                    {{-- ❌ Customer nahi hai → modal open --}}
+                    <a href="javascript:void(0)" 
+                    class="checkout-btn" 
+                    id="customerInformation">
+                        Generate Bill
+                    </a>
+                @endif
         </div>
 
     </div>
@@ -373,6 +385,7 @@
 </div>
 
 {{-- *******customer model*************** --}}
+<input type="hidden" id="customer_id_hidden" value="">
 <div id="customerModal" class="customer-modal">
 
     <div class="customer-box">

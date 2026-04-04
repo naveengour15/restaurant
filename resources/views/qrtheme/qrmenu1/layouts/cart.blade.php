@@ -1305,6 +1305,10 @@ $(document).on('click', '.printBillBtn', function(){
 
     let cartId = $(this).data('cart');
 
+    $('#reviewModal').addClass('active');
+    loadReviewQuestions(cartId);
+     $('#billModal').removeClass('active');
+
     // ✅ URL se tenant + table uthao
     let urlParams = new URLSearchParams(window.location.search);
     let tenantId = urlParams.get('tenant_id');
@@ -1339,12 +1343,22 @@ $(document).on('click', '.printBillBtn', function(){
 {{-- ********customer model script start************ --}}
 <script>
     $(document).on('click', '#customerInformation', function(){
+
+        let customerId = $('#customer_id_hidden').val();
+
+        // 🔥 agar already customer hai → direct bill
+        if(customerId && customerId != ''){
+            generateBillModal();
+            return;
+        }
+
+        // ❌ warna modal open
         $('#customerModal').addClass('active');
     });
 
     $(document).on('click', '.closeCustomerModal', function(){
         $('#customerModal').removeClass('active');
-         generateBillModal();
+        //  generateBillModal();
     });
 
     $(document).on('click', '.skipCustomer', function(){
@@ -1352,102 +1366,320 @@ $(document).on('click', '.printBillBtn', function(){
         $('#customerModal').removeClass('active');
 
         // 👉 trigger bill generate
-         generateBillModal();
+        //  generateBillModal();
     });
+
+   
+
+    const saveCustomerUrl = "{{ route('save.customer') }}";
 
     $(document).on('click', '.submitCustomer', function(){
 
         let name   = $('#customerName').val().trim();
         let mobile = $('#customerMobile').val().trim();
+        let cartId = $('#cart_id_hidden').val(); 
 
+        // ❗ Empty check
         if(name === '' || mobile === ''){
             showCartToast("Enter Name & Mobile ❗");
             return;
         }
 
-        // 👉 optional AJAX save (agar chaho)
-        /*
-        $.post('/save-customer-details', {
-            name: name,
-            mobile: mobile,
-            _token: "{{ csrf_token() }}"
+        // 🔥 10 digit validation (yahi lagana hai ✅)
+        if(!/^[0-9]{10}$/.test(mobile)){
+            showCartToast("Enter valid 10 digit mobile ❗");
+            return;
+        }
+
+        const meta = getCartMeta(); // tenant_id, table_id
+
+        fetch(saveCustomerUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                name: name,
+                mobile: mobile,
+                cart_id: cartId,
+                tenant_id: meta.tenantId,
+                table_id: meta.tableId,
+                qrmenu: 1
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if(res.status){
+
+                showCartToast("Customer details saved ✅");
+
+                // 🔥 IMPORTANT: customer_id save karo
+                $('#customer_id_hidden').val(res.customer_id);
+
+                // modal close
+                $('#customerModal').removeClass('active');
+
+
+                // 👉 generate bill
+                generateBillModal();
+
+            } else {
+                showCartToast("Something went wrong ❌");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showCartToast("Server error ❌");
         });
-        */
 
-        $('#customerModal').removeClass('active');
-
-        // 👉 trigger bill generate
-         generateBillModal();
     });
 </script>
+
 <script>
+    $(document).on('click', '.generateBillBtn', function(){
+        generateBillModal();
+    });
     function generateBillModal(){
+        
 
-    let itemsHtml = '';
-    let cartId = $('#cart_id_hidden').val(); 
+        let itemsHtml = '';
+        let cartId = $('#cart_id_hidden').val(); 
+        
 
-    $('#billSection .billorderpay_item').each(function(){
+        $('#billSection .billorderpay_item').each(function(){
 
-        let name = $(this).find('.billorderpay_item_text h4').text();
-        let qtyPrice = $(this).find('.pricebill').text();
-        let amount = $(this).find('.amountbx').text();
+            let name = $(this).find('.billorderpay_item_text h4').text();
+            let qtyPrice = $(this).find('.pricebill').text();
+            let amount = $(this).find('.amountbx').text();
 
-        itemsHtml += `
-            <div class="invoice-item">
-                <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
-                <div>${amount}</div>
+            itemsHtml += `
+                <div class="invoice-item">
+                    <div class="invoice-item-name">${name}<br><small>${qtyPrice}</small></div>
+                    <div>${amount}</div>
+                </div>
+            `;
+        });
+
+        let subtotal = $('#billSection .price-row').first().find('span:last').text();
+        let total = $('#billSection .price-row.total span:last').text();
+
+        let invoiceHtml = `
+            <div class="invoice-header">
+                <h2>Your Restaurant</h2>
+                <p>Table Bill Receipt</p>
+            </div>
+
+            ${itemsHtml}
+
+            <div class="invoice-summary">
+                <div class="invoice-row">
+                    <span>Subtotal</span>
+                    <span>${subtotal}</span>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total </span>
+                    <span>${total}</span>
+                </div>
+            </div>
+
+            
+
+            <div style="display:flex; justify-content:flex-end; margin-top:15px;">
+
+
+                    <button class="printBillBtn"
+                        data-cart="${cartId}"
+                        style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
+                        Download
+                    </button>
+
             </div>
         `;
+
+        $('#billModalContent').html(invoiceHtml);
+        $('#billModal').addClass('active');
+
+        // showCartToast("Bill generated 🧾");
+    }
+
+    $(document).on('click', '#closeBillModal', function(){
+        $('#billModal').removeClass('active');
     });
 
-    let subtotal = $('#billSection .price-row').first().find('span:last').text();
-    let total = $('#billSection .price-row.total span:last').text();
-
-    let invoiceHtml = `
-        <div class="invoice-header">
-            <h2>Your Restaurant</h2>
-            <p>Table Bill Receipt</p>
-        </div>
-
-        ${itemsHtml}
-
-        <div class="invoice-summary">
-            <div class="invoice-row">
-                <span>Subtotal</span>
-                <span>${subtotal}</span>
-            </div>
-
-            <div class="invoice-total">
-                <span>Total </span>
-                <span>${total}</span>
-            </div>
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; margin-top:15px;">
-            <button class="printBillBtn"
-                data-cart="${cartId}"
-                style="padding:8px 15px; background:#fc6100; color:#fff; border:none; border-radius:30px;">
-                Download
-            </button>
-        </div>
-    `;
-
-    $('#billModalContent').html(invoiceHtml);
-    $('#billModal').addClass('active');
-
-    // showCartToast("Bill generated 🧾");
-}
-
- $(document).on('click', '#closeBillModal', function(){
+    $(document).on('click', '#billModal', function(e){
+        if($(e.target).is('#billModal')){
             $('#billModal').removeClass('active');
-        });
-
-        $(document).on('click', '#billModal', function(e){
-            if($(e.target).is('#billModal')){
-                $('#billModal').removeClass('active');
-            }
-        });
+        }
+    });
 </script>
 
 
 {{-- ********customer model script END************ --}}
+
+{{-- *********Review section button start *************** --}}
+<script>
+    // $(document).on('click', '.reviewBtn', function(){
+
+    //     let cartId = $('#cart_id_hidden').val(); 
+
+    //     $('#reviewModal').addClass('active');
+
+    //     loadReviewQuestions(cartId); // 🔥 load dynamic data
+    // });
+
+    function loadReviewQuestions(cartId){
+
+        const meta = getCartMeta();
+
+       fetch(`/review-questions?qrmenu=true&tenant_id=${encodeURIComponent(meta.tenantId)}`)
+        .then(res => res.json())
+        .then(res => {
+
+            if(res.status){
+                buildReviewSlider(res.data, cartId);
+            }
+
+        });
+    }
+</script>
+<script>
+    function buildReviewSlider(data, cartId){
+
+        let html = '';
+        
+        data.forEach((item, index) => {
+
+            html += `
+            <div class="review-slide ${index === 0 ? 'active' : ''}" data-index="${index}">
+
+                <h3>${item.title}</h3>
+
+                ${
+                    item.type === 'star' 
+                    ? `
+                    <div class="stars" data-id="${item.id}">
+                        <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                    </div>
+                    `
+                    :
+                    `<textarea placeholder="Write feedback..." data-id="${item.id}"></textarea>`
+                }
+
+                <div class="review-nav">
+                    ${index > 0 ? '<button class="prevSlide">Back</button>' : ''}
+                    ${index < data.length-1 
+                        ? '<button class="nextSlide">Next</button>' 
+                        : `<button class="submitReview" data-cart="${cartId}">Submit</button>`}
+                </div>
+
+            </div>`;
+        });
+
+        $('#reviewContent').html(html);
+    }
+
+
+    $(document).on('click', '.nextSlide', function(){
+
+        let current = $(this).closest('.review-slide');
+        current.removeClass('active').next().addClass('active');
+
+    });
+
+    $(document).on('click', '.prevSlide', function(){
+
+        let current = $(this).closest('.review-slide');
+        current.removeClass('active').prev().addClass('active');
+
+    });
+
+
+
+    $(document).on('click', '.stars span', function(){
+
+        let index = $(this).index() + 1;
+
+        $(this).parent().attr('data-rating', index);
+
+        $(this).parent().find('span').css('opacity', '0.3');
+        $(this).prevAll().addBack().css('opacity', '1');
+
+    });
+</script>
+{{-- **********submit button review work here*********** --}}
+<script>
+    $(document).on('click', '.submitReview', function(){
+
+        let cartId = $(this).data('cart');
+        const meta = getCartMeta(); // tenant_id
+
+        let reviews = [];
+
+        // 🔥 loop all slides
+        $('.review-slide').each(function(){
+
+            let reviewTitleId = null;
+            let rating = null;
+            let reviewText = null;
+
+            // ⭐ star
+            let starBox = $(this).find('.stars');
+            if(starBox.length){
+                reviewTitleId = starBox.data('id');
+                rating = starBox.attr('data-rating') || null;
+            }
+
+            // 📝 textarea
+            let textarea = $(this).find('textarea');
+            if(textarea.length){
+                reviewTitleId = textarea.data('id');
+                reviewText = textarea.val();
+            }
+
+            if(reviewTitleId){
+                reviews.push({
+                    review_title_id: reviewTitleId,
+                    rating: rating,
+                    review: reviewText
+                });
+            }
+        });
+
+        // 🔥 API call
+        fetch('/submit-review', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                cart_id: cartId,
+                tenant_id: meta.tenantId,
+                reviews: reviews,
+                qrmenu: true
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+
+            if(res.status){
+                showCartToast("Review submitted ✅");
+
+                $('#reviewModal').removeClass('active');
+            } else {
+                showCartToast("Error saving review ❌");
+            }
+
+        })
+        .catch(err => {
+            console.error(err);
+            showCartToast("Server error ❌");
+        });
+
+    });
+</script>
+{{-- *********Review section button end *************** --}}

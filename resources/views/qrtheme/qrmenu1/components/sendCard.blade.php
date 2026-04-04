@@ -3,7 +3,7 @@
     <div class="home01-order-card-box">
 
         <div class="home01-order-top-box">
-            <span>Order ID : #{{ $cart->id ?? '----' }}</span>
+            <span>#{{ $cart->order_id ?? '----' }}</span>
             <span>{{ $cart->table_no ?? 'Table --' }}</span>
         </div>
 
