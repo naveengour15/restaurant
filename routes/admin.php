@@ -30,7 +30,8 @@ use App\Http\Controllers\Admin\InventoryItemController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\HomeSectionController;
-
+use App\Http\Controllers\Admin\PlanBillingController;
+use App\Http\Controllers\Admin\ReviewTitleController;
 
 use App\Http\Middleware\TenantVerify;
 use App\Http\Middleware\CheckPermission;
@@ -178,7 +179,6 @@ Route::middleware(['web'])->group(function () {
         Route::post('tax-settings/update/{id}', [TaxController::class, 'update'])->name('tax-settings.update');
         // Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
         Route::post('tax-settings/status/{id}', [TaxController::class, 'statusUpdate'])->name('tax-settings.status.update');
-
         //Kitchens
         Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');
         Route::get('kitchens-details/{id}', [KitchenController::class, 'kitchenDetails'])->name('kitchens.kitchenDetails');
@@ -327,6 +327,18 @@ Route::middleware(['web'])->group(function () {
 
        
     });
+
+    Route::get('billing-history', [PlanBillingController::class, 'billingHistory'])->name('billing.billing-history');
+
+
+     //Review Titles
+        Route::get('review-titles', [ReviewTitleController::class, 'index'])->name('review-titles.index');
+        Route::get('review-titles/edit/{id}', [ReviewTitleController::class, 'edit'])->name('review-titles.edit');
+        Route::post('review-titles/store', [ReviewTitleController::class, 'store'])->name('review-titles.store');
+        Route::post('review-titles/update/{id}', [ReviewTitleController::class, 'update'])->name('review-titles.update');
+        Route::post('review-titles/delete/{id}', [ReviewTitleController::class, 'destroy'])->name('review-titles.destroy');
+        Route::post('review-titles/status/{id}', [ReviewTitleController::class, 'statusUpdate'])->name('review-titles.status.update');
+      
   });
   
 });

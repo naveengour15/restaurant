@@ -26,10 +26,11 @@ class FloorsRepository implements FloorsRepositoryInterface
         if ($request->filled('floor_id')) {
             $query->where('id', $request->floor_id);
         }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+           if ($request->filled('floor_name')) {
+            $query->where('floor_name', 'like', '%' . $request->floor_name . '%');
         }
+
+        
 
         $sort = $request->get('sort', 'newest');
         if (! in_array($sort, ['newest', 'oldest', 'ascending', 'descending'])) {

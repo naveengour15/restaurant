@@ -245,13 +245,50 @@
 
         // ✅ INIT ALL PRODUCT SLIDERS
         function initSwiper() {
-
+           
             // 🔥 old destroy
             swipers.forEach(swiper => swiper.destroy(true, true));
             swipers = [];
 
             
             document.querySelectorAll('.productslider').forEach((el) => {
+
+                // let swiper = new Swiper(el, {
+                //     slidesPerView: 2,   // ✅ always 2
+                //     spaceBetween: 10,
+                //     loop: false,
+
+                //     // ❌ pagination optional (safe)
+                //     pagination: {
+                //         el: el.querySelector('.swiper-pagination'),
+                //         clickable: true,
+                //     },
+                // });
+
+                let swiper = new Swiper(el, {
+                    slidesPerView: 2,
+                    spaceBetween: 10,
+                    loop: true,
+                    initialSlide: 0,
+                    speed: 5000, // slower movement
+                    autoplay: {
+                        delay: 0, // continuous movement
+                        disableOnInteraction: false,
+                    },
+
+                    freeMode: true,
+                    freeModeMomentum: false,
+
+                    pagination: {
+                        el: el.querySelector('.swiper-pagination'),
+                        clickable: true,
+                    },
+                });
+               
+                swipers.push(swiper);
+            });
+
+            document.querySelectorAll('.productslider1').forEach((el) => {
 
                 let swiper = new Swiper(el, {
                     slidesPerView: 2,   // ✅ always 2
@@ -263,11 +300,14 @@
                         el: el.querySelector('.swiper-pagination'),
                         clickable: true,
                     },
-
-                    
-
+                  
+                    grid: {
+                    rows: 2,
+                    fill: 'row', // 👈 important (row-wise fill)
+                },
+  
                 });
-
+                
                 swipers.push(swiper);
             });
 
@@ -295,7 +335,7 @@
                 data: data,
 
                 beforeSend: function() {
-                    $('#items-load-section').html(
+                    $('.items-load-section').html(
                         '<div style="text-align:center;padding:20px;">Loading...</div>'
                     );
                 },
@@ -303,7 +343,7 @@
                 success: function(res) {
 
                     // ✅ IMPORTANT FIX
-                    $('#items-load-section').replaceWith(res.itemHtml);
+                    $('.items-load-section').replaceWith(res.itemHtml);
 
                     // ✅ re-init swiper after DOM update
                     setTimeout(() => {

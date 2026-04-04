@@ -1375,9 +1375,9 @@ class OrderRepository implements OrderRepositoryInterface
 
 
         $maxOrderItems = PosOrderItemDetail::select(
-            'item_id',
-            DB::raw('SUM(item_qty) as total_qty'),
-            DB::raw('SUM(item_price) as total_price')
+        'item_id',
+        DB::raw('SUM(item_qty) as total_qty'),
+        DB::raw('SUM(item_price) as total_price')
         )
         ->whereHas('order', function ($q) use ($tenantId, $fromDate, $toDate) {
             $q->where('tenant_id', $tenantId)
@@ -1387,9 +1387,10 @@ class OrderRepository implements OrderRepositoryInterface
                 Carbon::parse($toDate)->endOfDay()
             ]);
         })
-        ->with('item') // relation
+        ->whereHas('item') 
+        ->with('item')
         ->groupBy('item_id')
-        ->orderByDesc('total_qty') // max qty first
+        ->orderByDesc('total_qty')
         ->limit(5)
         ->get();
         
@@ -1449,7 +1450,6 @@ class OrderRepository implements OrderRepositoryInterface
             ];
         }
 
-        // ✅ CORRECT QUERY
         $query = PosOrder::where('tenant_id', $tenantId)
             ->where('status', 'Delivered')
             ->whereBetween('order_date', [$start, $end])

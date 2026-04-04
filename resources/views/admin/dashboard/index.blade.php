@@ -266,36 +266,47 @@
                         </div>		
                     </div>
                     
-                    @foreach($max_order_items as $item)
-                    @if($loop->first)
-                    <div class="badge badge-soft-success text-start d-flex align-items-center text-wrap px-3 py-2 mb-3">
-                        <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" alt="icon" class="img-fluid me-2" style="width:50px">
-                        Most Ordered : {{$item->item->item_name }}
-                    </div>
+                   @if(count($max_order_items) > 0)
 
-                    <div class="d-flex align-items-center border rounded p-2 mb-3">
-                        <a href="#" class="avatar avatar-lg avatar-rounded me-2">
-                            <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}"  alt="food" class="img-fluid">
-                        </a>
-                        <div>
-                            <h6 class="fs-14 fw-semibold mb-1"><a href="#">{{$item->item->item_name }}</a></h6>
-                            <p class="fs-13 mb-0">No of Orders : {{$item->total_qty }}</p>
-                        </div>
-                    </div>
-                    @else
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#2</span> {{$item->item->item_name }}</h6>
-                        <div class="d-flex align-items-center gap-4 w-50">
-                            <div class="progress-stacked progress-sm w-100">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{$item->total_qty }}%" aria-valuenow="{{$item->total_qty }}" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                            <p class="fs-14 text-dark fw-medium mb-0">{{$item->total_qty }}</p>
-                        </div>
-                    </div>
-                    @endif
+    @foreach($max_order_items as $item)
 
-                    
-                    @endforeach
+        @if($loop->first)
+            {{-- Most Ordered Highlight --}}
+            <div class="badge badge-soft-success text-start d-flex align-items-center text-wrap px-3 py-2 mb-3">
+                <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}" 
+                     alt="icon" class="img-fluid me-2" style="width:50px">
+                Most Ordered : {{ $item->item->item_name ?? 'N/A' }}
+            </div>
+        @endif
+
+        {{-- All Items List --}}
+        <div class="d-flex align-items-center border rounded p-2 mb-3">
+            <a href="#" class="avatar avatar-lg avatar-rounded me-2">
+                <img src="{{ asset('adminAssests/img/items/food-01.jpg') }}"  
+                     alt="food" class="img-fluid">
+            </a>
+            <div>
+                <h6 class="fs-14 fw-semibold mb-1">
+                    <a href="#">
+                        <span class="text-body">#{{ $loop->iteration }}</span>
+                        {{ $item->item->item_name ?? 'N/A' }}
+                    </a>
+                </h6>
+                <p class="fs-13 mb-0">
+                    No of Orders : {{ $item->total_qty }}
+                </p>
+            </div>
+        </div>
+
+    @endforeach
+
+@else
+
+    <div class="text-center text-muted">
+        No data found
+    </div>
+
+@endif
                     {{-- <div class="d-flex align-items-center justify-content-between mb-3">
                         <h6 class="fs-14 fw-semibold mb-0"><span class="text-body">#3</span> Grilled Chicken</h6>
                         <div class="d-flex align-items-center gap-4 w-50">

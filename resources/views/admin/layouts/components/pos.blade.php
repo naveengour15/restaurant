@@ -57,7 +57,7 @@
 
 
 {{--  *************Table Setup **************************--}}
-		<li class="menu-title"><span>Table Setup </span></li>
+		{{-- <li class="menu-title"><span>Table Setup </span></li>
 
  @if (hasPermission('Floors')  || hasPermission('Tables') || hasPermission('Reservation'))
  <li><a href="{{ route('admin.floors.index') }}"
@@ -74,8 +74,34 @@
  <li><a href="{{ route('admin.table-reservations.index') }}"
  class="{{ request()->routeIs('admin.table-reservations') ? 'active' : '' }}"><i
  class="icon-file-clock"></i><span>Reservation</span></a></li>
- @endif
+ @endif --}}
 
+ <li class="menu-item">
+    <a href="javascript:void(0);" class="menu-toggle">
+        <i class="icon-concierge-bell"></i>
+        <span>Table Setup</span>
+    </a>
+
+    <ul class="submenu">
+        @if (hasPermission('Floors'))
+        <li>
+            <a href="{{ route('admin.floors.index') }}">Floor</a>
+        </li>
+        @endif
+
+        @if (hasPermission('Tables'))
+        <li>
+            <a href="{{ route('admin.tables.index') }}">Tables</a>
+        </li>
+        @endif
+
+        @if (hasPermission('Reservation'))
+        <li>
+            <a href="{{ route('admin.table-reservations.index') }}">Reservation</a>
+        </li>
+        @endif
+    </ul>
+</li>
 
 
 {{--  *************Offer Management**************************--}}
@@ -114,12 +140,13 @@
  <li><a href="{{ route('admin.inventory.index') }}"
  class="{{ request()->routeIs('admin.inventory.index') ? 'active' : '' }}"><i
  class="icon-users"></i><span>Inv Category</span></a></li>
+  <li><a href="{{ route('admin.supplier.index') }}"
+ class="{{ request()->routeIs('admin.supplier.index') ? 'active' : '' }}"><i
+ class="icon-box"></i><span>Inv Supplier </span></a></li>
  <li><a href="{{ route('admin.inventory-items.index') }}"
  class="{{ request()->routeIs('admin.inventory-items.index') ? 'active' : '' }}"><i
  class="icon-box"></i><span>Inv Items</span></a></li>
- <li><a href="{{ route('admin.supplier.index') }}"
- class="{{ request()->routeIs('admin.supplier.index') ? 'active' : '' }}"><i
- class="icon-box"></i><span>Inv Supplier </span></a></li>
+
  <li><a href="{{ route('admin.stock.index') }}"
  class="{{ request()->routeIs('admin.stock.index') ? 'active' : '' }}"><i
  class="icon-users"></i><span>Inv Stock</span></a></li>
@@ -158,6 +185,12 @@
 		<li><a href="{{ route('admin.store-settings.index') }}"><i class="icon-warehouse"></i><span>Store
 		Settings</span></a></li>
 		@endif
+		<li>
+			<a href="{{ route('admin.billing.billing-history') }}"
+			class="{{ request()->routeIs('admin.billing.billing-history') ? 'active' : '' }}"><i
+			class="icon-users"></i><span>Billing History</span></a>
+		</li>
+	
 		@if (hasPermission('Staffs'))
 			<li><a href="{{ route('admin.staffs.index') }}"
 			class="{{ request()->routeIs('admin.staffs.index') ? 'active' : '' }}"><i
@@ -171,6 +204,11 @@
 		@if (hasPermission('tax'))
 		<li><a href="{{ route('admin.tax-settings.index') }}"><i class="icon-diamond-percent"></i><span>Tax</span></a>
 		</li>
+		@endif
+		@if (hasPermission('Review Titles'))
+		<li><a href="{{ route('admin.review-titles.index') }}"
+		class="{{ request()->routeIs('admin.review-titles.index') ? 'active' : '' }}"><i
+		class="icon-star"></i><span>Review Titles</span></a></li>
 		@endif
  @endif
 
