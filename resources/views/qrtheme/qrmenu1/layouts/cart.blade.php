@@ -1435,7 +1435,7 @@ $(document).on('click', '.printBillBtn', function(){
     $('#billModalContent').html(invoiceHtml);
     $('#billModal').addClass('active');
 
-    showCartToast("Bill generated 🧾");
+    // showCartToast("Bill generated 🧾");
 }
 
  $(document).on('click', '#closeBillModal', function(){
