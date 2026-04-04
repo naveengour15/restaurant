@@ -83,6 +83,8 @@ use App\Repositories\Admin\HomeSectionRepository;
 use App\Repositories\Admin\PlanBillingRepositoryInterface;
 use App\Repositories\Admin\PlanBillingRepository;
 
+use App\Repositories\Admin\ReviewTitleRepositoryInterface;
+use App\Repositories\Admin\ReviewTitleRepository;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -250,6 +252,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             PlanBillingRepositoryInterface::class,
             PlanBillingRepository::class
+        );
+
+        $this->app->bind(
+            ReviewTitleRepositoryInterface::class,
+            ReviewTitleRepository::class
         );
     }
 

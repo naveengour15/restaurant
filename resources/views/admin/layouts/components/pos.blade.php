@@ -205,5 +205,10 @@
 		<li><a href="{{ route('admin.tax-settings.index') }}"><i class="icon-diamond-percent"></i><span>Tax</span></a>
 		</li>
 		@endif
+		@if (hasPermission('Review Titles'))
+		<li><a href="{{ route('admin.review-titles.index') }}"
+		class="{{ request()->routeIs('admin.review-titles.index') ? 'active' : '' }}"><i
+		class="icon-star"></i><span>Review Titles</span></a></li>
+		@endif
  @endif
 
