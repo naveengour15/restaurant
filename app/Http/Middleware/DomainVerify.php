@@ -48,6 +48,7 @@ class DomainVerify
         $tenant = $this->resolveTenant($tenantId, $slug, $request);
 
         if (!$tenant) {
+            echo 'here 404';die;
             abort(404, 'Tenant not found 1');
         }
 
