@@ -6,6 +6,7 @@ use App\Models\CrItemAddon;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class ItemAddonRepository implements ItemAddonRepositoryInterface
 {
@@ -38,9 +39,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             $query->where('cr_item_addons.status', $request->status);
         }
 
-        // $sort = $request->get('cr_item_addons.sort', 'newest');
-
-          $sort = $request->get('sort', 'newest');
+        $sort = $request->get('sort', 'newest');
 
         if ($sort == 'newest') {
             $query->orderBy('cr_item_addons.created_at', 'desc');
@@ -68,30 +67,9 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
 
         $data['list'] = $query->select('cr_item_addons.*')->get();
 
-        $addonRecords = CrItemAddon::join('cr_items', 'cr_items.id', '=', 'cr_item_addons.item_id')
-            ->whereNull('cr_item_addons.deleted_at')
-            ->where('cr_items.tenant_id', $tenantId)
-            ->orderBy('cr_item_addons.name', 'asc')
-            ->get(['cr_item_addons.id', 'cr_item_addons.item_id', 'cr_item_addons.name']);
-
-        $data['addons'] = $addonRecords->pluck('cr_item_addons.name')->unique()->values()->toArray();
-
-        $data['addon_options'] = $addonRecords->pluck('cr_item_addons.name')
-            ->unique()
-            ->values()
-            ->map(function ($name) {
-                return ['name' => $name];
-            })->toArray();
-
-        $data['addons_by_item'] = $addonRecords->groupBy('cr_item_addons.item_id')
-            ->map(function ($addons) {
-                return $addons->pluck('cr_item_addons.name')
-                    ->unique()
-                    ->values()
-                    ->map(function ($name) {
-                        return ['name' => $name];
-                    })->toArray();
-            })->toArray();
+        $data['addons']= CrItemAddon::whereHas('item', function ($query) use ($tenantId) {
+            $query->where('tenant_id', $tenantId);
+        })->pluck('name')->unique();
 
         return $data;
     }
@@ -257,7 +235,6 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'price' => 'required|numeric|min:0',
             'offer_price' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:1000',
-            // 'status' => 'required|in:Active,InActive',
             'image' => 'nullable|image|mimes:jpg,png,gif,jpeg|max:5120'
         ]);
 
@@ -302,8 +279,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
             'name' => $request->name,
             'price' => $request->price,
             'offer_price' => $request->offer_price,
-            'description' => $request->description,
-            // 'status' => $request->status
+            'description' => $request->description
         ];
 
         if ($request->hasFile('image')) {
@@ -361,10 +337,7 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
         $addon = CrItemAddon::find($id);
 
         if (!$addon) {
-            return [
-                'status' => 'error',
-                'msg' => 'Addon not found'
-            ];
+            return back()->with('error', 'Addon not found');
         }
 
         $addon->delete();
@@ -387,31 +360,23 @@ class ItemAddonRepository implements ItemAddonRepositoryInterface
         $this->actionLogRepository->storeActionLog($request);
         // End Action Log store
 
-        return [
-            'status' => 'success',
-            'msg' => 'Addon deleted successfully'
-        ];
+        return back()->with('success', ' Record deleted successfully');
     }
+    
 
-    public function statusUpdate($id)
+    public function statusUpdate(Request $request, $id)
     {
-        $addon = CrItemAddon::find($id);
+        $details = CrItemAddon::find($id);
 
-        if (!$addon) {
-            return [
-                'status' => 'error',
-                'msg' => 'Addon not found'
-            ];
+        if (!$details) {
+            return back()->with('error', 'Record not found');
         }
 
-        // toggle
-        $addon->status = $addon->status === 'Active' ? 'InActive' : 'Active';
-        $addon->save();
+        // toggle logic
+        $details->status = $details->status === 'Active' ? 'InActive' : 'Active';
+        $details->save();
 
-        return [
-            'status' => 'success',
-            'msg' => 'Status updated successfully'
-        ];
+        return back()->with('success', 'Status updated successfully');
     }
     
     /**************************** END ****************************/ 

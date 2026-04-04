@@ -86,6 +86,8 @@ Route::middleware(['web'])->group(function () {
         Route::post('addons/update/{id}', [ItemAddonController::class, 'update'])->name('addons.update');
         Route::post('addons/delete/{id}', [ItemAddonController::class, 'destroy'])->name('addons.destroy');
         Route::post('addons/status/{id}', [ItemAddonController::class, 'statusUpdate'])->name('addons.status.update');
+        Route::get('/get-addons/{item_id}', [ItemAddonController::class, 'getAddons']);
+      
 
         //Coupons
         Route::get('coupons', [CouponController::class, 'index'])->name('coupons.index');
@@ -225,6 +227,7 @@ Route::middleware(['web'])->group(function () {
         Route::post('sub-categories/store', [SubCategoryController::class, 'store'])->name('sub-categories.store');
         Route::post('sub-categories/update/{id}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
         Route::post('sub-categories/delete/{id}', [SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+        Route::post('sub-categories/status/{id}', [SubCategoryController::class, 'statusUpdate'])->name('sub-categories.status.update');
       
 
         // Route::get('floors', [FloorsController::class, 'index'])->name('floors.index');

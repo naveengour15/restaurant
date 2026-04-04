@@ -81,16 +81,12 @@ class KitchenRepository implements KitchenRepositoryInterface
         } else {
             $query->whereHas('cartItems', function ($itemQuery) {
                 $itemQuery->where(function ($q) {
-                    //$q->whereIn('status', ['inprogress', 'delayed', 'completed', 'pending'])
                     $q->whereIn('status', ['inprogress', 'start'])
                         ->orWhereNull('status');
                 });
             });
         }
 
-        // Sorting
-        //$query->orderByDesc('created_at');
-        //$query->orderByRaw("status = 'inprogress' DESC");
         $query->withCount([
             'cartItems as inprogress_count' => function ($q) {
                 $q->where('status', 'inprogress');
@@ -133,7 +129,6 @@ class KitchenRepository implements KitchenRepositoryInterface
         ];
 
         $data['list'] = $query->get();
-
         return $data;
     }
     

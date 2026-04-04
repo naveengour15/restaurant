@@ -83,6 +83,8 @@ use App\Repositories\Admin\HomeSectionRepository;
 use App\Repositories\Admin\PlanBillingRepositoryInterface;
 use App\Repositories\Admin\PlanBillingRepository;
 
+use App\Repositories\Admin\CategoryRepositoryInterface;
+use App\Repositories\Admin\CategoryRepository;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -251,6 +253,12 @@ class AppServiceProvider extends ServiceProvider
             PlanBillingRepositoryInterface::class,
             PlanBillingRepository::class
         );
+
+        $this->app->bind(
+            CategoryRepositoryInterface::class,
+            CategoryRepository::class
+        );
+
     }
 
     /**

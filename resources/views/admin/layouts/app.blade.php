@@ -60,12 +60,39 @@
         <!-- main @e -->
     </div>
     <!-- app-root @e -->
-    @php 
-    $Kitchens = 0;
-    @if(hasPermission('Kitchens'))
+
+    <!-- Global Delete Modal -->
+    <div class="modal fade" id="delete_modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-4">
+                        <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
+                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash"
+                                class="img-fluid w-auto h-auto">
+                        </span>
+                    </div>
+                    <h4 class="mb-1">Delete Confirmation</h4>
+                    <p class="mb-4 delete-message">Are you sure you want to delete?</p>
+                    <form method="post" action="">
+                        @csrf
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="javascript:void(0);" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
+                            <button type="submit" class="btn btn-danger w-100">Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Global Delete Modal -->
+
+
+
+  @php
+    $Kitchens = hasPermission('Kitchens') ? 1 : 0;
+  @endphp
     
-        $Kitchens = 1;
-    @endif
    
 
      
@@ -87,7 +114,8 @@
     <script src="{{ asset('adminAssests/plugins/apexchart/apexcharts.min.js') }}"></script>
     <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
     <script src="{{ asset('adminAssests/js/script.js') }}"></script>
-<script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/custom.js') }}"></script>
     @stack('scripts')
 </body>
 

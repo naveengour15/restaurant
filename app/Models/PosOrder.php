@@ -12,6 +12,7 @@ class PosOrder extends Model
     protected $fillable = [
         'tenant_id',
         'order_type',
+        'order_id',
         'order_from',
         'customer_id',
         'customer_name',

@@ -17,7 +17,6 @@ class SubCategoryController extends Controller
     public function index(Request $request)
     {
         $data = $this->subCategoryRepository->index($request);
-        
         return view('admin.sub_category.index', compact('data'));
     }
  
@@ -41,6 +40,11 @@ class SubCategoryController extends Controller
     public function destroy(Request $request,$id)
     {
         return $this->subCategoryRepository->destroy($request,$id);
+    }
+
+    public function statusUpdate(Request $request, $id)
+    {
+        return $this->subCategoryRepository->statusUpdate($request, $id);
     }
     
     /**************************** END ****************************/

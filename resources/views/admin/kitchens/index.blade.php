@@ -11,16 +11,8 @@
             <div>
                 <h3 class="mb-0">Kitchen <a href="{{ url()->current() }}" class="btn btn-icon btn-sm btn-white rounded-circle ms-2"><i class="icon-refresh-ccw"></i></a></h3>
             </div>
-            @php
-                // $currentStatus = strtolower((string) ($data['filters']['status'] ?? ''));
-                // $statusLink = function ($status) use ($data) {
-                //     return request()->fullUrlWithQuery(['status' => $status ?: null]);
-                // };
-               
-            @endphp
             <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
                 <!-- Item 1 -->
-                {{-- <a href="{{ $statusLink('inprogress') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'inprogress' ? 'border-primary' : '' }}"> --}}
                     <div class="d-flex align-items-center gap-2">
                         <div class="avatar avatar-sm rounded-circle bg-gray">
                             <i class="icon-newspaper fs-14"></i>
@@ -28,9 +20,6 @@
                         <p class="mb-0 text-dark fw-medium">New Order</p>
                     </div>
                     <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['new'] ?? 0 }}</h5>
-                {{-- </a> --}}
-
-                {{-- <a href="{{ $statusLink('start') }}" class="d-inline-flex align-items-center justify-content-between rounded-pill bg-white ps-2 pe-3 py-2 gap-3 border {{ $currentStatus === 'start' ? 'border-primary' : '' }}"> --}}
                     <div class="d-flex align-items-center gap-2">
                         <div class="avatar avatar-sm rounded-circle bg-success">
                             <i class="icon-clock-alert fs-14"></i>
@@ -38,16 +27,14 @@
                         <p class="mb-0 text-dark fw-medium">Cooking Start</p>
                     </div>
                     <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['start'] ?? 0 }}</h5>
-                {{-- </a> --}}
-
-                 <div class="d-flex align-items-center gap-2">
+              
+                    <div class="d-flex align-items-center gap-2">
                         <div class="avatar avatar-sm rounded-circle bg-success">
                             <i class="icon-clock-alert fs-14"></i>
                         </div>
                         <p class="mb-0 text-dark fw-medium">Cooking Complete</p>
                     </div>
                     <h5 class="fs-18px fw-semibold mb-0">{{ $data['summary']['done'] ?? 0 }}</h5>
-
             </div>
             <div class="gap-2 d-flex align-items-center flex-wrap">
                 <form method="get" class="input-group input-group-flat w-auto" id="kitchen-search-form">
@@ -71,9 +58,7 @@
 
 </div>
 
-<!-- ========================
-    End Page Content
-========================= -->
+<!-- ======================== End Page Content ========================= -->
 
 <!-- Start Modal  -->
 <div class="modal fade" id="cooking_started_modal">
@@ -139,27 +124,6 @@
                     <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary w-100">Mark start</button>
                 </form>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- End Modal  --> 
-
-<!-- Start Modal  -->
-<div class="modal fade" id="order_pause">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content">
-            <div class="modal-body text-center p-4">
-                <div class="mb-4">
-                    <span class="avatar avatar-xxl rounded-circle bg-info-subtle">
-                        <img src="{{ asset('adminAssests/img/icons/pause-icon.svg') }}" alt="trash" class="img-fluid w-auto h-auto">
-                    </span>
-                </div>
-                <h4 class="mb-1">Order Paused</h4>
-                <p class="mb-4">Order <span class="text-dark fw-semibold">#14751</span> has been paused in the kitchen</p>
-                <div class="d-flex justify-content-between gap-2">
-                    <a href="#" class="btn btn-primary w-100" data-bs-dismiss="modal">Close</a>
-                </div>
             </div>
         </div>
     </div>
