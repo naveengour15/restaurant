@@ -220,6 +220,16 @@
             </div>
         </div>
 
+
+
+
+
+
+
+
+
+
+
         <div class="row orders-list-four">
 
             <div class="col-xxl-3 col-lg-4 col-md-4 col-sm-6">
@@ -344,6 +354,39 @@
                         </div>
                     @endforelse
                 </div>
+
+
+
+   <!-- table start -->
+                        {{-- <div class="table-responsive table-nowrap">
+                            <table class="table mb-0 border datatable">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+            <th>Customer</th>
+            <th>Token</th>
+            <th>Time</th>
+            <th>Items</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @forelse($orders as $order)
+                                       
+                                    @include('admin.orders.components.allorders', ['order' => $order])
+                                     @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center">No orders found.</td>
+                                        </tr>
+                                        @endforelse
+                                   
+                                </tbody>
+                            </table>
+                        </div> --}}
+                        <!-- table end -->
+
             </div>
 
             <div class="tab-pane fade {{ $activeTab === 'kitchen' ? 'show active' : '' }}" id="order-tab2">
