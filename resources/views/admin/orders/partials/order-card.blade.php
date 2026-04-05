@@ -22,7 +22,7 @@
 
     $metaText = '';
     if ($orderType === 'Table' && !empty($order->table_name)) {
-        $metaText = 'Table No : ' . $order->table_name;
+        $metaText = $order->table_name;
     } elseif (!empty($order->room_name)) {
         $metaText = 'Room : ' . $order->room_name;
     }
@@ -67,10 +67,12 @@
                     </div>
                     <div>
                         <h6 class="mb-1 fs-14 fw-semibold">#{{ $displayNumber }}</h6>
-                        <p class="mb-0 d-flex align-items-center gap-2">
-                            {{ $orderType }}
+                        <p class="mb-0 d-flex align-items-center">
+                            @if($orderType!="Table")
+                              {{ $orderType }}
+                            @endif
                             @if($metaText !== '')
-                                <span class="text-light">|</span> {{ $metaText }}
+                                <span class="text-light">|</span>{{ $metaText }}  
                             @endif
                         </p>
                     </div>
@@ -186,7 +188,7 @@
              </div>
 
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <p class="mb-0 fs-14 fw-semibold text-dark"><span class="fw-normal">Token No :</span> {{ $tokenNumber > 0 ? $tokenNumber : '-' }}</p>
+                {{-- <p class="mb-0 fs-14 fw-semibold text-dark"><span class="fw-normal">Token No :</span> {{ $tokenNumber > 0 ? $tokenNumber : '-' }}</p> --}}
                 <h6 class="mb-0 fw-semibold d-flex align-items-center gap-1"><i class="icon-clock fs-14"></i> {{ $timeLabel }}</h6>
             </div>
 

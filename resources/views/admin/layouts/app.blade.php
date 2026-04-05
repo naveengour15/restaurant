@@ -60,14 +60,37 @@
         <!-- main @e -->
     </div>
     <!-- app-root @e -->
-    @php
+
+    <!-- Global Delete Modal -->
+    <div class="modal fade" id="delete_modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-4">
+                        <span class="avatar avatar-xxl rounded-circle bg-danger-subtle">
+                            <img src="{{ asset('adminAssests/img/icons/trash-icon.svg') }}" alt="trash"
+                                class="img-fluid w-auto h-auto">
+                        </span>
+                    </div>
+                    <h4 class="mb-1">Delete Confirmation</h4>
+                    <p class="mb-4 delete-message">Are you sure you want to delete?</p>
+                    <form method="post" action="">
+                        @csrf
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="javascript:void(0);" class="btn btn-light w-100" data-bs-dismiss="modal">Close</a>
+                            <button type="submit" class="btn btn-danger w-100">Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Global Delete Modal -->
+
+  @php
     $Kitchens = hasPermission('Kitchens') ? 1 : 0;
-    @endphp
- 
-
-     
-
-   
+  @endphp
+    
     {{-- <script src="{{ asset('adminassets/js/bundle.js?ver=3.2.3') }}"></script>
     <script src="{{ asset('adminassets/js/scripts.js?ver=3.2.3') }}"></script>
     <script src="{{ asset('adminassets/js/libs/editors/tinymce.js?ver=3.2.3') }}"></script> --}}
@@ -84,8 +107,44 @@
     <script src="{{ asset('adminAssests/plugins/apexchart/apexcharts.min.js') }}"></script>
     <script src="{{ asset('adminAssests/plugins/apexchart/chart-data.js') }}"></script>
     <script src="{{ asset('adminAssests/js/script.js') }}"></script>
-<script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
+    <script src="{{ asset('adminAssests/js/custom.js') }}"></script>
 
+<script>
+// Scroll position preservation for sidebar navigation
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOMContentLoaded: Setting up sidebar scroll preservation');
+    const sidebarScroll = document.querySelector('.sidebar-scroll');
+    if (sidebarScroll) {
+        // Store scroll position before navigation
+        document.querySelectorAll('.sidebar-scroll a[href]').forEach(link => {
+            link.addEventListener('click', function() {
+                const scrollPos = sidebarScroll.scrollTop;
+                sessionStorage.setItem('sidebarScrollPosition', scrollPos);
+                console.log('Stored sidebar scroll position:', scrollPos);
+            });
+        });
+    }
+});
+
+// Restore scroll position after page load
+window.addEventListener('load', function() {
+    console.log('Window load: Attempting to restore sidebar scroll position');
+    const sidebarScroll = document.querySelector('.sidebar-scroll');
+    const savedScrollPosition = sessionStorage.getItem('sidebarScrollPosition');
+    console.log('Retrieved sidebar scroll position:', savedScrollPosition);
+    if (sidebarScroll && savedScrollPosition) {
+        // Small delay to ensure content is fully loaded
+        setTimeout(function() {
+            sidebarScroll.scrollTop = parseInt(savedScrollPosition);
+            sessionStorage.removeItem('sidebarScrollPosition');
+            console.log('Restored sidebar scroll position to:', savedScrollPosition);
+        }, 100);
+    } else {
+        console.log('No sidebar element or saved scroll position found');
+    }
+});
+</script>
 
     @stack('scripts')
 </body>

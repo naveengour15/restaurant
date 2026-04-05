@@ -80,6 +80,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => 'required|exists:cr_floors,id',
             'table_capacity' => 'required|integer|min:1',
             'no_of_guests' => 'nullable|integer|min:1',
+            'occupancy_minutes' => 'nullable|integer|min:1',
             'status' => 'required|in:Available,Booked',
         ]);
 
@@ -112,6 +113,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => $request->floor_id,
             'table_capacity' => $request->table_capacity,
             'no_of_guests' => $request->no_of_guests,
+            'occupancy_minutes' => $request->occupancy_minutes,
             'status' => $request->status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
@@ -166,6 +168,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => 'required|exists:cr_floors,id',
             'table_capacity' => 'required|integer|min:1',
             'no_of_guests' => 'nullable|integer|min:1',
+            'occupancy_minutes' => 'nullable|integer|min:1',
             'status' => 'required|in:Available,Booked',
         ]);
 
@@ -211,6 +214,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => $request->floor_id,
             'table_capacity' => $request->table_capacity,
             'no_of_guests' => $request->no_of_guests,
+            'occupancy_minutes' => $request->occupancy_minutes,
             'status' => $request->status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,

@@ -83,10 +83,13 @@
                             <div class="avatar rounded-circle bg-white">
                                 <i class="icon-hand-platter fs-24 text-dark"></i>
                             </div>
+                           
                             <p class="mb-0 text-white fw-semibold fs-14px">{{ $customerName }}
+                            @if($orderTypeLabel!="Table")
                                 <span class="fs-13 fw-normal d-block mt-1">{{ $orderTypeLabel }}</span>
+                            @endif
                                 @if ($tableNumber !== '')
-                                    <span class="fs-13 fw-normal d-block">Table No : {{ $tableNumber }}</span>
+                                    <span class="fs-13 fw-normal d-block">{{ $tableNumber }}</span>
                                 @endif
                             </p>
                         </div>
@@ -95,7 +98,7 @@
                 </div>
                 <div class="card-body border-bottom">
                     <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                        <h6 class="mb-0 fw-normal fs-14">Token No : <span class="fw-semibold">{{ $cart->id }}</span></h6>
+                        <h6 class="mb-0 fw-normal fs-14">Order Date Time: <span class="fw-semibold"></span></h6>
                         <p class="mb-0 fw-normal text-dark">{{ optional($cart->created_at)->format('d M Y, h:i A') }}</p>
                     </div>
                 </div>

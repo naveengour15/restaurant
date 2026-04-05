@@ -171,8 +171,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
     {
         $validator = Validator::make($request->all(), [            
             'category_id' => 'required',
-            'sub_category_name' => 'required',
-            'status' => 'required|in:Active,InActive',
+            'sub_category_name' => 'required'
         ]);
 
         $response = [];
@@ -214,8 +213,7 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
         //  Update basic data
         $data = [
             'category_id' => $request->category_id,
-            'sub_category_name' => $request->sub_category_name,
-            'status' => $request->status,
+            'sub_category_name' => $request->sub_category_name, 
             'updated_by_id' => $authUser->id,
             'updated_by_name' => $authUser->name,
             'updated_by_role_id' => $authUser->updated_by_role_id,
@@ -270,10 +268,28 @@ class SubCategoryRepository implements SubCategoryRepositoryInterface
             // action log update
             $this->actionLogRepository->storeActionLog($request);
 
-            return back()->with('success', ' Sub Category deleted successfully');
+            return back()->with('success', ' Record deleted successfully');
         } else {
             return back()->with('error', 'Please try again');
         }
+    }
+
+    public function statusUpdate(Request $request, $id)
+    {
+        $details = CrSubCategory::find($id);
+
+        if (!$details) {
+            return [
+                'status' => 'error',
+                'msg' => 'Record not found'
+            ];
+        }
+
+        // Toggle status
+        $details->status = ($details->status == 'Active') ? 'InActive' : 'Active';
+        $details->save();
+
+        return back()->with('success', 'Status updated successfully');
     }
 
     /**************************** END ****************************/ 

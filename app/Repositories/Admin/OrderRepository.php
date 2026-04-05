@@ -704,6 +704,7 @@ class OrderRepository implements OrderRepositoryInterface
             'room_name' => $request->room_name,
             'order_date' => $orderDateTime,
             'token_no' => $tokenNo,
+            'order_id'=>$request->meta['cart_order_id'] ?? null,
             'items_count' => $itemsCountForOrder,
             'subtotal' => $request->subtotal,
             'tax' => $request->tax,
@@ -1254,6 +1255,7 @@ class OrderRepository implements OrderRepositoryInterface
             'waiter_name' => null,
             'table_name' => $cart->table_no ?: null,
             'room_name' => null,
+            'order_id' => $cart->order_id,
             'order_date' => $cart->created_at ?? Carbon::now(),
             'token_no' => $nextToken++,
             'items_count' => (int) $cartItems->count(),
@@ -1308,7 +1310,7 @@ class OrderRepository implements OrderRepositoryInterface
             PosOrderItemDetail::insert($orderItems);
         }
 
-        $cart->order_id = $order->id;
+        $cart->order_id = $order->order_id;
         $cart->updated_by_id = $authUser->id;
         $cart->updated_by_name = $authUser->name;
         $cart->updated_by_role_id = $authUser->updated_by_role_id;

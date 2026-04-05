@@ -19,6 +19,7 @@ class CrTable extends Model
         'floor_id',
         'table_capacity',
         'no_of_guests',
+        'occupancy_minutes',
         'qrcode',
         'status',
         'updated_by_id',
@@ -55,6 +56,6 @@ class CrTable extends Model
      */
     public function updatedByRole()
     {
-        return $this->belongsTo(Role::class, 'updated_by_role_id');
+        return $this->belongsTo(crRole::class, 'updated_by_role_id');
     }
 }

@@ -403,9 +403,11 @@
                                             <div>
                                                 <h6 class="mb-1 fs-14 fw-semibold">#{{ $displayNumber }}</h6>
                                                 <p class="mb-0 d-flex align-items-center gap-2">
+                                                    @if($cartType!="Table")
                                                     {{ $cartType !== '' ? $cartType : 'Order' }}
+                                                    @endif
                                                     @if($cartTable !== '')
-                                                        <span class="text-light">|</span> Table {{ $cartTable }}
+                                                        <span class="text-light">|</span>{{ $cartTable }}
                                                     @endif
                                                 </p>
                                             </div>
@@ -458,7 +460,7 @@
                                     </div>
 
                                     <div class="d-flex align-items-center justify-content-between mb-3">
-                                        <p class="mb-0 fs-14 fw-semibold text-dark"><span class="fw-normal">Token No :</span> {{ $tokenNumber > 0 ? $tokenNumber : '-' }}</p>
+                                        {{-- <p class="mb-0 fs-14 fw-semibold text-dark"><span class="fw-normal">Token No :</span> {{ $tokenNumber > 0 ? $tokenNumber : '-' }}</p> --}}
                                         <div class="d-flex align-items-center gap-2">
                                             @if($kitchenStatus !== '')
                                                 <span class="badge badge-soft-{{ $kitchenStatusClass }}">Kitchen Status: {{ strtoupper($kitchenStatus) }}</span>
@@ -726,7 +728,7 @@
                                                 <p class="mb-0 d-flex align-items-center gap-2">
                                                     {{ $cartType !== '' ? $cartType : 'Order' }}
                                                     @if($cartTable !== '')
-                                                        <span class="text-light">|</span> Table {{ $cartTable }}
+                                                        <span class="text-light">|</span>{{ $cartTable }}
                                                     @endif
                                                 </p>
                                             </div>
