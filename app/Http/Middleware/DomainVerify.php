@@ -1,108 +1,144 @@
 <?php
+
 namespace App\Http\Middleware;
 
 use App\Models\Tenant;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Crypt;
 
 class DomainVerify
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $tenantId = $request->input('tenant_id');
-        $slug = $request->input('tname');
-        $qrmenu  = $generalmenu  = null;
-        if(!empty($tenantId)){
+        $qrmenu = $generalmenu = $tableId = $tenantId = $slug = null;
 
-            $tenant = $this->getTenantByTenant('id', $tenantId);
-          
-        } elseif(!empty($slug)){
-            $tenant = $this->getTenantByTenant('slug', $slug);
-           
-        } else{
+        /** =============================
+         * 1. HANDLE ENCRYPTED DATA
+         * ============================= */
+        if ($request->has('data')) {
+            try {
+                $decrypted = json_decode(
+                    Crypt::decryptString($request->query('data')),
+                    true
+                );
 
-            $host = request()->getHost();
-            $subdomain_name = explode(".", $host)[0];
+                $slug    = $decrypted['slug'] ?? null;
+                $menu    = $decrypted['menu'] ?? null;
+                $tableId = $decrypted['table_id'] ?? null;
 
-            // Find tenant
-            $tenant = Tenant::where('sub_domain', $subdomain_name)
-                ->orWhere('domain', $subdomain_name)
-                ->where('status', 'active')
-                ->where('store_status', 'active')
-                ->first();
-                
-        } 
-        // If tenant not found
+                if ($menu === 'qrmenu') {
+                    $qrmenu = $menu;
+                } elseif ($menu === 'generalmenu') {
+                    $generalmenu = $menu;
+                }
+            } catch (\Exception $e) {
+                abort(400, 'Invalid encrypted data');
+            }
+        } else {
+            $tenantId = $request->input('tenant_id');
+            $slug     = $request->input('tenant');
+            $tableId  = $request->input('table_id');
+        }
+
+        /** =============================
+         * 2. RESOLVE TENANT
+         * ============================= */
+        $tenant = $this->resolveTenant($tenantId, $slug, $request);
+
         if (!$tenant) {
-            abort(404, 'Subdomain not found');
+            abort(404, 'Tenant not found');
         }
 
-        if (request()->has('qrmenu')) {
+        $tenantId = $tenant->id;
 
-            $qrmenu  = $tenant->qr_theme;
-        }
-        if (request()->has('generalmenu')) {
-
-            $generalmenu  = $tenant->menu_theme;
-        }
-        
-     // Get from URL
-        $tableId = $request->input('table_id');
-
-       
-        // Store in session if exists
-        if ($tenantId) {
-            session(['tenant_id' => $tenantId]);
-        }
-        if ($tableId) {
-            session(['table_id' => $tableId]);
+        /** =============================
+         * 3. MENU HANDLING
+         * ============================= */
+        if ($request->has('qrmenu')) {
+            $qrmenu = $tenant->qr_theme;
         }
 
-        if ($qrmenu) {
-           
-            session(['qrmenu' => $qrmenu]);
-        } else if($generalmenu) {
-            session(['generalmenu' => $generalmenu]);
-        } 
+        if ($request->has('generalmenu')) {
+            $generalmenu = $tenant->menu_theme;
+        }
 
-        // If not in URL then take from session
-        
-        $tenantId = $tenantId ?? session('tenant_id');
-        $tableId = $tableId ?? session('table_id');
-        $qrmenu  = $qrmenu ?? session('qrmenu');
-        $generalmenu  = $generalmenu ?? session('generalmenu');
-
-        // Merge in request
-        $request->merge([
-            'tenant'   => $tenant,
-            'tenant_id' => $tenantId,
-            'table_id' => $tableId,
-            'qrmenu'   => $qrmenu,
+        /** =============================
+         * 4. STORE IN SESSION
+         * ============================= */
+        session()->put([
+            'tenant_id'   => $tenantId,
+            'table_id'    => $tableId,
+            'qrmenu'      => $qrmenu,
             'generalmenu' => $generalmenu,
         ]);
 
-        // Store tenant globally
+        /** =============================
+         * 5. FALLBACK FROM SESSION
+         * ============================= */
+        $tenantId   = $tenantId ?? session('tenant_id');
+        $tableId    = $tableId ?? session('table_id');
+        $qrmenu     = $qrmenu ?? session('qrmenu');
+        $generalmenu = $generalmenu ?? session('generalmenu');
+
+        /** =============================
+         * 6. MERGE INTO REQUEST
+         * ============================= */
+        $request->merge([
+            'tenant'      => $tenant,
+            'tenant_id'   => $tenantId,
+            'table_id'    => $tableId,
+            'qrmenu'      => $qrmenu,
+            'generalmenu' => $generalmenu,
+        ]);
+
         $request->attributes->set('tenant', $tenant);
-         
-        // If store is inactive → Redirect to expire_plan page
+
+        /** =============================
+         * 7. STORE STATUS CHECK
+         * ============================= */
         if ($tenant->store_status === 'inactive') {
-            return response()->view('expire_plan'); // <-- show Blade view
+            return response()->view('expire_plan');
         }
 
-        if ($tenant->store_status == 'inactive') {
-            $tenant->update(['store_status' => 'active']);
-        }
-       
         return $next($request);
     }
 
+    /**
+     * Resolve tenant from multiple sources
+     */
+    private function resolveTenant($tenantId, $slug, Request $request)
+    {
+        if (!empty($tenantId)) {
+            return $this->getTenant('id', $tenantId);
+        }
 
-    function getTenantByTenant($column='id', $columnValue){
+        if (!empty($slug)) {
+            return $this->getTenant('slug', $slug);
+        }
 
-        return Tenant::where($column, $columnValue)
+        // Resolve via subdomain
+        $host = $request->getHost();
+        $subdomain = explode('.', $host)[0];
+
+        return Tenant::where(function ($query) use ($subdomain) {
+                $query->where('sub_domain', $subdomain)
+                      ->orWhere('domain', $subdomain);
+            })
             ->where('status', 'active')
-            ->where('store_status', 'active')->first(); 
+            ->where('store_status', 'active')
+            ->first();
+    }
+
+    /**
+     * Common tenant query
+     */
+    private function getTenant($column, $value)
+    {
+        return Tenant::where($column, $value)
+            ->where('status', 'active')
+            ->where('store_status', 'active')
+            ->first();
     }
 }

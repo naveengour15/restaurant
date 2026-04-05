@@ -180,10 +180,27 @@
         </div>
 
         <!-- Button -->
-        <div class="home01-checkout-btn">
-            <a href="javascript:void(0)" class="checkout-btn" id="generateBillBtn">
+        {{-- <div class="home01-checkout-btn">
+            <a href="javascript:void(0)" class="checkout-btn generateBillBtn" id="customerInformation" >
                 Generate Bill
             </a>
+        </div> --}} 
+
+        <div class="home01-checkout-btn">
+             @if(!empty($cartKichen->customer_id))
+                    {{-- ✅ Customer already hai → direct bill --}}
+                    <a href="javascript:void(0)" 
+                    class="checkout-btn generateBillBtn">
+                        Generate Bill
+                    </a>
+                @else
+                    {{-- ❌ Customer nahi hai → modal open --}}
+                    <a href="javascript:void(0)" 
+                    class="checkout-btn" 
+                    id="customerInformation">
+                        Generate Bill
+                    </a>
+                @endif
         </div>
 
     </div>
@@ -366,3 +383,143 @@
 
     </div>
 </div>
+
+{{-- *******customer model*************** --}}
+<input type="hidden" id="customer_id_hidden" value="">
+<div id="customerModal" class="customer-modal">
+
+    <div class="customer-box">
+
+        <!-- ❌ Close -->
+        <span class="closeCustomerModal">✖</span>
+
+        <h3>Customer Info</h3>
+
+        <input type="text" id="customerName" placeholder="Enter Name" />
+        <input type="number" id="customerMobile" placeholder="Mobile Number" />
+
+        <div class="btns">
+            <button class="skipCustomer">Skip</button>
+            <button class="submitCustomer">Submit</button>
+        </div>
+
+    </div>
+
+</div>
+<style>
+    /* overlay */
+    .customer-modal {
+        position: fixed;
+        top:0; left:0;
+        width:100%; height:100%;
+        background: rgba(0,0,0,0.5);
+        display:none;
+        justify-content:center;
+        align-items:center;
+        z-index:999999999;
+    }
+
+    .customer-modal.active {
+        display:flex;
+    }
+
+    /* box */
+    .customer-box {
+        background:#fff;
+        padding:20px;
+        width:90%;
+        max-width:350px;
+        border-radius:18px; /* 🔥 more rounded */
+        position:relative;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        animation: popupFade 0.3s ease;
+    }
+
+    /* heading */
+    .customer-box h3 {
+        margin-bottom:10px;
+        font-size:18px;
+        font-weight:600;
+    }
+
+    /* inputs */
+    .customer-box input {
+        width:100%;
+        padding:12px;
+        margin:8px 0;
+        border-radius:10px; /* 🔥 rounded input */
+        border:1px solid #ddd;
+        font-size:14px;
+        outline:none;
+        transition: 0.2s;
+    }
+
+    /* focus effect */
+    .customer-box input:focus {
+        border-color:#fc6100;
+        box-shadow: 0 0 0 2px rgba(252,97,0,0.15);
+    }
+
+    /* buttons wrapper */
+    .btns {
+        display:flex;
+        justify-content:space-between;
+        margin-top:15px;
+    }
+
+    /* buttons */
+    .btns button {
+        width:48%;
+        padding:12px;
+        border:none;
+        border-radius:30px; /* 🔥 pill shape */
+        font-size:14px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    /* skip button */
+    .skipCustomer {
+        background:#f1f1f1;
+        color:#333;
+    }
+
+    /* submit button */
+    .submitCustomer {
+        background:#fc6100; /* 🔥 main theme color */
+        color:#fff;
+    }
+
+    /* hover effect */
+    .btns button:active {
+        transform: scale(0.96);
+    }
+
+    /* close button */
+    .closeCustomerModal {
+        position:absolute;
+        right:10px;
+        top:10px;
+        cursor:pointer;
+        background:#f1f1f1;
+        width:30px;
+        height:30px;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:14px;
+    }
+
+    /* animation */
+    @keyframes popupFade {
+        from {
+            transform: translateY(20px) scale(0.95);
+            opacity:0;
+        }
+        to {
+            transform: translateY(0) scale(1);
+            opacity:1;
+        }
+    }
+</style>

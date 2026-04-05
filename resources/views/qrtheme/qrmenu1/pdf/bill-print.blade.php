@@ -73,7 +73,7 @@
     <table>
         <tr>
             <td>Bill No</td>
-            <td class="right">{{ $invoiceId }}</td>
+            <td class="right">#{{ $invoiceId }}</td>
         </tr>
         <tr>
             <td>Date</td>

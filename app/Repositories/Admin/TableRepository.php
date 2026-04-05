@@ -13,6 +13,7 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use Illuminate\Support\Facades\Storage;
 use BaconQrCode\Writer;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Crypt;
 
 class TableRepository implements TableRepositoryInterface
 {
@@ -79,6 +80,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => 'required|exists:cr_floors,id',
             'table_capacity' => 'required|integer|min:1',
             'no_of_guests' => 'nullable|integer|min:1',
+            'occupancy_minutes' => 'nullable|integer|min:1',
             'status' => 'required|in:Available,Booked',
         ]);
 
@@ -111,6 +113,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => $request->floor_id,
             'table_capacity' => $request->table_capacity,
             'no_of_guests' => $request->no_of_guests,
+            'occupancy_minutes' => $request->occupancy_minutes,
             'status' => $request->status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
@@ -165,6 +168,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => 'required|exists:cr_floors,id',
             'table_capacity' => 'required|integer|min:1',
             'no_of_guests' => 'nullable|integer|min:1',
+            'occupancy_minutes' => 'nullable|integer|min:1',
             'status' => 'required|in:Available,Booked',
         ]);
 
@@ -210,6 +214,7 @@ class TableRepository implements TableRepositoryInterface
             'floor_id' => $request->floor_id,
             'table_capacity' => $request->table_capacity,
             'no_of_guests' => $request->no_of_guests,
+            'occupancy_minutes' => $request->occupancy_minutes,
             'status' => $request->status,
             'tenant_id' => $tenantId,
             'updated_by_id' => $authUser->id,
@@ -328,6 +333,16 @@ class TableRepository implements TableRepositoryInterface
             'qrmenu'    => 'true',
         ]));
 
+        // $data = [
+        //     'slug' => $tenant->slug,
+        //     'menu' => 'qrmenu', 
+        //     'table_id' => $tableId
+        // ];
+      
+        // $encrypted = Crypt::encryptString(json_encode($data));
+        // $url = url('/?data=' . urlencode($encrypted));
+
+        
         // QR Renderer (SVG)
         $renderer = new ImageRenderer(
             new RendererStyle(300),
@@ -340,6 +355,7 @@ class TableRepository implements TableRepositoryInterface
         $qrCode = $writer->writeString($url);
 
         // S3 file path
+       
         $filePath = "chalorestaurant/qrcodes/tenant_{$tenantId}/table_{$tableId}.svg";
 
         $disk = Storage::disk('s3');

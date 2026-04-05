@@ -87,17 +87,10 @@
     </div>
     <!-- End Global Delete Modal -->
 
-
-
   @php
     $Kitchens = hasPermission('Kitchens') ? 1 : 0;
   @endphp
     
-   
-
-     
-
-   
     {{-- <script src="{{ asset('adminassets/js/bundle.js?ver=3.2.3') }}"></script>
     <script src="{{ asset('adminassets/js/scripts.js?ver=3.2.3') }}"></script>
     <script src="{{ asset('adminassets/js/libs/editors/tinymce.js?ver=3.2.3') }}"></script> --}}
@@ -116,6 +109,43 @@
     <script src="{{ asset('adminAssests/js/script.js') }}"></script>
     <script src="{{ asset('adminAssests/js/loader.min.js') }}"></script>
     <script src="{{ asset('adminAssests/js/custom.js') }}"></script>
+
+<script>
+// Scroll position preservation for sidebar navigation
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOMContentLoaded: Setting up sidebar scroll preservation');
+    const sidebarScroll = document.querySelector('.sidebar-scroll');
+    if (sidebarScroll) {
+        // Store scroll position before navigation
+        document.querySelectorAll('.sidebar-scroll a[href]').forEach(link => {
+            link.addEventListener('click', function() {
+                const scrollPos = sidebarScroll.scrollTop;
+                sessionStorage.setItem('sidebarScrollPosition', scrollPos);
+                console.log('Stored sidebar scroll position:', scrollPos);
+            });
+        });
+    }
+});
+
+// Restore scroll position after page load
+window.addEventListener('load', function() {
+    console.log('Window load: Attempting to restore sidebar scroll position');
+    const sidebarScroll = document.querySelector('.sidebar-scroll');
+    const savedScrollPosition = sessionStorage.getItem('sidebarScrollPosition');
+    console.log('Retrieved sidebar scroll position:', savedScrollPosition);
+    if (sidebarScroll && savedScrollPosition) {
+        // Small delay to ensure content is fully loaded
+        setTimeout(function() {
+            sidebarScroll.scrollTop = parseInt(savedScrollPosition);
+            sessionStorage.removeItem('sidebarScrollPosition');
+            console.log('Restored sidebar scroll position to:', savedScrollPosition);
+        }, 100);
+    } else {
+        console.log('No sidebar element or saved scroll position found');
+    }
+});
+</script>
+
     @stack('scripts')
 </body>
 

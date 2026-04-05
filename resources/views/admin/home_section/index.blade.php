@@ -98,34 +98,40 @@
                                                 <form action="{{ route('admin.home-sections.status.update', $row->id) }}" method="POST">
                                                     @csrf
                                                     <div class="form-check form-switch">
-                                        <input 
-                                            class="form-check-input status-toggle" 
-                                            type="checkbox" 
-                                            data-id="{{ $row->id }}"
-                                            {{ $row->status == 'Active' ? 'checked' : '' }}
-                                        >
+                                                        <input 
+                                                            class="form-check-input status-toggle" 
+                                                            type="checkbox" 
+                                                            data-id="{{ $row->id }}"
+                                                            {{ $row->status == 'active' ? 'checked' : '' }}
+                                                        >
 
-                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
-                                            {{ $row->status }}
-                                        </label>
-                                    </div>
+                                                        <label class="form-check-label {{ $row->status == 'active' ? 'text-success' : 'text-danger' }}">
+                                                            {{ $row->status }}
+                                                        </label>
+                                                    </div>
                                                 </form>
                                             </td>
 
                                             <td data-column="actions">
-                                                <a href="javascript:void(0);" onclick="editAddonPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
+                                                <a href="javascript:void(0);" onclick="editHomeSectionPop('{{ $row->id }}')" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
                                                   </a>
-                                            <a href="javascript:void(0);" 
-                                            onclick="confirmFloorDelete(
-                                                'You want to delete this home section?', 
-                                                '{{ url('admin/home-sections/delete/'.$row->id) }}'
-                                            )" 
-                                            class="btn btn-icon btn-sm btn-white rounded-circle" 
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#delete_modal">
-                                            <i class="icon-trash-2"></i>
-                                            </a>
-                                            </td>
+                                                <a href="javascript:void(0);" 
+                                                    onclick="confirmFloorDelete(
+                                                        'You want to delete this home section?', 
+                                                        '{{ url('admin/home-sections/delete/'.$row->id) }}'
+                                                    )" 
+                                                    class="btn btn-icon btn-sm btn-white rounded-circle" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#delete_modal">
+                                                    <i class="icon-trash-2"></i>
+                                                </a>
+
+                                                
+                                                    <a href="{{ route('admin.home-sections.view', ['type' => $row->type, 'id' => $row->id]) }}" 
+                                                    class="btn btn-sm btn-primary rounded-circle">
+                                                    <i class="icon-eye"></i>
+                                                    </a>
+                                          </td>
                                         </tr>
                                     @endforeach
                                 @endif
@@ -154,13 +160,13 @@
                         <h4 class="modal-title">Add Home Section</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                        <form method="post" action="{{ route('admin.home-sections.store') }}" class="save-form" id="save-inventory-form" enctype="multipart/form-data">                             
+                        <form method="post" action="{{ route('admin.home-sections.store') }}" class="save-form" id="save-home-section-form" enctype="multipart/form-data">                             
                                 @csrf
                         <div class="modal-body p-4 pt-1">             
                             
                              <div class="mb-3">
                                     <label class="form-label">Title<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="title" required>
+                                    <input type="text" class="form-control" name="title">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Type<span class="text-danger"> *</span></label>
@@ -168,11 +174,17 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Display<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="display" required>
+                                    <select class="select" name="display" required>
+                                        <option value="">Select Display</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="regular">Regular</option>
+                                    </select>
                                 </div>
+
                                 <div class="mb-3">
                                     <label class="form-label">Order Number<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" name="order_number" required>
+                                    <input type="text" class="form-control order_number" name="order_number" required>
                                 </div>
 
                                 <div class="mb-3">
@@ -195,17 +207,17 @@
 
         <!-- Edit Home Section -->
         
-         <div class="modal fade" id="edit_addon">
+         <div class="modal fade" id="edit_home_section">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header border-0 p-4 pb-3">
-                            <h4 class="modal-title">Edit Addon</h4>
+                            <h4 class="modal-title">Edit Home Section</h4>
                             <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                         </div>
-                        <form method="post" action="" class="save-form" id="update-addon-form" enctype="multipart/form-data">
+                        <form method="post" action="" class="save-form" id="update-home-section-form" enctype="multipart/form-data">
                             @csrf
                             <div class="modal-body p-4 pt-1">
-                                <input type="hidden" id="edit-addon-id" value="">
+                                <input type="hidden" id="edit-home-section-id" value="">
                                
                                 <div class="mb-3">
                                     <label class="form-label">Title<span class="text-danger"> *</span></label>
@@ -217,11 +229,16 @@
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Display<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" id="edit-addon-display" name="display" required>
+                                    <select class="form-select" id="edit-addon-display" name="display" required>
+                                        <option value="">Select Display</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="regular">Regular</option>
+                                    </select>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Order Number<span class="text-danger"> *</span></label>
-                                    <input type="text" class="form-control" id="edit-addon-order-number" name="order_number" required>
+                                    <input type="text" class="form-control order_number" id="edit-addon-order-number" name="order_number" required>
                                 </div>
 
                                <div class="mb-3">
@@ -240,11 +257,11 @@
                         </form>
                     </div>
                 </div>
-            </div>
+         </div>
         <!-- Edit Category End -->
 
         <!-- Delete Modal -->
-          <div class="modal fade" id="delete_modal">
+       <div class="modal fade" id="delete_modal">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content">
                 <div class="modal-body text-center p-4">
@@ -264,10 +281,13 @@
                     </form>
                 </div>
             </div>
-        </div>
-    </div>
-        <!-- End Modal  -->     
+         </div>
+     </div>
+        <!-- End Modal  -->   
         
+        
+     
+
         <!-- Start Filter -->
         <div class="offcanvas offcanvas-end" tabindex="-1" id="filter-offcanvas">
             <div class="offcanvas-header pb-0">
@@ -317,7 +337,7 @@
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2 mt-auto">
-                        <a href="{{ url('admin/stock') }}" class="btn btn-light w-100">Reset</a>
+                        <a href="{{ url('admin/home-sections') }}" class="btn btn-light w-100">Reset</a>
                         <button type="submit" class="btn btn-primary w-100">Apply</button>
                     </div>
                 </form>
@@ -357,22 +377,33 @@
 
         var addStoreUrl = "{{ url('home-sections/store') }}";
         var editBaseUrl = "{{ url('admin/home-sections/edit') }}";
+        var viewBaseUrl = "{{ url('admin/home-sections/view') }}";
         var updateBaseUrl = "{{ url('admin/home-sections/update') }}";
         
       
        
        
-        $('#edit_addon').on('hidden.bs.modal', function () {
+        $('#edit_home_section').on('hidden.bs.modal', function () {
             var form = document.getElementById('update-inventory-form');
             if (form) {
                 form.reset();
             }
-            $('#edit-addon-id').val('');
-            $('#update-addon-form').attr('action', '');
+            $('#edit-home-section-id').val('');
+            $('#update-home-section-form').attr('action', '');
         
         });
 
-        $(document).on('submit', '#save-inventory-form', function (e) {
+        $('#view_details_modal').on('hidden.bs.modal', function () {
+            var form = document.getElementById('view-details-form');
+            if (form) {
+                form.reset();
+            }
+              $('#view-details-id').val('');view-details-form
+            $('#view-details-form').attr('action', '');
+        
+        });
+
+        $(document).on('submit', '#save-home-section-form', function (e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action') || addStoreUrl;
@@ -402,7 +433,7 @@
         });
 
 
-            $(document).on('submit', '#update-addon-form', function (e) {
+            $(document).on('submit', '#update-home-section-form', function (e) {
             e.preventDefault();
             var $this = $(this);
             var action = $this.attr('action');
@@ -421,7 +452,7 @@
                             showAjaxMessage('error', response.msg || 'Something went wrong');
                         } else {
                             showAjaxMessage('success', response.msg || 'Updated successfully');
-                            $('#edit_addon').modal('hide');
+                            $('#edit_home_section').modal('hide');
                             setTimeout(function () { location.reload(); }, 1000);
                         }
                     },
@@ -431,7 +462,11 @@
                 });
             }
         });
-       function editAddonPop(id) {
+
+
+       
+
+  function editHomeSectionPop(id) {
     if (id != '') {
         $.ajax({
             url: editBaseUrl + '/' + id,
@@ -445,7 +480,7 @@
                 var detail = response.data || {};
 
                 // Populate all modal fields
-                $('#edit-addon-id').val(detail.id || '');
+                $('#edit-home-section-id').val(detail.id || '');
                 $('#edit-addon-name').val(detail.title || '');
                 $('#edit-addon-type').val(detail.type || '');
                 $('#edit-addon-display').val(detail.display || '');
@@ -455,10 +490,10 @@
               
 
                 // Set form action for updating
-                $('#update-addon-form').attr('action', updateBaseUrl + '/' + id);
+                $('#update-home-section-form').attr('action', updateBaseUrl + '/' + id);
 
                 // Show the modal
-                $('#edit_addon').modal('show');
+                $('#edit_home_section').modal('show');
             },
             error: function() {
                 showAjaxMessage('error', 'Something went wrong');
@@ -504,31 +539,50 @@
         }
     });
        
+    
+
     $(document).on('change', '.status-toggle', function () {
-            let id = $(this).data('id');
+    let id = $(this).data('id');
+    let checkbox = $(this);
+    let label = checkbox.closest('.form-check').find('label');
 
-            $.ajax({
-                url: "{{ url('admin/home-sections/status-update') }}/" + id,
-                type: "POST",
-                data: {
-                    _token: "{{ csrf_token() }}"
-                },
-                success: function (res) {
-                    if (res.status === 'success') {
-                        showAjaxMessage('success', res.msg);
-                        // setTimeout(() => location.reload(), 800);
-                    } else {
-                        showAjaxMessage('error', res.msg);
-                    }
-                },
-                error: function () {
-                    showAjaxMessage('error', 'Something went wrong');
+    $.ajax({
+        url: "{{ url('admin/home-sections/status-update') }}/" + id,
+        type: "POST",
+        data: {
+            _token: "{{ csrf_token() }}"
+        },
+        success: function (res) {
+            if (res.status === 'success') {
+                showAjaxMessage('success', res.msg);
+
+                if (checkbox.is(':checked')) {
+                    label.text('active')
+                         .removeClass('text-danger')
+                         .addClass('text-success');
+                } else {
+                    label.text('inactive')
+                         .removeClass('text-success')
+                         .addClass('text-danger');
                 }
-            });
-     });
+
+            } else {
+                showAjaxMessage('error', res.msg);
+            }
+        },
+        error: function () {
+            showAjaxMessage('error', 'Something went wrong');
+        }
+    });
+});
 
 
-        
+    $(document).ready(function () {
+        $('.order_number').on('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    });
+
    
 </script>
 
