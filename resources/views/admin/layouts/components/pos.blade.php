@@ -14,6 +14,11 @@
  class="icon-list-todo"></i><span>Orders</span></a></li>
  @endif
  @if (hasPermission('Kitchens'))
+ <li><a href="{{ route('admin.live-order.index') }}"
+ class="{{ request()->routeIs('admin.live-order.index') ? 'active' : '' }}"><i
+ class="icon-drumstick"></i><span>Live-Order</span></a></li>
+
+
  <li><a href="{{ route('admin.kitchens.index') }}"
  class="{{ request()->routeIs('admin.kitchens.index') ? 'active' : '' }}"><i
  class="icon-drumstick"></i><span>Kitchen</span></a></li>

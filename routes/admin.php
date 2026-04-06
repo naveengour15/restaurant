@@ -182,6 +182,8 @@ Route::middleware(['web'])->group(function () {
         // Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
         Route::post('tax-settings/status/{id}', [TaxController::class, 'statusUpdate'])->name('tax-settings.status.update');
         //Kitchens
+       Route::get('live-order', [KitchenController::class, 'liveOrder'])->name('live-order.index');
+       
         Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');
         Route::get('kitchens-details/{id}', [KitchenController::class, 'kitchenDetails'])->name('kitchens.kitchenDetails');
         Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');

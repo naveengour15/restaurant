@@ -5,6 +5,7 @@ use App\Http\Middleware\DomainVerify;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
+use App\Http\Controllers\Admin\KitchenController;
 
 
 /**
@@ -26,7 +27,7 @@ $host   = request()->getHost();
 $qrmenu = request()->input('qrmenu');
 
 // Allow admin only on main domains (no QR access)
-if (!$qrmenu && in_array($host, ['localhost', 'chalorestaurant.chaloonline.in'])) {
+if (!$qrmenu && (in_array($host, ['localhost', 'chalorestaurant.chaloonline.in']) || str_starts_with($host, 'localhost'))) {
 
     Route::prefix('admin')
         ->name('admin.')
@@ -35,6 +36,8 @@ if (!$qrmenu && in_array($host, ['localhost', 'chalorestaurant.chaloonline.in'])
     Route::prefix('superadmin')
         ->name('superadmin.')
         ->group(base_path('routes/superadmin.php'));
+
+    Route::get('admin/live-kitchens', [KitchenController::class, 'liveKitchen'])->name('live-kitchens.index');
 
 } else {
     
