@@ -10,6 +10,7 @@ interface ReportRepositoryInterface
     public function salesReport(Request $request);
     public function customerReport(Request $request);
     public function auditReport(Request $request);
+    public function tableReport(Request $request);
     public function getCustomers();
     public function getPaymentMethods();
     public function getCategories();

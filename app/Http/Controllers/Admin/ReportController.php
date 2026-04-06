@@ -96,6 +96,23 @@ class ReportController extends Controller
         
         return view('admin.reports.audit-report', compact('data'));
     }
+
+      public function tableReport(Request $request)
+    {
+        $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
+
+        if ($hasFilters && $request->get('reset')) {
+            return redirect()->route('admin.reports.customer-report');
+        }
+
+        $data = $this->reportRepository->customerReport($request);
+        $customers = $this->reportRepository->getCustomers(); 
+        
+
+        return view('admin.reports.customer-report', compact('data', 'customers'));
+    
+
+    }
    
     /**************************** END ****************************/
 }

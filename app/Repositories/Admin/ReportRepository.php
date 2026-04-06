@@ -388,5 +388,76 @@ class ReportRepository implements ReportRepositoryInterface
             ->unique();
     }
        
+
+    public function tableReport(Request $request)
+    {
+        $authUser = Auth::user();
+        $tenantId = optional($authUser->tenant)->id;
+
+        $query = PosOrder::with(['orderItems', 'transactions', 'customer'])
+            ->where('tenant_id', $tenantId);
+
+        // Filters
+        if ($request->filled('customer')) {
+            $query->where('customer_name', $request->customer);
+        }
+
+        // Date filter (defaults to today)
+        $start = $request->filled('start_date') 
+                    ? Carbon::createFromFormat('Y-m-d', $request->start_date)->startOfDay() 
+                    : Carbon::today()->startOfDay();
+        $end = $request->filled('end_date') 
+                    ? Carbon::createFromFormat('Y-m-d', $request->end_date)->endOfDay() 
+                    : Carbon::today()->endOfDay();
+        
+        $query->whereBetween('order_date', [$start, $end]);
+
+        // Sorting
+        $sort = $request->get('sort', 'newest');
+        switch ($sort) {
+            case 'newest':
+                $query->orderBy('order_date', 'desc'); break;
+            case 'oldest':
+                $query->orderBy('order_date', 'asc'); break;
+            case 'ascending':
+                $query->orderBy('customer_name', 'asc'); break;
+            case 'descending':
+                $query->orderBy('customer_name', 'desc'); break;
+            default:
+                $query->orderBy('order_date', 'desc'); break;
+        }
+
+        $orders = $query->get();
+
+        $grouped = $orders->groupBy(fn($order) => optional($order->customer)->id ?? 'unknown');
+
+        $report = [];
+        foreach ($grouped as $customerId => $orderList) {
+            $customerName = $orderList->first()->customer_name ?? '-';
+            $report[] = [
+                'customer_id' => $customerId,
+                'customer_name' => $customerName,
+                'total_orders' => $orderList->count(),
+                'items_sold' => $orderList->sum(fn($order) => $order->orderItems->sum('item_qty')),
+                'grand_total' => $orderList->sum(fn($order) => $order->total - $order->transactions->sum('discount')),
+                'order_dates' => $orderList->pluck('order_date')
+                                    ->map(fn($d) => Carbon::parse($d)->format('d-m-Y'))
+                                    ->unique()
+                                    ->join(', '),
+            ];
+        }
+        
+        return [
+            'list' => $report,
+            'filters' => [
+                'customer' => $request->customer ?? null,
+                'status' => $request->status ?? null,
+                'start_date' => $request->start_date ?? Carbon::today()->format('Y-m-d'),
+                'end_date' => $request->end_date ?? Carbon::today()->format('Y-m-d'),
+                'sort' => $sort,
+            ],
+            'sort_label' => ucfirst($sort),
+        ];
+    }
     /**************************** END ****************************/ 
 }

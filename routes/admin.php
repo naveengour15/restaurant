@@ -236,7 +236,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('/sales-report', [ReportController::class, 'salesReport'])->name('sales.report');
       Route::get('/customer-report', [ReportController::class, 'customerReport'])->name('customer.report');
       Route::get('/audit-report', [ReportController::class, 'auditReport'])->name('audit.report');
-
+      Route::get('/table-report', [ReportController::class, 'tableReport'])->name('table.report');
       //Exports Reports routes
       Route::get('/export-orders', [OrderController::class, 'export'])->name('orders.export');
       Route::get('/export-earning', [OrderController::class, 'exportEarningReport'])->name('earning.export');

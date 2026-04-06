@@ -27,7 +27,12 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
         $query = CrHomeSection::query()
             ->whereNull('deleted_at');
+            
+        $data['titleOptions'] = CrHomeSection::whereNull('deleted_at')
+            ->pluck('title', 'title'); // [value => label]
 
+        $data['typeOptions'] = CrHomeSection::whereNull('deleted_at')
+            ->pluck('type', 'type');
         
         if ($request->filled('title')) {
             $query->where('title', 'like', '%' . $request->title . '%');
