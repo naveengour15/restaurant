@@ -54,7 +54,12 @@ return new class extends Migration
             $table->enum('online_status', ['online','offline'])->default('offline');
             $table->enum('store_status', ['active', 'inactive'])->default('inactive');
             $table->enum('payment_option',['active','inactive'])->default('inactive');
-             $table->integer('updated_by_id')->nullable();
+
+            $table->time('open_time')->nullable();
+            $table->time('close_time')->nullable();
+            $table->enum('off_day', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])->nullable();
+
+            $table->integer('updated_by_id')->nullable();
             $table->string('updated_by_name')->nullable();
             $table->string('updated_by_role')->nullable();
             $table->timestamps();
