@@ -13,6 +13,7 @@ class PosOrder extends Model
         'tenant_id',
         'order_type',
         'order_id',
+        'order_datetime',
         'order_from',
         'customer_id',
         'customer_name',

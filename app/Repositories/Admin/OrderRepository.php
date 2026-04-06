@@ -690,13 +690,17 @@ class OrderRepository implements OrderRepositoryInterface
                 $metaArray = is_array($meta) ? $meta : [];
                 $metaArray['cart_id'] = (int) $cartId;
                 $metaArray['sub_cart_ids'] = $subCartIds;
+                $metaArray['order_datetime'] = $cart->created_at;
                 $metaToStore = $metaArray;
             }
+        }else{
+            $order_datetime = now();
         }
 
         $order = PosOrder::create([
             'tenant_id' => $tenantId,
             'order_type' => $orderType,
+            'order_datetime' => $order_datetime,
             'customer_id' => $customerId,
             'customer_name' => $customerName ?: null,
             'waiter_name' => $request->waiter_name,
@@ -1256,6 +1260,7 @@ class OrderRepository implements OrderRepositoryInterface
             'table_name' => $cart->table_no ?: null,
             'room_name' => null,
             'order_id' => $cart->order_id,
+            'order_datetime' => $cart->created_at,
             'order_date' => $cart->created_at ?? Carbon::now(),
             'token_no' => $nextToken++,
             'items_count' => (int) $cartItems->count(),
