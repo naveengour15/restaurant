@@ -102,14 +102,14 @@ class ReportController extends Controller
         $hasFilters = $request->start_date || $request->end_date || $request->customer || $request->payment_method;
 
         if ($hasFilters && $request->get('reset')) {
-            return redirect()->route('admin.reports.customer-report');
+            return redirect()->route('admin.reports.table-report');
         }
 
         $data = $this->reportRepository->customerReport($request);
         $customers = $this->reportRepository->getCustomers(); 
         
 
-        return view('admin.reports.customer-report', compact('data', 'customers'));
+        return view('admin.reports.table-report', compact('data', 'customers'));
     
 
     }

@@ -391,15 +391,17 @@ class ReportRepository implements ReportRepositoryInterface
 
     public function tableReport(Request $request)
     {
+
+        // echo"<pre>";print_r($request->all());die; 
         $authUser = Auth::user();
         $tenantId = optional($authUser->tenant)->id;
 
         $query = PosOrder::with(['orderItems', 'transactions', 'customer'])
-            ->where('tenant_id', $tenantId);
+            ->where('tenant_id', $tenantId)->get();
 
         // Filters
-        if ($request->filled('customer')) {
-            $query->where('customer_name', $request->customer);
+        if ($request->filled('table')) {
+            $query->where('table_name', $request->table);
         }
 
         // Date filter (defaults to today)
@@ -420,9 +422,9 @@ class ReportRepository implements ReportRepositoryInterface
             case 'oldest':
                 $query->orderBy('order_date', 'asc'); break;
             case 'ascending':
-                $query->orderBy('customer_name', 'asc'); break;
+                $query->orderBy('table_name', 'asc'); break;
             case 'descending':
-                $query->orderBy('customer_name', 'desc'); break;
+                $query->orderBy('table_name', 'desc'); break;
             default:
                 $query->orderBy('order_date', 'desc'); break;
         }
@@ -433,10 +435,10 @@ class ReportRepository implements ReportRepositoryInterface
 
         $report = [];
         foreach ($grouped as $customerId => $orderList) {
-            $customerName = $orderList->first()->customer_name ?? '-';
+            $tableName = $orderList->first()->table_name ?? '-';
             $report[] = [
                 'customer_id' => $customerId,
-                'customer_name' => $customerName,
+                'table_name' => $tableName,
                 'total_orders' => $orderList->count(),
                 'items_sold' => $orderList->sum(fn($order) => $order->orderItems->sum('item_qty')),
                 'grand_total' => $orderList->sum(fn($order) => $order->total - $order->transactions->sum('discount')),
@@ -450,7 +452,7 @@ class ReportRepository implements ReportRepositoryInterface
         return [
             'list' => $report,
             'filters' => [
-                'customer' => $request->customer ?? null,
+                'table' => $request->table ?? null,
                 'status' => $request->status ?? null,
                 'start_date' => $request->start_date ?? Carbon::today()->format('Y-m-d'),
                 'end_date' => $request->end_date ?? Carbon::today()->format('Y-m-d'),

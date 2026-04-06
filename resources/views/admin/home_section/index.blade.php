@@ -190,8 +190,8 @@
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-addon-status" name="status" required>
-                                        <option value="Active">Active</option>
-                                        <option value="InActive">InActive</option>
+                                        <option value="active">Active</option>
+                                        <option value="inActive">InActive</option>
                                     </select>
                                 </div>
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -244,8 +244,8 @@
                                <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="form-select" id="edit-addon-status" name="status" required>
-                                        <option value="Active">Active</option>
-                                        <option value="InActive">InActive</option>
+                                        <option value="active">Active</option>
+                                        <option value="inActive">InActive</option>
                                     </select>
                                 </div>
 
@@ -297,7 +297,7 @@
                 </div>
             </div>
             <div class="offcanvas-body d-flex flex-column pt-3">
-                    <form method="get" action="{{ ('admin/home-sections') }}" class="d-flex flex-column h-100">
+                    <form method="get" action="{{ url('admin/home-sections') }}" class="d-flex flex-column h-100">
                     <div>
                           <div class="mb-3">
                             <label class="form-label">Title</label>

@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use App\Models\CrItem;
+use Illuminate\Validation\Rule;
+
 
 class HomeSectionRepository implements HomeSectionRepositoryInterface
 {
@@ -21,50 +23,18 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
         public function index($request)
     {
-        $authUser = Auth::user();
-        $tenant = $authUser->tenant;
-        $tenantId = $tenant ? $tenant->id : null;
+        $query = CrHomeSection::query()->whereNull('deleted_at');
 
-        $query = CrHomeSection::query()
-            ->whereNull('deleted_at');
-            
+        // Dropdown options
         $data['titleOptions'] = CrHomeSection::whereNull('deleted_at')
-            ->pluck('title', 'title'); // [value => label]
+            ->distinct()->pluck('title', 'title');
 
         $data['typeOptions'] = CrHomeSection::whereNull('deleted_at')
-            ->pluck('type', 'type');
-        
+            ->distinct()->pluck('type', 'type');
+
+        // Filters
         if ($request->filled('title')) {
-            $query->where('title', 'like', '%' . $request->title . '%');
-            if ($request->filled('addon_name')) {
-                $query->where('cr_item_addons.name', $request->addon_name);
-            }
-
-            if ($request->filled('status') && in_array($request->status, ['Active','InActive'])) {
-                $query->where('cr_item_addons.status', $request->status);
-            }
-
-            $sort = $request->get('cr_item_addons.sort', 'newest');
-
-            if ($sort == 'newest') {
-                $query->orderBy('cr_item_addons.created_at', 'desc');
-            } elseif ($sort == 'oldest') {
-                $query->orderBy('cr_item_addons.created_at', 'asc');
-            } elseif ($sort == 'ascending') {
-                $query->orderBy('cr_item_addons.name', 'asc');
-            } elseif ($sort == 'descending') {
-                $query->orderBy('cr_item_addons.name', 'desc');
-            }
-
-            $data['filters'] = [
-                'item_id' => $request->item_id,
-                'addon_name' => $request->addon_name,
-                'status' => $request->status,
-                'sort' => $sort,
-            ];
-
-            $data['sort_label'] = ucfirst($sort);
-            return $data;
+            $query->where('title', $request->title);
         }
 
         if ($request->filled('type')) {
@@ -75,11 +45,11 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
             $query->where('display', $request->display);
         }
 
-        if ($request->filled('status') && in_array($request->status, ['Active', 'InActive'])) {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        
+        // Sorting
         $sort = $request->get('sort', 'newest');
 
         switch ($sort) {
@@ -94,20 +64,12 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
                 break;
             default:
                 $query->orderBy('created_at', 'desc');
-                break;
         }
 
-        
-        $data['list'] = $query->select([
-            'id',
-            'title',
-            'type',
-            'display',
-            'order_number',
-            'status',
-            'created_at'
-        ])->get();
+        // ALWAYS set list
+        $data['list'] = $query->get();
 
+        // Filters state
         $data['filters'] = [
             'title' => $request->title,
             'type' => $request->type,
@@ -120,7 +82,7 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
         return $data;
     }
-
+   
     public function store($request)
     {
         //  Validation
@@ -262,13 +224,22 @@ class HomeSectionRepository implements HomeSectionRepositoryInterface
 
     public function update($request, $id)
     {
-       
-        $validator = Validator::make($request->all(), [
-        'title' => 'required|string|max:255',
-        'order_number' => 'required|integer|unique:cr_home_sections,order_number',
+       $validator = Validator::make($request->all(), [
+            'title' => 'required|string|max:255',
+            'order_number' => [
+                'required',
+                'integer',
+                Rule::unique('cr_home_sections', 'order_number')->ignore($id)->whereNull('deleted_at')
+            ],
         ], [
             'order_number.unique' => 'This order number already exists.',
         ]);
+                // $validator = Validator::make($request->all(), [
+        // 'title' => 'required|string|max:255',
+        // 'order_number' => 'required|integer|unique:cr_home_sections,order_number',
+        // ], [
+        //     'order_number.unique' => 'This order number already exists.',
+        // ]);
 
         if ($validator->fails()) {
             return [
