@@ -52,11 +52,11 @@ Route::middleware(['web'])->group(function () {
 
     
         Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
-
-        Route::get('/revenue-data', [DashboardCtrl::class, 'getRevenueData'])
-        ->name('revenue-data'); 
+        Route::get('/revenue-data', [DashboardCtrl::class, 'getRevenueData'])->name('revenue-data'); 
         Route::post('/update-online-status', [DashboardCtrl::class, 'updateOnlineStatus'])->name('update-online-status');
-      
+        Route::get('/live-orders', [DashboardCtrl::class, 'getLiveOrders'])->name('live-orders');
+        Route::post('/accept-order', [DashboardCtrl::class, 'acceptOrder'])->name('accept-order');
+        Route::post('/decline-order', [DashboardCtrl::class, 'declineOrder'])->name('decline-order');
         // Category Routes
         Route::get('category', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('category/edit/{id}', [CategoryController::class, 'edit'])->name('categories.edit');

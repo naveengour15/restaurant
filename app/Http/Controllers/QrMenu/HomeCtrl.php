@@ -760,20 +760,21 @@ class HomeCtrl extends Controller
         // ✅ Create Sub Cart (Kitchen Order)
         $subCart = PosSubCart::create([
             'cart_id' => $cart->id,
-            'status' => 'inprogress',
+            // 'status' => 'inprogress',
+               'status' => 'pending',
             'updated_by_id' => null,
             'updated_by_name' => 'QR User',
             'updated_by_role_id' => null
         ]);
 
         // ✅ Update all cart items
-        foreach($cart->items as $item){
+        // foreach($cart->items as $item){
 
-            $item->where('status','pending')->update([
-                'sub_cart_id' => $subCart->id,
-                'status' => 'inprogress'
-            ]);
-        }
+        //     $item->where('status','pending')->update([
+        //         'sub_cart_id' => $subCart->id,
+        //         'status' => 'inprogress'
+        //     ]);
+        // }
 
         // ✅ Optional: update main cart
 
