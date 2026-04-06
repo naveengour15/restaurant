@@ -34,6 +34,16 @@ class KitchenController extends Controller
         return view('admin.kitchens.index', compact('data'));
     }
 
+    
+    public function liveOrder(Request $request)
+    {
+        $data = $this->kitchenRepository->index($request);
+        if ($request->ajax()) {
+            return view('admin.kitchens.partials.list', compact('data'));
+        }
+        return view('admin.kitchens.live', compact('data'));
+    }
+
     public function markDone(Request $request)
     {
         try {

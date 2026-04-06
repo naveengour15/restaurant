@@ -160,7 +160,7 @@
                         <h4 class="modal-title">Add Home Section</h4>
                         <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
                     </div>
-                        <form method="post" action="{{ route('admin.home-sections.store') }}" class="save-form" id="save-home-section-form" enctype="multipart/form-data">                             
+                        <form method="post" action="{{ route('admin.home-sections.store') }}" id="save-home-section-form" enctype="multipart/form-data">                             
                                 @csrf
                         <div class="modal-body p-4 pt-1">             
                             
@@ -190,8 +190,8 @@
                                 <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="select" id="edit-addon-status" name="status" required>
-                                        <option value="Active">Active</option>
-                                        <option value="InActive">InActive</option>
+                                        <option value="active">Active</option>
+                                        <option value="inActive">InActive</option>
                                     </select>
                                 </div>
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
@@ -244,8 +244,8 @@
                                <div class="mb-3">
                                     <label class="form-label">Status</label>
                                     <select class="form-select" id="edit-addon-status" name="status" required>
-                                        <option value="Active">Active</option>
-                                        <option value="InActive">InActive</option>
+                                        <option value="active">Active</option>
+                                        <option value="inActive">InActive</option>
                                     </select>
                                 </div>
 
@@ -297,32 +297,30 @@
                 </div>
             </div>
             <div class="offcanvas-body d-flex flex-column pt-3">
-                <form method="get" action="{{ url('admin/stock') }}" class="d-flex flex-column h-100">
+                    <form method="get" action="{{ url('admin/home-sections') }}" class="d-flex flex-column h-100">
                     <div>
-                        <div class="mb-3">
-                            <label class="form-label">Item Name</label>
-                            <select class="select"  name="item_id">
-                                <option value="">Select Item Name</option>
-                             
+                          <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <select name="title" class="form-select">
+                                <option value="">Select Title</option>
+                                @foreach($data['titleOptions'] as $value => $label)
+                                    <option value="{{ $value }}" {{ $data['filters']['title'] == $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Used Unit</label>
-                            <select class="select"  name="used_unit_id">
-                                <option value="">Select Used Unit</option>
-                               
+                         <div class="mb-3">
+                            <label class="form-label">Type</label>
+                            <select name="type" class="form-select">
+                                <option value="">Select Type</option>
+                                @foreach($data['typeOptions'] as $value => $label)
+                                    <option value="{{ $value }}" {{ $data['filters']['type'] == $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
                             </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Used For</label>
-                           <select name="used_for" class="form-control">
-                            <option value="">Select Used For</option>
-                            <option value="recipe" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'recipe' ? 'selected' : '' }}>Recipe</option>
-                            <option value="wastage" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'wastage' ? 'selected' : '' }}>Wastage</option>
-                            <option value="other" {{ old('used_for', $data['filters']['used_for'] ?? '') == 'other' ? 'selected' : '' }}>Other</option>
-                        </select>
                         </div>
 
                         
@@ -331,8 +329,8 @@
                             <label class="form-label">Status</label>
                             <select class="select" name="status">
                                 <option value="">All Status</option>
-                                <option value="in" {{ ($data['filters']['status'] ?? '') === 'in' ? 'selected' : '' }}>IN</option>
-                                <option value="out" {{ ($data['filters']['status'] ?? '') === 'out' ? 'selected' : '' }}>OUT</option>
+                                <option value="active" {{ ($data['filters']['status'] ?? '') === 'active' ? 'selected' : '' }}>Active</option>
+                                <option value="inactive" {{ ($data['filters']['status'] ?? '') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                             </select>
                         </div>
                     </div>

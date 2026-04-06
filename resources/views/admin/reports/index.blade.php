@@ -48,6 +48,10 @@
         <li class="nav-item">
             <a href="{{ route('admin.audit.report') }}" class="nav-link d-flex align-items-center"><i class="icon-hourglass me-2"></i>Audit Logs</a>
         </li>
+
+         <li class="nav-item">
+            <a href="{{ route('admin.table.report') }}" class="nav-link d-flex align-items-center"><i class="icon-hourglass me-2"></i>Table Report</a>
+        </li>
     </ul>  
 
 
