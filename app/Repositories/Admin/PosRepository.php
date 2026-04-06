@@ -22,7 +22,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class PosRepository implements PosRepositoryInterface
 {
-     public function __construct(ActionLogRepository $actionLogRepository)
+    public function __construct(ActionLogRepository $actionLogRepository)
     {
         $this->actionLogRepository = $actionLogRepository;
     }
