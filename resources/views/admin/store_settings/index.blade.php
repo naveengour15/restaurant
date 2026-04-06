@@ -167,6 +167,36 @@
                                 </div>
                             </div> <!-- end col -->
 
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Opening Time</label>
+                                    <input type="time" class="form-control" name="open_time" value="{{ old('open_time', $data['tenant']->open_time) }}">
+                                </div>
+                            </div> <!-- end col -->
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Closing Time</label>
+                                    <input type="time" class="form-control" name="close_time" value="{{ old('close_time', $data['tenant']->close_time) }}">
+                                </div>
+                            </div> <!-- end col -->
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Off Day</label>
+                                    <select class="select" name="off_day">
+                                        <option value="">Select Day</option>
+                                        <option value="monday" @if(old('off_day', $data['tenant']->off_day) == 'monday') selected @endif>Monday</option>
+                                        <option value="tuesday" @if(old('off_day', $data['tenant']->off_day) == 'tuesday') selected @endif>Tuesday</option>
+                                        <option value="wednesday" @if(old('off_day', $data['tenant']->off_day) == 'wednesday') selected @endif>Wednesday</option>
+                                        <option value="thursday" @if(old('off_day', $data['tenant']->off_day) == 'thursday') selected @endif>Thursday</option>
+                                        <option value="friday" @if(old('off_day', $data['tenant']->off_day) == 'friday') selected @endif>Friday</option>
+                                        <option value="saturday" @if(old('off_day', $data['tenant']->off_day) == 'saturday') selected @endif>Saturday</option>
+                                        <option value="sunday" @if(old('off_day', $data['tenant']->off_day) == 'sunday') selected @endif>Sunday</option>
+                                    </select>
+                                </div>
+                            </div> <!-- end col -->
+
                         <!-- end row -->      
                         </div>
                             

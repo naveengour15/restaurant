@@ -102,17 +102,7 @@
                                          <td>{{ $row->category ? $row->category->category_name : '-' }}</td>
                                       <td>
                                       <div class="form-check form-switch">
-                                        {{-- <input 
-                                            class="form-check-input status-toggle" 
-                                            type="checkbox" 
-                                            data-id="{{ $row->id }}"
-                                            {{ $row->status == 'Active' ? 'checked' : '' }}
-                                        >
-
-                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
-                                            {{ $row->status }}
-                                        </label> --}}
-
+                                    
                                           <input 
                                             class="form-check-input status-toggle" 
                                             type="checkbox" 

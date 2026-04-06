@@ -60,6 +60,9 @@ class StoreSettingRepository implements StoreSettingRepositoryInterface
             'state' => 'required',
             'city' => 'required',
             'pincode' => 'required|string|max:10',
+            'open_time' => 'nullable',
+            'close_time' => 'nullable',
+            'off_day' => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
             'dark_logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'favicon' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
@@ -94,7 +97,10 @@ class StoreSettingRepository implements StoreSettingRepositoryInterface
             'address1' => $request->address1,
             'state' => $request->state,
             'city' => $request->city,
-            'pincode' => $request->pincode
+            'pincode' => $request->pincode,
+            'open_time' => $request->open_time,
+            'close_time' => $request->close_time,
+            'off_day' => $request->off_day
         ];
 
         if ($request->boolean('remove_dark_logo')) {

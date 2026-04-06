@@ -52,11 +52,11 @@ Route::middleware(['web'])->group(function () {
 
     
         Route::get('/dashboard', [DashboardCtrl::class, 'index'])->name('dashboard');
-
-        Route::get('/revenue-data', [DashboardCtrl::class, 'getRevenueData'])
-        ->name('revenue-data'); 
+        Route::get('/revenue-data', [DashboardCtrl::class, 'getRevenueData'])->name('revenue-data'); 
         Route::post('/update-online-status', [DashboardCtrl::class, 'updateOnlineStatus'])->name('update-online-status');
-      
+        Route::get('/live-orders', [DashboardCtrl::class, 'getLiveOrders'])->name('live-orders');
+        Route::post('/accept-order', [DashboardCtrl::class, 'acceptOrder'])->name('accept-order');
+        Route::post('/decline-order', [DashboardCtrl::class, 'declineOrder'])->name('decline-order');
         // Category Routes
         Route::get('category', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('category/edit/{id}', [CategoryController::class, 'edit'])->name('categories.edit');
@@ -182,6 +182,8 @@ Route::middleware(['web'])->group(function () {
         // Route::post('tax-settings/delete/{id}', [TaxController::class, 'destroy'])->name('tax-settings.destroy');
         Route::post('tax-settings/status/{id}', [TaxController::class, 'statusUpdate'])->name('tax-settings.status.update');
         //Kitchens
+       Route::get('live-order', [KitchenController::class, 'liveOrder'])->name('live-order.index');
+       
         Route::get('kitchens', [KitchenController::class, 'index'])->name('kitchens.index');
         Route::get('kitchens-details/{id}', [KitchenController::class, 'kitchenDetails'])->name('kitchens.kitchenDetails');
         Route::post('kitchens/complete', [KitchenController::class, 'markDone'])->name('kitchens.complete');

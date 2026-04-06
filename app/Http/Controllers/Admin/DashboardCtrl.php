@@ -9,6 +9,9 @@ use App\Models\CrCategory;
 use App\Models\CrSubCategory;
 use App\Models\CrItem;
 use App\Models\CrItemAddon;
+use App\Models\PosCart;
+use App\Models\PosCartItemsDetail;
+use App\Models\PosSubCart;
 use App\Repositories\Admin\OrderRepositoryInterface;
 
 class DashboardCtrl extends Controller
@@ -89,6 +92,95 @@ class DashboardCtrl extends Controller
         $data = $this->orderRepository->getRevenueData($startDate, $type);      
         return response()->json($data);
     }
+
+public function getLiveOrders()
+{
+  
+        $authUser = Auth::user();
+        $tenant = $authUser->tenant;
+        $tenantId = $tenant ? $tenant->id : null;
+
+
+
+            $orders = PosSubCart::with(['cart.items'])
+        ->where('status', 'pending')
+        ->whereHas('cart', function($q) use ($tenantId) {
+            $q->where('tenant_id', $tenantId);
+        })
+            ->latest()
+            ->get();
+
+    return response()->json($orders);
+}
+
+public function acceptOrder(Request $request)
+{
+    $order = PosSubCart::find($request->id);
+
+    if ($order) {
+
+        //  1. Update sub cart
+        $order->status = 'inprogress';
+        $order->save();
+
+     //Items update (FIXED)
+        PosCartItemsDetail::where('cart_id', $order->cart_id)
+            ->update([
+                'status' => 'inprogress'
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Order accepted'
+        ]);
+    }
+
+    return response()->json(['success' => false]);
+}
+
+// public function declineOrder(Request $request)
+// {
+//     $subCart = PosSubCart::find($request->id);
+
+//     if ($subCart) {
+
+//         $cartId = $subCart->cart_id;
+
+//         PosCartItemsDetail::where('cart_id', $cartId)->delete();
+//         PosSubCart::where('cart_id', $cartId)->delete();
+//         PosCart::where('id', $cartId)->delete();
+//     }
+
+//     return response()->json(['success' => true]);
+// }
+
+public function declineOrder(Request $request)
+{
+    $subCart = PosSubCart::find($request->id);
+
+    if ($subCart) {
+
+        // 1. Sub cart update
+        $subCart->update([
+            'status' => 'rejected',
+            'remark' => $request->remark
+        ]);
+
+        // 2. Items update
+        PosCartItemsDetail::where('cart_id', $subCart->cart_id)
+            ->update([
+                'status' => 'rejected'
+            ]);
+
+        // 3. Cart update (IMPORTANT 🔥)
+        PosCart::where('id', $subCart->cart_id)
+            ->update([
+                'status' => 'rejected'
+            ]);
+    }
+
+    return response()->json(['success' => true]);
+}
 
     /************************* END OF CLASS *************************/
 }
