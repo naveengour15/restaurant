@@ -1,4 +1,4 @@
-$(document).on('submit', '.save-form', function (e) {
+$(document).on('submit', '.save-form-data', function (e) {
     e.preventDefault();
 
     let $form = $(this);

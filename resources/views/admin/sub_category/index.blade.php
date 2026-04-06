@@ -161,7 +161,7 @@
                     <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i
                             class="icon-x"></i></button>
                 </div>
-                <form method="post" action="{{ route('admin.sub-categories.store') }}" class="save-form"
+                <form method="post" action="{{ route('admin.sub-categories.store') }}" class="save-form-data"
                     id="save-category-form" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body p-4 pt-1">
@@ -197,7 +197,7 @@
                     <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i
                             class="icon-x"></i></button>
                 </div>
-                <form method="post" action="" class="save-form" id="update-category-form" enctype="multipart/form-data">
+                <form method="post" action="" class="save-form-data" id="update-category-form" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body p-4 pt-1">
                         <input type="hidden" id="edit-row-id" name="rowId" value="">
