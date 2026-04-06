@@ -88,6 +88,8 @@ use App\Repositories\Admin\CategoryRepository;
 use App\Repositories\Admin\ReviewTitleRepositoryInterface;
 use App\Repositories\Admin\ReviewTitleRepository;
 
+use App\Repositories\Admin\BdmRepository;
+use App\Repositories\Admin\BdmRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -261,10 +263,17 @@ class AppServiceProvider extends ServiceProvider
             CategoryRepository::class
         );
 
-         $this->app->bind(
+        $this->app->bind(
             ReviewTitleRepositoryInterface::class,
             ReviewTitleRepository::class
         );
+
+        $this->app->bind(
+            BdmRepositoryInterface::class,
+            BdmRepository::class
+        );
+
+        
     }
 
     /**

@@ -195,7 +195,12 @@
 			class="{{ request()->routeIs('admin.billing.billing-history') ? 'active' : '' }}"><i
 			class="icon-users"></i><span>Billing History</span></a>
 		</li>
-	
+		@if (hasPermission('Staffs'))
+			<li><a href="{{ route('admin.bdm.index') }}"
+			class="{{ request()->routeIs('admin.bdm.index') ? 'active' : '' }}"><i
+			class="icon-users"></i><span>BDM</span></a></li>
+		@endif
+
 		@if (hasPermission('Staffs'))
 			<li><a href="{{ route('admin.staffs.index') }}"
 			class="{{ request()->routeIs('admin.staffs.index') ? 'active' : '' }}"><i

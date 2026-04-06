@@ -32,10 +32,9 @@ use App\Http\Controllers\Admin\PurchaseOrderController;
 use App\Http\Controllers\Admin\HomeSectionController;
 use App\Http\Controllers\Admin\PlanBillingController;
 use App\Http\Controllers\Admin\ReviewTitleController;
+use App\Http\Controllers\Admin\BdmController;
 
 use App\Http\Middleware\TenantVerify;
-use App\Http\Middleware\CheckPermission;
-use App\Models\Tenant;
 
 Route::middleware(['web'])->group(function () {
   
@@ -116,6 +115,9 @@ Route::middleware(['web'])->group(function () {
         Route::get('get-states/{country_id}', [CustomerController::class, 'getStates']);
         Route::get('get-cities/{state_id}', [CustomerController::class, 'getCities']);
         Route::post('customers/status/{id}', [CustomerController::class, 'statusUpdate'])->name('customers.status');
+        
+        // BDM
+        Route::get('bdm', [BdmController::class, 'index'])->name('bdm.index');         
 
         //Staffs
         Route::get('staffs', [StaffController::class, 'index'])->name('staffs.index');
