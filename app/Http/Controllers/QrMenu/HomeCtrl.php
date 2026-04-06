@@ -20,7 +20,7 @@ use App\Models\CrOrderRating;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-require_once app_path('Helpers/FirebaseHelper.php'); 
+
 
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Http;
@@ -1603,19 +1603,6 @@ public function saveCustomer(Request $request)
 
 // *********firebase notification************
 
-// public function testNotification()
-// {
-//     // $token = "USER_FCM_TOKEN"; 
-//     $token = "cy5Mwk0jk2AXGbds-dGhq3:APA91bG1PAxljg2sAFipXqKTWKSIiyAkke16vVrRFfn3zD9d2EXAL4vXVwHljDvkCzVOkfNKWgo5mi0h7nrVUCuL36tcqgnvzDc8XvaP681AR79N8rVTGEc";
-
-//     $res = sendFirebaseNotification(
-//         $token,
-//         "Order Placed 🍔",
-//         "Your order is successfully placed!"
-//     );
-
-//     dd($res);
-// }
 
   
 }
