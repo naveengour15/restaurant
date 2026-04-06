@@ -265,7 +265,7 @@ Route::middleware(['web'])->group(function () {
       Route::get('/home-banners/edit/{id}', [HomeBannerController::class, 'edit'])->name('home_banners.edit');
       Route::post('/home-banners/update/{id}', [HomeBannerController::class, 'update'])->name('home_banners.update');
       Route::post('/home-banners/delete/{id}', [HomeBannerController::class, 'delete']) ->name('home_banners.delete');
-      Route::post('home-banners/status-update/{id}', [HomeBannerController::class, 'statusUpdate'])->name('admin.home_banners.status.update');
+      Route::post('home-banners/status-update/{id}', [HomeBannerController::class, 'statusUpdate'])->name('home_banners.status.update');
     
       
       Route::get('/banner', [BannerController::class, 'index'])->name('banner.index');

@@ -101,8 +101,19 @@
                                         <td>{{ $row->name }}</td>
                                          <td>{{ $row->category ? $row->category->category_name : '-' }}</td>
                                       <td>
-                                    <div class="form-check form-switch">
-                                        <input 
+                                      <div class="form-check form-switch">
+                                        {{-- <input 
+                                            class="form-check-input status-toggle" 
+                                            type="checkbox" 
+                                            data-id="{{ $row->id }}"
+                                            {{ $row->status == 'Active' ? 'checked' : '' }}
+                                        >
+
+                                        <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
+                                            {{ $row->status }}
+                                        </label> --}}
+
+                                          <input 
                                             class="form-check-input status-toggle" 
                                             type="checkbox" 
                                             data-id="{{ $row->id }}"
@@ -112,8 +123,10 @@
                                         <label class="form-check-label {{ $row->status == 'Active' ? 'text-success' : 'text-danger' }}">
                                             {{ $row->status }}
                                         </label>
-                                    </div>
-                                </td>
+                                     </div> 
+
+                                   
+                                    </td>
  
 
                                         
@@ -553,28 +566,7 @@
               $('#delete-banner-image').attr('src', imageUrl);
         }
 
-    $(document).on('change', '.status-toggle', function () {
-        let id = $(this).data('id');
-
-        $.ajax({
-            url: "{{ url('admin/home-banners/status-update') }}/" + id,
-            type: "POST",
-            data: {
-                _token: "{{ csrf_token() }}"
-            },
-            success: function (res) {
-                if (res.status === 'success') {
-                    showAjaxMessage('success', res.msg);
-                    // setTimeout(() => location.reload(), 800);
-                } else {
-                    showAjaxMessage('error', res.msg);
-                }
-            },
-            error: function () {
-                showAjaxMessage('error', 'Something went wrong');
-            }
-        });
-    });
+    
 
     $(document).on('submit', '#delete-banner-form', function (e) {
         e.preventDefault();
@@ -600,6 +592,53 @@
             }
         });
     });
+
+   $(document).on('change', '.status-toggle', function () {
+    let checkbox = $(this);
+    let id = checkbox.data('id');
+
+    $.ajax({
+        url: "{{ url('admin/home-banners/status-update') }}/" + id,
+        type: "POST",
+        data: {
+            _token: "{{ csrf_token() }}"
+        },
+        success: function (res) {
+
+            if (res.status === 'success') {
+
+                showAjaxMessage('success', res.msg);
+
+                let label = checkbox.closest('.form-check').find('label');
+
+                //  UI update (design same rahega)
+                if (res.new_status === 'Active') {
+                    label.text('Active')
+                         .removeClass('text-danger')
+                         .addClass('text-success');
+
+                    checkbox.prop('checked', true);
+
+                } else {
+                    label.text('InActive')
+                         .removeClass('text-success')
+                         .addClass('text-danger');
+
+                    checkbox.prop('checked', false);
+                }
+
+            } else {
+                showAjaxMessage('error', res.msg);
+            }
+        },
+        error: function () {
+            showAjaxMessage('error', 'Something went wrong');
+
+            // ❗ rollback
+            checkbox.prop('checked', !checkbox.prop('checked'));
+        }
+    });
+});
 
     </script>
     <script src="https://www.gstatic.com/charts/loader.js"></script>
