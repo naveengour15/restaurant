@@ -1440,6 +1440,74 @@ $(document).on('click', '.printBillBtn', function(){
         });
 
     });
+
+
+
+    //   ****firebase start************
+    // $(document).on('click', '.submitCustomer', function(){
+
+    //     let name   = $('#customerName').val().trim();
+    //     let mobile = $('#customerMobile').val().trim();
+    //     let cartId = $('#cart_id_hidden').val(); 
+
+    //     if(name === '' || mobile === ''){
+    //         showCartToast("Enter Name & Mobile ❗");
+    //         return;
+    //     }
+
+    //     if(!/^[0-9]{10}$/.test(mobile)){
+    //         showCartToast("Enter valid 10 digit mobile ❗");
+    //         return;
+    //     }
+
+    //     // 🔥 IMPORTANT CHECK
+    //     if(!window.firebaseToken){
+    //         showCartToast("Please wait... notification loading 🔔");
+    //         return;
+    //     }
+
+    //     const meta = getCartMeta();
+
+    //     fetch(saveCustomerUrl, {
+    //         method: 'POST',
+    //         credentials: 'same-origin',
+    //         headers: {
+    //             'Content-Type': 'application/json',
+    //             'X-Requested-With': 'XMLHttpRequest',
+    //             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+    //         },
+    //         body: JSON.stringify({
+    //             name: name,
+    //             mobile: mobile,
+    //             cart_id: cartId,
+    //             tenant_id: meta.tenantId,
+    //             table_id: meta.tableId,
+    //             qrmenu: 1,
+    //             fcm_token: window.firebaseToken // ✅ yaha bhejna hai
+    //         })
+    //     })
+    //     .then(res => res.json())
+    //     .then(res => {
+    //         if(res.status){
+
+    //             showCartToast("Customer details saved ✅");
+
+    //             $('#customer_id_hidden').val(res.customer_id);
+    //             $('#customerModal').removeClass('active');
+
+    //             generateBillModal();
+
+    //         } else {
+    //             showCartToast("Something went wrong ❌");
+    //         }
+    //     })
+    //     .catch(err => {
+    //         console.error(err);
+    //         showCartToast("Server error ❌");
+    //     });
+
+    // });
+    //   ****firebase end************
 </script>
 
 <script>
