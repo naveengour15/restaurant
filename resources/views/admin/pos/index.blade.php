@@ -241,12 +241,6 @@
                                 <li class="nav-item">
                                     <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab" data-bs-target="#delivery" data-order-type="Delivery">Delivery</a>
                                 </li>
-                                {{-- <li class="nav-item">
-                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#dinein">Dine In</a>
-                                </li> --}}
-                                {{-- <li class="nav-item">
-                                    <a href="#" class="nav-link shadow-sm" data-bs-toggle="tab"  data-bs-target="#rooms"> Room</a>
-                                </li> --}}
                             </ul>
                             <div class="d-flex align-items-center gap-2">
                                 <button type="button" class="slick-arrow all-prev"><i class="icon-arrow-left"></i></button>
@@ -975,8 +969,6 @@
                     <form id="pos-order-form">
                     <div class="item border-bottom">
                         <!-- Tabs -->
-
-                        
                         <ul class="nav nav-tabs nav-tabs-solid border-0 mb-3 align-items-center justify-content-between flex-wrap gap-1 pos-tab" role="tablist">
                             <li class="nav-item flex-fill">
                                 <a href="#order-tab1" class="nav-link flex-fill justify-content-center shadow-sm tableorder active" data-bs-toggle="tab" data-order-type="Table"><i class="icon-land-plot"></i>Table </a>
@@ -988,16 +980,11 @@
                             <li class="nav-item flex-fill">
                                 <a href="#order-tab3" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab" data-order-type="Delivery"><i class="icon-check-check"></i>Delivery</a>
                             </li>
-                           
-                            {{-- <li class="nav-item flex-fill">
-                                <a href="#order-tab5" class="nav-link flex-fill justify-content-center shadow-sm" data-bs-toggle="tab"><i class="icon-land-plot"></i>Room</a>
-                            </li> --}}
                         </ul> 
 
                         <div class="tab-content">
 
                             <div class="tab-pane show active" id="order-tab1">
-
                                 <!-- tab 1 -->
                                 <div class="row g-2">
                                     <div class="col-lg-5">
@@ -1039,7 +1026,6 @@
 
                             <!-- TAb 2 -->
                             <div class="tab-pane" id="order-tab2">
-
                                 <!-- Start row -->
                                 <div class="row g-2">
                                     <div class="col-lg-11">
@@ -1070,7 +1056,6 @@
 
                             <!-- TAb 3 -->
                             <div class="tab-pane show" id="order-tab3">
-
                                 <!-- Start row -->
                                 <div class="row g-2">
                                     <div class="col-lg-11">
@@ -2450,6 +2435,26 @@ function effectivePrice(price, offerPrice) {
     return base;
 }
 
+function getAddonTotal(item) {
+    if (!item || !Array.isArray(item.addons)) return 0;
+    return item.addons.reduce((sum, addon) => {
+        const qty = Math.max(0, Number(addon && addon.qty || 0));
+        if (qty <= 0) return sum;
+        const unit = effectivePrice(addon.price, addon.offer_price);
+        return sum + (unit * qty);
+    }, 0);
+}
+
+function computeCartItemUnitPrice(item) {
+    const qty = Math.max(1, Number(item && item.qty || 0));
+    const basePrice = Number((item && (item.size_price ?? item.item_price)) || 0);
+    const offerPrice = Number((item && (item.size_offer_price ?? item.item_offer_price)) || 0);
+    const hasBase = basePrice > 0 || offerPrice > 0;
+    const base = hasBase ? effectivePrice(basePrice, offerPrice) : Number((item && item.price) || 0);
+    const addonTotal = hasBase ? getAddonTotal(item) : 0;
+    return Number((base + (qty > 0 ? (addonTotal / qty) : 0)).toFixed(2));
+}
+
 function recalcItemDetails(container) {
     if (!container) return;
     const addBtn = container.querySelector('.js-add-to-cart');
@@ -2589,19 +2594,20 @@ function makePendingId(cartKey) {
 function normalizePendingItem(line) {
     const qty = Math.max(1, Number(line.qty || 0));
     const price = Number(line.price || 0);
+    const basePrice = Number(line.item_price ?? line.size_price ?? price);
     return {
         id: makePendingId(line.cart_key),
         cartKey: String(line.cart_key || ''),
         item_id: String(line.item_id || ''),
         name: String(line.name || ''),
         price,
-        item_price: price,
+        item_price: basePrice,
         item_offer_price: line.item_offer_price ?? null,
         image: String(line.image || ''),
         qty,
         size_id: line.size_id ? String(line.size_id) : null,
         size_label: String(line.size_label || ''),
-        size_price: price,
+        size_price: Number(line.size_price ?? basePrice),
         size_offer_price: null,
         addons: Array.isArray(line.addons) ? line.addons : [],
         status: 'pending',
@@ -3628,7 +3634,7 @@ function buildInvoicePrintMarkup() {
 
     const rows = data.items.map((item, idx) => {
         const qty = Number(item.qty) || 0;
-        const unit = Number(item.price) || 0;
+        const unit = computeCartItemUnitPrice(item);
         const amount = unit * qty;
         const detailText = getInvoiceItemDetailText(item, ' / ');
         const detailHtml = detailText ? `<div class="muted">${escapeHtml(detailText)}</div>` : '';
@@ -3844,7 +3850,7 @@ function buildReceiptData() {
     }
 
     const itemsCount = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-    const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+    const subtotal = cart.reduce((sum, item) => sum + (computeCartItemUnitPrice(item) * (Number(item.qty) || 0)), 0);
     const tax = subtotal * POS_TAX_RATE;
     const total = subtotal + tax;
     const payableTotal = roundAmount(total - discount);
@@ -3905,7 +3911,7 @@ function populateReceiptModal() {
             const linesHtml = data.items.map((item, idx) => {
                 const name = escapeHtml(item.name || 'Item');
                 const qty = Number(item.qty) || 0;
-                const lineTotal = (Number(item.price) || 0) * qty;
+                const lineTotal = computeCartItemUnitPrice(item) * qty;
 
                 const detailParts = [];
                 if (item.size_label) {
@@ -3982,7 +3988,7 @@ function openReceiptPrintWindow(preopenedWin) {
 
     const lines = data.items.map((item) => {
         const qty = Number(item.qty) || 0;
-        const unit = Number(item.price) || 0;
+        const unit = computeCartItemUnitPrice(item);
         const lineTotal = unit * qty;
         const detailParts = [];
         if (item.size_label) {
@@ -4099,7 +4105,7 @@ function populateInvoiceModal() {
         } else {
             tbody.innerHTML = data.items.map((item, idx) => {
                 const qty = Number(item.qty) || 0;
-                const unit = Number(item.price) || 0;
+                const unit = computeCartItemUnitPrice(item);
                 const amount = unit * qty;
 
                 const detailParts = [];
@@ -4330,7 +4336,8 @@ function renderCart() {
             itemsEl.innerHTML = '<div class="text-center text-muted py-3">No pending items in cart.</div>';
         } else {
             const html = visibleCart.map((item) => {
-                const lineTotal = item.price * item.qty;
+                const unitPrice = computeCartItemUnitPrice(item);
+                const lineTotal = unitPrice * item.qty;
                 subtotal += lineTotal;
                 const detailParts = [];
                 if (item.size_label) {
@@ -4399,7 +4406,7 @@ function renderCart() {
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="text-center">
                                 <span class="fs-12 mb-1 d-block fw-medium text-dark">Item Rate</span>
-                                <p class="mb-0 fs-14 fw-normal">${formatMoney(item.price)}</p>
+                                <p class="mb-0 fs-14 fw-normal">${formatMoney(unitPrice)}</p>
                             </div>
                             <div class="text-center">
                                 <span class="fs-12 mb-1 d-block fw-medium text-dark">Amount</span>
@@ -4739,7 +4746,7 @@ function placeOrder() {
     const cart = (posCartState && Array.isArray(posCartState.items)) ? posCartState.items : [];
     if (!cart.length) return;
 
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const subtotal = cart.reduce((sum, item) => sum + (computeCartItemUnitPrice(item) * (Number(item.qty) || 0)), 0);
     const tax = subtotal * POS_TAX_RATE;
     const total = subtotal + tax;
     const meta = getActiveOrderMeta();
@@ -4778,7 +4785,7 @@ function placeOrder() {
             ? item.addons.reduce((sum, addon) => sum + (Number(addon.price || 0) * Math.max(0, Number(addon.qty || 0))), 0)
             : 0;
         const unitOriginalPrice = roundOrderAmount(basePrice + (qty > 0 ? (addonOriginalTotal / qty) : 0));
-        const unitEffectivePrice = roundOrderAmount(item.price || 0);
+        const unitEffectivePrice = roundOrderAmount(computeCartItemUnitPrice(item));
         const hasOfferPrice = unitEffectivePrice > 0 && (unitOriginalPrice <= 0 || unitEffectivePrice < unitOriginalPrice);
 
         return {
@@ -5138,18 +5145,23 @@ document.addEventListener('click', function (event) {
                     qty: rowQty,
                     size_id: sizeId || null,
                     size_label: sizeLabel || '',
+                    size_price: Number(rowPrice.toFixed(2)),
                     addons: addonEntries,
                 });
             });
         } else {
             const addonEntries = collectAddonEntries(container, null);
             const cartKey = buildCartKey(itemId, '', addonEntries);
+            const addonUnitTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
+            const baseEffective = effectivePrice(price, itemOfferPrice);
+            const linePrice = baseEffective + addonUnitTotal;
 
             lines.push({
                 cart_key: cartKey,
                 item_id: Number(itemId),
                 name,
-                price: Number(price.toFixed(2)),
+                price: Number(linePrice.toFixed(2)),
+                item_price: Number(price.toFixed(2)),
                 item_offer_price: Number(itemOfferPrice.toFixed(2)),
                 image,
                 qty,
