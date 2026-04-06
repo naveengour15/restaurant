@@ -74,7 +74,7 @@
 .close-icon-position {
     position: absolute;
     top: 12px;
-    right: 15px; /* 👉 right corner */
+    right: 15px; 
     font-size: 20px;
     cursor: pointer;
     color: #333;

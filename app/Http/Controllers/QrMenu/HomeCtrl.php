@@ -21,6 +21,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
+
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -75,6 +76,9 @@ class HomeCtrl extends Controller
         if (!$tableId) {
             abort(400, 'Table ID missing');
         }
+
+
+        
 
         $tableNo = $this->tableName($tableId, $tenantId);
 
@@ -1434,37 +1438,37 @@ public function downloadCartPrint(Request $request, $id)
 
 // ************customer information start***********
 
-public function saveCustomer(Request $request)
-{
-    // ✅ validation
-    $request->validate([
-        'name' => 'required',
-        'mobile' => ['required', 'digits:10'],
-        'cart_id' => 'required'
-    ]);
+// public function saveCustomer(Request $request)
+// {
+//     // ✅ validation
+//     $request->validate([
+//         'name' => 'required',
+//         'mobile' => ['required', 'digits:10'],
+//         'cart_id' => 'required'
+//     ]);
 
-    // ✅ customer find or create (duplicate avoid)
-    $customer = CrCustomer::firstOrCreate(
-        [
-            'mobile_number' => $request->mobile // 🔥 unique check
-        ],
-        [
-            'name' => $request->name,
-            'tenant_id' => $request->tenant_id ?? null
-        ]
-    );
+//     // ✅ customer find or create (duplicate avoid)
+//     $customer = CrCustomer::firstOrCreate(
+//         [
+//             'mobile_number' => $request->mobile // 🔥 unique check
+//         ],
+//         [
+//             'name' => $request->name,
+//             'tenant_id' => $request->tenant_id ?? null
+//         ]
+//     );
 
-    // ✅ cart update with customer_id
-    PosCart::where('id', $request->cart_id)
-        ->update([
-            'customer_id' => $customer->id
-        ]);
+//     // ✅ cart update with customer_id
+//     PosCart::where('id', $request->cart_id)
+//         ->update([
+//             'customer_id' => $customer->id
+//         ]);
 
-    return response()->json([
-        'status' => true,
-        'customer_id' => $customer->id
-    ]);
-}
+//     return response()->json([
+//         'status' => true,
+//         'customer_id' => $customer->id
+//     ]);
+// }
 // ************customer information end***********
 // *********Review data tenat start***********
 public function getQuestions(Request $request)
@@ -1524,5 +1528,81 @@ public function store(Request $request)
     ]);
 }
 // *********Review data tenat end***********
+public function saveCustomer(Request $request)
+{
+    // ✅ validation
+    $request->validate([
+        'name' => 'required',
+        'mobile' => ['required', 'digits:10'],
+        'cart_id' => 'required'
+    ]);
+ 
+    // ✅ customer find or create (duplicate avoid)
+    $customer = CrCustomer::firstOrCreate(
+        [
+            'mobile_number' => $request->mobile // 🔥 unique check
+        ],
+        [
+            'name' => $request->name,
+            'tenant_id' => $request->tenant_id ?? null
+        ]
+    );
+ 
+    // ✅ cart update with customer_id
+    PosCart::where('id', $request->cart_id)
+        ->update([
+            'customer_id' => $customer->id
+        ]);
+ 
+    return response()->json([
+        'status' => true,
+        'customer_id' => $customer->id
+    ]);
+}
+// *********Review data firebase end***********
+// public function saveCustomer_firebase(Request $request)
+// {
+//     // ✅ validation
+//     $request->validate([
+//         'name' => 'required',
+//         'mobile' => ['required', 'digits:10'],
+//         'cart_id' => 'required',
+//         'fcm_token' => 'nullable'
+//     ]);
+
+//     // ✅ customer find or create
+//     $customer = CrCustomer::firstOrCreate(
+//         [
+//             'mobile_number' => $request->mobile
+//         ],
+//         [
+//             'name' => $request->name,
+//             'tenant_id' => $request->tenant_id ?? null,
+//             'fcm_token' => $request->fcm_token ?? null
+//         ]
+//     );
+
+//     // ✅ update token only if changed
+//     if ($request->fcm_token && $customer->fcm_token != $request->fcm_token) {
+//         $customer->update([
+//             'fcm_token' => $request->fcm_token
+//         ]);
+//     }
+
+//     // ✅ cart update
+//     PosCart::where('id', $request->cart_id)
+//         ->update([
+//             'customer_id' => $customer->id
+//         ]);
+
+//     return response()->json([
+//         'status' => true,
+//         'customer_id' => $customer->id
+//     ]);
+// }
+
+// *********firebase notification************
+
+
   
 }

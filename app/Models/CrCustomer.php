@@ -14,6 +14,7 @@ class CrCustomer extends Model
 
     protected $fillable = [
         'tenant_id',
+        'fcm_token',
         'name',
         'email',
         'mobile_number',

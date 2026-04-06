@@ -41,7 +41,7 @@
                     </div>
 
                     <div id="liveNotification">
-                        <span class="closeBtn">✖</span>
+                        {{-- <span class="closeBtn">✖</span> --}}
                         <h4 id="notifTitle"></h4>
                         <p id="notifBody"></p>
                     </div>

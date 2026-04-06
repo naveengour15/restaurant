@@ -271,25 +271,27 @@ class HomeBannerRepository implements HomeBannerRepositoryInterface
     }
 
 
-    public function statusUpdate(Request $request, $id)
-    {
-        $banner = HomeBanner::find($id);
+  
+        public function statusUpdate(Request $request, $id)
+        {
+            $banner = HomeBanner::find($id);
 
-        if (!$banner) {
+            if (!$banner) {
+                return [
+                    'status' => 'error',
+                    'msg' => 'Banner not found'
+                ];
+            }
+
+            // ENUM ke according toggle
+            $banner->status = ($banner->status == 'Active') ? 'InActive' : 'Active';
+            $banner->save();
+
             return [
-                'status' => 'error',
-                'msg' => 'Banner not found'
+                'status' => 'success',
+                'msg' => 'Status updated successfully',
+                'new_status' => $banner->status
             ];
         }
-
-        // Toggle status
-        $banner->status = ($banner->status == 'Active') ? 'Inactive' : 'Active';
-        $banner->save();
-
-        return [
-            'status' => 'success',
-            'msg' => 'Status updated successfully'
-        ];
-    }
     /**************************** END ****************************/    
 }
