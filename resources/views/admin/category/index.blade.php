@@ -152,7 +152,7 @@
                 <h4 class="modal-title">Add Category</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
-                <form method="post" action="{{ route('admin.categories.store') }}" class="save-form" id="save-category-form" enctype="multipart/form-data">                             
+                <form method="post" action="{{ route('admin.categories.store') }}" class="save-form-data" id="save-category-form" enctype="multipart/form-data">                             
                         @csrf
                 <div class="modal-body p-4 pt-1">             
                     <div class="mb-3 d-flex align-items-center flex-wrap gap-3">
@@ -205,7 +205,7 @@
                 <h4 class="modal-title">Edit Category</h4>
                 <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
             </div>
-            <form method="post" action="" class="save-form" id="update-category-form" enctype="multipart/form-data">
+            <form method="post" action="" class="save-form-data" id="update-category-form" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-body p-4 pt-1">             
                     <input type="hidden" id="edit-row-id" name="rowId" value="">
