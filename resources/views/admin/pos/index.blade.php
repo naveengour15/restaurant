@@ -30,139 +30,131 @@
 </style>
 <body>
     <!-- Begin Wrapper -->
-    <div class="main-wrapper pos-wrapper">
-    @php
-        $tenant = request()->tenant; 
-        $billing = $tenant->latestBilling;
+<div class="main-wrapper pos-wrapper">
+@php
+    $tenant = request()->tenant; 
+    $billing = $tenant->latestBilling;
 
-        $gstTax =  getGstTax();
+    $gstTax =  getGstTax();
 
-        $taxName = null;
-        $taxPercentage = null;
+    $taxName = null;
+    $taxPercentage = null;
 
-        if(!empty($gstTax))
-        {
-          $taxName = $gstTax->name;
-          $taxPercentage = $gstTax->percentage;
-        }
-    @endphp
+    if(!empty($gstTax))
+    {
+        $taxName = $gstTax->name;
+        $taxPercentage = $gstTax->percentage;
+    }
+@endphp
     
-        <!-- Navbar Header -->
-        <div class="header">
-            <div class="container-fluid">
-                <div class="header-menu">
-                    <div class="header-logo">
-                        <a href="{{ route('admin.dashboard') }}" class="logo-dark"> <img style="max-height:30px;" src="{{ asset('adminAssests/img/logo.png') }}" alt="logo" class="img-fluid"></a>
-                        <a href="{{ route('admin.dashboard') }}" class="logo-light"> <img src="{{ asset('adminAssests/img/logow.png') }}" alt="logo" class="img-fluid"></a>
-                    </div>
-                    <div class="navbar-header">
-                        <a href="{{ route('admin.dashboard') }}" class="toggle-btn me-2"><i class="icon-grip"></i></a>
-                        
-                        <!-- Search -->
-                        <div class="header-links d-lg-flex d-none">
-                            <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center active"><i class="icon-hand-platter me-1"></i>POS</a>
-                            <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
-                            <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
-                            <a href="{{ route('admin.table-reservations.index') }}" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
-                            <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
-                        </div>
-                       
-
-                        <ul class="header-notification">
-
-                             <li class="d-none d-sm-flex">
-                                <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-cente" >  <i class="icon-crown me-1"></i> @if ($billing)
-                                    Plan: {{ $billing->plan_name }}
+<!-- Navbar Header -->
+<div class="header">
+    <div class="container-fluid">
+        <div class="header-menu">
+            <div class="header-logo">
+                <a href="{{ route('admin.dashboard') }}" class="logo-dark"> <img style="max-height:30px;" src="{{ asset('adminAssests/img/logo.png') }}" alt="logo" class="img-fluid"></a>
+                <a href="{{ route('admin.dashboard') }}" class="logo-light"> <img src="{{ asset('adminAssests/img/logow.png') }}" alt="logo" class="img-fluid"></a>
+            </div>
+            <div class="navbar-header">
+                <a href="{{ route('admin.dashboard') }}" class="toggle-btn me-2"><i class="icon-grip"></i></a>
+                
+                <!-- Search -->
+                <div class="header-links d-lg-flex d-none">
+                    <a href="{{ route('admin.pos.index') }}" class="d-inline-flex align-items-center active"><i class="icon-hand-platter me-1"></i>POS</a>
+                    <a href="{{ route('admin.orders.index') }}" class="d-inline-flex align-items-center"><i class="icon-list-todo me-1"></i>Orders</a>
+                    <a href="{{ route('admin.kitchens.index') }}" class="d-inline-flex align-items-center"><i class="icon-drumstick me-1"></i>Kitchen</a>
+                    <a href="{{ route('admin.table-reservations.index') }}" class="d-inline-flex align-items-center"><i class="icon-file-clock me-1"></i>Reservation</a>
+                    <a href="{{ route('admin.tables.index') }}" class="d-inline-flex align-items-center"><i class="icon-concierge-bell me-1"></i>Table</a>
+                </div>
+                <ul class="header-notification">
+                        <li class="d-none d-sm-flex">
+                        <a href="#" class="btn btn-sm btn-primary d-inline-flex align-items-cente" >  <i class="icon-crown me-1"></i> @if ($billing)
+                            Plan: {{ $billing->plan_name }}
+                        @else
+                        @if (optional($tenant)->id)
+                            <a href=""
+                                class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
+                        @endif
+                        @endif</a>
+                    </li>
+                    <li class="d-none d-sm-flex">
+                        <a href="customer-report.html" class="btn btn-icon"  data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report"><i class="icon-chart-column-stacked"></i></a>
+                    </li>
+                    <li>
+                        <div>
+                            <button class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
+                                @if(!empty($tenant->favicon))
+                                    <img src="{{ Storage::disk('s3')->url($tenant->favicon) }}" alt="img-fluid img-1">
                                 @else
-                                @if (optional($tenant)->id)
-                                    <a href=""
-                                        class="badge text-bg-danger rounded-pill mb-1">Plan Expired</a>
+                                    <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="img-fluid img-1">
                                 @endif
-                                @endif</a>
-                            </li>
-                            <li class="d-none d-sm-flex">
-                                <a href="customer-report.html" class="btn btn-icon"  data-bs-toggle="tooltip" data-bs-placement="bottom" title="Report"><i class="icon-chart-column-stacked"></i></a>
-                            </li>
-                            
-                           
-                            <li>
-                                <div>
-                                    <button class="btn-icon profile-icon" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions">
-                                       @if(!empty($tenant->favicon))
-                                         <img src="{{ Storage::disk('s3')->url($tenant->favicon) }}" alt="img-fluid img-1">
-                                        @else
-                                         <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" alt="img-fluid img-1">
-                                        @endif
-                                    </button>
-                                    <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-md mt-2">
-                                        <div class="dropdown-header border-bottom p-3">
-                                            <div class="d-flex align-items-center justify-content-between gap-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-lg avatar-rounded border border-success">
-                                                        @if(!empty($tenant->logo))
-                                                         <img src="{{ Storage::disk('s3')->url($tenant->logo) }}" class="rounded-circle" alt="logo">
-                                                         @else
-                                                        <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" class="rounded-circle" alt="logo">
-                                                        @endif
-                                                    </div>
-                                                    <div class="ms-2">
-                                                        <h5 class="mb-1 fs-14 fw-semibold">{{$tenant->name}}</h5>
-                                                        <span class="d-block fs-13">{{$tenant->email}}</span>
-                                                    </div>
-                                                </div>
-                                                {{-- <span class="badge badge-soft-success">Pro</span> --}}
+                            </button>
+                            <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-md mt-2">
+                                <div class="dropdown-header border-bottom p-3">
+                                    <div class="d-flex align-items-center justify-content-between gap-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-lg avatar-rounded border border-success">
+                                                @if(!empty($tenant->logo))
+                                                    <img src="{{ Storage::disk('s3')->url($tenant->logo) }}" class="rounded-circle" alt="logo">
+                                                    @else
+                                                <img src="{{ asset('adminAssests/img/placeholder-img.jpg') }}" class="rounded-circle" alt="logo">
+                                                @endif
+                                            </div>
+                                            <div class="ms-2">
+                                                <h5 class="mb-1 fs-14 fw-semibold">{{$tenant->name}}</h5>
+                                                <span class="d-block fs-13">{{$tenant->email}}</span>
                                             </div>
                                         </div>
-                                        <div class="p-3">
-
-                                            <!-- Item-->
-                                            <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
-                                                <i class="icon-warehouse me-2 fs-16 align-middle"></i>
-                                                <span class="align-middle">Store Settings</span>
-                                            </a>
-
-                                            <!-- Item-->
-                                            <a href="role-permission.html" class="dropdown-item">
-                                                <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
-                                                <span class="align-middle">Roles & Permisisons</span>
-                                            </a>
-
-                                            <!-- Item-->
-                                            <a href="audit-report.html" class="dropdown-item">
-                                                <i class="icon-clock-arrow-down me-2 fs-16 align-middle"></i>
-                                                <span class="align-middle">Audit Logs</span>
-                                            </a>
-
-                                            <!-- Item-->
-                                            <a href="users.html" class="dropdown-item">
-                                                <i class="icon-user-pen me-2 fs-16 align-middle"></i>
-                                                <span class="align-middle">Manage Staffs</span>
-                                            </a>
-
-                                        </div>
-                                        <div class="p-3 border-top">
-                                            <a href="{{ route('admin.logout') }}" class="btn btn-white btn-sm w-100">
-                                                <i class="icon-log-in me-1"></i>Logout
-                                            </a>
-                                        </div>
-                                    
+                                        {{-- <span class="badge badge-soft-success">Pro</span> --}}
                                     </div>
                                 </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                                <div class="p-3">
+
+                                    <!-- Item-->
+                                    <a href="{{ route('admin.store-settings.index') }}" class="dropdown-item">
+                                        <i class="icon-warehouse me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Store Settings</span>
+                                    </a>
+
+                                    <!-- Item-->
+                                    <a href="role-permission.html" class="dropdown-item">
+                                        <i class="icon-shield-ellipsis me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Roles & Permisisons</span>
+                                    </a>
+
+                                    <!-- Item-->
+                                    <a href="audit-report.html" class="dropdown-item">
+                                        <i class="icon-clock-arrow-down me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Audit Logs</span>
+                                    </a>
+
+                                    <!-- Item-->
+                                    <a href="users.html" class="dropdown-item">
+                                        <i class="icon-user-pen me-2 fs-16 align-middle"></i>
+                                        <span class="align-middle">Manage Staffs</span>
+                                    </a>
+
+                                </div>
+                                <div class="p-3 border-top">
+                                    <a href="{{ route('admin.logout') }}" class="btn btn-white btn-sm w-100">
+                                        <i class="icon-log-in me-1"></i>Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </div>
+    </div>
+</div>
         <!-- Navbar Header -->
  <!-- Page Start-->
 <div class="page-wrapper">
     <div class="content">
-
         <!-- start row -->
         <div class="row g-0">
             <div class="col-lg-8 pos-left">
-
                 @php
                     $recentOrders = $data['recent_orders'] ?? collect();
                 @endphp
@@ -224,7 +216,6 @@
 
                 @if(false)
                 <div class="slider-wrapper mb-4 pb-4 border-bottom">
-            
                     <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
                             <h3 class="mb-0">Recent Orders</h3>   
                         <div class="d-flex align-items-center flex-wrap  justify-content-between gap-2 flex-fill">
@@ -253,699 +244,27 @@
 
                         <!-- Tab -->
                         <div class="tab-pane fade active show" id="all">
-
-                            <div class="all-slider">					
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Take Away</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>			
-                                
+                            <div class="all-slider">			 
                             </div>
-
-                        </div>
-
-                        <!-- Tab -->
-                        <div class="tab-pane fade" id="dinein">
-
-                            <div class="dinein-slider">	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-wine text-dark me-1"></i>Dine In</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>		
-                                
-                            </div>
-
                         </div>
 
                             <!-- Tab -->
                         <div class="tab-pane fade" id="takeaway">
-
                             <div class="takeaway-slider">	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Take Away</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Take Away</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Take Away</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Take Away</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>	
-                                
                             </div>
-
                         </div>
 
                         <!-- Tab -->
                         <div class="tab-pane fade" id="delivery">
-
                             <div class="delivery-slider">
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>		
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-check-check text-dark me-1"></i>Delivery</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                
                             </div>
-
                         </div>
 
                         <!-- Tab -->
                         <div class="tab-pane fade" id="table">
-
                             <div class="table-slider">
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#65698</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Liam O'Connor</h6>
-                                                <p class="fs-13 mb-0 d-flex align-items-center gap-2">11:10 AM<span class="even-line"></span>Table 1</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    45 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 80%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>33:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item 1 -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>		
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#56998</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Maria Gonzalez</h6>
-                                                <p class="fs-13 mb-0">11:45 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-danger rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    -8 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-danger" style="width: 100%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>49:33</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#14589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">James Smith</h6>
-                                                <p class="fs-13 mb-0">11:30 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    12 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 10%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>20:00</p>
-                                        </div>
-                                    </div>
-                                </div>	
-
-                                <!-- Item -->
-                                <div class="slide-item">
-                                    <div class="order-item">
-                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                            <div>
-                                                <p class="fs-12 mb-1">#96589</p>
-                                                <h6 class="fs-14 fw-semibold mb-1">Sophia Kim</h6>
-                                                <p class="fs-13 mb-0">11:20 AM</p>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-light text-dark d-flex align-items-center mb-3"><i class="icon-concierge-bell text-dark me-1"></i>Table</span>
-                                                <div class="time badge bg-success rounded-pill fs-12 fw-normal">
-                                                    <span class="me-1"><i class="icon-clock-arrow-up"></i></span>
-                                                    22 Mins
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between gap-3">
-                                            <div class="progress-item">
-                                                <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                            </div>
-                                            <p class="mb-0 fs-10 fw-normal d-flex align-items-center"><i class="icon-clock me-1"></i>70:00</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                
                             </div>
-
                         </div>
-
                       
                     </div>
 
@@ -953,9 +272,9 @@
 
                 @endif
 
-                <div id="pos-menu">
-                    @include('admin.pos.menu')
-                </div>
+            <div id="pos-menu">
+                @include('admin.pos.menu')
+            </div>
             <div class="col-lg-4">
                 <div class="pos-right">
 
@@ -1163,7 +482,6 @@
             </div>
         </div>
         <!-- end row -->
-
     </div>
 </div>
 <!-- Page Start-->
@@ -1203,29 +521,6 @@
 </div>
 <!-- End Modal  --> 
 
-<!-- Add Note modal -->
-<div class="modal fade" id="add_notes">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header border-0">
-                <h4 class="modal-title">Add Note</h4>
-                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-            </div>
-            <form action="https://dreamspos.dreamstechnologies.com/food-pos/html/pos1.html">
-                <div class="modal-body">                         
-                    <label class="form-label">Notes<span class="text-danger"> *</span></label>
-                    <textarea rows="4" class="form-control"></textarea>
-                    <p class="fw-medium mb-0 mt-1">Add Minimum 200 Characters</p>
-                </div>
-                <div class="modal-footer d-flex align-items-center justify-content-between flex-nowrap gap-2">
-                    <button type="button" class="btn btn-light w-100 m-0" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary w-100 m-0">Add Note</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <!-- Add Details modal -->
 <div class="modal fade" id="items_details" data-details-url="{{ route('admin.pos.itemDetails', ['item' => '__ID__']) }}">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -1239,365 +534,7 @@
         </div>
     </div>
 </div>
-<!-- Transactions Details modal -->
-<div class="modal fade" id="transactions_details">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content">
-            <div class="modal-header border-0">
-                <h4 class="modal-title">Transactions</h4>
-                <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal" aria-label="Close"><i class="icon-x"></i></button>
-            </div>
-            <div class="modal-body p-4">
-
-                <ul class="nav nav-tabs nav-tabs-solid border-0 mb-3 pb-3 border-bottom align-items-center flex-wrap gap-3" role="tablist">
-                    <li class="nav-item">                                             
-                        <a href="#order-tab15" class="nav-link active shadow-sm fw-medium d-flex  gap-2 align-items-center" data-bs-toggle="tab"><i class="icon-circle-dollar-sign"></i>Sale</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#order-tab16" class="nav-link shadow-sm fw-medium d-flex align-items-center gap-2" data-bs-toggle="tab"><i class="icon-file-scan"></i>Draft</a>
-                    </li>
-                </ul>
-
-                <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
-                    <div class="input-group input-group-flat w-auto">
-                        <input type="text" id="pos-transactions-drafts-search" class="form-control" placeholder="Search">
-                        <span class="input-group-text">
-                            <i class="icon-search text-dark"></i>
-                        </span>
-                    </div>
-                    <!-- sort by -->
-                    <div class="dropdown">
-                        <a href="javascript:void(0);" id="pos-transactions-drafts-sort-label" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
-                            Sort by : Newest
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end p-3">
-                            <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Newest</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Oldest</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Ascending</a>
-                                </li>
-                                <li>
-                                    <a href="javascript:void(0);" class="dropdown-item">Descending</a>
-                                </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="tab-content">
-                    <div class="tab-pane show active" id="order-tab15">
-                        <!-- table start -->
-                        <div class="table-responsive table-nowrap">
-                            <table class="table mb-0 border">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Ref</th>
-                                        <th>Customer</th>
-                                        <th>Grand Total</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Walk-in Customer</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23587</td>
-                                        <td>Sue Allen</td>
-                                        <td>&#8377; 78.20</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23586</td>
-                                        <td>Frank Barrett</td>
-                                        <td>&#8377; 45.10</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23585</td>
-                                        <td>Kelley Davis</td>
-                                        <td>&#8377; 92.80</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23584</td>
-                                        <td>Jim Vickers</td>
-                                        <td>&#8377; 61.40</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23583</td>
-                                        <td>Nancy Chapman</td>
-                                        <td>&#8377; 57.20</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23582</td>
-                                        <td>Ron Jude</td>
-                                        <td>&#8377; 45.30</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            31 Oct 2025
-                                        </td>
-                                        <td>#23581</td>
-                                        <td>Andrea Aponte</td>
-                                        <td>&#8377; 72.60</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            31 Oct 2025
-                                        </td>
-                                        <td>#23580</td>
-                                        <td>David Belcher</td>
-                                        <td>&#8377; 32.10</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            31 Oct 2025
-                                        </td>
-                                        <td>#23579</td>
-                                        <td>Julie Kangas</td>
-                                        <td>&#8377; 40.30</td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-printer"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-trash-2"></i></a>
-                                        </td>
-                                    </tr>
-                                    
-                                </tbody>
-                            </table>
-                        </div>
-                        <!-- table end -->
-                    </div>
-
-                    <div class="tab-pane show" id="order-tab16">
-                        <!-- table start -->
-                        <div class="table-responsive table-nowrap">
-                            <table class="table mb-0 border">
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Ref</th>
-                                        <th>Customer</th>
-                                        <th>Grand Total</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            01 Dec 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Walk-in Customer</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Walk-in Customer</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23587</td>
-                                        <td>Sue Allen</td>
-                                        <td>
-                                            &#8377; 54.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23586</td>
-                                        <td>Frank Barrett</td>
-                                        <td>
-                                            &#8377; 94.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23584</td>
-                                        <td>Kelley Davis</td>
-                                        <td>
-                                            &#8377; 14.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Walk-in Customer</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Jim Vickers</td>
-                                        <td>
-                                            &#8377; 19.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23582</td>
-                                        <td>Nancy Chapman</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            31 Dec 2025
-                                        </td>
-                                        <td>#23579</td>
-                                        <td>Ron Jude</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            01 Nov 2025
-                                        </td>
-                                        <td>#23588</td>
-                                        <td>Walk-in Customer</td>
-                                        <td>
-                                            &#8377; 34.50
-                                        </td>
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle me-2"><i class="icon-pencil-line"></i></a>
-                                            <a href="javascript:void(0);" class="btn btn-icon btn-sm btn-white rounded-circle"><i class="icon-printer"></i></a>
-                                        </td>
-                                    </tr>
-                                    
-                                </tbody>
-                            </table>
-                        </div>
-                        <!-- table end -->
-                    </div>
-            </div>
-
-        </div>
-    </div>
-</div>
-</div>
-
+{{-- </div> --}}
 <!-- Draft Details modal -->
 <div class="modal fade" id="draft_details">
     <div class="modal-dialog modal-dialog-centered modal-xl">
@@ -2127,64 +1064,37 @@
 <script src="{{ asset('adminAssests/js/loader.min.js') }}" ></script>
 <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
 
-
-<script>
-$(document).ready(function(){
-  $('.all-slider').slick({
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: true,
-    dots: false,
-    infinite: true,
-        prevArrow: $('.all-prev'),
-    nextArrow: $('.all-next'),
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2
-        }
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1
-        }
-      }
-    ]
-  });
+{{-- <script>
+$(document).ready(function () {
+    if ($('.all-slider').length) {
+        $('.all-slider').slick({
+            slidesToShow: 3,
+            slidesToScroll: 1,
+            autoplay: true,
+            autoplaySpeed: 3000,
+            arrows: true,
+            dots: false,
+            infinite: true,
+            prevArrow: $('.all-prev'),
+            nextArrow: $('.all-next'),
+            responsive: [
+                {
+                    breakpoint: 1024,
+                    settings: {
+                        slidesToShow: 2
+                    }
+                },
+                {
+                    breakpoint: 768,
+                    settings: {
+                        slidesToShow: 1
+                    }
+                }
+            ]
+        });
+    }
 });
 
-
-$(document).ready(function(){
-  $('.dinein-slider').slick({
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: true,
-    dots: false,
-    infinite: true,
-        prevArrow: $('.all-prev'),
-    nextArrow: $('.all-next'),
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2
-        }
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1
-        }
-      }
-    ]
-  });
-});
 
 $(document).ready(function(){
   $('.takeaway-slider').slick({
@@ -2270,33 +1180,6 @@ $(document).ready(function(){
   });
 });
 
-$(document).ready(function(){
-  $('.room-slider').slick({
-    slidesToShow: 3,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: true,
-    dots: false,
-    infinite: true,
-        prevArrow: $('.all-prev'),
-    nextArrow: $('.all-next'),
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2
-        }
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1
-        }
-      }
-    ]
-  });
-});
 
 $('.category-slider').slick({
   slidesToShow: 4,
@@ -2311,7 +1194,8 @@ $('.category-slider').slick({
   ]
 });
 
-</script>
+</script> --}}
+
 </html>
 <script>
 function submitPosFilters() {
@@ -2477,9 +1361,9 @@ function recalcItemDetails(container) {
             const rowPrice = Number(row.getAttribute('data-price') || 0);
             const variationId = row.getAttribute('data-variation-id') || '';
             const addonEntries = collectAddonEntries(container, variationId);
-            const addonUnitTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
+            const addonTotal = addonEntries.reduce((sum, entry) => sum + (effectivePrice(entry.price, entry.offer_price) * entry.qty), 0);
 
-            total += (rowPrice + addonUnitTotal) * rowQty;
+            total += (rowPrice * rowQty) + addonTotal;
         });
 
         const totalEl = container.querySelector('#item-details-total');
@@ -2525,22 +1409,46 @@ function loadItemDetails(itemId) {
         .catch(() => {});
 }
 
+// function openItemDetailsWithQty(itemId, delta) {
+//     const detailsModalEl = document.getElementById('items_details');
+//     if (!detailsModalEl || !window.bootstrap) return;
+//     const detailsPromise = loadItemDetails(itemId);
+//     if (detailsPromise && typeof detailsPromise.then === 'function') detailsPromise.then((container) => {
+//         if (!container) return;
+//         const qtyInput = container.querySelector('.quantity-input');
+//         if (qtyInput) {
+//             const current = Number(qtyInput.value || 1);
+//             const next = Math.max(1, current + (delta || 0));
+//             qtyInput.value = next;
+//             recalcItemDetails(container);
+//         }
+//         const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
+//         detailsModal.show();
+//     });
+// }
+
 function openItemDetailsWithQty(itemId, delta) {
-    const detailsModalEl = document.getElementById('items_details');
-    if (!detailsModalEl || !window.bootstrap) return;
-    const detailsPromise = loadItemDetails(itemId);
-    if (detailsPromise && typeof detailsPromise.then === 'function') detailsPromise.then((container) => {
-        if (!container) return;
-        const qtyInput = container.querySelector('.quantity-input');
-        if (qtyInput) {
-            const current = Number(qtyInput.value || 1);
-            const next = Math.max(1, current + (delta || 0));
-            qtyInput.value = next;
-            recalcItemDetails(container);
-        }
-        const detailsModal = bootstrap.Modal.getOrCreateInstance(detailsModalEl);
-        detailsModal.show();
-    });
+    var $detailsModalEl = $('#items_details');
+    if ($detailsModalEl.length === 0 || typeof bootstrap === 'undefined') return;
+    var detailsPromise = loadItemDetails(itemId);
+    if (detailsPromise && typeof detailsPromise.then === 'function') {
+        detailsPromise.then(function (container) {
+            if (!container) return;
+            var $container = $(container);
+            var $qtyInput = $container.find('.quantity-input');
+
+            if ($qtyInput.length) {
+                var current = parseInt($qtyInput.val()) || 1;
+                var next = Math.max(1, current + (delta || 0));
+
+                $qtyInput.val(next);
+                recalcItemDetails(container);
+            }
+
+            var modal = bootstrap.Modal.getOrCreateInstance($detailsModalEl[0]);
+            modal.show();
+        });
+    }
 }
 
 const POS_TAX_RATE = {{ !empty($gstTax) ? (float) $taxPercentage / 100 : 0 }};
@@ -2630,48 +1538,46 @@ function setPendingCartStateFromLines() {
 }
 
 function renderOrderHeader() {
-    const el = document.getElementById('pos-order-ref');
-    if (!el) return;
-    const orderId = posCartState && posCartState.cart ? String(posCartState.cart.order_id || '').trim() : '';
-    el.textContent = orderId ? `#${orderId}` : '#-';
+    var $el = $('#pos-order-ref');
+    if ($el.length === 0) return;
+    var orderId = posCartState && posCartState.cart ? $.trim(posCartState.cart.order_id || '') : '';
+    $el.text(orderId ? '#' + orderId : '#-');
 }
 
 function syncPosInputsFromCart() {
-    const cart = posCartState && posCartState.cart ? posCartState.cart : null;
+    var cart = posCartState && posCartState.cart ? posCartState.cart : null;
     if (!cart) return;
 
-    const orderType = String(cart.order_type || '').trim();
-    const customerId = cart.customer_id ? String(cart.customer_id) : '';
+    var orderType = $.trim(cart.order_type || '');
+    var customerId = cart.customer_id ? String(cart.customer_id) : '';
 
     posSyncingInputs += 1;
     try {
         if (orderType === 'Table') {
-            const tableNo = String(cart.table_no || '').trim();
-            const tableSelect = document.getElementById('pos-table-select');
-            if (tableSelect && tableNo) {
-                const options = Array.from(tableSelect.options || []);
-                const match = options.find((opt) => String(opt.getAttribute('data-table-name') || '').trim() === tableNo);
-                if (match && tableSelect.value !== match.value) {
-                    tableSelect.value = match.value;
-                    $(tableSelect).trigger('change');
+            var tableNo = $.trim(cart.table_no || '');
+            var $tableSelect = $('#pos-table-select');
+            if ($tableSelect.length && tableNo) {
+                var $match = $tableSelect.find('option').filter(function() {
+                    return $.trim($(this).attr('data-table-name') || '') === tableNo;
+                });
+                if ($match.length && $tableSelect.val() !== $match.val()) {
+                    $tableSelect.val($match.val());
+                    $tableSelect.trigger('change');
                 }
             }
-            const pane = document.getElementById('order-tab1');
-            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
-            if (custSelect && String(custSelect.value || '') !== customerId) {
-                //$(custSelect).val(customerId).trigger('change');
+            var $custSelect = $('#order-tab1').find('select[data-pos-customer-select="1"]');
+            if ($custSelect.length && $.trim($custSelect.val() || '') !== customerId) {
+                // $custSelect.val(customerId).trigger('change');
             }
         } else if (orderType === 'Take Away') {
-            const pane = document.getElementById('order-tab2');
-            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
-            if (custSelect && String(custSelect.value || '') !== customerId) {
-                $(custSelect).val(customerId).trigger('change');
+            var $custSelect = $('#order-tab2').find('select[data-pos-customer-select="1"]');
+            if ($custSelect.length && $.trim($custSelect.val() || '') !== customerId) {
+                $custSelect.val(customerId).trigger('change');
             }
         } else if (orderType === 'Delivery') {
-            const pane = document.getElementById('order-tab3');
-            const custSelect = pane ? pane.querySelector('select[data-pos-customer-select="1"]') : null;
-            if (custSelect && String(custSelect.value || '') !== customerId) {
-                $(custSelect).val(customerId).trigger('change');
+            var $custSelect = $('#order-tab3').find('select[data-pos-customer-select="1"]');
+            if ($custSelect.length && $.trim($custSelect.val() || '') !== customerId) {
+                $custSelect.val(customerId).trigger('change');
             }
         }
     } finally {
@@ -2680,70 +1586,66 @@ function syncPosInputsFromCart() {
 }
 
 function updatePosPayCompleteState() {
-    const btn = document.getElementById('pos-place-order');
-    if (!btn) return;
+    var $btn = $('#pos-place-order');
+    if ($btn.length === 0) return;
 
-    const cartType = posCartState && posCartState.cart ? String(posCartState.cart.order_type || '').trim() : '';
-    const orderType = cartType || getActiveOrderTypeForCart();
-    const hide = orderType === 'Table';
+    var cartType = posCartState && posCartState.cart ? $.trim(posCartState.cart.order_type || '') : '';
+    var orderType = cartType || getActiveOrderTypeForCart();
+    var hide = orderType === 'Table';
+    
     if (hide) {
-        btn.classList.add('d-none');
-        btn.classList.add('disabled');
-        btn.setAttribute('aria-disabled', 'true');
-        btn.setAttribute('tabindex', '-1');
+        $btn.addClass('d-none disabled').attr({'aria-disabled': 'true', 'tabindex': '-1'});
         return;
     }
-    btn.classList.remove('d-none');
-    const forceEnabled = orderType === 'Take Away' || orderType === 'Delivery';
-    const enabled = forceEnabled || !!(posCartState && posCartState.pay_enabled);
+    
+    $btn.removeClass('d-none');
+    var forceEnabled = orderType === 'Take Away' || orderType === 'Delivery';
+    var enabled = forceEnabled || !!(posCartState && posCartState.pay_enabled);
+    
     if (enabled) {
-        btn.classList.remove('disabled');
-        btn.removeAttribute('aria-disabled');
-        btn.removeAttribute('tabindex');
+        $btn.removeClass('disabled').removeAttr('aria-disabled tabindex');
         return;
     }
 
-    btn.classList.add('disabled');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.setAttribute('tabindex', '-1');
+    $btn.addClass('disabled').attr({'aria-disabled': 'true', 'tabindex': '-1'});
 }
 
 function updatePosSendToKitchenState() {
-    const btn = document.getElementById('send-to-kitchen');
-    const wrap = document.querySelector('.send-to-kitchen');
-    const badge = document.getElementById('send-to-kitchen-badge');
-    if (!btn) return;
+    var $btn = $('#send-to-kitchen');
+    var $wrap = $('.send-to-kitchen');
+    var $badge = $('#send-to-kitchen-badge');
+    if ($btn.length === 0) return;
 
-    const cartType = posCartState && posCartState.cart ? String(posCartState.cart.order_type || '').trim() : '';
-    const orderType = cartType || getActiveOrderTypeForCart();
-    const hide = orderType === 'Take Away' || orderType === 'Delivery';
-    if (wrap) {
-        if (hide) wrap.classList.add('d-none');
-        else wrap.classList.remove('d-none');
+    var cartType = posCartState && posCartState.cart ? $.trim(posCartState.cart.order_type || '') : '';
+    var orderType = cartType || getActiveOrderTypeForCart();
+    var hide = orderType === 'Take Away' || orderType === 'Delivery';
+    
+    if ($wrap.length) {
+        if (hide) $wrap.addClass('d-none');
+        else $wrap.removeClass('d-none');
     }
+    
     if (hide) {
-        if (badge) badge.classList.add('d-none');
+        if ($badge.length) $badge.addClass('d-none');
         return;
     }
 
-    const tableMeta = getSelectedTableMeta();
-    const hasTable = orderType === 'Table' && tableMeta && tableMeta.id;
-    const hasPending = orderType === 'Table' && !hasTable && posPendingLines.length > 0;
-    const enabled = hasPending || !!(posCartState && posCartState.send_to_kitchen_enabled);
-    if (badge) {
-        if (hasPending && !hasTable) badge.classList.remove('d-none');
-        else badge.classList.add('d-none');
+    var tableMeta = getSelectedTableMeta();
+    var hasTable = orderType === 'Table' && tableMeta && tableMeta.id;
+    var hasPending = orderType === 'Table' && !hasTable && posPendingLines.length > 0;
+    var enabled = hasPending || !!(posCartState && posCartState.send_to_kitchen_enabled);
+    
+    if ($badge.length) {
+        if (hasPending && !hasTable) $badge.removeClass('d-none');
+        else $badge.addClass('d-none');
     }
+    
     if (enabled) {
-        btn.classList.remove('disabled');
-        btn.removeAttribute('aria-disabled');
-        btn.removeAttribute('tabindex');
+        $btn.removeClass('disabled').removeAttr('aria-disabled tabindex');
         return;
     }
 
-    btn.classList.add('disabled');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.setAttribute('tabindex', '-1');
+    $btn.addClass('disabled').attr({'aria-disabled': 'true', 'tabindex': '-1'});
 }
 
 function setPosCartState(data) {
@@ -3014,19 +1916,19 @@ function switchToDraftCart(cartId) {
 let posDeleteModalHandler = null;
 
 function setDeleteModalMessage(message) {
-    const msgEl = document.getElementById('pos-delete-modal-message');
-    if (msgEl) msgEl.textContent = message || 'Are you sure you want to delete?';
+    $('#pos-delete-modal-message').text(message || 'Are you sure you want to delete?');
 }
 
 function openDeleteModal(options) {
-    const modalEl = document.getElementById('delete_modal');
-    if (!modalEl || !window.bootstrap) return;
+    var $modalEl = $('#delete_modal');
+    if ($modalEl.length === 0 || typeof bootstrap === 'undefined') return;
 
-    const message = options && options.message ? options.message : 'Are you sure you want to delete?';
+    var message = (options && options.message) ? options.message : 'Are you sure you want to delete?';
     setDeleteModalMessage(message);
     posDeleteModalHandler = (options && typeof options.onConfirm === 'function') ? options.onConfirm : null;
 
-    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    var modal = bootstrap.Modal.getOrCreateInstance($modalEl[0]);
+    modal.show();
 }
 
 function deleteDraftCart(cartId) {
@@ -3051,24 +1953,23 @@ function deleteDraftCart(cartId) {
 }
 
 function getActiveOrderPaneElement() {
-    const activeTabLink = document.querySelector('.pos-right .pos-tab a.nav-link.active');
-    if (activeTabLink) {
-        const targetAttr = activeTabLink.dataset.bsTarget || activeTabLink.getAttribute('href');
-        const targetSelector = targetAttr ? String(targetAttr).trim() : '';
+    var $activeTabLink = $('.pos-right .pos-tab a.nav-link.active');
+    if ($activeTabLink.length) {
+        var targetSelector = $.trim($activeTabLink.data('bs-target') || $activeTabLink.attr('href') || '');
         if (targetSelector) {
-            const pane = document.querySelector(targetSelector);
-            if (pane) return pane;
+            var $pane = $(targetSelector);
+            if ($pane.length) return $pane[0];
         }
     }
     return (
-        document.querySelector('.pos-right .tab-content .tab-pane.active') ||
-        document.querySelector('.pos-right .tab-content .tab-pane.show') ||
-        document.querySelector('.pos-right .tab-pane')
+        $('.pos-right .tab-content .tab-pane.active')[0] ||
+        $('.pos-right .tab-content .tab-pane.show')[0] ||
+        $('.pos-right .tab-pane')[0]
     );
 }
 
 function getActiveOrderTypeForCart() {
-    const activePane = getActiveOrderPaneElement();
+    var activePane = getActiveOrderPaneElement();
     if (activePane) {
         if (activePane.id === 'order-tab1') return 'Table';
         if (activePane.id === 'order-tab2') return 'Take Away';
@@ -3078,70 +1979,64 @@ function getActiveOrderTypeForCart() {
 }
 
 function activateOrderTypeTab(orderType) {
-    const type = String(orderType || '').trim();
-    const targetPane = type === 'Delivery' ? '#order-tab3' : (type === 'Take Away' ? '#order-tab2' : '#order-tab1');
-    const link = document.querySelector(`.pos-right .pos-tab a[data-bs-toggle="tab"][href="${targetPane}"]`);
-    if (!link || !window.bootstrap) return;
+    var type = $.trim(orderType || '');
+    var targetPane = type === 'Delivery' ? '#order-tab3' : (type === 'Take Away' ? '#order-tab2' : '#order-tab1');
+    var $link = $('.pos-right .pos-tab a[data-bs-toggle="tab"][href="' + targetPane + '"]');
+    if ($link.length === 0 || typeof bootstrap === 'undefined') return;
     try {
-        const tab = bootstrap.Tab.getOrCreateInstance(link);
+        var tab = bootstrap.Tab.getOrCreateInstance($link[0]);
         tab.show();
-    } catch {}
+    } catch (e) {}
 }
 
 let posSyncingTabs = false;
 
 function findRecentOrderTabLink(type) {
-    const links = document.querySelectorAll('.slider-wrapper .nav-tabs a[data-order-type]');
-    for (const link of links) {
-        if (String(link.getAttribute('data-order-type') || '').trim() === type) return link;
-    }
-    return null;
+    var $link = $('.slider-wrapper .nav-tabs a[data-order-type="' + type + '"]');
+    return $link.length ? $link[0] : null;
 }
 
 function showBootstrapTab(link) {
-    if (!link || !window.bootstrap) return;
+    if (!link || typeof bootstrap === 'undefined') return;
     try {
-        const tab = bootstrap.Tab.getOrCreateInstance(link);
+        var tab = bootstrap.Tab.getOrCreateInstance(link);
         tab.show();
-    } catch {}
+    } catch (e) {}
 }
 
-document.addEventListener('shown.bs.tab', function (event) {
-    const link = event && event.target ? event.target : null;
+$(document).on('shown.bs.tab', function (event) {
+    var link = event.target || null;
     if (!link || posSyncingTabs) return;
 
-    if (link.closest('.pos-right .pos-tab')) {
-        const type = String(link.getAttribute('data-order-type') || '').trim();
+    if ($(link).closest('.pos-right .pos-tab').length) {
+        var type = $.trim($(link).attr('data-order-type') || '');
         if (!type) return;
         updatePosPayCompleteState();
         updatePosSendToKitchenState();
-        const recentLink = findRecentOrderTabLink(type);
-        if (!recentLink || recentLink.classList.contains('active')) return;
+        var recentLink = findRecentOrderTabLink(type);
+        if (!recentLink || $(recentLink).hasClass('active')) return;
         posSyncingTabs = true;
         showBootstrapTab(recentLink);
         posSyncingTabs = false;
         return;
     }
-
 });
 
 function getActiveCustomerIdForCart() {
-    const activePane = getActiveOrderPaneElement();
-    const selectEl = activePane
-        ? activePane.querySelector('select[data-pos-customer-select="1"]')
-        : document.querySelector('select[data-pos-customer-select="1"]');
-    const val = selectEl ? String(selectEl.value || '').trim() : '';
+    var activePane = getActiveOrderPaneElement();
+    var $selectEl = activePane ? $(activePane).find('select[data-pos-customer-select="1"]') : $('select[data-pos-customer-select="1"]');
+    var val = $.trim($selectEl.val() || '');
     return val ? Number(val) : null;
 }
 
 function getSelectedTableMeta() {
-    const selectEl = document.getElementById('pos-table-select');
-    if (!selectEl) return { id: null, name: null };
-    const id = String(selectEl.value || '').trim();
-    const opt = selectEl.options && selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
-    const nameFromAttr = opt ? String(opt.getAttribute('data-table-name') || '').trim() : '';
-    const nameFromText = opt ? String(opt.textContent || '').trim() : '';
-    const name = nameFromAttr || nameFromText || '';
+    var $selectEl = $('#pos-table-select');
+    if ($selectEl.length === 0) return { id: null, name: null };
+    var id = $.trim($selectEl.val() || '');
+    var $opt = $selectEl.find('option:selected');
+    var nameFromAttr = $.trim($opt.attr('data-table-name') || '');
+    var nameFromText = $.trim($opt.text() || '');
+    var name = nameFromAttr || nameFromText || '';
     return { id: id ? Number(id) : null, name: name || null };
 }
 
@@ -5032,15 +3927,20 @@ document.addEventListener('click', function (event) {
         }
     }
 
-    const quickBtn = event.target.closest('.js-item-quick-add');
-    if (quickBtn) {
+
+
+    $(document).on('click', '.js-item-quick-add', function (event) {
         event.preventDefault();
-        const itemId = quickBtn.getAttribute('data-item-id');
-        const delta = Number(quickBtn.getAttribute('data-delta') || 0);
+        const $btn = $(this);
+        const itemId = $btn.data('item-id');
+        const delta = Number($btn.data('delta') || 0);
+
         if (itemId) {
             openItemDetailsWithQty(itemId, delta);
         }
-    }
+    });
+
+   
 
     const sizePlus = event.target.closest('.js-size-plus');
     if (sizePlus) {
@@ -5054,6 +3954,18 @@ document.addEventListener('click', function (event) {
         recalcItemDetails(modalContent);
     }
 
+
+    // $(document).on('click', '.js-size-plus', function (event) {
+    //     event.preventDefault();
+    //     var $row = $(this).closest('.size-tab');
+    //      if (row) {
+    //         const input = row.querySelector('.size-qty');
+    //         if (input) input.value = Math.max(0, Number(input.value || 0) + 1);
+    //     }
+    //     const modalContent = document.getElementById('items-details-content');
+    //     recalcItemDetails(modalContent);
+    // });
+
     const sizeMinus = event.target.closest('.js-size-minus');
     if (sizeMinus) {
         event.preventDefault();
@@ -5065,6 +3977,23 @@ document.addEventListener('click', function (event) {
         const modalContent = document.getElementById('items-details-content');
         recalcItemDetails(modalContent);
     }
+
+    // $(document).on('click', '.js-size-minus', function (event) {
+    //     event.preventDefault();
+    //     var $row = $(this).closest('.size-tab');
+    //     if ($row.length) {
+    //         var $input = $row.find('.size-qty');
+    //         if ($input.length) {
+    //             $input.val(Math.max(0, Number($input.val() || 0) - 1));
+    //         }
+    //     }
+
+    //     var $modalContent = $('#items-details-content');
+    //     recalcItemDetails($modalContent);
+    // });
+
+
+    
 
     const addonPlus = event.target.closest('.js-addon-plus');
     if (addonPlus) {
@@ -5242,6 +4171,7 @@ document.addEventListener('click', function (event) {
     }
 });
 
+
 // Recalculate pay amount when switching payment tabs in the Pay & Complete Order modal.
 document.addEventListener('click', function (event) {
     const tab = event.target ? event.target.closest('#pay_complete_order [data-bs-toggle="tab"]') : null;
@@ -5325,8 +4255,6 @@ document.addEventListener('hidden.bs.modal', function (event) {
 
 
 
-</script>
-<script>
 $(document).ready(function () {
     $('.pos-right .pos-tab a[data-bs-toggle="tab"]').on('click', function () {
         if (typeof posSyncingInputs !== 'undefined' && posSyncingInputs) return;
@@ -5376,8 +4304,7 @@ $(document).ready(function () {
     });
 
 });
-</script>
-<script>
+
 (function () {
     if (typeof window.jQuery === 'undefined') return;
 

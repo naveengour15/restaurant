@@ -97,25 +97,12 @@
                         @php
 
                             $categoryName = $item->category->category_name ?? 'Uncategorized';
-                           // $imageSrc = $item->image ? asset('items/' . $item->image) : asset('adminAssests/imgfood/food-1.png');
                              $imageSrc = $item->image ? Storage::disk('s3')->url($item->image): asset('adminAssests/imgfood/food-1.png');
                             $isVeg = $item->food_type === 'Veg';
                             $isNonVeg = $item->food_type === 'Non-Veg';
                             $dotClass = $isVeg ? 'text-success' : ($isNonVeg ? 'text-danger' : 'text-warning');
-                            // $price = $item->price ?? $item->offer_price ?? 0;
-                            // $netPrice = $item->offer_price ?? $item->price ?? 0;
-
                             $price = $item->variations->first()->price ?? $item->variations->first()->offer_price ?? 0;
                             $netPrice = $item->variations->first()->offer_price ?? $item->variations->first()->price ?? 0;
-
-                            
-
-
-                            //  <div class="quantity-control">
-                            //                 <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="-1"><i class="icon-minus"></i></button>
-                            //                 <input type="text" class="quantity-input" value="1" aria-label="Quantity">
-                            //                 <button type="button" class="minus-btn js-item-quick-add" data-item-id="{{ $item->id }}" data-delta="1"><i class="icon-plus"></i></button>
-                            //             </div>
 
                         @endphp
                         <div class="col-xl-3 col-md-4 col-sm-6">
@@ -146,7 +133,7 @@
                                         </p>
 
                                     @if(!empty($item->variations[0]))
-                                        <a href="#" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-item-quick-add mt-2" data-item-id="{{ $item->id }}" data-delta="-1" >
+                                        <a href="#" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 js-item-quick-add111 mt-2" data-item-id="{{ $item->id }}" data-delta="-1"   onclick="openItemDetailsWithQty({{ $item->id }}, -1)">
                                             <i class="icon-shopping-bag"></i> 
                                              Add to Cart
                                         </a>
@@ -166,8 +153,8 @@
                                             data-item-price="{{ $basePrice }}"
                                             data-item-offer-price="{{ $itemOfferPrice }}"
                                             data-item-image="{{ $itemImage }}"
-                                            data-base-price="{{ $basePrice }}" style="margin-left: 50px;">
-                                            <i class="icon-shopping-bag"></i>AddtoCart</a>
+                                            data-base-price="{{ $basePrice }}" style="margin-left: 50px;" onclick="openItemDetailsWithQty({{ $item->id }}, -1)">
+                                            <i class="icon-shopping-bag"></i>Add to Cart </a>
                                     @endif
                                     </div>
                                 </div>
@@ -191,14 +178,14 @@
                         </div>
                     @else
 
-                                    <div class="col-12 mb-3">
-                                        <img 
-                                            src="{{ $category->image 
-                                                ? Storage::disk('s3')->url($category->image) 
-                                                : asset('adminAssests/img/category/category-01.png') }}" 
-                                            alt="category" 
-                                            class="img-fluid">
-                                    </div>
+                    <div class="col-12 mb-3">
+                        <img 
+                            src="{{ $category->image 
+                                ? Storage::disk('s3')->url($category->image) 
+                                : asset('adminAssests/img/category/category-01.png') }}" 
+                            alt="category" 
+                            class="img-fluid">
+                    </div>
 
                            @foreach ($categoryItems as $item)
                             @php

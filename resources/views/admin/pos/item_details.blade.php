@@ -74,10 +74,7 @@
                                                data-original-price="{{ $variationPrice }}"
                                                data-offer-price="{{ $variationOfferPrice }}">
 
-                                        <button type="button"
-                                                class="btn btn-sm btn-light js-size-plus"
-                                                data-variation-id="{{ $variation->id }}">
-                                            +
+                                        <button type="button" class="btn btn-sm btn-light js-size-plus" data-variation-id="{{ $variation->id }}">+
                                         </button>
 
                                     </div>
@@ -120,6 +117,7 @@
                                                         <button type="button"
                                                                 class="btn btn-sm btn-light js-addon-minus"
                                                                 data-addon-id="{{ $addon->id }}"
+                                                                data-variation-id="{{ $variation->id }}"
                                                                 disabled>
                                                             -
                                                         </button>
@@ -139,6 +137,7 @@
                                                         <button type="button"
                                                                 class="btn btn-sm btn-light js-addon-plus"
                                                                 data-addon-id="{{ $addon->id }}"
+                                                                data-variation-id="{{ $variation->id }}"
                                                                 disabled>
                                                             +
                                                         </button>
@@ -236,6 +235,14 @@
                 $itemOfferPrice = (float) ($item->offer_price ?? 0);
                 $itemHasOffer = $itemOfferPrice > 0 && ($itemPrice <= 0 || $itemOfferPrice < $itemPrice);
                 $basePrice = $itemHasOffer ? $itemOfferPrice : $itemPrice;
+
+                if ($variations->isNotEmpty()) {
+                    $firstVariation = $variations->first();
+                    $firstVariationPrice = (float) ($firstVariation->price ?? 0);
+                    $firstVariationOfferPrice = (float) ($firstVariation->offer_price ?? 0);
+                    $firstVariationHasOffer = $firstVariationOfferPrice > 0 && ($firstVariationPrice <= 0 || $firstVariationOfferPrice < $firstVariationPrice);
+                    $basePrice = $firstVariationHasOffer ? $firstVariationOfferPrice : $firstVariationPrice;
+                }
                
                  $itemImage = $item->image ? Storage::disk('s3')->url($item->image) : asset('adminAssests/img/food/food-1.png');
             @endphp
